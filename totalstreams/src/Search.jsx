@@ -26,7 +26,7 @@ export default function SearchPage(){
       try {
    
        // const response = await fetch(`http://localhost:4000/api/search?q=${value}`,`http://3.144.97.232/api/search?q=${value}`);
-        const response = await fetch(`http://3.144.97.232/api/search?q=${value}`);
+        const response = await fetch(`https://streamcount.xyz/api/search?q=${value}`);
    
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);

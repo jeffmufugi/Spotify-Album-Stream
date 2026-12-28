@@ -1,17 +1,17 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import MenuBar from "./Menu";
-import sp from "./assets/sp.svg";
+import sp from "./assets/sp.png";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import ClimbingBoxLoader from "react-spinners/HashLoader";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import gsap from "gsap"; 
 
-// Fetch album data
 const fetchAlbum = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  //const response = await axios.get(`http://localhost:4000/api/album?id=${albumId}`,`http://3.144.97.232/api/album?id=${albumId}`);
-  const response = await axios.get(`http://3.144.97.232/api/album?id=${albumId}`);
+  const response = await axios.get(`https://streamcount.xyz/api/album?id=${albumId}`);
+  // const response = await axios.get(`http://localhost:4000/api/album?id=${albumId}`);
   const tracksData = response.data.data.album.tracks.items.map((item) => ({
     id: item.uid,
     name: item.track.name,
@@ -19,18 +19,19 @@ const fetchAlbum = async ({ queryKey }) => {
     streams: item.track.playcount,
     trackNumber: item.track.trackNumber,
     explicit: item.track.contentRating.label === "EXPLICIT",
-    artists: item.track.artists.items.map((artist) => artist.profile.name).join(", "),
+    artists: item.track.artists.items[0]?.profile.name,
+    artistId: item.track.artists.items[0]?.uri.split("artist:")[1],
     url: item.track.uri.split("track:")[1],
   }));
   const totalPlaycount = tracksData.reduce((sum, track) => sum + parseInt(track.streams), 0);
   return { tracksData, totalPlaycount };
 };
 
-// Fetch album metadata
 const fetchAlbumMeta = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  //const response = await axios.get(`http://localhost:4000/api/albummeta?id=${albumId}`);
-  const response = await axios.get(`http://3.144.97.232/api/albummeta?id=${albumId}`);
+  const response = await axios.get(`https://streamcount.xyz/api/albummeta?id=${albumId}`);
+  // const response = await axios.get(`http://localhost:4000/api/albummeta?id=${albumId}`);
+  
   return {
     name: response.data.data.album.name,
     image: response.data.data.album.coverArt.sources[2].url,
@@ -38,8 +39,17 @@ const fetchAlbumMeta = async ({ queryKey }) => {
 };
 
 export default function AlbumPage() {
+  const navigate = useNavigate();
   const location = useLocation();
   const albumId = new URLSearchParams(location.search).get("id");
+
+  const textRef = useRef(null);
+  const textRef1 = useRef(null);
+  const textRef2 = useRef(null);
+  const textRef3 = useRef(null);
+  const textRef4 = useRef(null);
+  const textRef5 = useRef(null);
+  const textRef6 = useRef(null);
 
   const {
     data: albumData,
@@ -61,6 +71,19 @@ export default function AlbumPage() {
     enabled: !!albumId,
   });
 
+  useEffect(() => {
+    if (!albumLoading && !metaLoading && textRef.current && textRef1.current && textRef2.current && textRef3.current  && textRef4.current && textRef5.current && textRef6.current) {
+      gsap.fromTo(textRef.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.3 });
+      gsap.fromTo(textRef1.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
+      gsap.fromTo(textRef2.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
+      gsap.fromTo(textRef5.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
+      gsap.fromTo(textRef3.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
+      gsap.fromTo(textRef4.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
+      gsap.fromTo(textRef6.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
+    }
+  }, [albumLoading, metaLoading]);
+
+
   if (albumLoading || metaLoading) {
     return (
       <div
@@ -80,52 +103,59 @@ export default function AlbumPage() {
     );
   }
 
-  if (albumError || metaError) {
-    return <div>Error fetching album data. Please try again.</div>;
-  }
-
   const handleSongClick = (trackId) => {
     window.open(`https://open.spotify.com/track/${trackId}`, "_blank");
   };
 
+  const handleClick = (Id) => {
+    navigate(`/artistinfo?id=${Id}`);
+  };
+
   return (
-    <>
-      <div className="Album-Page">
-        <div className="top-header-ap">
-          <div className="left-album-img">
-            <img src={albumMeta?.image} alt="" />
+    <div className="Album-Page">
+      <div className="top-header-ap">
+        <div className="left-album-img">
+          <img ref={textRef} src={albumMeta?.image} alt="" />
+        </div>
+        <div className="right-album-details">
+          <div className="title-top">
+            <h1 ref={textRef1}>{albumMeta?.name}</h1>
           </div>
-          <div className="right-album-details">
-            <div className="title-top">
-              <h1>{albumMeta?.name}</h1>
-            </div>
-            <div className="streams-bottom">
-              <h2>TOTAL STREAMS</h2>
-              <h3>{albumData?.totalPlaycount.toLocaleString()}</h3>
-            </div>
-            <div className="select-count-options">
-              <img src={sp} alt="" />
-            </div>
+          <div className="streams-bottom">
+            <h2 ref={textRef2}>TOTAL<br />STREAMS</h2>
+            <h3 ref={textRef3}>{albumData?.totalPlaycount.toLocaleString()}</h3>
+          </div>
+          <div className="select-count-options">
+            <p onClick={() => handleClick(albumData?.tracksData[0].artistId)} className="txtx1" ref={textRef5}>
+              {albumData?.tracksData[0].artists}
+            </p>
+            <img src={sp} alt="" ref={textRef6}/>
           </div>
         </div>
-        <div className="bottom-main-tl" style={{ display: "flex", flexDirection: "column" }}>
-          <div className="tl-title">
-            <h1>Track List</h1>
-          </div>
-          <div className="tracks-list" style={{ display: "flex", flex: 0.9 }}>
-            <div className="tracks">
-              {albumData?.tracksData.map((track, index) => (
-                <div key={track.id} className="song-info" onClick={() => handleSongClick(track.url)}>
-                  <div className="song-tl">{index + 1}.</div>
-                  <div className="title-tl">{track.name}</div>
-                  <div className="streams-tl">{parseInt(track.streams).toLocaleString()}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-        <MenuBar />
       </div>
-    </>
+      <div className="bottom-main-tl" style={{ display: "flex", flexDirection: "column" }} ref={textRef4}>
+        <div className="tl-title">
+          <h1>TRACK LIST</h1>
+        </div>
+        <div className="tracks-list" style={{ display: "flex", flex: 0.9 }}>
+          <div className="tracks">
+            {albumData?.tracksData.map((track, index) => (
+              <div key={track.id} className="song-info" onClick={() => handleSongClick(track.url)}>
+                <div className="song-tl">{index + 1}.</div>
+                <div className="title-tl">{track.name}</div>
+                <div className="streams-tl">{parseInt(track.streams).toLocaleString()}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="homellc" style={{ marginTop: "5vw" }}>
+        <p style={{ textAlign: "center", color: "grey" }}>
+          Thank you for visiting. <br />
+          © 2025 Mufugi LLC. All rights reserved.
+        </p>
+      </div>
+      <MenuBar />
+    </div>
   );
 }
