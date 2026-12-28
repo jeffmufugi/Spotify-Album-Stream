@@ -24,9 +24,7 @@ export default function SearchPage(){
     // Fetch data from the backend API
     const fetchData = async (value) => {
       try {
-   
-       // const response = await fetch(`http://localhost:4000/api/search?q=${value}`,`http://3.144.97.232/api/search?q=${value}`);
-        const response = await fetch(`https://streamcount.xyz/api/search?q=${value}`);
+        const response = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
    
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);

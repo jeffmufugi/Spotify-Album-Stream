@@ -27,8 +27,7 @@ export default function ArtistPage() {
   const { data: artistData, error, isLoading } = useQuery({
     queryKey: ["artistOverview", artistId],
     queryFn: async () => {
-    //  const response = await axios.get(`http://localhost:4000/api/artistoverview?id=${artistId}`,`http://3.144.97.232/api/artistoverview?id=${artistId}`);
-      const response = await axios.get(`https://streamcount.xyz/api/artistoverview?id=${artistId}`);
+      const response = await axios.get(`/api/artistoverview?id=${artistId}`);
       const data = response.data.data;
 
       return {

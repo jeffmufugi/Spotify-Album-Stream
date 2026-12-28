@@ -42,8 +42,7 @@ import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
 // Fetch Functions
 const fetchTopAlbums = async () => {
-  const response = await axios.get(`http://localhost:4000/api/topalbums`);
-  // const response = await axios.get('https://streamcount.xyz/api/topalbums');
+  const response = await axios.get("/api/topalbums");
   return response.data.items.map((item) => ({
     id: item.track.album.id,
     name: item.track.album.name,
@@ -54,8 +53,7 @@ const fetchTopAlbums = async () => {
 };
 
 const fetchTopSongs = async () => {
-  const response = await axios.get(`http://localhost:4000/api/topsongs`);
-  // const response = await axios.get(`https://streamcount.xyz/api/topsongs`);
+  const response = await axios.get("/api/topsongs");
   return response.data.items.map((item) => ({
     id: item.track.id, // Changed from item.track.album.id to item.track.id
     albumId: item.track.album.id,
@@ -65,8 +63,7 @@ const fetchTopSongs = async () => {
 };
 
 const fetchNewMusic = async () => {
-  const response = await axios.get("http://localhost:4000/api/newmusic");
-  // const response = await axios.get(`https://streamcount.xyz/api/newmusic`);
+  const response = await axios.get("/api/newmusic");
   return (
     response.data.items
       ?.filter((item) => item.track && item.track.album)
@@ -199,7 +196,7 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   // React Query for fetching data
-  const { data: topAlbums, isLoading: albumsLoading } = useQuery({
+  const { data: topAlbums = [], isLoading: albumsLoading, isError: albumsFailed } = useQuery({
     queryKey: ["topAlbums"],
     queryFn: fetchTopAlbums,
   });
@@ -218,12 +215,12 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, [slider]);
 
-  const { data: topSongs, isLoading: songsLoading } = useQuery({
+  const { data: topSongs = [], isLoading: songsLoading, isError: songsFailed } = useQuery({
     queryKey: ["topSongs"],
     queryFn: fetchTopSongs,
   });
 
-  const { data: newMusic, isLoading: newMusicLoading } = useQuery({
+  const { data: newMusic = [], isLoading: newMusicLoading, isError: newMusicFailed } = useQuery({
     queryKey: ["newMusic"],
     queryFn: fetchNewMusic,
   });
@@ -388,6 +385,11 @@ export default function HomePage() {
         )}
 
         <div className="main-contents-home">
+          {(albumsFailed || songsFailed || newMusicFailed) && (
+            <p style={{ textAlign: "center", color: "grey" }}>
+              Some charts couldn't be loaded. Please try again later.
+            </p>
+          )}
           <div className="top-homepage">
             <div className="title-hp">
               <h1 ref={textRef3}>NEW POPULAR SONGS</h1>

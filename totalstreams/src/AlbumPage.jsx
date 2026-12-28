@@ -10,8 +10,7 @@ import gsap from "gsap";
 
 const fetchAlbum = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  const response = await axios.get(`https://streamcount.xyz/api/album?id=${albumId}`);
-  // const response = await axios.get(`http://localhost:4000/api/album?id=${albumId}`);
+  const response = await axios.get(`/api/album?id=${albumId}`);
   const tracksData = response.data.data.album.tracks.items.map((item) => ({
     id: item.uid,
     name: item.track.name,
@@ -29,8 +28,7 @@ const fetchAlbum = async ({ queryKey }) => {
 
 const fetchAlbumMeta = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  const response = await axios.get(`https://streamcount.xyz/api/albummeta?id=${albumId}`);
-  // const response = await axios.get(`http://localhost:4000/api/albummeta?id=${albumId}`);
+  const response = await axios.get(`/api/albummeta?id=${albumId}`);
   
   return {
     name: response.data.data.album.name,
@@ -101,6 +99,10 @@ export default function AlbumPage() {
         <ClimbingBoxLoader color="#464646" size={60} loading speedMultiplier={1} />
       </div>
     );
+  }
+
+  if (albumError || metaError) {
+    return <div>Error fetching album data. Please try again.</div>;
   }
 
   const handleSongClick = (trackId) => {
