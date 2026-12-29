@@ -1,0 +1,94 @@
+.ae {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px calc(2 * var(--gap));
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ae h2 {
+  margin-bottom: 10px;
+}
+
+.ae ol {
+  list-style: none;
+}
+
+/* The faint bar compares each city with the biggest one. */
+.ae li {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.ae li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px -6px;
+  background: rgb(70 70 70 / 7%);
+  transform: scaleX(var(--share));
+  transform-origin: left;
+}
+
+.ae-city {
+  flex: 1;
+  min-width: 0;
+}
+
+.ae li .ap-streams {
+  font-weight: 400;
+}
+
+.ae-latest {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.ae-latest img {
+  flex: none;
+  width: min(150px, 55%);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.ae-latest > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ae-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.ae-latest:hover .ae-name {
+  text-decoration: underline;
+}
+
+/* Marks songs past a billion streams. */
+.ae-billion {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #f2f2f2;
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
+@media (max-width: 760px) {
+  .ae {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -6,7 +6,8 @@ import FlipNumber from "./FlipNumber";
 import sp from "./assets/sp.png";
 import AlbumStats from "./AlbumStats";
 import MoreAlbums from "./MoreAlbums";
-import { fetchAlbumMeta, getJson, largeCover } from "./api";
+import useArtColors from "./useArtColors";
+import { fetchAlbumMeta, getJson, largeCover, tinyCover } from "./api";
 import "./AlbumPage.css";
 
 const NEW_FOR_DAYS = 60;
@@ -68,6 +69,7 @@ export default function AlbumPage() {
         precision: known.precision ?? fetched.data?.precision,
       }
     : fetched.data;
+  const colors = useArtColors(tinyCover(meta?.image));
 
   if (!albumId || album.error || (fetched.error && !known)) {
     return (
@@ -96,6 +98,7 @@ export default function AlbumPage() {
 
   return (
     <div className="ap">
+      {colors && <div key={`glow-${albumId}`} className="ap-glow" style={{ "--art-1": colors[0], "--art-2": colors[1] }} />}
       <main className="ap-main">
         <div className="ap-info">
           <p className="ap-kind">

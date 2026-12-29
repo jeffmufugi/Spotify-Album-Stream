@@ -3,12 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import useNear from "./useNear";
 import AlbumRow from "./AlbumRow";
+import ArtistExtras from "./ArtistExtras";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
 import "./AlbumPage.css";
 import "./Home.css";
+
+const BILLION = 1e9;
 
 const idOf = (uri) => uri?.split(":").pop();
 
@@ -30,9 +33,27 @@ const toAlbums = (albums, artist) =>
     };
   });
 
+// The newest release. Spotify may list the same album twice, so prefer the copy from the
+// album list, which has the full date.
+const toLatest = (release, albums, artist) => {
+  if (!release?.id) return null;
+  const listed = albums.find(({ albumId, name }) => albumId === release.id || name === release.name);
+  return (
+    listed ?? {
+      albumId: release.id,
+      name: release.name,
+      artist,
+      image: release.coverArt?.sources?.[0]?.url,
+      type: release.type,
+      year: release.date?.year,
+    }
+  );
+};
+
 const fetchArtist = async ({ queryKey: [, artistId] }) => {
   const { artist } = (await getJson(`/api/artistoverview?id=${artistId}`)).data;
   const { name } = artist.profile;
+  const albums = toAlbums(artist.discography.albums, name);
   return {
     name,
     monthlyListeners: artist.stats.monthlyListeners ?? 0,
@@ -43,7 +64,13 @@ const fetchArtist = async ({ queryKey: [, artistId] }) => {
       albumId: idOf(track.album?.uri),
       streams: Number(track.playcount) || 0,
     })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
-    albums: toAlbums(artist.discography.albums, name),
+    albums,
+    latest: toLatest(artist.discography.latest, albums, name),
+    cities: (artist.stats.topCities?.items ?? []).slice(0, 5).map((place) => ({
+      name: place.city,
+      country: place.country,
+      listeners: place.numberOfListeners,
+    })),
     albumCount: artist.discography.albums?.totalCount ?? 0,
   };
 };
@@ -113,7 +140,12 @@ export default function ArtistPage() {
                     <li key={track.key}>
                       <Link to={`/album?id=${track.albumId}`} state={albumById.get(track.albumId)}>
                         <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="ap-name">{track.name}</span>
+                        <span className="ap-name">
+                          {track.name}
+                          {track.streams >= BILLION && (
+                            <span className="ae-billion">{Math.floor(track.streams / BILLION)}B+</span>
+                          )}
+                        </span>
                         <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
                       </Link>
                     </li>
@@ -121,6 +153,8 @@ export default function ArtistPage() {
                 </ol>
               </section>
             )}
+
+            <ArtistExtras cities={artist.cities} latest={artist.latest} />
 
             <div className="ap-links">
               <Link to="/search">
