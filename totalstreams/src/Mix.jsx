@@ -47,7 +47,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
   const floating = pickFloating(songs, first);
 
   return (
-    <section ref={sectionRef} className="ap-main hp-float">
+    <section ref={sectionRef} className="ap-main hp-float" data-nav="Mix">
       <div className="ap-info">
         <div>
           <p className="ap-kind">Your mix</p>

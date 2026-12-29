@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import SectionNav from "./SectionNav";
 
 const GLIDE = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
 const YOURS = ["/playlists", "/match"]; // Reached from the visitor's own page
@@ -42,13 +43,16 @@ export default function MenuBar() {
   const follow = (event) => event.pointerType === "mouse" && moveTo(event.target.closest("a"));
 
   return (
-    <nav ref={menu} className="menu-bar" onPointerOver={follow} onPointerLeave={() => moveTo()}>
-      <NavLink to="/" end>Discover</NavLink>
-      <NavLink to="/culture">Culture</NavLink>
-      <NavLink to="/search">Search</NavLink>
-      <NavLink to="/vs">Versus</NavLink>
-      <NavLink to="/you" className={({ isActive }) => (isActive || YOURS.includes(pathname) ? "active" : undefined)}>You</NavLink>
-      <span ref={line} className="menu-line" style={{ transform: "scaleX(0)" }} />
-    </nav>
+    <>
+      <SectionNav />
+      <nav ref={menu} className="menu-bar" onPointerOver={follow} onPointerLeave={() => moveTo()}>
+        <NavLink to="/" end>Discover</NavLink>
+        <NavLink to="/culture">Culture</NavLink>
+        <NavLink to="/search">Search</NavLink>
+        <NavLink to="/vs">Versus</NavLink>
+        <NavLink to="/you" className={({ isActive }) => (isActive || YOURS.includes(pathname) ? "active" : undefined)}>You</NavLink>
+        <span ref={line} className="menu-line" style={{ transform: "scaleX(0)" }} />
+      </nav>
+    </>
   );
 }

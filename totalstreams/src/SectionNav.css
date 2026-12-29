@@ -1,0 +1,184 @@
+/* The same glass as the listen bubble. Closed, it fits in the page's margin and covers nothing. */
+.sn {
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  z-index: 3;
+  top: calc(50% - 26px); /* The middle of what the menu leaves free */
+  right: 3px;
+  max-height: calc(100dvh - 76px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 12px;
+  background: linear-gradient(rgb(255 255 255 / 80%), rgb(238 238 238 / 66%));
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 10%);
+  translate: 0 -50%;
+  transition: right 0.5s var(--smooth), border-radius 0.5s var(--smooth), box-shadow 0.5s ease;
+  animation: sn-in 0.5s var(--smooth);
+}
+
+.sn::-webkit-scrollbar {
+  display: none;
+}
+
+.sn.is-open {
+  right: 10px;
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 5%),
+    0 6px 14px rgb(0 0 0 / 7%),
+    0 20px 44px -8px rgb(0 0 0 / 22%);
+}
+
+@keyframes sn-in {
+  from {
+    opacity: 0;
+    translate: 12px -50%;
+  }
+}
+
+.sn-list {
+  --row: 16px;
+  position: relative;
+  padding: 5px 2px;
+}
+
+.is-open .sn-list {
+  --row: 34px;
+  padding: 5px;
+}
+
+/* The pool of light that glides to the current section. */
+.sn-light {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  left: 5px;
+  height: var(--row);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px -3px rgb(0 0 0 / 18%);
+  opacity: 0;
+  translate: 0 calc(var(--at) * var(--row));
+  transition: translate 0.5s var(--smooth), height 0.5s var(--smooth), opacity 0.3s ease;
+}
+
+.is-open .sn-light {
+  opacity: 1;
+}
+
+.sn button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: var(--row);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: #5c5c5c;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: height 0.5s var(--smooth), padding 0.5s var(--smooth), color 0.3s ease;
+}
+
+.is-open button {
+  padding: 0 11px 0 13px;
+}
+
+.sn-name {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.5s var(--smooth), margin 0.5s var(--smooth), opacity 0.25s ease;
+}
+
+.is-open .sn-name {
+  max-width: 100px;
+  margin-right: 12px;
+  opacity: 1;
+}
+
+.sn-tick {
+  flex: none;
+  width: 7px;
+  height: 2px;
+  margin-left: 5px;
+  border-radius: 1px;
+  background: #8a8a8a;
+  transition: width 0.5s var(--smooth), margin 0.5s var(--smooth), background-color 0.3s ease;
+}
+
+.sn button[aria-current] {
+  color: #1f1f1f;
+}
+
+/* The same rainbow as the menu's line. */
+.sn button[aria-current] .sn-tick {
+  width: 12px;
+  margin-left: 0;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+}
+
+@media (hover: hover) {
+  .sn button:hover {
+    color: #1f1f1f;
+  }
+
+  .sn button:not([aria-current]):hover .sn-tick {
+    width: 12px;
+    margin-left: 0;
+    background: #464646;
+  }
+}
+
+.sn button:focus-visible {
+  outline: 2px solid #464646;
+  outline-offset: -2px;
+}
+
+/* Fingers need a bit more. */
+@media (pointer: coarse) {
+  .is-open .sn-list {
+    --row: 40px;
+  }
+}
+
+/* Phones: slimmer and against the edge, clear of the buttons at the end of each row. */
+@media (max-width: 480px) {
+  .sn:not(.is-open) {
+    right: 0;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .sn:not(.is-open) button {
+    padding: 0 2px;
+  }
+
+  .sn:not(.is-open) .sn-tick {
+    width: 6px;
+    margin-left: 4px;
+  }
+
+  .sn:not(.is-open) button[aria-current] .sn-tick {
+    width: 10px;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn,
+  .sn * {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
