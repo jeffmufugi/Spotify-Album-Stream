@@ -1,4 +1,5 @@
-import { ARTISTS, BLOCKED_WORDS, GENRES, HIP_HOP_SITES, MUSIC_WORDS, PER_ARTIST, SITES } from "../src/newsTopics.js";
+import { ALWAYS_SITES, ARTISTS, ARTIST_ONLY_SITES, BLOCKED_WORDS, GENRES, MUSIC_WORDS, PER_ARTIST, SITES } from "../src/newsTopics.js";
+import { matcher, simple } from "../src/words.js";
 
 // Vercel function behind /api/news: recent hip hop stories from Currents.
 // What counts as hip hop is set in src/newsTopics.js.
@@ -7,8 +8,7 @@ const quoted = (words) => words.map((word) => `"${word}"`).join(" OR ");
 const HIP_HOP = `(${quoted([...GENRES, ...ARTISTS])})`;
 
 const fetchSite = async (domain, key) => {
-  const search = new URLSearchParams({ domain, language: "en", page_size: "20" }); // 20 is the free plan's most
-  if (!HIP_HOP_SITES.includes(domain)) search.set("query", HIP_HOP);
+  const search = new URLSearchParams({ domain, query: HIP_HOP, language: "en", page_size: "20" }); // 20 is the free plan's most
   const response = await fetch(`https://api.currentsapi.services/v2/search?${search}`, {
     headers: { Authorization: `Bearer ${key}`, "User-Agent": "stream-count/1.0" },
     signal: AbortSignal.timeout(9000),
@@ -49,7 +49,7 @@ const toStory = ({ id, title, description, url, image, published }) => {
   return {
     id,
     title: withoutSiteName(title, source),
-    description: description ?? "",
+    description: withoutSiteName(description ?? "", source),
     url: link.href,
     source,
     image: picture?.protocol === "https:" && !isLogo(picture) ? picture.href : null,
@@ -68,13 +68,6 @@ const withoutRepeats = (stories) => {
   });
 };
 
-// Whole words only, so "EP" doesn't match "keep". Accents and curly quotes don't matter.
-const simple = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").toLowerCase();
-const matcher = (words) => {
-  const options = words.map((word) => simple(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  const pattern = new RegExp(`(?<![a-z0-9])(?:${options})(?![a-z0-9])`, "g");
-  return (text) => [...new Set(simple(text).match(pattern) ?? [])];
-};
 const findArtists = matcher(ARTISTS);
 const findGenres = matcher([...GENRES, "rap"]);
 const findMusic = matcher(MUSIC_WORDS);
@@ -92,7 +85,7 @@ const byRelevance = (stories) => {
       const genres = findGenres(`${story.title} ${story.description}`).length > 0;
       const music = findMusic(story.title).length > 0;
       const inTitle = findGenres(story.title).length > 0;
-      const onTopic = artists.length > 0 || inTitle || (genres && music) || HIP_HOP_SITES.includes(story.source);
+      const onTopic = artists.length > 0 || (!ARTIST_ONLY_SITES.includes(story.source) && (inTitle || (genres && music)));
       // Without a listed artist, the description has to be on topic too.
       const checked = artists.length > 0 ? story.title : `${story.title} ${story.description}`;
       if (!onTopic || findBlocked(checked).length > 0) return null;
@@ -101,7 +94,7 @@ const byRelevance = (stories) => {
       const coverage = Math.min(3, Math.max(0, ...artists.map((artist) => mentions[artist] - 1)));
       const days = (Date.now() - new Date(story.published)) / 86400000;
       const score =
-        (artists.length > 0 ? 4 : 0) + (music ? 2 : 0) + (genres ? 1 : 0) + (story.image ? 1 : 0) + coverage - days * 2;
+        (artists.length > 0 ? 4 : 0) + (music ? 2 : 0) + (genres ? 1 : 0) + (story.image ? 2 : 0) + coverage - days * 2;
       return { story, artists, score };
     })
     .filter(Boolean)
@@ -124,7 +117,7 @@ const withoutPileUps = (ranked) => {
         const shared = words.filter((word) => event.words.has(word)).length;
         return shared >= (artists.some((artist) => event.artists.includes(artist)) ? 1 : 2);
       });
-      if (isRepeat) return false;
+      if (isRepeat && !ALWAYS_SITES.includes(story.source)) return false;
       artists.forEach((artist) => (perArtist[artist] = (perArtist[artist] ?? 0) + 1));
       events.push({ artists, words: new Set(words) });
       return true;
@@ -151,7 +144,7 @@ export default async function handler(req, res) {
     const lead = stories.findIndex(({ image }) => image); // The top story needs a photo
     if (lead > 0) stories.unshift(...stories.splice(lead, 1));
 
-    // Visitors share one answer every three hours: a request per site each time, 64 a day.
+    // Visitors share one answer every three hours: a request per site each time, 88 a day.
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=10800, stale-while-revalidate=10800");
     return res.status(200).json({ stories });
   } catch (error) {

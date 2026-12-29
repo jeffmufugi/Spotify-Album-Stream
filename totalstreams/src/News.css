@@ -26,13 +26,22 @@
   overflow-wrap: anywhere;
 }
 
-.np-text {
-  display: -webkit-box;
-  margin-top: 16px;
-  overflow: hidden;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+/* Thumbnails have words near their edges, so show them whole. */
+.np-hero .hp-slides {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.np-hero .np-play {
+  top: auto;
+  bottom: 24px;
+  left: 24px;
+  width: clamp(48px, 5vw, 84px);
+}
+
+.np-hero .hp-slides:hover .np-play {
+  transform: scale(1.12);
 }
 
 .np-hero .hp-next .hp-name {
@@ -102,7 +111,7 @@
 /* Four matching cards across, divided by hairlines. */
 .np-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));
   row-gap: 56px;
   border-top: 1px solid var(--ink);
   list-style: none;
@@ -118,7 +127,8 @@
   border-left: 0;
 }
 
-.np-grid li:nth-child(4n) {
+.np-grid li:nth-child(4n),
+.np-grid li:last-child {
   padding-right: 0;
 }
 
@@ -178,6 +188,53 @@
   transform: translate(4px, -4px);
 }
 
+/* One row to scroll, cut off at the edge to show there is more. */
+.np-grid.np-videos {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 26vw;
+  margin-right: calc(-1 * var(--gap));
+  padding-right: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.np-grid.np-videos li {
+  padding: 14px 18px 0;
+  border-left: 1px solid var(--rule);
+  scroll-snap-align: start;
+}
+
+.np-grid.np-videos li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.np-top .hp-arrows {
+  margin: auto 24px 0 auto;
+}
+
+.np-videos .np-picture {
+  position: relative;
+  height: 13.3vw;
+}
+
+.np-play {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 38px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: var(--ink);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.np-videos a:hover .np-play {
+  transform: scale(1.12);
+}
+
 /* Black and white, so photos from different sites match; color comes back on hover. */
 @media (hover: hover) {
   .np-grid .np-picture img {
@@ -187,6 +244,61 @@
   .np-grid a:hover .np-picture img {
     filter: none;
     transform: scale(1.03);
+  }
+}
+
+/* The pop-up player: as wide as fits with its 16:9 video. */
+.np-player {
+  width: min(92vw, 1200px, calc((100dvh - 190px) * 16 / 9));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: #f2f2f2;
+  color: var(--ink);
+  animation: np-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.np-player::backdrop {
+  background: rgb(0 0 0 / 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.np-player > div {
+  padding: 14px;
+}
+
+.np-player-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+}
+
+.np-player-top button {
+  flex: none;
+  padding: 6px 0 6px 12px;
+}
+
+.np-player iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+
+.np-player .np-title {
+  margin: 14px 0 10px;
+  font-size: clamp(18px, 1.7vw, 28px);
+}
+
+@keyframes np-pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
   }
 }
 
@@ -230,7 +342,7 @@
   }
 
   .np-hero .hp-current {
-    min-height: 330px; /* Keeps the page from jumping between short and long headlines */
+    min-height: 210px; /* Keeps the page from jumping between short and long headlines */
   }
 
   .np-headlines a {
@@ -261,7 +373,20 @@
     height: min(86vw, 390px);
   }
 
+  .np-grid.np-videos {
+    grid-auto-columns: min(80vw, 420px);
+  }
+
+  .np-videos .np-picture {
+    height: min(42vw, 225px);
+  }
+
+  .np-top .hp-arrows {
+    display: none;
+  }
+
   .np-grid li,
+  .np-grid.np-videos li,
   .np-grid li:nth-child(4n) {
     padding: 14px 14px 0;
     scroll-snap-align: start;
@@ -272,13 +397,15 @@
     border-left: 1px solid var(--rule);
   }
 
-  .np-grid li:first-child {
+  .np-grid li:first-child,
+  .np-grid.np-videos li:first-child {
     padding-left: 0;
     border-left: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .np-player,
   .np-ticker > div {
     animation: none;
   }

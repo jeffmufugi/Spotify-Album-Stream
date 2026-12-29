@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import Arrow from "./Arrow";
@@ -8,9 +8,7 @@ import "./Home.css";
 import "./News.css";
 
 const SLIDES = 6;
-const PER_SITE = 3; // Slides from the same site
-const ROW = 4; // Cards across under "More stories"
-const SHARP = 800; // Narrower photos look blurry in the slideshow
+const ROW = 4; // Cards across under "Top stories"
 
 const timeAgo = (date) => {
   const minutes = Math.max(1, Math.round((Date.now() - new Date(date)) / 60000));
@@ -19,28 +17,23 @@ const timeAgo = (date) => {
   return hours < 24 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`;
 };
 
-// How wide a story's photo is, or 0 when its site doesn't share it or takes too long.
-const photoWidth = ({ image }) =>
+const fetchNews = async () => (await getJson("/api/news")).stories;
+
+// YouTube's sharpest thumbnail. It answers with a tiny grey picture when a video has none.
+const findThumbnail = (id) =>
   new Promise((resolve) => {
-    if (!image) return resolve(0);
-    const photo = new Image();
-    photo.referrerPolicy = "no-referrer";
-    photo.onload = () => resolve(photo.naturalWidth);
-    photo.onerror = () => resolve(0);
-    setTimeout(() => resolve(0), 3000);
-    photo.src = image;
+    const url = (size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
+    const fallback = () => resolve(url("hqdefault"));
+    const picture = new Image();
+    picture.onload = () => (picture.naturalWidth > 200 ? resolve(picture.src) : fallback());
+    picture.onerror = fallback;
+    setTimeout(fallback, 3000);
+    picture.src = url("maxresdefault");
   });
 
-// The first stories with a sharp photo become slides; the rest go underneath.
-const fetchNews = async () => {
-  const { stories } = await getJson("/api/news");
-  const widths = await Promise.all(stories.map(photoWidth));
-  const sharp = stories.filter((_, index) => widths[index] >= SHARP);
-  const slides = sharp
-    .filter((story, index) => sharp.slice(0, index).filter(({ source }) => source === story.source).length < PER_SITE)
-    .slice(0, SLIDES);
-  const rest = stories.filter((story) => !slides.includes(story));
-  return { slides, rest, all: stories };
+const fetchVideos = async () => {
+  const { videos } = await getJson("/api/videos");
+  return Promise.all(videos.map(async (video) => ({ ...video, image: await findThumbnail(video.id) })));
 };
 
 const StoryLink = ({ story, children, ...props }) => (
@@ -55,40 +48,111 @@ const Byline = ({ story }) => (
   </span>
 );
 
-// The home page's slideshow, with stories.
-const Slideshow = ({ slides }) => {
-  // The last photo stays underneath while the next one slides over it.
+// Opens the pop-up player. Still a real link, so cmd-click and the like open YouTube.
+const VideoLink = ({ video, onPlay, children, ...props }) => (
+  <a
+    href={`https://www.youtube.com/watch?v=${video.id}`}
+    target="_blank"
+    rel="noreferrer"
+    {...props}
+    onClick={(event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      onPlay(video);
+    }}
+  >
+    {children}
+  </a>
+);
+
+const viewCount = new Intl.NumberFormat("en", { notation: "compact" });
+
+const VideoByline = ({ video }) => (
+  <span className="np-by">
+    <span>{video.show}</span> · {timeAgo(video.published)} · {viewCount.format(video.views)} views
+  </span>
+);
+
+const PlayIcon = () => (
+  <svg className="np-play" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M19 15.5v17l14-8.5z" fill="currentColor" />
+  </svg>
+);
+
+// The video over the page. Escape, the close button or a click beside it closes it.
+const Player = ({ video, onClose }) => {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element.open) element.showModal();
+    document.documentElement.style.overflow = "hidden"; // The page stays put behind it
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="np-player"
+      aria-label={video.title}
+      onClose={onClose}
+      onClick={({ target, currentTarget }) => target === currentTarget && currentTarget.close()}
+    >
+      <div>
+        <div className="np-player-top">
+          <VideoByline video={video} />
+          <button type="button" onClick={() => dialog.current.close()}>close ✕</button>
+        </div>
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`}
+          title={video.title}
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+        <p className="np-title">{video.title}</p>
+        <a className="np-more" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">
+          open on YouTube <Arrow />
+        </a>
+      </div>
+    </dialog>
+  );
+};
+
+// The home page's slideshow, with videos. It waits while one is playing.
+const Slideshow = ({ slides, paused, onPlay }) => {
+  // The last picture stays underneath while the next one slides over it.
   const [{ current, last }, setSlide] = useState({ current: 0, last: 0 });
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
-  const story = slides[current];
+  const video = slides[current];
 
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (slides.length < 2 || paused) return;
     const advance = setTimeout(() => show((current + 1) % slides.length), 10000);
     return () => clearTimeout(advance);
-  }, [current, slides.length]);
+  }, [current, slides.length, paused]);
 
   return (
     <div className="ap-main hp-hero np-hero">
       <div className="ap-info">
-        <div key={story.id} className="hp-current">
+        <div key={video.id} className="hp-current">
           <p className="ap-kind">
-            <span className="txtx1 is-plain">Hip hop news</span> {current + 1}/{slides.length}
+            <span className="txtx1 is-plain">Hip hop videos</span> {current + 1}/{slides.length}
           </p>
-          <h2 className={`ap-title ${story.title.length > 60 ? "is-long" : "is-medium"}`}>{story.title}</h2>
-          <Byline story={story} />
-          {story.description && <p className="np-text">{story.description}</p>}
+          <h2 className={`ap-title ${video.title.length > 60 ? "is-long" : "is-medium"}`}>{video.title}</h2>
+          <VideoByline video={video} />
           <div className="ap-links">
-            <StoryLink story={story}>
-              <span>read the story</span>
+            <VideoLink video={video} onPlay={onPlay}>
+              <span>watch the video</span>
               <Arrow />
-            </StoryLink>
+            </VideoLink>
           </div>
         </div>
 
         {slides.length > 1 && (
           <section className="hp-next">
-            <div key={current} className="hp-progress" />
+            <div key={current} className="hp-progress" style={paused ? { animation: "none" } : undefined} />
             <h2>Up next:</h2>
             <ol>
               {[1, 2, 3].slice(0, slides.length - 1).map((step) => {
@@ -97,10 +161,10 @@ const Slideshow = ({ slides }) => {
                 return (
                   <li key={item.id}>
                     <button type="button" onClick={() => show(index)}>
-                      <img src={item.image} alt="" width="60" height="60" referrerPolicy="no-referrer" />
+                      <img src={item.image} alt="" width="60" height="60" />
                       <span>
                         <span className="hp-name">{item.title}</span>
-                        <Byline story={item} />
+                        <VideoByline video={item} />
                       </span>
                     </button>
                   </li>
@@ -112,10 +176,11 @@ const Slideshow = ({ slides }) => {
       </div>
 
       <div className="ap-cover">
-        <StoryLink story={story} className="hp-slides" aria-label={story.title}>
-          <img src={slides[last].image} alt="" referrerPolicy="no-referrer" />
-          <img key={story.id} className="hp-slide" src={story.image} alt="" referrerPolicy="no-referrer" />
-        </StoryLink>
+        <VideoLink video={video} onPlay={onPlay} className="hp-slides" aria-label={video.title}>
+          <img src={slides[last].image} alt="" />
+          <img key={video.id} className="hp-slide" src={video.image} alt="" />
+          <PlayIcon />
+        </VideoLink>
       </div>
     </div>
   );
@@ -138,9 +203,10 @@ const Ticker = ({ stories }) => (
   </div>
 );
 
-const SectionHeading = ({ title, count }) => (
+const SectionHeading = ({ title, count, children }) => (
   <div className="np-top">
     <h2>{title}</h2>
+    {children}
     <span>{String(count).padStart(2, "0")}</span>
   </div>
 );
@@ -165,38 +231,76 @@ const PhotoCard = ({ story, onFail }) => (
   </li>
 );
 
+const VideoCard = ({ video, onPlay }) => (
+  <li>
+    <VideoLink video={video} onPlay={onPlay}>
+      <VideoByline video={video} />
+      <span className="np-picture">
+        <img src={video.image} alt="" loading="lazy" />
+        <PlayIcon />
+      </span>
+      <span className="np-title">{video.title}</span>
+      <span className="np-more">watch <Arrow /></span>
+    </VideoLink>
+  </li>
+);
+
+const Watch = ({ videos, onPlay }) => {
+  const row = useRef(null);
+  const scroll = (direction) =>
+    row.current.scrollBy({ left: direction * row.current.clientWidth * 0.75, behavior: "smooth" });
+  return (
+    <section className="np-section">
+      <SectionHeading title="Watch" count={videos.length}>
+        <div className="hp-arrows">
+          <button type="button" aria-label="Scroll videos back" onClick={() => scroll(-1)}>←</button>
+          <button type="button" aria-label="Scroll videos forward" onClick={() => scroll(1)}>→</button>
+        </div>
+      </SectionHeading>
+      <ul className="np-grid np-videos" ref={row}>
+        {videos.map((video) => (
+          <VideoCard key={video.id} video={video} onPlay={onPlay} />
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 export default function NewsPage() {
-  const { data, error } = useQuery({ queryKey: ["news"], queryFn: fetchNews, staleTime: 10 * 60 * 1000 });
+  const news = useQuery({ queryKey: ["news"], queryFn: fetchNews, staleTime: 10 * 60 * 1000 });
+  const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
+  const [playing, setPlaying] = useState(null); // The video in the pop-up
   const [failed, setFailed] = useState([]); // Stories whose photo didn't load
 
   let content;
-  if (!data?.all.length) {
-    content = (
-      <p className="ap-message" role={error ? "alert" : "status"}>
-        {error ? "Couldn't load the news. Please try again later." : data ? "No hip hop news right now." : "Loading…"}
-      </p>
-    );
+  const stories = news.data ?? [];
+  const videos = watch.data ?? [];
+  // Wait for both, so the page doesn't jump when the second one arrives.
+  if (news.isPending || watch.isPending) {
+    content = <p className="ap-message" role="status">Loading…</p>;
+  } else if (stories.length === 0 && videos.length === 0) {
+    content = <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>;
   } else {
-    const { slides, rest, all } = data;
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
     // Only full rows of cards; stories left over join the headlines.
-    const withPhoto = rest.filter(hasPhoto);
+    const withPhoto = stories.filter(hasPhoto);
     const photos = withPhoto.slice(0, withPhoto.length < ROW ? ROW : withPhoto.length - (withPhoto.length % ROW));
-    const headlines = rest.filter((story) => !photos.includes(story));
+    const headlines = stories.filter((story) => !photos.includes(story));
     content = (
       <>
-        {slides.length > 0 && <Slideshow slides={slides} />}
-        <Ticker stories={all.slice(0, 8)} />
+        {videos.length > 0 && <Slideshow slides={videos.slice(0, SLIDES)} paused={playing !== null} onPlay={setPlaying} />}
+        {stories.length > 0 && <Ticker stories={stories.slice(0, 8)} />}
         {photos.length > 0 && (
           <section className="np-section">
-            <SectionHeading title="More stories" count={photos.length} />
-            <ul className="np-grid">
+            <SectionHeading title="Top stories" count={photos.length} />
+            <ul className="np-grid" style={{ "--across": Math.min(ROW, photos.length) }}>
               {photos.map((story) => (
                 <PhotoCard key={story.id} story={story} onFail={() => setFailed((ids) => [...ids, story.id])} />
               ))}
             </ul>
           </section>
         )}
+        {videos.length > 0 && <Watch videos={videos} onPlay={setPlaying} />}
         {headlines.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Headlines" count={headlines.length} />
@@ -232,6 +336,7 @@ export default function NewsPage() {
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
       <MenuBar />
+      {playing && <Player video={playing} onClose={() => setPlaying(null)} />}
     </div>
   );
 }

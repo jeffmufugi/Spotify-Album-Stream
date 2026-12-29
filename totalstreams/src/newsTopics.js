@@ -21,17 +21,38 @@ export const MUSIC_WORDS = [
 // Stories with any of these in the headline are left out.
 export const BLOCKED_WORDS = [
   "Masked Singer", "divorce", "wedding", "split", "baby mama", "dating", "girlfriend", "boyfriend", "outfit", "jacket", "Knicks", "net worth", "Broadway",
-  "horoscope", "crossword", "quiz", "K-pop", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
+  "horoscope", "crossword", "football", "Drake Maye", "Bowl Week", "sex", "hot shots", "birthday", "quiz", "K-pop", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
 ];
 
 // The only sites stories come from. Each one uses a request per refresh.
-// Currents doesn't carry XXL, HotNewHipHop, HipHopDX, Rap-Up, The Source or Vibe.
+// Currents doesn't carry XXL, HotNewHipHop, HipHopDX, Rap-Up, The Source, Vibe or GQ.
 export const SITES = [
-  "complex.com", "allhiphop.com", "rollingstone.com", "billboard.com", "nme.com", "hypebeast.com", "pitchfork.com", "stereogum.com",
+  "complex.com", "rollingstone.com", "billboard.com", "forbes.com", "nytimes.com", "theguardian.com", "bbc.co.uk", "apnews.com",
+  "pitchfork.com", "hypebeast.com", "tmz.com",
 ];
 
-// Sites that are all about hip hop, so everything on them counts unless a word above blocks it.
-export const HIP_HOP_SITES = ["allhiphop.com"];
+// From these, only stories that name one of the artists above.
+export const ARTIST_ONLY_SITES = ["tmz.com"];
+
+// Shown even when another site has the same story with a photo, as this one can't show its own.
+export const ALWAYS_SITES = ["rollingstone.com"];
+
+// YouTube channels in the Watch section, one video each. The id is in the channel page's source.
+// A channel drops out while it has posted nothing for a month.
+export const SHOWS = [
+  { name: "The Breakfast Club", channel: "UChi08h4577eFsNXGd3sxYhw" },
+  { name: "Joe Budden", channel: "UC23_r1bpkTWaBltbXsQxysA" },
+  { name: "Sway's Universe", channel: "UCuS96jkLKpTaGB_OWnwZV_A" },
+  { name: "HOT 97", channel: "UC5RwNJQSINkzIazWaM-lM3Q" },
+  { name: "VladTV", channel: "UCg7lal8IC-xPyKfgH4rdUcA" },
+  { name: "XXL", channel: "UCbg_UMjlHJg_19SZckaKajg" },
+  { name: "Complex", channel: "UCE_--R1P5-kfBzHTca0dsnw" },
+  { name: "WorldStarHipHop", channel: "UC-yXuc1__OzjwpsJPlxYUCQ" },
+  { name: "The Needle Drop", channel: "UCt7fwAhXDy3oNFTAzF2o8Pw" },
+  { name: "Dead End Hip Hop", channel: "UCwNzLpk33dblyY2Gg-SyPxw" },
+  { name: "BigQuint Indeed", channel: "UCO_XmNLTsemq7Qn0yVQKfag" },
+  { name: "DJ Akademiks", channel: "UCs06q9pyRn8d8xy0NgzKPrA" },
+];
 
 // The most stories to show about one artist at a time.
 export const PER_ARTIST = 2;

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import spotify from './api/[route].js';
 import news from './api/news.js';
+import videos from './api/videos.js';
 
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
@@ -31,6 +32,7 @@ const devApi = {
     server.middlewares.use('/api', async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const isNews = url.pathname === '/news';
+      const own = { '/news': news, '/videos': videos }[url.pathname]; // The rest go through [route].js
       if (isNews && !process.env.CURRENTS_API_KEY) {
         res.setHeader('Content-Type', 'application/json');
         return res.end(await sampleNews());
@@ -38,7 +40,7 @@ const devApi = {
 
       const saved = new URL(`${createHash('sha1').update(req.url).digest('hex')}.json`, CACHE);
       try {
-        if (Date.now() - (await stat(saved)).mtimeMs < (isNews ? HOUR : 7 * 24 * HOUR)) {
+        if (Date.now() - (await stat(saved)).mtimeMs < (own ? HOUR : 7 * 24 * HOUR)) {
           const body = await readFile(saved);
           res.setHeader('Content-Type', 'application/json');
           return res.end(body);
@@ -48,7 +50,7 @@ const devApi = {
       }
 
       req.query = Object.fromEntries(url.searchParams);
-      if (!isNews) req.query.route = url.pathname.slice(1);
+      if (!own) req.query.route = url.pathname.slice(1);
       res.status = (code) => {
         res.statusCode = code;
         return res;
@@ -61,7 +63,7 @@ const devApi = {
           mkdir(CACHE, { recursive: true }).then(() => writeFile(saved, text)).catch(console.warn);
         }
       };
-      (isNews ? news : spotify)(req, res);
+      (own ?? spotify)(req, res);
     });
   },
 };
