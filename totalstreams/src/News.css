@@ -1,0 +1,234 @@
+/* Hip hop news. The slideshow and type come from the home and album pages. */
+.np main {
+  flex: 1;
+}
+
+/* For screen readers; the slideshow shows the same words. */
+.np-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.np-by {
+  display: block;
+  font-size: 12px;
+}
+
+.np-by span {
+  color: rgb(93, 136, 0);
+}
+
+.np .np-hero h2.ap-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.np-text {
+  display: -webkit-box;
+  margin-top: 16px;
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.np-hero .hp-next .hp-name {
+  margin-bottom: 3px;
+}
+
+/* Headlines gliding by, edge to edge. */
+.np-ticker {
+  margin: 0 calc(-1 * var(--gap));
+  padding: 16px 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+  font-family: Inter, sans-serif;
+  font-size: clamp(26px, 3.1vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.np-ticker > div {
+  display: flex;
+  width: max-content;
+  animation: np-glide 72s linear infinite;
+}
+
+.np-ticker:hover > div {
+  animation-play-state: paused;
+}
+
+.np-ticker p > span {
+  margin-right: 0.3em;
+}
+
+.np-ticker .txtx1 {
+  margin-left: 0.15em;
+  padding-right: 0.1em;
+}
+
+@keyframes np-glide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.np-section {
+  padding-top: 22px;
+}
+
+/* Magazine layout: the first two stories are large, the rest run three across. */
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 34px 14px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.np-grid li {
+  grid-column: span 2;
+}
+
+.np-grid li:first-child {
+  grid-column: span 4;
+}
+
+/* One or two stories left over in the last row fill it. */
+@media (min-width: 761px) {
+  .np-grid li:nth-child(3n):nth-last-child(2),
+  .np-grid li:nth-child(3n):nth-last-child(2) + li {
+    grid-column: span 3;
+  }
+
+  .np-grid li:nth-child(3n):last-child {
+    grid-column: 1 / -1;
+  }
+
+  .np-grid li:nth-child(3n):last-child .np-picture {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+.np-picture {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.np-grid li:first-child .np-picture,
+.np-grid li:nth-child(2) .np-picture {
+  height: clamp(260px, 36vw, 640px);
+  aspect-ratio: auto;
+}
+
+.np-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.np-grid a:hover .np-picture img {
+  transform: scale(1.04);
+}
+
+.np-title {
+  display: block;
+  margin: 12px 0 6px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(19px, 1.5vw, 27px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.np-grid li:first-child .np-title {
+  font-size: clamp(24px, 2.6vw, 46px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.np-grid a:hover .np-title {
+  text-decoration: underline;
+}
+
+/* Stories without a photo: a numbered list of big headlines. */
+.np-headlines {
+  margin-top: 12px;
+  list-style: none;
+}
+
+.np-headlines a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  transition: padding-left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.np-headlines a:hover {
+  padding-left: 14px;
+}
+
+.np-headlines .np-title {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 36px);
+}
+
+.np-section + .np-section {
+  margin-top: 40px;
+}
+
+.np-credit:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .np .np-hero .ap-title {
+    min-height: 0;
+    font-size: 30px;
+  }
+
+  .np-hero .hp-current {
+    min-height: 330px; /* Keeps the page from jumping between short and long headlines */
+  }
+
+  .np-grid li,
+  .np-grid li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .np-grid li:first-child .np-picture,
+  .np-grid li:nth-child(2) .np-picture {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .np-headlines a {
+    grid-template-columns: 24px minmax(0, 1fr) 12px;
+    gap: 6px 10px;
+  }
+
+  .np-headlines .np-by {
+    grid-row: 2;
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-ticker > div {
+    animation: none;
+  }
+}

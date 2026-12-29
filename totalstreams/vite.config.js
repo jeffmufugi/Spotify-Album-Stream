@@ -2,20 +2,43 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import handler from './api/[route].js';
+import spotify from './api/[route].js';
+import news from './api/news.js';
 
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
-const CACHE_FOR = 7 * 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+
+// Stands in for the news until CURRENTS_API_KEY is set. Never part of the live site.
+const sampleNews = async () => {
+  const { trending } = JSON.parse(await readFile(new URL('./src/charts.json', import.meta.url)));
+  const stories = trending.concat(trending).map(({ image }, index) => ({
+    id: String(index),
+    title: `Sample headline ${index + 1}: ${index % 3 ? 'a music story goes here' : 'a longer music story goes here to see how it wraps'}`,
+    description: 'Sample text. Real stories show up here once the Currents key is in .env.local.',
+    url: 'https://example.com/',
+    source: 'example.com',
+    image,
+    published: new Date(Date.now() - (index + 0.4) * 2 * HOUR).toISOString(),
+  }));
+  return JSON.stringify({ stories });
+};
 
 // Serves /api/* during `npm run dev`, the way Vercel does in production.
 const devApi = {
   name: 'dev-api',
   configureServer(server) {
     server.middlewares.use('/api', async (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      const isNews = url.pathname === '/news';
+      if (isNews && !process.env.CURRENTS_API_KEY) {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(await sampleNews());
+      }
+
       const saved = new URL(`${createHash('sha1').update(req.url).digest('hex')}.json`, CACHE);
       try {
-        if (Date.now() - (await stat(saved)).mtimeMs < CACHE_FOR) {
+        if (Date.now() - (await stat(saved)).mtimeMs < (isNews ? HOUR : 7 * 24 * HOUR)) {
           const body = await readFile(saved);
           res.setHeader('Content-Type', 'application/json');
           return res.end(body);
@@ -24,8 +47,8 @@ const devApi = {
         // Not saved yet
       }
 
-      const url = new URL(req.url, 'http://localhost');
-      req.query = { ...Object.fromEntries(url.searchParams), route: url.pathname.slice(1) };
+      req.query = Object.fromEntries(url.searchParams);
+      if (!isNews) req.query.route = url.pathname.slice(1);
       res.status = (code) => {
         res.statusCode = code;
         return res;
@@ -38,13 +61,16 @@ const devApi = {
           mkdir(CACHE, { recursive: true }).then(() => writeFile(saved, text)).catch(console.warn);
         }
       };
-      handler(req, res);
+      (isNews ? news : spotify)(req, res);
     });
   },
 };
 
 export default defineConfig(({ mode }) => {
-  const { RAPIDAPI_KEY } = loadEnv(mode, process.cwd(), 'RAPIDAPI_');
-  if (RAPIDAPI_KEY) process.env.RAPIDAPI_KEY = RAPIDAPI_KEY;
+  // A key left blank earlier would otherwise win over the one now in .env.local.
+  for (const name of ['RAPIDAPI_KEY', 'CURRENTS_API_KEY']) {
+    if (!process.env[name]) delete process.env[name];
+  }
+  Object.assign(process.env, loadEnv(mode, process.cwd(), ['RAPIDAPI_', 'CURRENTS_']));
   return { plugins: [react(), devApi] };
 });
