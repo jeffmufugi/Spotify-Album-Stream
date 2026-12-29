@@ -1,7 +1,7 @@
 // Finds an album and its songs on Apple Music with Apple's public lookup, which needs no key.
 const APPLE = "https://itunes.apple.com";
 
-const plain = (text) =>
+export const plain = (text) =>
   text
     .normalize("NFKD")
     .replace(/ - (single|ep|from .*)$/i, "")
@@ -17,7 +17,7 @@ const base = (text) => plain(withoutEdition(text));
 const isBy = ({ artistName, trackName }, artist) =>
   plain(artistName).includes(plain(artist)) || plain(trackName.replace(/[()[\]]/g, " ")).includes(plain(artist));
 
-const getResults = async (path, params) => {
+export const getResults = async (path, params) => {
   const response = await fetch(`${APPLE}/${path}?${new URLSearchParams({ country: "US", ...params })}`);
   if (!response.ok) throw new Error(`Apple answered ${response.status}`);
   return (await response.json()).results;

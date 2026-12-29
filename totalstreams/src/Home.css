@@ -329,7 +329,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hp .tour .tour-title {
+.hp .tour-title {
   font-family: Inter, sans-serif;
   font-size: clamp(32px, 3.5vw, 62px);
   font-weight: 600;
@@ -924,4 +924,18 @@
 
 .hp-grid .hp-card {
   width: auto;
+}
+
+/* Follows an artist, for the visitor's own page. */
+.hp .ap-links .hp-follow {
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hp .ap-links .hp-follow:hover,
+.hp .ap-links .hp-follow[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f2f2f2;
 }

@@ -17,7 +17,7 @@ export const artistsOf = (songs) => {
 };
 
 // How big the song in the middle of their list is says how mainstream they are.
-const LEVELS = [
+export const LEVELS = [
   { from: BILLION, name: "Hitmaker" },
   { from: 300e6, name: "Mainstream" },
   { from: 50e6, name: "In the know" },

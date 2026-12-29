@@ -1,0 +1,100 @@
+// Draws the visitor's taste as a picture to post: their top artist's photo, then their numbers.
+export const WIDTH = 1080;
+export const HEIGHT = 1350;
+const PHOTO = 800; // How far down the photo goes
+const EDGE = 60;
+const INK = "#2f2f2f";
+const MONO = '"Roboto Mono", monospace';
+const RAINBOW = ["#d68533", "#c53b2e", "#bb358a", "#6e40c2", "#2177b8", "#21a918"];
+
+const load = (url) =>
+  new Promise((resolve) => {
+    if (!url) return resolve(null);
+    const image = new Image();
+    image.crossOrigin = "anonymous"; // Or the browser won't let the picture be saved
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = url;
+  });
+
+// Fills a box with an image, keeping the top of it, where faces are.
+const fill = (pen, image, x, y, width, height) => {
+  const scale = Math.max(width / image.width, height / image.height);
+  const [w, h] = [width / scale, height / scale];
+  pen.drawImage(image, (image.width - w) / 2, (image.height - h) * 0.25, w, h, x, y, width, height);
+};
+
+// Writes text as big as fits, up to `size`, then shortens it. Returns its size.
+const write = (pen, text, x, y, { size, least = size, width = WIDTH, weight = 500, font = MONO, color = INK, spacing = 0, align = "left" }) => {
+  let now = size;
+  const set = () => {
+    pen.font = `${weight} ${now}px ${font}`;
+    pen.letterSpacing = `${spacing * now}px`;
+  };
+  set();
+  while (now > least && pen.measureText(text).width > width) {
+    now -= 2;
+    set();
+  }
+  let shown = text;
+  while (shown.length > 1 && pen.measureText(shown).width > width) shown = `${shown.replace(/…$/, "").slice(0, -1).trimEnd()}…`;
+  pen.fillStyle = color;
+  pen.textAlign = align;
+  pen.fillText(shown, x, y);
+  return now;
+};
+const TITLE = { font: "Inter, sans-serif", weight: 600, spacing: -0.06 };
+
+export default async function drawCard(canvas, { name, artists, level, total, songs }) {
+  const [images] = await Promise.all([
+    Promise.all(artists.slice(0, 5).map(({ image }) => load(image))),
+    ...["600 100px Inter", "800 100px Inter", "400 30px 'Roboto Mono'", "500 30px 'Roboto Mono'"].map((font) => document.fonts.load(font)),
+  ]);
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const pen = canvas.getContext("2d");
+  pen.fillStyle = "#f1f1f1";
+  pen.fillRect(0, 0, WIDTH, HEIGHT);
+
+  const main = images.find(Boolean);
+  pen.fillStyle = "#888";
+  pen.fillRect(0, 0, WIDTH, PHOTO);
+  if (main) fill(pen, main, 0, 0, WIDTH, PHOTO);
+  const shade = pen.createLinearGradient(0, PHOTO * 0.45, 0, PHOTO);
+  shade.addColorStop(0, "rgb(0 0 0 / 0%)");
+  shade.addColorStop(1, "rgb(0 0 0 / 68%)");
+  pen.fillStyle = shade;
+  pen.fillRect(0, 0, WIDTH, PHOTO);
+  write(pen, (name || "My taste").toUpperCase(), EDGE - 6, PHOTO - 48, { ...TITLE, size: 190, least: 84, width: WIDTH - 2 * EDGE, color: "#fff" });
+
+  // The artists on the left
+  const top = PHOTO + 78;
+  const middle = 590;
+  write(pen, "TOP ARTISTS", EDGE, top, { size: 24 });
+  artists.slice(0, 5).forEach((artist, index) => {
+    const y = top + 62 + index * 56;
+    write(pen, String(index + 1).padStart(2, "0"), EDGE, y, { size: 30, weight: 400, color: "#777" });
+    write(pen, artist.name, EDGE + 62, y, { ...TITLE, spacing: -0.04, size: 38, least: 30, width: middle - EDGE - 62 - 40 });
+  });
+
+  // Their taste on the right, or more faces when there are no songs to tell it from
+  if (level) {
+    write(pen, "TASTE", middle, top, { size: 24 });
+    write(pen, level.name, middle, top + 84, { ...TITLE, weight: 800, size: 86, least: 50, width: WIDTH - EDGE - middle });
+    write(pen, `${songs} SONGS, STREAMED`, middle, top + 176, { size: 24 });
+    write(pen, total.toLocaleString("en-US"), middle, top + 238, { ...TITLE, weight: 800, size: 62, least: 34, width: WIDTH - EDGE - middle, color: "#4c8a12" });
+    write(pen, "times on Spotify", middle, top + 284, { size: 26, weight: 400 });
+  } else {
+    const faces = images.slice(1).filter(Boolean).slice(0, 4);
+    const size = (WIDTH - EDGE - middle - 14) / 2;
+    const height = faces.length > 2 ? 146 : 306;
+    faces.forEach((face, index) => fill(pen, face, middle + (index % 2) * (size + 14), top - 22 + Math.floor(index / 2) * 160, size, height));
+  }
+
+  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
+  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
+  pen.fillStyle = line;
+  pen.fillRect(EDGE, HEIGHT - 104, WIDTH - 2 * EDGE, 4);
+  write(pen, "WHAT'S YOURS?", EDGE, HEIGHT - 48, { size: 24 });
+  write(pen, window.location.host, WIDTH - EDGE, HEIGHT - 48, { size: 24, weight: 400, align: "right" });
+}

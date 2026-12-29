@@ -1,53 +1,70 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
-import { topSongs, trendingSongs } from "./charts.json";
+import ArtistPicker from "./ArtistPicker";
+import { dcShows, topSongs, trendingSongs } from "./charts.json";
+import { findShows } from "./feed";
 import FlipNumber from "./FlipNumber";
+import Library from "./Library";
 import { packTaste } from "./matchLink";
 import MenuBar from "./Menu";
-import PlaylistCard from "./PlaylistCard";
-import { createPlaylist, usePlaylists } from "./playlistStore";
+import NewForYou from "./NewForYou";
+import { usePlaylists } from "./playlistStore";
 import { setName, useProfile } from "./profile";
-import { clearRecentPlays, useRecentPlays } from "./recentPlays";
-import { useSavedShows } from "./savedShows";
+import { toShow, useSavedShows } from "./savedShows";
 import ShareButton from "./ShareButton";
-import SongCover from "./SongCover";
 import SongList from "./SongList";
 import { toSong } from "./songPool";
-import { artistsOf, FEWEST_SONGS, levelOf, savedSongs } from "./taste";
+import { LEVELS, levelOf, savedSongs } from "./taste";
+import TasteCard from "./TasteCard";
+import useArea from "./useArea";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
-import YourShows from "./YourShows";
+import { useFollowed, yourArtists } from "./yourArtists";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
 import "./ArtistExtras.css";
 import "./You.css";
 
-// Popular songs to begin with, one per artist.
+const FEWEST_ARTISTS = 3; // To say anything about their taste
+const IDEAS = 10;
 const popular = [...topSongs, ...trendingSongs].sort((a, b) => b.streams - a.streams);
-const ideas = popular
-  .filter((song, index) => popular.findIndex(({ artist }) => artist === song.artist) === index)
-  .slice(0, 9)
-  .map(toSong);
 const count = (number, word) => number > 0 && `${number} ${word}${number === 1 ? "" : "s"}`;
 
-// The visitor's own page: their shows, playlists, songs and taste. It's all kept in their browser.
+// Popular songs to begin with: by their artists first, then one of each other artist.
+const songIdeasFor = (artists) => {
+  const ids = new Set(artists.map(({ id }) => id));
+  const theirs = popular.filter(({ artistId }) => ids.has(artistId));
+  const others = popular.filter((song, index) => !ids.has(song.artistId) && popular.findIndex(({ artist }) => artist === song.artist) === index);
+  return [...new Map([...theirs, ...others].map((song) => [song.id, toSong(song)])).values()].slice(0, IDEAS);
+};
+const local = dcShows.map(({ artistId, artist, image, pages }) => ({ id: artistId, name: artist, image, pages })).sort((a, b) => b.pages - a.pages);
+
+// The visitor's own page: news from their artists, their taste, and what they keep. It's all kept in
+// their browser. New visitors pick their artists first.
 export default function YouPage() {
   const { playlists } = usePlaylists();
   const { name } = useProfile();
   const shows = useSavedShows();
-  const plays = useRecentPlays();
-  const navigate = useNavigate();
+  const followed = useFollowed();
+  const { area } = useArea([]);
   const preview = usePreview("you");
 
   const songs = useMemo(() => savedSongs(playlists), [playlists]);
-  const artists = artistsOf(songs);
+  const artists = useMemo(() => yourArtists(followed, songs), [followed, songs]);
   const level = levelOf(songs);
-  const isNew = songs.length < FEWEST_SONGS; // Too few to say anything about their taste
+  const total = songs.reduce((sum, song) => sum + song.streams, 0);
+  const isEnough = artists.length >= FEWEST_ARTISTS;
+  const [isPicking, setPicking] = useState(!isEnough); // Until they say they're done
   const biggest = songs.reduce((best, song) => (song.streams > (best?.streams ?? -1) ? song : best), null);
   const colors = useArtColors(tinyCover(biggest?.image));
+
+  const songIdeas = useMemo(() => songIdeasFor(artists), [artists]);
+  const showIdeas = useMemo(() => {
+    const found = new Map([...findShows(artists, area), ...findShows(local, area)].map((show) => [show.id, show]));
+    return [...found.values()].slice(0, IDEAS).map((show) => toShow(show, { artistId: show.by.id, artist: show.by.name, image: show.by.image }));
+  }, [artists, area]);
 
   // Made ahead, as phones only open their share menu right after a tap.
   const [link, setLink] = useState(null);
@@ -60,106 +77,108 @@ export default function YouPage() {
     };
   }, [name, songs]);
 
+  const stats = [count(songs.length, "song"), count(playlists.length, "playlist"), count(shows.length, "show"), count(artists.length, "artist")].filter(Boolean);
+
   return (
     <div className="ap hp pl yo">
       {colors && <div key={biggest.image} className="ap-glow" style={{ "--art-1": colors[0], "--art-2": colors[1] }} />}
       <main>
-        <div className="ap-main">
-          <div className="ap-info">
-            <p className="ap-kind"><span className="txtx1 is-plain">Your page</span></p>
-            <h1 className="pl-heading">{name || "Your page"}</h1>
-            <input
-              className={`ap-title pl-title ${name.length > 18 ? "is-long" : name.length > 11 ? "is-medium" : ""}`}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-              placeholder="Your name"
-              aria-label="Your name"
-              maxLength={24}
-              spellCheck={false}
-              autoComplete="off"
-            />
-            <p className="ap-artist">
-              {[count(songs.length, "song"), count(playlists.length, "playlist"), count(shows.length, "show")].filter(Boolean).join(" · ") ||
-                "Tap + on any song or show to start"}
-            </p>
+        <header className="yo-head">
+          <p className="ap-kind"><span className="txtx1 is-plain">Your page</span></p>
+          <h1 className="pl-heading">{name || "Your page"}</h1>
+          <input
+            className="ap-title pl-title"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+            placeholder="Your name"
+            aria-label="Your name"
+            maxLength={24}
+            spellCheck={false}
+            autoComplete="off"
+          />
+          <p className="ap-artist">{stats.join(" · ") || "Your music, and what's new with it"}</p>
+        </header>
 
-            {songs.length > 0 && <section className="ap-total">
-              <div>
-                <h2>Your songs&apos; streams:</h2>
-                <p><FlipNumber value={songs.reduce((sum, song) => sum + song.streams, 0)} /></p>
-              </div>
-            </section>}
+        {isPicking ? (
+          <section className="hp-section yo-start">
+            <h2 className="tour-title">Who do you listen to?</h2>
+            <p className="yo-since">Pick three or more. Their new music, videos and shows land here.</p>
+            <ArtistPicker first={artists} />
+            <div className="yo-done">
+              <button
+                type="button"
+                disabled={!isEnough}
+                onClick={() => {
+                  setPicking(false);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                {isEnough ? `show me what's new (${artists.length})` : `pick ${FEWEST_ARTISTS - artists.length} more`}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            {artists.length > 0 && <NewForYou artists={artists} onOpen={() => preview.url && preview.toggle(preview.url)} />}
 
-            {isNew && <SongList title="Start with these:" hint="30-second previews from Apple Music" songs={ideas} preview={preview} isNarrow />}
-
-            {!isNew && (
-              <section className="ae">
+            {isEnough && (
+              <section className="hp-section yo-taste">
                 <div>
-                  <h2>Your top artists:</h2>
-                  <ol>
-                    {artists.slice(0, 5).map((artist, index) => (
-                      <li key={artist.name} style={{ "--share": artist.count / artists[0].count }}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <ArtistLinks className="ae-city" name={artist.name} id={artist.id} />
-                        <span className="ap-streams">{count(artist.count, "song")}</span>
-                      </li>
-                    ))}
-                  </ol>
+                  <h2 className="tour-title">Your taste</h2>
+                  {total > 0 && (
+                    <div className="ap-total">
+                      <div>
+                        <h3>Your songs&apos; streams:</h3>
+                        <p><FlipNumber value={total} /></p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="ae">
+                    <div>
+                      <h3>Your top artists:</h3>
+                      <ol>
+                        {artists.slice(0, 8).map((artist, index) => (
+                          <li key={artist.name} style={{ "--share": artists[0].count ? artist.count / artists[0].count : 0 }}>
+                            <span>{String(index + 1).padStart(2, "0")}</span>
+                            <ArtistLinks className="ae-city" name={artist.name} id={artist.id} />
+                            <span className="ap-streams">{count(artist.count, "song") || "following"}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div>
+                      <h3>Your level:</h3>
+                      <p className="yo-level">{level?.name ?? "A mystery"}</p>
+                      {level ? (
+                        <p>Your typical song has <span className="ap-streams">{level.middle.toLocaleString("en-US")}</span> streams</p>
+                      ) : (
+                        <p>Save three songs to find out how mainstream you are.</p>
+                      )}
+                      <ul className="yo-scale">
+                        {[...LEVELS].reverse().map(({ name }) => <li key={name} aria-current={name === level?.name || undefined}>{name}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                  {!level && <SongList title="Save a few of these:" songs={songIdeas.slice(0, 5)} preview={preview} isNarrow />}
                 </div>
-                <div>
-                  <h2>Your taste:</h2>
-                  <p className="yo-level">{level?.name ?? "A mystery"}</p>
-                  {level && <p>Your typical song has <span className="ap-streams">{level.middle.toLocaleString("en-US")}</span> streams</p>}
-                </div>
+                <TasteCard name={name.trim()} artists={artists.slice(0, 5).map(({ name, image }) => ({ name, image }))} level={level} total={total} songs={songs.length}>
+                  {songs.length > 0 && <ShareButton label="match with a friend" title={`${name || "My"} taste in music`} url={link} />}
+                </TasteCard>
+                {songs.length > 0 && <p className="yo-tip">A match link shows your friend your name and up to 24 of your songs, then how well you two match.</p>}
               </section>
             )}
 
-            {songs.length > 0 && (
-              <>
-                <div className="ap-links">
-                  <ShareButton className="is-main" label="match with a friend" title={`${name || "My"} taste in music`} url={link} />
-                </div>
-                <p className="yo-tip">Your friend sees your name and up to 24 of your songs, then how well you two match.</p>
-              </>
-            )}
-          </div>
-
-          <div className={`ap-cover ${songs.length ? "" : "is-empty"}`}>
-            <SongCover songs={songs} name={name || "Your page"} />
-          </div>
-        </div>
-
-        <YourShows />
-
-        <section className="hp-section">
-          <div className="hp-heading"><h2>Your playlists:</h2></div>
-          <div className="hp-row">
-            {[...playlists].reverse().map((playlist) => <PlaylistCard key={playlist.id} playlist={playlist} />)}
-            <button
-              type="button"
-              className="hp-card yo-new"
-              onClick={() => {
-                createPlaylist();
-                navigate("/playlists");
-              }}
-            >
-              <span className="hp-tiles is-single">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-              </span>
-              <span className="hp-name"><span className="line">New playlist</span></span>
-            </button>
-          </div>
-        </section>
-
-        {songs.length > 0 && (
-          <SongList title="Saved songs:" hint="30-second previews from Apple Music" songs={songs} preview={preview} />
-        )}
-
-        {plays.length > 0 && (
-          <>
-            <SongList title="Recently played here:" songs={plays} preview={preview} note={({ plays }) => count(plays, "play")} />
-            <button type="button" className="yo-more" onClick={clearRecentPlays}><span className="line">clear recently played</span></button>
+            <Library
+              songs={songs}
+              playlists={playlists}
+              showCount={shows.length}
+              artists={artists}
+              followCount={followed.length}
+              songIdeas={songIdeas}
+              showIdeas={showIdeas}
+              preview={preview}
+            />
           </>
         )}
       </main>

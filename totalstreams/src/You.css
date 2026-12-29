@@ -64,3 +64,318 @@
   stroke-width: 0.6;
   stroke-linecap: round;
 }
+
+/* The name at the top, with everything else under it. */
+.yo-head {
+  padding-top: var(--gap);
+}
+
+.yo .yo-head .pl-title {
+  font-size: clamp(42px, 6vw, 104px);
+}
+
+.yo h3 {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.yo .ap-total h3 {
+  margin-bottom: 0;
+}
+
+.yo-since {
+  margin: 8px 0 16px;
+}
+
+/* New for you: pictures of one height, each as wide as its shape. */
+.yo-feed .hp-row {
+  --tall: clamp(210px, 21vw, 340px);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.yo-feed .hp-card {
+  width: calc(var(--tall) * var(--shape));
+}
+
+.yo-pic {
+  position: relative;
+  display: block;
+  height: var(--tall);
+  aspect-ratio: auto;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.yo .yo-pic img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.yo-feed .tour-bill {
+  padding-top: 0;
+}
+
+.yo-feed .tour-near.is-new {
+  background: #161616;
+  color: #fff;
+}
+
+.yo-feed [aria-busy="true"] .yo-pic {
+  animation: yo-wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes yo-wait {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Their taste, with the picture to share beside it. */
+.yo-taste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 26vw, 420px);
+  grid-template-rows: auto 1fr;
+  gap: 0 calc(2 * var(--gap));
+}
+
+.yo-taste .ap-total {
+  margin-top: 22px;
+}
+
+.yo-taste .ap-total p {
+  font-size: clamp(34px, 5.6vw, 92px);
+}
+
+.yo-taste .ap-tracks {
+  padding: 0 0 12px;
+  border: 0;
+}
+
+.yo-taste .ae {
+  border-bottom: 0;
+}
+
+.yo-card {
+  grid-row: span 2;
+}
+
+.yo-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ddd;
+}
+
+/* From underground to hitmaker, with theirs lit up. */
+.yo .yo-scale {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 22px;
+  list-style: none;
+}
+
+.yo .yo-scale li {
+  display: block;
+  padding-top: 8px;
+  border-top: 4px solid var(--rule);
+  color: #707070;
+  font-size: 12px;
+}
+
+.yo .yo-scale li::before {
+  content: none;
+}
+
+.yo .yo-scale li[aria-current] {
+  border-image: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918) 1;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.yo-hint {
+  font-size: 12px;
+}
+
+.yo-taste .yo-tip {
+  margin-top: 0;
+  padding-bottom: 28px;
+}
+
+.yo .ap-links > button.is-main {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.yo-library .hp-genres {
+  margin-top: 16px;
+}
+
+.yo-library .hp-genres button {
+  text-transform: capitalize;
+}
+
+.yo-library .hp-genres span {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.yo .yo-library .ap-tracks {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Faces to follow. */
+.yo-picker form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+}
+
+.yo-picker input {
+  width: min(100%, 320px);
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* Smaller makes iPhones zoom in */
+}
+
+.yo-picker input:focus {
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.yo-picker ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(100px, 11.4vw, 200px), 1fr));
+  gap: 8px;
+  list-style: none;
+}
+
+.yo .yo-picker li button {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.yo-picker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.yo-picker li button::after {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 66%));
+  content: "";
+}
+
+.yo-picker li span {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  color: #fff;
+  font-family: Inter, sans-serif;
+  font-size: clamp(14px, 1.2vw, 19px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.yo-picker svg {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #fff;
+  fill: none;
+  stroke: #161616;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  scale: 0.5;
+  transition: opacity 0.2s ease, scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yo-picker [aria-pressed="true"] svg {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Once some are picked, those stand out. */
+.yo-picker ul:has([aria-pressed="true"]) [aria-pressed="false"] img {
+  filter: grayscale(1);
+}
+
+@media (hover: hover) {
+  .yo-picker button:hover img {
+    transform: scale(1.04);
+  }
+
+  .yo-picker ul:has([aria-pressed="true"]) button:hover img {
+    filter: none;
+  }
+}
+
+/* Stays above the menu while they pick. */
+.yo-done {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  pointer-events: none;
+}
+
+.yo .yo-done button {
+  padding: 14px 26px;
+  border-radius: 99px;
+  background: #161616;
+  color: #f2f2f2;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 22%);
+  pointer-events: auto;
+  transition: background-color 0.2s ease;
+}
+
+.yo .yo-done button:disabled {
+  background: #6f6f6f;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .yo-taste {
+    display: block;
+  }
+
+  .yo-card {
+    max-width: 460px;
+  }
+}

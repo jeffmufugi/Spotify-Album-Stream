@@ -30,7 +30,7 @@ export default function SongList({ title, hint, songs, preview, note, onAdd, isN
 
   return (
     <section className={`${isNarrow ? "" : "hp-section"} ap-tracks hp-songs`}>
-      <h2>{title}</h2>
+      {title && <h2>{title}</h2>}
       {hint && <p className="ap-hint">{hint}</p>}
       <ol style={{ "--rows": Math.ceil(shown.length / 2) }} className={shown.length > 1 && !isNarrow ? undefined : "is-single"}>
         {shown.map((song, index) => {
