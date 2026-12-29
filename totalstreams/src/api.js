@@ -12,6 +12,19 @@ export const tinyPhoto = (url) => url?.replace(/ab6761610000[0-9a-f]{4}/, "ab676
 export const largeCover = coverSize("b273");
 export const heroCover = coverSize("82c1"); // 2000px, for the top of the home page
 
+// An album's songs with their streams.
+export const fetchAlbum = async ({ queryKey: [, albumId] }) => {
+  const { data } = await getJson(`/api/album?id=${albumId}`);
+  const tracks = data.album.tracks.items.map(({ uid, track }) => ({
+    uid,
+    id: track.uri.split(":").pop(),
+    name: track.name,
+    streams: Number(track.playcount) || 0,
+    artists: track.artists.items.map((a) => ({ id: a.uri.split(":").pop(), name: a.profile.name })),
+  }));
+  return { tracks, total: tracks.reduce((sum, track) => sum + track.streams, 0) };
+};
+
 export const fetchAlbumMeta = async ({ queryKey: [, albumId] }) => {
   const { album } = (await getJson(`/api/albummeta?id=${albumId}`)).data;
   return {

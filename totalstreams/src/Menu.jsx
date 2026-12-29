@@ -7,6 +7,7 @@ export default function MenuBar() {
       <NavLink to="/search">Search</NavLink>
       <NavLink to="/vs">Versus</NavLink>
       <NavLink to="/culture">Culture</NavLink>
+      <NavLink to="/playlists">Playlists</NavLink>
     </nav>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import MenuBar from "./Menu";
@@ -8,27 +8,16 @@ import ListenBubble from "./ListenBubble";
 import sp from "./assets/sp.png";
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
+import { refreshCounts } from "./playlistStore";
 import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
 import MoreAlbums from "./MoreAlbums";
 import useArtColors from "./useArtColors";
 import { appleSearch, fetchAppleLinks } from "./appleMusic";
-import { fetchAlbumMeta, getJson, largeCover, tinyCover } from "./api";
+import { fetchAlbum, fetchAlbumMeta, largeCover, tinyCover } from "./api";
 import "./AlbumPage.css";
 
 const NEW_FOR_DAYS = 60;
-
-const fetchAlbum = async ({ queryKey: [, albumId] }) => {
-  const { data } = await getJson(`/api/album?id=${albumId}`);
-  const tracks = data.album.tracks.items.map(({ uid, track }) => ({
-    uid,
-    id: track.uri.split(":").pop(),
-    name: track.name,
-    streams: Number(track.playcount) || 0,
-    artists: track.artists.items.map((a) => ({ id: a.uri.split(":").pop(), name: a.profile.name })),
-  }));
-  return { tracks, total: tracks.reduce((sum, track) => sum + track.streams, 0) };
-};
 
 const isNew = (date) => {
   const age = Date.now() - new Date(date).getTime();
@@ -83,6 +72,9 @@ export default function AlbumPage() {
   const colors = useArtColors(tinyCover(meta?.image));
 
   const tracks = album.data?.tracks;
+  useEffect(() => {
+    if (tracks) refreshCounts(tracks);
+  }, [tracks]);
   const credited = tracks?.flatMap((track) => track.artists) ?? [];
   const artist = credited.find((a) => a.name === meta?.artist) ?? (meta?.artist ? { name: meta.artist } : credited[0]);
   const apple = useQuery({
@@ -211,6 +203,18 @@ export default function AlbumPage() {
           name={listeningTrack?.name ?? meta.name}
           spotify={listeningTrack ? spotifyTrack(listeningTrack) : spotifyAlbum}
           apple={(listeningTrack && apple.data?.tracks[listening.index].url) ?? appleUrl}
+          song={
+            listeningTrack && {
+              id: listeningTrack.id,
+              name: listeningTrack.name,
+              artist: listeningTrack.artists?.[0]?.name ?? artist?.name,
+              albumId,
+              image: meta.image,
+              streams: listeningTrack.streams,
+              apple: apple.data?.tracks[listening.index].url,
+              preview: apple.data?.tracks[listening.index].preview,
+            }
+          }
           colors={colors}
           onClose={stopListening}
         />

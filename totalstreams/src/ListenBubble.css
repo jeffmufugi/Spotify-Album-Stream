@@ -35,7 +35,7 @@
 }
 
 .lb:popover-open {
-  display: flex;
+  display: block;
   opacity: 1;
   scale: 1;
   transition-duration: 0.25s, 0.45s, 0.45s, 0.45s;
@@ -49,11 +49,17 @@
   }
 }
 
+.lb-options {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
 /* One pool of light that glides between the options. */
 .lb-light {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
+  top: 0;
+  bottom: 0;
   left: 0;
   border-radius: 13px;
   background:

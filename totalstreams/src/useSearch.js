@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 
-// Searches artists and albums as the visitor types. `found` is null until the answer to
+const KINDS = { artist: "artists", album: "albums", track: "songs" };
+
+// Searches artists, albums and songs as the visitor types. `found` is null until the answer to
 // the current search is in.
 export default function useSearch(search) {
   const query = search.trim().toLowerCase();
-  const [found, setFound] = useState(null); // { query, artists, albums } of the last answer
+  const [found, setFound] = useState(null); // { query, best, artists, albums, songs } of the last answer
   const [error, setError] = useState("");
 
   // Search once typing pauses, and drop answers to older searches.
@@ -21,6 +23,7 @@ export default function useSearch(search) {
         const data = await response.json();
         setFound({
           query,
+          best: KINDS[data.topResults?.items?.[0]?.data?.uri?.split(":")[1]], // what the closest match is
           artists: (data.artists?.items ?? []).map((item) => ({
             id: item.data.uri.split(":").pop(),
             name: item.data.profile.name,
@@ -32,6 +35,14 @@ export default function useSearch(search) {
             artist: item.data.artists?.items?.[0]?.profile.name,
             year: item.data.date?.year,
             image: item.data.coverArt?.sources?.[0]?.url,
+          })),
+          // These come without their streams.
+          songs: (data.tracks?.items ?? []).map(({ data: track }) => ({
+            id: track.id,
+            name: track.name,
+            artist: track.artists?.items?.[0]?.profile.name,
+            albumId: track.albumOfTrack.id,
+            image: track.albumOfTrack.coverArt?.sources?.[0]?.url,
           })),
         });
       } catch {

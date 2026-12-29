@@ -89,7 +89,7 @@ const findSerious = matcher(SERIOUS_WORDS);
 // Some descriptions are the start of the article with its labels run together ("SummaryRich The…").
 const cleanDescription = (text) => (/^Summary\S/.test(text) ? "" : text);
 
-const toStory = ({ id, title, description, url, image, published }) => {
+const toStory = ({ id, title, description, excerpt, url, image, published }) => {
   const link = webUrl(url);
   // "2026-03-24 12:05:00 +0000" isn't a date every browser understands.
   const date = new Date(String(published).replace(/^(\S+) (\S+) ([+-]\d\d):?(\d\d)$/, "$1T$2$3:$4"));
@@ -102,6 +102,7 @@ const toStory = ({ id, title, description, url, image, published }) => {
     id,
     title: withoutSiteName(title, source),
     description: cleanDescription(withoutSiteName(description ?? "", source)),
+    excerpt: excerpt ?? [],
     url: link.href,
     source,
     site: SITES[source].name,
@@ -230,11 +231,11 @@ export default async function handler(req, res) {
       return true;
     }).slice(0, PHOTO_SPOTS - 1 - spotifyPhotos.length);
     const photos = [lead, ...others, ...spotifyPhotos].filter(Boolean);
-    // The best of the rest are headlines, which don't need their photo.
+    // The best of the rest are headlines, which only show their photo in the pop-up.
     const headlines = [...stories, ...spotify]
       .filter((story) => !photos.includes(story))
       .slice(0, MOST_HEADLINES)
-      .map((story) => ({ ...story, image: null }));
+      .map((story) => ({ ...story, image: null, photo: story.image }));
 
     // Visitors share one answer for two hours: 4 Currents requests each time, 48 a day.
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=7200, stale-while-revalidate=7200");

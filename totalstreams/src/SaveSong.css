@@ -1,0 +1,64 @@
+.sv {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgb(0 0 0 / 9%);
+}
+
+.lb .sv button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 13px;
+  background: none;
+  color: inherit;
+  font: 600 13px/1.2 Inter, sans-serif;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease;
+}
+
+.lb .sv button:hover {
+  background: rgb(255 255 255 / 50%);
+}
+
+.lb .sv button:focus-visible {
+  outline: 2px solid #2e2e2e;
+  outline-offset: -2px;
+}
+
+.lb .sv > button {
+  justify-content: center;
+}
+
+.sv ul {
+  max-height: 168px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.lb .sv li button {
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.sv-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sv [aria-pressed="false"] .sv-mark {
+  opacity: 0.45;
+}

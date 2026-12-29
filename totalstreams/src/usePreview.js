@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 // Plays one 30-second preview at a time. `resetKey` stops it when the page moves to another album.
-export default function usePreview(resetKey) {
+// `onEnded` is told which preview played to its end, for playing the next one.
+export default function usePreview(resetKey, onEnded) {
   const audio = useRef(null);
+  const whenEnded = useRef(onEnded);
+  useEffect(() => {
+    whenEnded.current = onEnded;
+  });
   const [state, setState] = useState({ url: null, isLoading: false, progress: 0 });
 
   const stop = useCallback(() => {
@@ -22,13 +27,17 @@ export default function usePreview(resetKey) {
     const left = () => document.hidden && stop();
     player.addEventListener("playing", started);
     player.addEventListener("timeupdate", moved);
-    player.addEventListener("ended", stop);
+    const ended = () => {
+      stop();
+      whenEnded.current?.(player.dataset.url);
+    };
+    player.addEventListener("ended", ended);
     document.addEventListener("visibilitychange", left);
     return () => {
       player.pause();
       player.removeEventListener("playing", started);
       player.removeEventListener("timeupdate", moved);
-      player.removeEventListener("ended", stop);
+      player.removeEventListener("ended", ended);
       document.removeEventListener("visibilitychange", left);
       stop();
     };

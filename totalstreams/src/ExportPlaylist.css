@@ -1,0 +1,53 @@
+.ex-services {
+  display: flex;
+  gap: 8px;
+}
+
+/* Set apart from the page's own buttons, which it sits among. */
+.lb.bb .ex-services button,
+.lb.bb a.bb-go {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 60%);
+  color: #2e2e2e;
+  font: 600 13px/1.2 Inter, sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.lb.bb .ex-services button:hover,
+.lb.bb a.bb-go:hover {
+  background: #fff;
+  color: #2e2e2e;
+}
+
+.ex-steps {
+  margin: 0 0 12px;
+  padding-left: 18px;
+}
+
+.ex-steps li {
+  padding: 2px 0;
+}
+
+.ex-list {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 65%);
+  color: inherit;
+  font: 12px/1.4 "Roboto Mono", monospace;
+  resize: none;
+}

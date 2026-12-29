@@ -1,0 +1,63 @@
+/* A bubble with something to read, on the glass from ListenBubble.css. */
+.lb.bb {
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+/* A lighter pane than the listening bubble, so the text stays easy to read. */
+.lb.bb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 55%);
+}
+
+.lb.bb:popover-open {
+  display: block;
+}
+
+.bb h3 {
+  margin: 0 0 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.bb p {
+  margin: 0 0 8px;
+  font: inherit;
+}
+
+.bb h4 {
+  margin: 12px 0 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(0 0 0 / 12%);
+  font: inherit;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.bb ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb.bb a:not(.bb-go) {
+  display: inline-block;
+  min-height: 0;
+  padding: 4px 0;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

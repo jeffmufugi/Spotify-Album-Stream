@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import appleIcon from "./assets/apple-music.png";
 import spotifyIcon from "./assets/spotify-icon.png";
+import SaveSong from "./SaveSong";
 import "./ListenBubble.css";
 
 const EDGE = 12; // kept free on each side of the screen
@@ -11,20 +12,28 @@ const FADE_OUT = 220; // matches the closing transition in the CSS
 // A small glass bubble asking where to listen. `spot` is what was tapped: a new one moves the
 // bubble there. The browser closes it on Escape or a tap elsewhere.
 // `album`, when given, adds a way to the album's page here: { to, state, cover }.
-export default function ListenBubble({ spot, name, album, spotify, apple, colors, onClose }) {
+// `song`, when given, can be added to a playlist (see playlistStore.js).
+export default function ListenBubble({ spot, name, album, song, spotify, apple, colors, onClose }) {
   const ref = useRef(null);
   const [light, setLight] = useState(null); // where the highlight is, and whether it glides there
 
-  useEffect(() => {
+  // Beside the tap, on whichever side has room.
+  const place = useCallback(() => {
     const bubble = ref.current;
+    if (!bubble) return;
     const { x, top, bottom } = spot;
-    bubble.showPopover();
     const { offsetWidth: width, offsetHeight: height } = bubble;
     const left = Math.max(EDGE, Math.min(x - width / 2, document.documentElement.clientWidth - width - EDGE));
-    const isAbove = bottom + height + EDGE > window.innerHeight - MENU;
+    const isAbove = bottom + height + EDGE > window.innerHeight - MENU && top - height - 6 > 0;
     bubble.style.left = `${left}px`;
     bubble.style.top = `${isAbove ? top - height - 6 : bottom + 6}px`;
     bubble.style.transformOrigin = `${x - left}px ${isAbove ? "100%" : "0"}`; // grows out of the tap
+  }, [spot]);
+
+  useEffect(() => {
+    const bubble = ref.current;
+    bubble.showPopover();
+    place();
     bubble.querySelector("a").focus({ preventScroll: true });
 
     let timer;
@@ -42,7 +51,7 @@ export default function ListenBubble({ spot, name, album, spotify, apple, colors
       window.removeEventListener("resize", close);
       close();
     };
-  }, [spot, onClose]);
+  }, [place, onClose]);
 
   const lightUp = ({ currentTarget: { offsetLeft: left, offsetWidth: width } }) =>
     setLight((before) => ({ left, width, isOn: true, glides: !!before?.isOn }));
@@ -67,21 +76,23 @@ export default function ListenBubble({ spot, name, album, spotify, apple, colors
       className="lb"
       role="dialog"
       aria-label={`Listen to ${name}`}
-      onPointerLeave={dim}
       style={colors ? { "--art-1": colors[0], "--art-2": colors[1] } : undefined}
     >
-      <span
-        className={`lb-light ${light?.isOn ? "is-on" : ""} ${light?.glides ? "is-gliding" : ""}`}
-        style={light ? { width: light.width, translate: `${light.left}px` } : undefined}
-      />
-      {album && (
-        <Link to={album.to} state={album.state} {...shared}>
-          {album.cover && <img className="lb-cover" src={album.cover} alt="" width="24" height="24" />}
-          Album
-        </Link>
-      )}
-      {option("Spotify", spotifyIcon, spotify)}
-      {option("Apple Music", appleIcon, apple)}
+      <div className="lb-options" onPointerLeave={dim}>
+        <span
+          className={`lb-light ${light?.isOn ? "is-on" : ""} ${light?.glides ? "is-gliding" : ""}`}
+          style={light ? { width: light.width, translate: `${light.left}px` } : undefined}
+        />
+        {album && (
+          <Link to={album.to} state={album.state} {...shared}>
+            {album.cover && <img className="lb-cover" src={album.cover} alt="" width="24" height="24" />}
+            Album
+          </Link>
+        )}
+        {option("Spotify", spotifyIcon, spotify)}
+        {option("Apple Music", appleIcon, apple)}
+      </div>
+      {song && <SaveSong key={song.id} song={song} onResize={place} />}
     </div>
   );
 }

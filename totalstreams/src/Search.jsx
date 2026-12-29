@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import MenuBar from "./Menu";
+import SongResults from "./SongResults";
 import useSearch from "./useSearch";
 import { trending } from "./charts.json";
 import "./AlbumPage.css";
@@ -26,10 +27,12 @@ const AlbumCard = ({ album }) => (
 );
 
 export default function SearchPage() {
-  const [filter, setFilter] = useState("artists");
+  const [chosen, setChosen] = useState(null);
   const [search, setSearch] = useState("");
   const { query, found, error } = useSearch(search);
 
+  // Shows the kind of the closest match until they choose one.
+  const filter = chosen ?? found?.best ?? "artists";
   const results = found?.[filter];
   const message = query.length < 2 ? "Keep typing…" : error || (!results ? "Searching…" : results.length === 0 ? `No ${filter} found.` : "");
 
@@ -40,16 +43,16 @@ export default function SearchPage() {
         <input
           className="ap-title sp-input"
           type="search"
-          aria-label="Search artists and albums"
-          placeholder="Artist or album"
+          aria-label="Search artists, albums and songs"
+          placeholder="Song or artist"
           maxLength={100}
           autoFocus
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
         <div className="ap-links">
-          {["artists", "albums"].map((option) => (
-            <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>
+          {["artists", "albums", "songs"].map((option) => (
+            <button key={option} type="button" aria-pressed={filter === option} onClick={() => setChosen(option)}>
               {option}
             </button>
           ))}
@@ -62,10 +65,11 @@ export default function SearchPage() {
               {message}
             </p>
           )}
+          {filter === "songs" && results?.length > 0 && <SongResults key={query} songs={results} />}
           <div className="hp-grid">
             {!query &&
               trending.map((album) => <AlbumCard key={album.albumId} album={{ ...album, id: album.albumId }} />)}
-            {results?.map((result) =>
+            {filter !== "songs" && results?.map((result) =>
               filter === "albums" ? (
                 <AlbumCard key={result.id} album={result} />
               ) : (

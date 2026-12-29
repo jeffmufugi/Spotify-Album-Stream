@@ -57,6 +57,7 @@ export default function TopSongs({ songs, knownAlbums }) {
           album={{ to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId), cover: tinyCover(song.image) }}
           spotify={`https://open.spotify.com/track/${song.id}`}
           apple={song.apple?.url ?? appleSearch(song.name, song.artist)}
+          song={{ ...song, apple: song.apple?.url, preview: song.apple?.preview }}
           colors={colors}
           onClose={stopListening}
         />

@@ -30,6 +30,16 @@ export default function ArtistSongs({ title, artist, tracks, preview, onListen, 
       album: { to: `/album?id=${track.albumId}`, state: knownAlbums?.get(track.albumId), cover: tinyCover(track.cover) },
       spotify: `https://open.spotify.com/track/${track.id}`,
       apple: song?.url ?? appleSearch(track.name, artist),
+      song: {
+        id: track.id,
+        name: track.name,
+        artist,
+        albumId: track.albumId,
+        image: track.cover,
+        streams: track.streams,
+        apple: song?.url,
+        preview: song?.preview,
+      },
     });
   };
 
