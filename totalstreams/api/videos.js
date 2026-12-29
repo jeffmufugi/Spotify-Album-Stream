@@ -1,4 +1,6 @@
+import { getCache } from "@vercel/functions";
 import { ARTISTS, BLOCKED_WORDS, GENRES, MUSIC_WORDS, SHOWS } from "../src/newsTopics.js";
+import starters from "./_videos.json" with { type: "json" };
 import { matcher } from "../src/words.js";
 
 // Vercel function behind /api/videos: one video from each channel in src/newsTopics.js.
@@ -18,8 +20,14 @@ const tidy = (title, show) => {
     .join(" | ").replace(/^The Breakfast Club (?=BEST OF|FULL SHOW)/i, "").replace(/^BEST OF\s*\(/, "Best of (");
 };
 
-// The feeds fail quickly but more than half the time, so keep asking.
-const fetchFeed = async (playlist, tries = 24) => {
+// Vercel's store for each channel's last good list, for when YouTube refuses. It does so often there.
+const KEEP = 14 * 24 * 60 * 60; // Seconds
+const remember = (channel, videos) =>
+  getCache().set(`videos-${channel}`, videos, { ttl: KEEP }).catch((error) => console.error(`videos: ${error.message}`));
+const recall = (channel) => getCache().get(`videos-${channel}`).catch(() => null);
+
+// The feeds fail quickly but more than half the time. Asking too often makes them fail more.
+const fetchFeed = async (playlist, tries = 8) => {
   const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlist}`, {
     signal: AbortSignal.timeout(2500),
   }).catch(() => null);
@@ -36,9 +44,8 @@ const scoreOf = ({ title, published, views }) => {
   return ((views + 1) / (days + 2)) * (findTopic(title).length > 0 ? 5 : 1);
 };
 
-const fetchShow = async ({ name, channel }) => {
-  const feed = await fetchFeed(channel.replace(/^UC/, "UULF")); // The channel's videos without its Shorts
-  const videos = feed
+const parseFeed = (feed, name) =>
+  feed
     .split("<entry>")
     .slice(1)
     .map((entry) => ({
@@ -48,22 +55,35 @@ const fetchShow = async ({ name, channel }) => {
       views: Number(entry.match(/views="(\d+)"/)?.[1]) || 0,
       show: name,
     }))
-    .filter(({ id, title }) => id && title)
+    .filter(({ id, title }) => id && title);
+
+const fetchShow = async ({ name, channel }) => {
+  let videos;
+  let fresh = true;
+  try {
+    videos = parseFeed(await fetchFeed(channel.replace(/^UC/, "UULF")), name); // The channel's videos without its Shorts
+    await remember(channel, videos);
+  } catch (error) {
+    console.error(`videos: ${error.message}`);
+    fresh = false;
+    // The starter list only matters until YouTube has answered once; its videos age out like any other.
+    videos = (await recall(channel)) ?? starters.filter(({ show }) => show === name);
+  }
+  const [video] = videos
     .map((video) => ({ ...video, score: scoreOf(video) }))
-    .filter(({ score }) => score > 0);
-  return videos.sort((a, b) => b.score - a.score)[0];
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score);
+  return { video, fresh };
 };
 
 export default async function handler(req, res) {
   if (Object.keys(req.query).length > 0) return res.status(400).json({ error: "No parameters expected" });
 
-  const shows = await Promise.allSettled(SHOWS.map(fetchShow));
-  const failed = shows.filter(({ status }) => status === "rejected");
-  failed.forEach(({ reason }) => console.error(`videos: ${reason.message}`));
-  const videos = shows.map(({ value }) => value).filter(Boolean).sort((a, b) => b.score - a.score);
+  const shows = await Promise.all(SHOWS.map(fetchShow));
+  const videos = shows.map(({ video }) => video).filter(Boolean).sort((a, b) => b.score - a.score);
   if (videos.length === 0) return res.status(502).json({ error: "Failed to fetch videos" });
 
-  // Keep an answer with a channel missing only briefly.
-  res.setHeader("Cache-Control", `public, max-age=600, s-maxage=${failed.length ? 300 : 3600}, stale-while-revalidate=3600`);
+  // Ask again sooner when a channel's list is an old one.
+  res.setHeader("Cache-Control", `public, max-age=600, s-maxage=${shows.every(({ fresh }) => fresh) ? 3600 : 1800}, stale-while-revalidate=3600`);
   return res.status(200).json({ videos: videos.map(({ id, title, published, views, show }) => ({ id, title, published, views, show })) });
 }
