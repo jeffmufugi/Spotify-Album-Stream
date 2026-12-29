@@ -36,45 +36,9 @@ import trv from "./assets/albimgs/trv.webp";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import axios from "axios";
-import ClimbingBoxLoader from "react-spinners/HashLoader";
-import { useQuery } from "@tanstack/react-query";
 import gsap from "gsap";
-// Fetch Functions
-const fetchTopAlbums = async () => {
-  const response = await axios.get("/api/topalbums");
-  return response.data.items.map((item) => ({
-    id: item.track.album.id,
-    name: item.track.album.name,
-    image: item.track.album.images[0].url,
-    artist: item.track.album.artists?.[0]?.name,
-    albumId: item.track.album.id,
-  }));
-};
-
-const fetchTopSongs = async () => {
-  const response = await axios.get("/api/topsongs");
-  return response.data.items.map((item) => ({
-    id: item.track.id, // Changed from item.track.album.id to item.track.id
-    albumId: item.track.album.id,
-    name: item.track.name,
-    image: item.track.album.images[0].url,
-  }));
-};
-
-const fetchNewMusic = async () => {
-  const response = await axios.get("/api/newmusic");
-  return (
-    response.data.items
-      ?.filter((item) => item.track && item.track.album)
-      .map((item) => ({
-        id: item.track.id, // Changed from item.track.album.id to item.track.id
-        albumId: item.track.album.id,
-        name: item.track.name,
-        image: item.track.album.images?.[0]?.url || "default-image-url",
-      })) || []
-  );
-};
+// Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
+import { newReleases, topAlbums, topSongs } from "./charts.json";
 
 const albumFiles = [
   { name: ah, left: "-1.5vw", top: "8vw", width: "12vw", height: "12vw" },
@@ -195,12 +159,6 @@ export default function HomePage() {
 
   const navigate = useNavigate();
 
-  // React Query for fetching data
-  const { data: topAlbums = [], isLoading: albumsLoading, isError: albumsFailed } = useQuery({
-    queryKey: ["topAlbums"],
-    queryFn: fetchTopAlbums,
-  });
-
   const [currentIndex, setCurrentIndex] = useState(0);
 
   // Auto-rotate carousel every 5 seconds
@@ -215,21 +173,8 @@ export default function HomePage() {
     return () => clearInterval(interval);
   }, [slider]);
 
-  const { data: topSongs = [], isLoading: songsLoading, isError: songsFailed } = useQuery({
-    queryKey: ["topSongs"],
-    queryFn: fetchTopSongs,
-  });
-
-  const { data: newMusic = [], isLoading: newMusicLoading, isError: newMusicFailed } = useQuery({
-    queryKey: ["newMusic"],
-    queryFn: fetchNewMusic,
-  });
-
   useEffect(() => {
     if (
-      !albumsLoading &&
-      !songsLoading &&
-      !newMusicLoading &&
       textRef.current &&
       textRef1.current &&
       textRef2.current &&
@@ -298,7 +243,7 @@ export default function HomePage() {
         { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
       );
     }
-  }, [albumsLoading, songsLoading, newMusicLoading]);
+  }, []);
 
   const scrollRef = useRef(null);
   const scrollInstance = useRef(null);
@@ -323,31 +268,6 @@ export default function HomePage() {
   const handleAlbumClick = (albumId) => {
     navigate(`/album?id=${albumId}`);
   };
-
-  // Handle loading state
-  if (albumsLoading || songsLoading || newMusicLoading) {
-    return (
-      <div
-        style={{
-          backgroundColor: "#f2f2f2",
-          height: "100%",
-          width: "100vw",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          zIndex: "100",
-          position: "absolute",
-        }}
-      >
-        <ClimbingBoxLoader
-          color="#464646"
-          size={60}
-          loading
-          speedMultiplier={1}
-        />
-      </div>
-    );
-  }
 
   return (
     <>
@@ -385,26 +305,21 @@ export default function HomePage() {
         )}
 
         <div className="main-contents-home">
-          {(albumsFailed || songsFailed || newMusicFailed) && (
-            <p style={{ textAlign: "center", color: "grey" }}>
-              Some charts couldn't be loaded. Please try again later.
-            </p>
-          )}
           <div className="top-homepage">
             <div className="title-hp">
-              <h1 ref={textRef3}>NEW POPULAR SONGS</h1>
+              <h1 ref={textRef3}>NEW RELEASES</h1>
             </div>
             <div ref={textRef4} className="main-hp">
-              {newMusic.map((song) => (
+              {newReleases.map((album) => (
                 <div
-                  key={`newMusic-${song.id}`}
+                  key={`new-${album.albumId}`}
                   className="alb-list"
-                  onClick={() => handleAlbumClick(song.albumId)}
+                  onClick={() => handleAlbumClick(album.albumId)}
                 >
                   <div className="alb-img">
-                    <img src={song.image} />
+                    <img src={album.image} />
                   </div>
-                  <div className="alb-name">{song.name}</div>
+                  <div className="alb-name">{album.name}</div>
                 </div>
               ))}
             </div>
@@ -412,14 +327,14 @@ export default function HomePage() {
 
           <div className="bottom-homepage">
             <div className="title-hp">
-              <h1 ref={textRef5}>TOP ALBUMS</h1>
+              <h1 ref={textRef5}>POPULAR ALBUMS</h1>
             </div>
             <div className="main-hp" ref={textRef8}>
               {topAlbums.map((album) => (
                 <div
-                  key={`album-${album.id}`}
+                  key={`album-${album.albumId}`}
                   className="artist-list"
-                  onClick={() => handleAlbumClick(album.id)}
+                  onClick={() => handleAlbumClick(album.albumId)}
                 >
                   <div className="artist-img">
                     <img src={album.image} />
@@ -432,7 +347,7 @@ export default function HomePage() {
 
           <div className="bottom-homepage">
             <div className="title-hp">
-              <h1>TOP SONGS</h1>
+              <h1>MOST STREAMED SONGS</h1>
             </div>
             <div className="main-hp" ref={textRef9}>
               {topSongs.map((song) => (

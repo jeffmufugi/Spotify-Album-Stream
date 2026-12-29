@@ -2,12 +2,7 @@
 // set RAPIDAPI_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
 const HOST = "spotify23.p.rapidapi.com";
 
-const playlist = (id) => () => ["playlist_tracks", { id, offset: "0", limit: "100" }];
-
 const routes = {
-  topalbums: playlist("37i9dQZEVXbKCOlAmDpukL"),
-  topsongs: playlist("37i9dQZEVXbMDoHDwVN2tF"),
-  newmusic: playlist("37i9dQZF1DWXJfnUiYjUKT"),
   artistoverview: ({ id }) => id && ["artist_overview", { id }],
   artistalbum: ({ id }) => id && ["artist_albums", { id, offset: "0", limit: "100" }],
   album: ({ id }) => id && ["album_tracks", { id, offset: "0", limit: "300" }],
