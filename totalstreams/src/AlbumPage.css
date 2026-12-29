@@ -240,6 +240,14 @@
   font-size: 11px;
 }
 
+/* Under the title when there's no room beside it. */
+@media (max-width: 360px) {
+  .ap-hint {
+    position: static;
+    margin: -4px 0 8px;
+  }
+}
+
 .ap-tracks li a:hover .ap-name {
   text-decoration: underline;
 }

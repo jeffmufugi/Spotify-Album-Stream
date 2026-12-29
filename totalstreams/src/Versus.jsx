@@ -2,15 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BILLION, fetchArtist } from "./artist";
-import { tinyCover, tinyPhoto } from "./api";
-import { appleSearch, fetchAppleSongs } from "./appleMusic";
+import { tinyPhoto } from "./api";
 import useArtColors from "./useArtColors";
 import Arrow from "./Arrow";
+import ArtistSongs from "./ArtistSongs";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
-import PreviewButton from "./PreviewButton";
-import tapSpot from "./tapSpot";
 import usePreview from "./usePreview";
 import VersusPicker from "./VersusPicker";
 import "./AlbumPage.css";
@@ -52,56 +50,6 @@ const Side = ({ id, artist, changeTo }) => (
     <Link to={changeTo} className="vs-change">change artist</Link>
   </div>
 );
-
-// The number plays a preview. The name opens the bubble, which leads to the album or a music app.
-const TopSongs = ({ artist, preview, onListen }) => {
-  const tracks = artist.topTracks.slice(0, 5);
-  const apple = useQuery({
-    queryKey: ["appleSongs", artist.name, tracks.map(({ id }) => id)],
-    queryFn: () => fetchAppleSongs({ artist: artist.name, tracks }),
-    enabled: tracks.length > 0,
-    staleTime: Infinity,
-    retry: 1,
-  });
-
-  // Ctrl, Cmd or Shift clicks still follow the link, to the album.
-  const listenTo = (track, song) => (event) => {
-    const spot = tapSpot(event);
-    if (!spot) return;
-    onListen({
-      spot,
-      name: track.name,
-      album: { to: `/album?id=${track.albumId}`, cover: tinyCover(track.cover) },
-      spotify: `https://open.spotify.com/track/${track.id}`,
-      apple: song?.url ?? appleSearch(track.name, artist.name),
-    });
-  };
-
-  return (
-    <section className="ap-tracks is-airy">
-      <h2>{artist.name}&apos;s top songs:</h2>
-      <ol className="is-single">
-        {tracks.map((track, index) => {
-          const number = String(index + 1).padStart(2, "0");
-          const song = apple.data?.[index];
-          return (
-            <li key={track.key} className="ap-track">
-              {song?.preview ? (
-                <PreviewButton number={number} name={track.name} url={song.preview} preview={preview} />
-              ) : (
-                <span className="ap-number">{number}</span>
-              )}
-              <Link to={`/album?id=${track.albumId}`} onClick={listenTo(track, song)} aria-haspopup="dialog">
-                <span className="ap-name">{track.name}</span>
-                <span className="ap-streams">{track.streams.toLocaleString("en-US")}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-};
 
 const TopCities = ({ artist }) => (
   <section className="vs-cities">
@@ -200,8 +148,16 @@ const Matchup = ({ a, b, artistA, artistB }) => {
       </div>
 
       <div className="hp-section vs-songs">
-        <TopSongs artist={artistA} preview={preview} onListen={(song) => setListening({ ...song, colors: colorsA })} />
-        <TopSongs artist={artistB} preview={preview} onListen={(song) => setListening({ ...song, colors: colorsB })} />
+        {[[artistA, colorsA], [artistB, colorsB]].map(([artist, colors], index) => (
+          <ArtistSongs
+            key={index}
+            title={`${artist.name}'s top songs:`}
+            artist={artist.name}
+            tracks={artist.topTracks.slice(0, 5)}
+            preview={preview}
+            onListen={(song) => setListening({ ...song, colors })}
+          />
+        ))}
         <p className="vs-hint">30-second previews from Apple Music</p>
       </div>
       {artistA.cities.length > 0 && artistB.cities.length > 0 && (

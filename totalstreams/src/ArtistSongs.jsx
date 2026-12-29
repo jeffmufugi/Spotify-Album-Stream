@@ -1,0 +1,76 @@
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { tinyCover } from "./api";
+import { appleSearch, fetchAppleSongs } from "./appleMusic";
+import { BILLION } from "./artist";
+import FlipNumber from "./FlipNumber";
+import PreviewButton from "./PreviewButton";
+import tapSpot from "./tapSpot";
+
+// An artist's top songs, for the artist and versus pages. The number plays a preview. The name asks
+// for the listening bubble (`onListen`), which leads to the album or a music app.
+// `isFull` is the artist page's version: two columns, flipping numbers and billion badges.
+// `knownAlbums` saves the album page a request.
+export default function ArtistSongs({ title, artist, tracks, preview, onListen, knownAlbums, isFull = false }) {
+  const apple = useQuery({
+    queryKey: ["appleSongs", artist, tracks.map(({ id }) => id)],
+    queryFn: () => fetchAppleSongs({ artist, tracks }),
+    enabled: tracks.length > 0,
+    staleTime: Infinity,
+    retry: 1,
+  });
+
+  // Ctrl, Cmd or Shift clicks still follow the link, to the album.
+  const listenTo = (track, song) => (event) => {
+    const spot = tapSpot(event);
+    if (!spot) return;
+    onListen({
+      spot,
+      name: track.name,
+      album: { to: `/album?id=${track.albumId}`, state: knownAlbums?.get(track.albumId), cover: tinyCover(track.cover) },
+      spotify: `https://open.spotify.com/track/${track.id}`,
+      apple: song?.url ?? appleSearch(track.name, artist),
+    });
+  };
+
+  return (
+    <section className="ap-tracks is-airy">
+      <h2>{title}</h2>
+      {isFull && apple.data?.some((song) => song?.preview) && <p className="ap-hint">30-second previews from Apple Music</p>}
+      <ol
+        className={isFull && tracks.length > 1 ? undefined : "is-single"}
+        style={isFull ? { "--rows": Math.ceil(tracks.length / 2) } : undefined}
+      >
+        {tracks.map((track, index) => {
+          const number = String(index + 1).padStart(2, "0");
+          const song = apple.data?.[index];
+          return (
+            <li key={track.key} className="ap-track">
+              {song?.preview ? (
+                <PreviewButton number={number} name={track.name} url={song.preview} preview={preview} />
+              ) : (
+                <span className="ap-number">{number}</span>
+              )}
+              <Link
+                to={`/album?id=${track.albumId}`}
+                state={knownAlbums?.get(track.albumId)}
+                onClick={listenTo(track, song)}
+                aria-haspopup="dialog"
+              >
+                <span className="ap-name">
+                  {track.name}
+                  {isFull && track.streams >= BILLION && (
+                    <span className="ae-billion">{Math.floor(track.streams / BILLION)}B+</span>
+                  )}
+                </span>
+                <span className="ap-streams">
+                  {isFull ? <FlipNumber value={track.streams} delay={index * 35} /> : track.streams.toLocaleString("en-US")}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}

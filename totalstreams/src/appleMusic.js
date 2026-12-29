@@ -13,6 +13,10 @@ const plain = (text) =>
 const withoutEdition = (text) => text.replace(/\(.*?\)|\[.*?\]/g, "").trim() || text;
 const base = (text) => plain(withoutEdition(text));
 
+// Also songs where they're the guest, which Apple only says in the title: "… (feat. Doja Cat)".
+const isBy = ({ artistName, trackName }, artist) =>
+  plain(artistName).includes(plain(artist)) || plain(trackName.replace(/[()[\]]/g, " ")).includes(plain(artist));
+
 const getResults = async (path, params) => {
   const response = await fetch(`${APPLE}/${path}?${new URLSearchParams({ country: "US", ...params })}`);
   if (!response.ok) throw new Error(`Apple answered ${response.status}`);
@@ -79,7 +83,7 @@ export const fetchAppleSongs = async ({ artist, tracks }) => {
       .filter(
         (song) =>
           song.trackViewUrl &&
-          plain(song.artistName).includes(plain(artist)) &&
+          isBy(song, artist) &&
           [plain, base].some((same) => same(song.trackName) === same(track.name))
       )
       .sort((a, b) => score(b) - score(a))[0];

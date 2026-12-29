@@ -1,12 +1,17 @@
+import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getJson } from "./api";
-import { BILLION, fetchArtist, toAlbums } from "./artist";
+import { getJson, tinyPhoto } from "./api";
+import { fetchArtist, toAlbums } from "./artist";
+import useArtColors from "./useArtColors";
 import useNear from "./useNear";
+import usePreview from "./usePreview";
 import AlbumRow from "./AlbumRow";
 import ArtistExtras from "./ArtistExtras";
+import ArtistSongs from "./ArtistSongs";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
+import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
 import "./AlbumPage.css";
@@ -19,6 +24,11 @@ export default function ArtistPage() {
     queryFn: fetchArtist,
     enabled: !!artistId,
   });
+
+  const colors = useArtColors(tinyPhoto(artist?.image));
+  const preview = usePreview(artistId);
+  const [listening, setListening] = useState(null); // what the bubble is for
+  const stopListening = useCallback(() => setListening(null), []);
 
   // The overview only includes the 10 newest albums. When there are more, ask for the full
   // list once the visitor scrolls to the end of those.
@@ -70,25 +80,16 @@ export default function ArtistPage() {
             </section>
 
             {topTracks.length > 0 && (
-              <section className="ap-tracks is-airy">
-                <h2>Top songs:</h2>
-                <ol style={{ "--rows": Math.ceil(topTracks.length / 2) }} className={topTracks.length > 1 ? "" : "is-single"}>
-                  {topTracks.map((track, index) => (
-                    <li key={track.key}>
-                      <Link to={`/album?id=${track.albumId}`} state={albumById.get(track.albumId)}>
-                        <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="ap-name">
-                          {track.name}
-                          {track.streams >= BILLION && (
-                            <span className="ae-billion">{Math.floor(track.streams / BILLION)}B+</span>
-                          )}
-                        </span>
-                        <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              </section>
+              <ArtistSongs
+                key={artistId}
+                title="Top songs:"
+                artist={name}
+                tracks={topTracks}
+                preview={preview}
+                onListen={setListening}
+                knownAlbums={albumById}
+                isFull
+              />
             )}
 
             <ArtistExtras cities={artist.cities} latest={artist.latest} />
@@ -111,6 +112,7 @@ export default function ArtistPage() {
         {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid />}
         <div ref={end} />
       </main>
+      {listening && <ListenBubble {...listening} colors={colors} onClose={stopListening} />}
       <footer className="ap-footer">
         Thank you for visiting. <br />
         © 2025 Mufugi LLC. All rights reserved.
