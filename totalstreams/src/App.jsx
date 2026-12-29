@@ -1,18 +1,20 @@
-import { useState, useRef, useEffect } from 'react'
-import SearchPage from './Search';
-import AlbumPage from './AlbumPage';
-import ArtistPage from './ArtistPage';
-import HomePage from './Home';
+import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { useQuery, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useNavigate } from "react-router-dom";
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ScrollToTop from './scroll.jsx';
+
+// Each page's code loads when it is first opened
+const HomePage = lazy(() => import('./Home'));
+const AlbumPage = lazy(() => import('./AlbumPage'));
+const ArtistPage = lazy(() => import('./ArtistPage'));
+const SearchPage = lazy(() => import('./Search'));
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // Data stays fresh for 5 minutes
-      cacheTime: 1000 * 60 * 10, // Cache persists for 10 minutes
+      staleTime: Infinity, // Counts change about once a day, so keep them for the visit
+      gcTime: Infinity,
+      retry: 1, // Every retry uses another RapidAPI request
       refetchOnWindowFocus: false, // Disable refetch on window focus
     },
   },
@@ -27,6 +29,7 @@ function App() {
     <Router>
     <ScrollToTop />
        <div className="app-container">
+       <Suspense fallback={null}>
        <Routes>
        <Route path="/" element={
                 <>
@@ -38,9 +41,9 @@ function App() {
               <Route path="/artistinfo" element={<ArtistPage/>} />
               <Route path="/search" element={<SearchPage/>} />
         </Routes>
+       </Suspense>
        </div>
     </Router>
-    {/* <ReactQueryDevtools initialIsOpen={false} /> */}
     </QueryClientProvider>
   )
 }

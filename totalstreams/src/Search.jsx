@@ -69,11 +69,11 @@ export default function SearchPage(){
 
     const results = searchFilter ? artistResults : albumResults;
 
-    const handleClick = (Id) => {
+    const handleClick = ({ id: Id, name, image }) => {
       if(searchFilter == true){
         navigate(`/artistinfo?id=${Id}`)
       }
-      else {navigate(`/album?id=${Id}`);}
+      else {navigate(`/album?id=${Id}`, { state: { name, image } });}
     };
   
     return (
@@ -138,7 +138,7 @@ export default function SearchPage(){
         <div className='search-results'>
             {
                results.map((result,id)=>{
-                return <div className='results' key={id}  onClick={() => handleClick(result.id)}>
+                return <div className='results' key={id}  onClick={() => handleClick(result)}>
                 <img src={result.image} alt={result.name} className="artist-image" /> 
                 <p>{result.name}</p>
               </div>

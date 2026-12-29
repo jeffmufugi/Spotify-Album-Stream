@@ -1,11 +1,10 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
+import { getJson } from "./api";
 import MenuBar from "./Menu";
 import albuming from "./assets/art.svg";
-import sp from "./assets/sp.svg";
+import sp from "./assets/sp-artist.png";
 import ClimbingBoxLoader from "react-spinners/HashLoader";
-import { motion} from "framer-motion";
 import gsap from "gsap"; 
 import { useRef,useEffect,useState } from "react";
 
@@ -27,8 +26,8 @@ export default function ArtistPage() {
   const { data: artistData, error, isLoading } = useQuery({
     queryKey: ["artistOverview", artistId],
     queryFn: async () => {
-      const response = await axios.get(`/api/artistoverview?id=${artistId}`);
-      const data = response.data.data;
+      const response = await getJson(`/api/artistoverview?id=${artistId}`);
+      const data = response.data;
 
       return {
         name: data.artist.profile.name,
@@ -76,8 +75,8 @@ export default function ArtistPage() {
       gsap.fromTo(textRef7.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
     }
   }, [isLoading]);
-  const handleAlbumClick = (albumId) => {
-    navigate(`/album?id=${albumId}`);
+  const handleAlbumClick = ({ id, name, image }) => {
+    navigate(`/album?id=${id}`, { state: { name, image } });
   };
 
   if (error) return <div>Error: {error.message}</div>;
@@ -142,7 +141,7 @@ export default function ArtistPage() {
               albums.map((album) => (
                 <div className="album-list" key={album.id}>
                   <div className="album-img">
-                    <img src={album.image} alt={album.name} onClick={() => handleAlbumClick(album.id)} />
+                    <img src={album.image} alt={album.name} onClick={() => handleAlbumClick(album)} />
                   </div>
                   <div className="album-name">{album.name}</div>
                 </div>

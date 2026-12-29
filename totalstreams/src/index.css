@@ -1111,3 +1111,19 @@ margin-bottom: 2vw;
   animation-name: floatUp;
 
 } */
+
+/* Floating covers on the home page */
+.float-up {
+  animation: float-up 80s linear infinite;
+}
+.float-in {
+  animation: float-in 80s linear infinite;
+}
+@keyframes float-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100vh); }
+}
+@keyframes float-in {
+  from { transform: translateY(100vh); }
+  to { transform: translateY(0); }
+}

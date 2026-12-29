@@ -2,16 +2,19 @@
 // set RAPIDAPI_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
 const HOST = "spotify23.p.rapidapi.com";
 
+// Turn away malformed requests before they use up the RapidAPI quota.
+const isId = (id) => typeof id === "string" && /^[A-Za-z0-9]{22}$/.test(id);
+const isSearch = (q) => typeof q === "string" && q.trim() && q.length <= 100;
+
 const routes = {
-  artistoverview: ({ id }) => id && ["artist_overview", { id }],
-  artistalbum: ({ id }) => id && ["artist_albums", { id, offset: "0", limit: "100" }],
-  album: ({ id }) => id && ["album_tracks", { id, offset: "0", limit: "300" }],
-  albummeta: ({ id }) => id && ["album_metadata", { id }],
+  artistoverview: ({ id }) => isId(id) && ["artist_overview", { id }],
+  album: ({ id }) => isId(id) && ["album_tracks", { id, offset: "0", limit: "300" }],
+  albummeta: ({ id }) => isId(id) && ["album_metadata", { id }],
   search: ({ q }) =>
-    q && [
+    isSearch(q) && [
       "search",
       {
-        q: String(q).toLowerCase(),
+        q: q.trim().toLowerCase(),
         type: "albums, artists",
         offset: "0",
         limit: "20",
@@ -28,7 +31,7 @@ export default async function handler(req, res) {
 
   const target = routes[route](query);
   if (!target) {
-    return res.status(400).json({ error: route === "search" ? "q is required" : "id is required" });
+    return res.status(400).json({ error: route === "search" ? "A valid q is required" : "A valid id is required" });
   }
 
   const key = process.env.RAPIDAPI_KEY;

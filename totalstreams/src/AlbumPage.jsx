@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
+import { getJson, largeCover } from "./api";
 import ClimbingBoxLoader from "react-spinners/HashLoader";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -10,8 +10,8 @@ import gsap from "gsap";
 
 const fetchAlbum = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  const response = await axios.get(`/api/album?id=${albumId}`);
-  const tracksData = response.data.data.album.tracks.items.map((item) => ({
+  const response = await getJson(`/api/album?id=${albumId}`);
+  const tracksData = response.data.album.tracks.items.map((item) => ({
     id: item.uid,
     name: item.track.name,
     duration: item.track.duration.totalMilliseconds,
@@ -28,11 +28,11 @@ const fetchAlbum = async ({ queryKey }) => {
 
 const fetchAlbumMeta = async ({ queryKey }) => {
   const [, albumId] = queryKey;
-  const response = await axios.get(`/api/albummeta?id=${albumId}`);
+  const response = await getJson(`/api/albummeta?id=${albumId}`);
   
   return {
-    name: response.data.data.album.name,
-    image: response.data.data.album.coverArt.sources[2].url,
+    name: response.data.album.name,
+    image: response.data.album.coverArt.sources[2].url,
   };
 };
 
@@ -59,15 +59,20 @@ export default function AlbumPage() {
     enabled: !!albumId,
   });
 
+  // Links from other pages already know the name and cover; only direct visits fetch them.
+  const known = location.state?.name && location.state?.image;
   const {
-    data: albumMeta,
+    data: fetchedMeta,
     isLoading: metaLoading,
     error: metaError,
   } = useQuery({
     queryKey: ["albumMeta", albumId],
     queryFn: fetchAlbumMeta,
-    enabled: !!albumId,
+    enabled: !!albumId && !known,
   });
+  const albumMeta = known
+    ? { name: location.state.name, image: largeCover(location.state.image) }
+    : fetchedMeta;
 
   useEffect(() => {
     if (!albumLoading && !metaLoading && textRef.current && textRef1.current && textRef2.current && textRef3.current  && textRef4.current && textRef5.current && textRef6.current) {

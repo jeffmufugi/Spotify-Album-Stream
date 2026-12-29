@@ -3,37 +3,34 @@ import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
 import a1 from "./assets/albumimg/ken.webp";
 import a2 from "./assets/albumimg/drake.jpg";
-import a3 from "./assets/albumimg/doechii.webp";
-import a5 from "./assets/albumimg/ariana.png";
+import a3 from "./assets/albumimg/doechii.jpg";
+import a5 from "./assets/albumimg/ariana.jpg";
 import a6 from "./assets/albumimg/rose.webp";
-import a7 from "./assets/albumimg/gaga.jpeg";
-import a8 from "./assets/albumimg/chap.jpeg";
-import a9 from "./assets/albumimg/bill.jpeg";
-import a10 from "./assets/albumimg/sza.jpeg";
+import a7 from "./assets/albumimg/gaga.jpg";
+import a8 from "./assets/albumimg/chap.jpg";
+import a9 from "./assets/albumimg/bill.jpg";
+import a10 from "./assets/albumimg/sza.jpg";
 import a11 from "./assets/albumimg/tyler.jpg";
-import vd from "./assets/video/streamshome1.mp4";
-import bg from "./assets/video/bg1.mp4";
-import bg1 from "./assets/video/bg3.mp4";
-import LocomotiveScroll from "locomotive-scroll";
-import "locomotive-scroll/dist/locomotive-scroll.css";
+import vd from "./assets/video/streamshome.mp4";
+import poster from "./assets/video/poster.jpg";
+import LazyVideo from "./LazyVideo";
 //up for first header bottom for floating albums
 import ah from "./assets/albimgs/ah.jpg";
-import bb from "./assets/albimgs/bb.jpeg";
-import or from "./assets/albimgs/or.webp";
+import bb from "./assets/albimgs/bb.jpg";
+import or from "./assets/albimgs/or.jpg";
 import sb1 from "./assets/albimgs/sb1.webp";
 import es from "./assets/albimgs/es.webp";
 import xx from "./assets/albimgs/xx.jpg";
-import ts from "./assets/albimgs/ts.jpeg";
+import ts from "./assets/albimgs/ts.jpg";
 import tsc from "./assets/albimgs/tsc.jpg";
-import bbb from "./assets/albimgs/bbb.webp";
-import jb from "./assets/albimgs/jb.webp";
-import kl from "./assets/albimgs/kl.jpeg";
+import bbb from "./assets/albimgs/bbb.jpg";
+import jb from "./assets/albimgs/jb.jpg";
+import kl from "./assets/albimgs/kl.jpg";
 import tent from "./assets/albimgs/tent.jpg";
-import fl from "./assets/albimgs/fl.jpeg";
+import fl from "./assets/albimgs/fl.jpg";
 import dr from "./assets/albimgs/dr.jpg";
-import ad from "./assets/albimgs/ad.webp";
+import ad from "./assets/albimgs/ad.jpg";
 import trv from "./assets/albimgs/trv.webp";
-import { motion, useScroll, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -62,6 +59,69 @@ const albumFiles = [
   { name: trv, left: "65.4vw", top: "28vw", width: "10vw", height: "10vw" },
 ];
 
+const slider = [
+  {
+    artistName: "Drake & PARTYNEXTDOOR",
+    albumName: "$ome $exy $ongs 4 U",
+    albumImg: a2,
+    albumId: "6Rl6YoCarF2GHPSQmmFjuR",
+  },
+  {
+    artistName: "Kendrick Lamar",
+    albumName: "GNX",
+    albumImg: a1,
+    albumId: "0hvT3yIEysuuvkK73vgdcW",
+  },
+  {
+    artistName: "Billie Eilish",
+    albumName: "HIT ME HARD AND SOFT",
+    albumImg: a9,
+    albumId: "7aJuG4TFXa2hmE4z1yxc3n",
+  },
+  {
+    artistName: "SZA",
+    albumName: "SOS",
+    albumImg: a10,
+    albumId: "07w0rG5TETcyihsEIZR3qG",
+  },
+  {
+    artistName: "Tyler, The Creator",
+    albumName: "CHROMAKOPIA",
+    albumImg: a11,
+    albumId: "0U28P0QVB1QRxpqp5IHOlH",
+  },
+  {
+    artistName: "Doechii",
+    albumName: "Alligator Bites Never Heal",
+    albumImg: a3,
+    albumId: "4E2rKHVDssGJm2SCDOMMJB",
+  },
+  {
+    artistName: "Ariana Grande",
+    albumName: "eternal sunshine deluxe: brighter days ahead",
+    albumImg: a5,
+    albumId: "6cbwstHlsAIIWurIIXXBPd",
+  },
+  {
+    artistName: "Rosé",
+    albumName: "rosie",
+    albumImg: a6,
+    albumId: "7kFyd5oyJdVX2pIi6P4iHE",
+  },
+  {
+    artistName: "Lady Gaga",
+    albumName: "Mayhem",
+    albumImg: a7,
+    albumId: "2MHUaRi9OCyTN02SoyRRBJ",
+  },
+  {
+    artistName: "Chappell Roan",
+    albumName: "The Rise and Fall of a Midwest Princess",
+    albumImg: a8,
+    albumId: "0EiI8ylL0FmWWpgHVTsZjZ",
+  },
+];
+
 // Component
 export default function HomePage() {
   const textRef = useRef(null);
@@ -76,86 +136,7 @@ export default function HomePage() {
   const textRef9 = useRef(null);
   const textRef10 = useRef(null);
 
-  const containerRef = useRef(null);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 0.1, 0.25, 0.75, 0.9, 1],
-    [0.6, 0.85, 1.12, 1.12, 0.85, 0.6]
-  );
-
-  const opacity = useTransform(
-    scrollYProgress,
-    [0, 0.1, 0.25, 0.75, 0.9, 1],
-    [0, 0.4, 1, 1, 0.4, 0]
-  );
-
-  let slider = [
-    {
-      artistName: "Drake & PARTYNEXTDOOR",
-      albumName: "$ome $exy $ongs 4 U",
-      albumImg: a2,
-      albumId: "6Rl6YoCarF2GHPSQmmFjuR",
-    },
-    {
-      artistName: "Kendrick Lamar",
-      albumName: "GNX",
-      albumImg: a1,
-      albumId: "0hvT3yIEysuuvkK73vgdcW",
-    },
-    {
-      artistName: "Billie Eilish",
-      albumName: "HIT ME HARD AND SOFT",
-      albumImg: a9,
-      albumId: "7aJuG4TFXa2hmE4z1yxc3n",
-    },
-    {
-      artistName: "SZA",
-      albumName: "SOS",
-      albumImg: a10,
-      albumId: "07w0rG5TETcyihsEIZR3qG",
-    },
-    {
-      artistName: "Tyler, The Creator",
-      albumName: "CHROMAKOPIA",
-      albumImg: a11,
-      albumId: "0U28P0QVB1QRxpqp5IHOlH",
-    },
-    {
-      artistName: "Doechii",
-      albumName: "Alligator Bites Never Heal",
-      albumImg: a3,
-      albumId: "4E2rKHVDssGJm2SCDOMMJB",
-    },
-    {
-      artistName: "Ariana Grande",
-      albumName: "eternal sunshine deluxe: brighter days ahead",
-      albumImg: a5,
-      albumId: "6cbwstHlsAIIWurIIXXBPd",
-    },
-    {
-      artistName: "Rosé",
-      albumName: "rosie",
-      albumImg: a6,
-      albumId: "7kFyd5oyJdVX2pIi6P4iHE",
-    },
-    {
-      artistName: "Lady Gaga",
-      albumName: "Mayhem",
-      albumImg: a7,
-      albumId: "2MHUaRi9OCyTN02SoyRRBJ",
-    },
-    {
-      artistName: "Chappell Roan",
-      albumName: "The Rise and Fall of a Midwest Princess",
-      albumImg: a8,
-      albumId: "0EiI8ylL0FmWWpgHVTsZjZ",
-    },
-  ];
 
   const navigate = useNavigate();
 
@@ -163,15 +144,21 @@ export default function HomePage() {
 
   // Auto-rotate carousel every 5 seconds
   useEffect(() => {
-    if (!slider || slider.length === 0) return;
-
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % slider.length);
     }, 10000);
 
     // Clean up interval on component unmount
     return () => clearInterval(interval);
-  }, [slider]);
+  }, []);
+
+  // Fetch the next photo ahead of time so the change is instant
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      new Image().src = slider[(currentIndex + 1) % slider.length].albumImg;
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [currentIndex]);
 
   useEffect(() => {
     if (
@@ -245,28 +232,9 @@ export default function HomePage() {
     }
   }, []);
 
-  const scrollRef = useRef(null);
-  const scrollInstance = useRef(null);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollInstance.current = new LocomotiveScroll({
-        el: scrollRef.current,
-        smooth: true,
-        direction: "vertical",
-        multiplier: 0.4,
-      });
-
-      return () => {
-        if (scrollInstance.current) {
-          scrollInstance.current.destroy();
-        }
-      };
-    }
-  }, []);
-
-  const handleAlbumClick = (albumId) => {
-    navigate(`/album?id=${albumId}`);
+  // Passing the name and cover along saves the album page a request.
+  const handleAlbumClick = (albumId, known) => {
+    navigate(`/album?id=${albumId}`, { state: known });
   };
 
   return (
@@ -276,6 +244,7 @@ export default function HomePage() {
           <div className="top-homepage1">
             <img
               className="img1"
+              fetchPriority="high"
               src={slider[currentIndex].albumImg}
               onClick={() => handleAlbumClick(slider[currentIndex].albumId)}
               alt=""
@@ -314,10 +283,10 @@ export default function HomePage() {
                 <div
                   key={`new-${album.albumId}`}
                   className="alb-list"
-                  onClick={() => handleAlbumClick(album.albumId)}
+                  onClick={() => handleAlbumClick(album.albumId, { name: album.name, image: album.image })}
                 >
                   <div className="alb-img">
-                    <img src={album.image} />
+                    <img src={album.image} alt="" loading="lazy" decoding="async" />
                   </div>
                   <div className="alb-name">{album.name}</div>
                 </div>
@@ -334,10 +303,10 @@ export default function HomePage() {
                 <div
                   key={`album-${album.albumId}`}
                   className="artist-list"
-                  onClick={() => handleAlbumClick(album.albumId)}
+                  onClick={() => handleAlbumClick(album.albumId, { name: album.name, image: album.image })}
                 >
                   <div className="artist-img">
-                    <img src={album.image} />
+                    <img src={album.image} alt="" loading="lazy" decoding="async" />
                   </div>
                   <div className="artist-name">{album.name}</div>
                 </div>
@@ -357,7 +326,7 @@ export default function HomePage() {
                   onClick={() => handleAlbumClick(song.albumId)}
                 >
                   <div className="artist-img">
-                    <img src={song.image} />
+                    <img src={song.image} alt="" loading="lazy" decoding="async" />
                   </div>
                   <div className="artist-name">{song.name}</div>
                 </div>
@@ -368,7 +337,6 @@ export default function HomePage() {
 
         <section
           className="video"
-          ref={containerRef}
           style={{
             width: "100vw",
             marginTop: "1vw",
@@ -377,7 +345,9 @@ export default function HomePage() {
             position: "relative",
           }}
         >
-          <video
+          <LazyVideo
+            src={vd}
+            poster={poster}
             style={{
               // position: "sticky",
               top: 0,
@@ -388,14 +358,7 @@ export default function HomePage() {
               zIndex: 4,
               backgroundColor: "black",
             }}
-            autoPlay
-            loop
-            playsInline
-            muted
-          >
-            <source src={vd} />
-            Your browser does not support the video tag.
-          </video>
+          />
           <p className="vid-text2">
             access the top music
             <br />
@@ -422,7 +385,9 @@ export default function HomePage() {
         >
           {albumFiles.map((file, index) => (
             <React.Fragment key={index}>
-              <motion.img
+              <img
+                loading="lazy"
+                decoding="async"
                 src={file.name}
                 alt={`album-${index}`}
                 style={{
@@ -435,17 +400,12 @@ export default function HomePage() {
                   top: file.top,
                   boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
                 }}
-                initial={{ y: 0 }}
-                animate={{ y: "-100vh" }}
-                transition={{
-                  duration: 80,
-                  ease: "linear",
-                  repeat: Infinity,
-                  repeatType: "loop",
-                }}
+                className="float-up"
               />
 
-              <motion.img
+              <img
+                loading="lazy"
+                decoding="async"
                 src={file.name}
                 alt={`album-${index}-clone`}
                 style={{
@@ -458,14 +418,7 @@ export default function HomePage() {
                   top: file.top,
                   boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
                 }}
-                initial={{ y: "100vh" }}
-                animate={{ y: 0 }}
-                transition={{
-                  duration: 80,
-                  ease: "linear",
-                  repeat: Infinity,
-                  repeatType: "loop",
-                }}
+                className="float-in"
               />
             </React.Fragment>
           ))}
