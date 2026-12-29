@@ -13,41 +13,47 @@ const FILTERS = ["Hip-hop", "R&B", "Pop", "Latin", "Afrobeats", "K-pop"]; // In 
 const NOT_VIDEOS = /\b(radio|episode|dj mix)\b|soulection/i; // Shows that chart as videos
 const OWN_SCRIPT = /[\u3040-\u30ff\uac00-\ud7af]/; // Korean and Japanese listings, often a repeat of an English one
 const KEEP = 14 * 24 * 60 * 60; // Seconds
+const FRESH = 12 * 60 * 60 * 1000;
 
-// Apple sometimes leaves a country out, so each is asked twice before falling back on its last answer.
 const askApple = async (country) => {
   const url = `https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/100/music-videos.json`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`Apple answered ${response.status}`);
   const { results } = (await response.json()).feed;
   if (results.length === 0) throw new Error("Apple sent an empty chart");
   return results;
 };
 
-const fetchChart = async (country) => {
-  const key = `musicvideos-${country}`;
-  try {
-    const chart = await askApple(country).catch(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      return askApple(country);
-    });
-    await getCache().set(key, chart, { ttl: KEEP }).catch((error) => console.error(`${key}: ${error.message}`));
-    return { chart, isNew: true };
-  } catch (error) {
-    console.error(`${key}: ${error.message}`);
-    return { chart: (await getCache().get(key).catch(() => null)) ?? [], isNew: false };
-  }
-};
-
-// A few at a time, as Apple turns some away when they all come at once.
+// Apple refuses Vercel after about six charts in a row. So each chart is saved, the ones missing
+// or saved longest ago are asked for first, and the rest wait for the next visit.
 const fetchCharts = async () => {
-  const answers = [];
-  const waiting = MUSIC_VIDEO_COUNTRIES.map((country, index) => ({ country, index }));
+  const cache = getCache();
+  const answers = await Promise.all(
+    MUSIC_VIDEO_COUNTRIES.map(async (country) => {
+      const saved = await cache.get(`musicvideos-chart-${country}`).catch(() => null);
+      return { country, chart: saved?.chart ?? [], at: saved?.at ?? 0 };
+    })
+  );
+  const isOld = ({ at }) => Date.now() - at > FRESH;
+  const waiting = answers.filter(isOld).sort((a, b) => a.at - b.at);
+  let refused = 0;
   const work = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) answers[next.index] = await fetchChart(next.country);
+    while (waiting.length > 0 && refused < 2) {
+      const answer = waiting.shift();
+      const key = `musicvideos-chart-${answer.country}`;
+      try {
+        Object.assign(answer, { chart: await askApple(answer.country), at: Date.now() });
+        await cache
+          .set(key, { chart: answer.chart, at: answer.at }, { ttl: KEEP })
+          .catch((error) => console.error(`${key}: ${error.message}`));
+      } catch (error) {
+        refused++;
+        console.error(`${key}: ${error.message}`);
+      }
+    }
   };
-  await Promise.all(Array.from({ length: 5 }, work));
-  return answers;
+  await Promise.all([work(), work(), work()]);
+  return { charts: answers.map(({ chart }) => chart), isComplete: !answers.some(isOld) };
 };
 
 const leadOf = ({ artist }) => simple(artist).split(/,| & /)[0];
@@ -112,12 +118,11 @@ const linkArtists = async (genres) => {
 export default async function handler(req, res) {
   if (Object.keys(req.query).length > 0) return res.status(400).json({ error: "No parameters expected" });
 
-  const answers = await fetchCharts();
-  const genres = await linkArtists(groupVideos(answers.map(({ chart }) => chart)));
+  const { charts, isComplete } = await fetchCharts();
+  const genres = await linkArtists(groupVideos(charts));
   if (genres.length === 0) return res.status(502).json({ error: "Failed to fetch music videos" });
 
   // The charts change once a day. Ask again sooner when some were missing.
-  const isComplete = answers.every(({ isNew }) => isNew);
-  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isComplete ? 21600 : 600}, stale-while-revalidate=86400`);
+  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isComplete ? 21600 : 60}, stale-while-revalidate=86400`);
   return res.status(200).json({ genres });
 }
