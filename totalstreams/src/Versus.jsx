@@ -9,6 +9,7 @@ import ArtistSongs from "./ArtistSongs";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
+import ShareButton from "./ShareButton";
 import usePreview from "./usePreview";
 import VersusPicker from "./VersusPicker";
 import "./AlbumPage.css";
@@ -66,29 +67,6 @@ const TopCities = ({ artist }) => (
   </section>
 );
 
-const ShareButton = ({ title }) => {
-  const [label, setLabel] = useState("share this matchup");
-  const share = async () => {
-    const url = window.location.href;
-    try {
-      // Phones open their share menu; computers copy the link.
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title, url });
-      await navigator.clipboard.writeText(url);
-      setLabel("link copied");
-    } catch (error) {
-      if (error.name === "AbortError") return; // They closed the share menu
-      setLabel("copy the link from the address bar");
-    }
-    setTimeout(() => setLabel("share this matchup"), 2500);
-  };
-  return (
-    <button type="button" onClick={share}>
-      <span aria-live="polite">{label}</span>
-      <Arrow />
-    </button>
-  );
-};
-
 const Matchup = ({ a, b, artistA, artistB }) => {
   const title = `${artistA.name} vs ${artistB.name}`;
   const colorsA = useArtColors(tinyPhoto(artistA.image));
@@ -140,7 +118,7 @@ const Matchup = ({ a, b, artistA, artistB }) => {
       </div>
 
       <div className="ap-links">
-        <ShareButton title={title} />
+        <ShareButton label="share this matchup" title={title} url={window.location.href} />
         <Link to="/vs">
           <span>new matchup</span>
           <Arrow />

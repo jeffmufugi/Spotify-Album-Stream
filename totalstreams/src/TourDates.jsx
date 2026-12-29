@@ -1,12 +1,14 @@
 import { appleSearch } from "./appleMusic";
 import Arrow from "./Arrow";
+import SaveShow from "./SaveShow";
+import { toShow } from "./savedShows";
 import tapSpot from "./tapSpot";
 import { FEWEST_SHOWS, showDay, upcoming } from "./tour";
 import useAppleSongs from "./useAppleSongs";
 
 // An artist's next shows. Each one, and the link to them all, asks for the bubble (`onListen`),
 // which leads to the tickets on Spotify or Apple Music.
-export default function TourDates({ artistId, artist, tour, tracks, onListen }) {
+export default function TourDates({ artistId, artist, image, tour, tracks, onListen }) {
   const { total, dates } = upcoming(tour);
   const { data: songs } = useAppleSongs(artist, tracks); // Their songs lead to the right artist on Apple Music
   if (dates.length === 0) return null;
@@ -45,6 +47,7 @@ export default function TourDates({ artistId, artist, tour, tracks, onListen }) 
               </span>
               <span className="tour-tickets">tickets <Arrow /></span>
             </div>
+            <SaveShow show={toShow({ id, at, city, venue }, { artistId, artist, image })} />
           </li>
         ))}
       </ol>

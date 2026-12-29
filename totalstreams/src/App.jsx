@@ -10,6 +10,8 @@ const ArtistPage = lazy(() => import('./ArtistPage'));
 const SearchPage = lazy(() => import('./Search'));
 const VersusPage = lazy(() => import('./Versus'));
 const NewsPage = lazy(() => import('./News'));
+const YouPage = lazy(() => import('./You'));
+const MatchPage = lazy(() => import('./Match'));
 const PlaylistsPage = lazy(() => import('./Playlists'));
 
 const queryClient = new QueryClient({
@@ -45,6 +47,8 @@ function App() {
               <Route path="/search" element={<SearchPage/>} />
               <Route path="/vs" element={<VersusPage/>} />
               <Route path="/culture" element={<NewsPage/>} />
+              <Route path="/you" element={<YouPage/>} />
+              <Route path="/match" element={<MatchPage/>} />
               <Route path="/playlists" element={<PlaylistsPage/>} />
               <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}
         </Routes>

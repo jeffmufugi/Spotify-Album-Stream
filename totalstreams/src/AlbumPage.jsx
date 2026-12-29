@@ -7,6 +7,7 @@ import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import sp from "./assets/sp.png";
 import PreviewButton from "./PreviewButton";
+import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
 import { refreshCounts } from "./playlistStore";
 import { rememberAlbum } from "./recentAlbums";
@@ -91,6 +92,22 @@ export default function AlbumPage() {
   useEffect(() => {
     if (tracks && name && image) rememberAlbum({ albumId, name, image, type, date, precision, year, artist: artist?.name, artistId: artist?.id });
   }, [tracks, albumId, name, image, type, date, precision, year, artist?.name, artist?.id]);
+
+  // The song as playlists keep it.
+  const toSong = (track, index) => ({
+    id: track.id,
+    name: track.name,
+    artist: track.artists?.[0]?.name ?? artist?.name,
+    artistId: track.artists?.[0]?.id ?? artist?.id,
+    albumId,
+    image: meta.image,
+    streams: track.streams,
+    apple: apple.data?.tracks[index].url,
+    preview: apple.data?.tracks[index].preview,
+  });
+  useEffect(() => {
+    if (tracks && meta && apple.data) introduce(tracks.map(toSong));
+  });
 
   if (!albumId || album.error || (fetched.error && !known)) {
     return (
@@ -219,19 +236,7 @@ export default function AlbumPage() {
           name={listeningTrack?.name ?? meta.name}
           spotify={listeningTrack ? spotifyTrack(listeningTrack) : spotifyAlbum}
           apple={(listeningTrack && apple.data?.tracks[listening.index].url) ?? appleUrl}
-          song={
-            listeningTrack && {
-              id: listeningTrack.id,
-              name: listeningTrack.name,
-              artist: listeningTrack.artists?.[0]?.name ?? artist?.name,
-              artistId: listeningTrack.artists?.[0]?.id ?? artist?.id,
-              albumId,
-              image: meta.image,
-              streams: listeningTrack.streams,
-              apple: apple.data?.tracks[listening.index].url,
-              preview: apple.data?.tracks[listening.index].preview,
-            }
-          }
+          song={listeningTrack && toSong(listeningTrack, listening.index)}
           colors={colors}
           onClose={stopListening}
         />

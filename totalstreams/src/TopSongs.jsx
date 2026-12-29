@@ -5,7 +5,7 @@ import ArtistLinks from "./ArtistLinks";
 import AddButton from "./AddButton";
 import { appleSearch } from "./appleMusic";
 import ListenBubble from "./ListenBubble";
-import { toSong } from "./songPool";
+import { toSong } from "./songPool"; // Also introduces these songs to recentPlays.js
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";

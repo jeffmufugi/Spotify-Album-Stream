@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import AlbumRow from "./AlbumRow";
-import { setCurrent, usePlaylists } from "./playlistStore";
+import PlaylistCard from "./PlaylistCard";
+import { usePlaylists } from "./playlistStore";
 import { newReleases, topAlbums } from "./charts.json";
 import { getRecentAlbums } from "./recentAlbums";
 
@@ -22,19 +22,7 @@ export default function ForYou() {
 
   return (
     <AlbumRow title="For you" albums={cards}>
-      {filled.map(({ id, name, songs }) => {
-        const art = [...new Set(songs.map(({ image }) => image))];
-        const tiles = art.length < 4 ? art.slice(0, 1) : art.slice(0, 4);
-        return (
-          <Link key={id} to="/playlists" className="hp-card" onClick={() => setCurrent(id)}>
-            <span className={`hp-tiles ${tiles.length === 1 ? "is-single" : ""}`}>
-              {tiles.map((image) => <img key={image} src={image} alt="" loading="lazy" decoding="async" />)}
-            </span>
-            <span className="hp-name"><span className="line">{name || "Untitled"}</span></span>
-            <span className="hp-by">Playlist · {songs.length} {songs.length === 1 ? "song" : "songs"}</span>
-          </Link>
-        );
-      })}
+      {filled.map((playlist) => <PlaylistCard key={playlist.id} playlist={playlist} />)}
     </AlbumRow>
   );
 }

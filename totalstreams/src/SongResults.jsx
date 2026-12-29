@@ -9,6 +9,7 @@ import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import { refreshCounts, updateSong } from "./playlistStore";
 import PreviewButton from "./PreviewButton";
+import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
@@ -39,6 +40,7 @@ export default function SongResults({ songs }) {
           if (!found) return;
           const links = { apple: found.url, preview: found.preview };
           learn(song.id, links);
+          introduce([{ ...song, streams: 0, ...details[song.id], ...links }]);
           updateSong(song.id, links);
         })
         .catch(() => {}); // The bubble searches Apple Music instead

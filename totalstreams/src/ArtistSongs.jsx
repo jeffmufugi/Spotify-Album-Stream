@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { tinyCover } from "./api";
 import { appleSearch } from "./appleMusic";
 import { BILLION } from "./artist";
 import FlipNumber from "./FlipNumber";
 import PreviewButton from "./PreviewButton";
+import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
 import useAppleSongs from "./useAppleSongs";
 
@@ -13,6 +15,21 @@ import useAppleSongs from "./useAppleSongs";
 // `knownAlbums` saves the album page a request.
 export default function ArtistSongs({ title, artist, artistId, tracks, preview, onListen, knownAlbums, isFull = false }) {
   const apple = useAppleSongs(artist, tracks);
+
+  const toSong = (track, song) => ({
+    id: track.id,
+    name: track.name,
+    artist,
+    artistId,
+    albumId: track.albumId,
+    image: track.cover,
+    streams: track.streams,
+    apple: song?.url,
+    preview: song?.preview,
+  });
+  useEffect(() => {
+    if (apple.data) introduce(tracks.map((track, index) => toSong(track, apple.data[index])));
+  });
 
   // Ctrl, Cmd or Shift clicks still follow the link, to the album.
   const listenTo = (track, song) => (event) => {
@@ -24,17 +41,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
       album: { to: `/album?id=${track.albumId}`, state: knownAlbums?.get(track.albumId), cover: tinyCover(track.cover) },
       spotify: `https://open.spotify.com/track/${track.id}`,
       apple: song?.url ?? appleSearch(track.name, artist),
-      song: {
-        id: track.id,
-        name: track.name,
-        artist,
-        artistId,
-        albumId: track.albumId,
-        image: track.cover,
-        streams: track.streams,
-        apple: song?.url,
-        preview: song?.preview,
-      },
+      song: toSong(track, song),
     });
   };
 

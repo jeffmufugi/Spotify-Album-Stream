@@ -367,6 +367,37 @@
   gap: 8px;
 }
 
+/* Phones: the count and tickets go under the name, which gets the whole line. */
+@media (max-width: 480px) {
+  .tour .ap-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .tour .ap-name {
+    flex: 1 1 calc(100% - 60px);
+  }
+
+  .tour .tour-count,
+  .tour .ap-row > .tour-tickets {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: 50px;
+  }
+
+  .ap .tour .tour-count .tour-tickets {
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tour .ap-name:first-child + .tour-tickets {
+    gap: 8px;
+    margin-left: 0;
+  }
+}
+
 .hp-songs li img {
   flex: none;
   object-fit: cover;

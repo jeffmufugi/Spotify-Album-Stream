@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { largeCover, tinyCover } from "./api";
+import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import { appleSearch } from "./appleMusic";
 import { BILLION } from "./artist";
@@ -12,6 +12,8 @@ import MenuBar from "./Menu";
 import { toSong } from "./songPool";
 import { addSong, createPlaylist, deletePlaylist, hasSong, removeSong, renamePlaylist, setCurrent, usePlaylists } from "./playlistStore";
 import PreviewButton from "./PreviewButton";
+import SongCover from "./SongCover";
+import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
@@ -19,24 +21,11 @@ import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
 
-const TILES = 6; // One big and five small squares fill the cover
 const MOST_IDEAS = 10;
 
 const ideas = topSongs.map(toSong);
 const countSongs = (count) => `${count} ${count === 1 ? "song" : "songs"}`;
 const titleSize = (name) => (name.length > 18 ? "is-long" : name.length > 11 ? "is-medium" : "");
-
-// Built from the songs' art. The most streamed song gets the big square.
-const Cover = ({ songs, name }) => {
-  const art = [...new Set([...songs].sort((a, b) => b.streams - a.streams).map(({ image }) => image))].slice(0, TILES);
-  return (
-    <div className="pl-cover" role="img" aria-label={`${name} cover`}>
-      {Array.from({ length: TILES }, (_, index) =>
-        art[index] ? <img key={art[index]} src={largeCover(art[index])} alt="" /> : <span key={index} />
-      )}
-    </div>
-  );
-};
 
 // A second tap within the button confirms.
 const DeleteButton = ({ onDelete }) => {
@@ -58,6 +47,7 @@ export default function PlaylistsPage() {
   const colors = useArtColors(tinyCover(biggest?.image));
 
   // When a preview ends, the next song's begins, so a playlist plays through like a mixtape.
+  useEffect(() => introduce(songs));
   const playable = songs.filter(({ preview }) => preview);
   const preview = usePreview(playlist?.id, (url) => {
     const next = playable[playable.findIndex((song) => song.preview === url) + 1];
@@ -81,6 +71,7 @@ export default function PlaylistsPage() {
       <main>
         <div className="ap-main">
           <div className="ap-info">
+            <p className="ap-kind"><Link to="/you" className="line">← Your page</Link></p>
             <nav className="pl-tabs" aria-label="Your playlists">
               {playlists.map(({ id, name }) => (
                 <button key={id} type="button" aria-pressed={id === playlist.id} onClick={() => setCurrent(id)}>
@@ -174,7 +165,7 @@ export default function PlaylistsPage() {
           </div>
 
           <div className={`ap-cover ${songs.length ? "" : "is-empty"}`}>
-            <Cover songs={songs} name={playlist?.name || "Playlist"} />
+            <SongCover songs={songs} name={playlist?.name || "Playlist"} />
           </div>
         </div>
 

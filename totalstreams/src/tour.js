@@ -28,6 +28,13 @@ export const upcoming = ({ total, dates }) => {
   return { total: total - (dates.length - next.length), dates: next };
 };
 
+// "in 25 days", counting days on the calendar.
+export const countdown = (at) => {
+  const today = new Date();
+  const days = Math.round((new Date(`${at.slice(0, 10)}T00:00Z`) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+  return days <= 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
+};
+
 // The day it is at the venue, wherever the visitor is.
 const sameYear = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const otherYear = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });

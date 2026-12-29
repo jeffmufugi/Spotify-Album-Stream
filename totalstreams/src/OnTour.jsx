@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { tinyPhoto } from "./api";
 import Arrow from "./Arrow";
 import { CITY_CHOICES, kmBetween } from "./bigCities";
+import SaveShow from "./SaveShow";
+import { toShow } from "./savedShows";
 import { FEWEST_SHOWS, showDay, upcoming } from "./tour";
 import useArea, { HOME } from "./useArea";
 
@@ -80,6 +82,7 @@ export default function OnTour({ tours, local }) {
                 )}
               </span>
             </div>
+            <SaveShow show={toShow(next, { artistId, artist, image })} />
           </li>
         ))}
       </ol>

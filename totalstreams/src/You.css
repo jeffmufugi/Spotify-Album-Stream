@@ -1,0 +1,66 @@
+/* The visitor's own page, and matches with friends. Shares its layout and type with AlbumPage.css,
+   Home.css and Playlists.css. */
+.yo .ap-links > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.yo-level {
+  margin-bottom: 8px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(24px, 2.2vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.yo-tip {
+  margin-top: -10px;
+  padding-bottom: 24px;
+  font-size: 12px;
+}
+
+.yo-say {
+  padding: 18px 0;
+}
+
+.yo-both {
+  padding: 18px 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.yo-both h2 {
+  margin-bottom: 8px;
+}
+
+.yo-empty {
+  padding: 4px 0 8px;
+}
+
+.yo .yo-empty a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.yo .yo-more {
+  padding: 12px 0 0;
+}
+
+.yo .yo-new .hp-tiles {
+  place-items: center;
+  background: rgb(70 70 70 / 7%);
+  transition: background-color 0.2s ease;
+}
+
+.yo .yo-new:hover .hp-tiles {
+  background: rgb(70 70 70 / 14%);
+}
+
+.yo-new svg {
+  width: 32%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}

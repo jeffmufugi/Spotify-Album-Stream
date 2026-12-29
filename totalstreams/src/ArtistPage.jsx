@@ -112,7 +112,7 @@ export default function ArtistPage() {
           <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
 
-        <TourDates artistId={artistId} artist={name} tour={artist.tour} tracks={topTracks} onListen={setListening} />
+        <TourDates artistId={artistId} artist={name} image={image} tour={artist.tour} tracks={topTracks} onListen={setListening} />
 
         <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} onOpen={() => preview.url && preview.toggle(preview.url)} />
 

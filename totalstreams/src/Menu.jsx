@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
 const GLIDE = "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)";
+const YOURS = ["/playlists", "/match"]; // Reached from the visitor's own page
 let last = null; // Where the line was. Every page draws its own menu, so this carries it over.
 
 export default function MenuBar() {
@@ -46,7 +47,7 @@ export default function MenuBar() {
       <NavLink to="/culture">Culture</NavLink>
       <NavLink to="/search">Search</NavLink>
       <NavLink to="/vs">Versus</NavLink>
-      <NavLink to="/playlists">Playlists</NavLink>
+      <NavLink to="/you" className={({ isActive }) => (isActive || YOURS.includes(pathname) ? "active" : undefined)}>You</NavLink>
       <span ref={line} className="menu-line" style={{ transform: "scaleX(0)" }} />
     </nav>
   );
