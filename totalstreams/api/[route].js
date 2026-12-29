@@ -46,8 +46,8 @@ export default async function handler(req, res) {
     if (!upstream.ok) throw new Error(`RapidAPI answered ${upstream.status}`);
     const data = await upstream.json();
 
-    // Let Vercel reuse each answer for an hour, so visitors share RapidAPI calls.
-    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    // Let Vercel reuse each answer for a day, so visitors share RapidAPI calls.
+    res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=86400");
     return res.status(200).json(data);
   } catch (error) {
     console.error(`${endpoint}: ${error.message}`);
