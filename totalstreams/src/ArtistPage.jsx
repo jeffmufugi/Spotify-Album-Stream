@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
+import { BILLION, fetchArtist, toAlbums } from "./artist";
 import useNear from "./useNear";
 import AlbumRow from "./AlbumRow";
 import ArtistExtras from "./ArtistExtras";
@@ -10,70 +11,6 @@ import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
 import "./AlbumPage.css";
 import "./Home.css";
-
-const BILLION = 1e9;
-
-const idOf = (uri) => uri?.split(":").pop();
-
-// Spotify gives dates in two shapes: a full string, or separate numbers.
-const dateOf = ({ isoString, year, month = 1, day = 1 }) => isoString ?? new Date(Date.UTC(year, month - 1, day)).toISOString();
-
-const toAlbums = (albums, artist) =>
-  (albums?.items ?? []).map(({ releases }) => {
-    const release = releases.items[0];
-    return {
-      albumId: release.id,
-      name: release.name,
-      artist,
-      image: release.coverArt.sources[0]?.url,
-      type: release.type,
-      year: release.date.year,
-      date: dateOf(release.date),
-      precision: release.date.precision,
-    };
-  });
-
-// The newest release. Spotify may list the same album twice, so prefer the copy from the
-// album list, which has the full date.
-const toLatest = (release, albums, artist) => {
-  if (!release?.id) return null;
-  const listed = albums.find(({ albumId, name }) => albumId === release.id || name === release.name);
-  return (
-    listed ?? {
-      albumId: release.id,
-      name: release.name,
-      artist,
-      image: release.coverArt?.sources?.[0]?.url,
-      type: release.type,
-      year: release.date?.year,
-    }
-  );
-};
-
-const fetchArtist = async ({ queryKey: [, artistId] }) => {
-  const { artist } = (await getJson(`/api/artistoverview?id=${artistId}`)).data;
-  const { name } = artist.profile;
-  const albums = toAlbums(artist.discography.albums, name);
-  return {
-    name,
-    monthlyListeners: artist.stats.monthlyListeners ?? 0,
-    image: artist.visuals.avatarImage?.sources?.[0]?.url,
-    topTracks: (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
-      key: uid ?? track.id,
-      name: track.name,
-      albumId: idOf(track.album?.uri),
-      streams: Number(track.playcount) || 0,
-    })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
-    albums,
-    latest: toLatest(artist.discography.latest, albums, name),
-    cities: (artist.stats.topCities?.items ?? []).slice(0, 5).map((place) => ({
-      name: place.city,
-      country: place.country,
-      listeners: place.numberOfListeners,
-    })),
-    albumCount: artist.discography.albums?.totalCount ?? 0,
-  };
-};
 
 export default function ArtistPage() {
   const artistId = new URLSearchParams(useLocation().search).get("id");
@@ -157,6 +94,10 @@ export default function ArtistPage() {
             <ArtistExtras cities={artist.cities} latest={artist.latest} />
 
             <div className="ap-links">
+              <Link to={`/vs?a=${artistId}`}>
+                <span>{name} vs…</span>
+                <Arrow />
+              </Link>
               <Link to="/search">
                 <span>find another artist</span>
                 <Arrow />

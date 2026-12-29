@@ -5,6 +5,7 @@ export default function MenuBar() {
     <nav className="menu-bar">
       <NavLink to="/" end>Home</NavLink>
       <NavLink to="/search">Search</NavLink>
+      <NavLink to="/vs">Versus</NavLink>
     </nav>
   );
 }

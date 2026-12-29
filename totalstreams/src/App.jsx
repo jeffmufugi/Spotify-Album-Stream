@@ -8,6 +8,7 @@ const HomePage = lazy(() => import('./Home'));
 const AlbumPage = lazy(() => import('./AlbumPage'));
 const ArtistPage = lazy(() => import('./ArtistPage'));
 const SearchPage = lazy(() => import('./Search'));
+const VersusPage = lazy(() => import('./Versus'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +41,7 @@ function App() {
               <Route path="/album" element={<AlbumPage/>} />
               <Route path="/artistinfo" element={<ArtistPage/>} />
               <Route path="/search" element={<SearchPage/>} />
+              <Route path="/vs" element={<VersusPage/>} />
         </Routes>
        </Suspense>
        </div>
