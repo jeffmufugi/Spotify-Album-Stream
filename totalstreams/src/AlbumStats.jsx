@@ -1,3 +1,4 @@
+import RoyaltyInfo from "./RoyaltyInfo";
 import "./AlbumStats.css";
 
 // Spotify doesn't pay a set amount per stream; most estimates of the average fall between these.
@@ -16,7 +17,7 @@ const money = new Intl.NumberFormat("en-US", {
 });
 
 // The album's biggest song with its share of the streams, and roughly what the streams paid out.
-export default function AlbumStats({ tracks, total }) {
+export default function AlbumStats({ tracks, total, colors }) {
   if (!total) return null;
   const biggest = tracks.reduce((best, track) => (track.streams > best.streams ? track : best));
   const [low, high] = PER_STREAM.map((rate) => money.format(total * rate));
@@ -31,11 +32,11 @@ export default function AlbumStats({ tracks, total }) {
         </section>
       )}
       <section>
-        <h2>Estimated payout:</h2>
+        <div className="as-title">
+          <h2>Estimated royalties:</h2>
+          <RoyaltyInfo colors={colors} />
+        </div>
         <p className="as-main">{low}–{high}</p>
-        <p title="Based on an average of $0.003 to $0.005 per stream. Spotify doesn't publish a set rate.">
-          rough guess, shared by labels, writers and artists
-        </p>
       </section>
     </div>
   );

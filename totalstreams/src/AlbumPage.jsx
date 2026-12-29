@@ -184,7 +184,7 @@ export default function AlbumPage() {
             )}
           </section>
 
-          {tracks && <AlbumStats tracks={tracks} total={album.data.total} />}
+          {tracks && <AlbumStats tracks={tracks} total={album.data.total} colors={colors} />}
 
           <div className="ap-links">
             {artist?.id && (

@@ -6,6 +6,11 @@
   border-bottom: 1px solid var(--rule);
 }
 
+.as-title {
+  display: flex;
+  align-items: center;
+}
+
 .as-main {
   display: -webkit-box;
   margin: 4px 0;
