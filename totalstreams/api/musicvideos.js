@@ -14,14 +14,40 @@ const NOT_VIDEOS = /\b(radio|episode|dj mix)\b|soulection/i; // Shows that chart
 const OWN_SCRIPT = /[\u3040-\u30ff\uac00-\ud7af]/; // Korean and Japanese listings, often a repeat of an English one
 const KEEP = 14 * 24 * 60 * 60; // Seconds
 
-const fetchChart = async (country) => {
+// Apple sometimes leaves a country out, so each is asked twice before falling back on its last answer.
+const askApple = async (country) => {
   const url = `https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/100/music-videos.json`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-  if (!response?.ok) {
-    console.error(`musicvideos: Apple answered ${response?.status ?? "nothing"} for ${country}`);
-    return [];
+  const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
+  if (!response.ok) throw new Error(`Apple answered ${response.status}`);
+  const { results } = (await response.json()).feed;
+  if (results.length === 0) throw new Error("Apple sent an empty chart");
+  return results;
+};
+
+const fetchChart = async (country) => {
+  const key = `musicvideos-${country}`;
+  try {
+    const chart = await askApple(country).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return askApple(country);
+    });
+    await getCache().set(key, chart, { ttl: KEEP }).catch((error) => console.error(`${key}: ${error.message}`));
+    return { chart, isNew: true };
+  } catch (error) {
+    console.error(`${key}: ${error.message}`);
+    return { chart: (await getCache().get(key).catch(() => null)) ?? [], isNew: false };
   }
-  return (await response.json()).feed.results;
+};
+
+// A few at a time, as Apple turns some away when they all come at once.
+const fetchCharts = async () => {
+  const answers = [];
+  const waiting = MUSIC_VIDEO_COUNTRIES.map((country, index) => ({ country, index }));
+  const work = async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) answers[next.index] = await fetchChart(next.country);
+  };
+  await Promise.all(Array.from({ length: 5 }, work));
+  return answers;
 };
 
 const leadOf = ({ artist }) => simple(artist).split(/,| & /)[0];
@@ -86,17 +112,12 @@ const linkArtists = async (genres) => {
 export default async function handler(req, res) {
   if (Object.keys(req.query).length > 0) return res.status(400).json({ error: "No parameters expected" });
 
-  const charts = await Promise.all(MUSIC_VIDEO_COUNTRIES.map(fetchChart));
-  const answered = charts.filter((chart) => chart.length > 0).length;
-  const isGood = answered > charts.length / 2;
-  const saved = isGood ? null : await getCache().get("musicvideos").catch(() => null);
-  const genres = saved ?? (await linkArtists(groupVideos(charts)));
+  const answers = await fetchCharts();
+  const genres = await linkArtists(groupVideos(answers.map(({ chart }) => chart)));
   if (genres.length === 0) return res.status(502).json({ error: "Failed to fetch music videos" });
 
-  if (isGood) {
-    await getCache().set("musicvideos", genres, { ttl: KEEP }).catch((error) => console.error(`musicvideos: ${error.message}`));
-  }
   // The charts change once a day. Ask again sooner when some were missing.
-  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isGood ? 21600 : 900}, stale-while-revalidate=86400`);
+  const isComplete = answers.every(({ isNew }) => isNew);
+  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isComplete ? 21600 : 600}, stale-while-revalidate=86400`);
   return res.status(200).json({ genres });
 }
