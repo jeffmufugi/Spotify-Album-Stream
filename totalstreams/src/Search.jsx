@@ -11,7 +11,6 @@ export default function SearchPage(){
     const [search, setSearch] = useState("");
     const [artistResults,setArtistResults] = useState([]);
     const [albumResults,setAlbumResults] = useState([]);
-    const [results, setResults] = useState([]);
     const [error, setError] = useState("");
     const navigate = useNavigate();
 
@@ -21,68 +20,55 @@ export default function SearchPage(){
         setSearchFilter(value);
       }
     };
-    // Fetch data from the backend API
-    const fetchData = async (value) => {
-      try {
-        const response = await fetch(`/api/search?q=${encodeURIComponent(value)}`);
-   
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-        const data = await response.json();
+    const query = search.trim().toLowerCase();
 
-
-          const artists = data.artists?.items.map(item => ({
-            name: item.data.profile.name,
-            image: item.data.visuals?.avatarImage?.sources?.[0]?.url || "default_image_url", // Safely access the image URL
-            id: item.data.uri.split(":").pop()
-          })) || [];
-          
-          setArtistResults(artists); // Update the results state with name and image
-          setError(""); // Clear any errors
-        
-   
-          const albums = data.albums?.items.map(item => ({
-            name: item.data.name,
-            image: item.data.coverArt?.sources?.[0]?.url || "default_image_url", // Safely access the image URL
-            id: item.data.uri.split(":").pop()
-          })) || [];
-          setAlbumResults(albums); // Update the results state with name and image
-          setError(""); // Clear any errors
-      
-          if (searchFilter) {
-            setResults(artists);
-          } else {
-            setResults(albums);
-          }
-
-      } catch (err) {
-        setError(err.message); // Set error message if fetch fails
-        setAlbumResults([]); // Clear results in case of an error
+    // Search once typing pauses, and drop answers to older searches.
+    // Each search uses one of the monthly RapidAPI requests.
+    useEffect(() => {
+      setError("");
+      if (!query) {
         setArtistResults([]);
+        setAlbumResults([]);
+        return;
       }
-    };
 
-    // Handle input change
-    const handleChange = (value) => {
-      setSearch(value); // Update the search state
-      if (value.trim()) {
-        fetchData(value); // Fetch data only if input is not empty
-      } else {
-        setResults([]); // Clear results if input is empty
-      }
-    };
-  useEffect(() => {
-    if (search.trim()) {
-      // Switch between the results based on the selected filter
-      if (searchFilter) {
-        setResults(artistResults);
-      } else {
-        setResults(albumResults);
-      }
-    }
-  }, [searchFilter]); 
-    
+      const controller = new AbortController();
+      const timer = setTimeout(async () => {
+        try {
+          const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          const data = await response.json();
+
+          setArtistResults(data.artists?.items.map(item => ({
+            name: item.data.profile.name,
+            image: item.data.visuals?.avatarImage?.sources?.[0]?.url || "default_image_url",
+            id: item.data.uri.split(":").pop()
+          })) || []);
+          setAlbumResults(data.albums?.items.map(item => ({
+            name: item.data.name,
+            image: item.data.coverArt?.sources?.[0]?.url || "default_image_url",
+            id: item.data.uri.split(":").pop()
+          })) || []);
+        } catch {
+          if (controller.signal.aborted) return;
+          setError("Search isn't working right now. Please try again later.");
+          setArtistResults([]);
+          setAlbumResults([]);
+        }
+      }, 600);
+
+      return () => {
+        clearTimeout(timer);
+        controller.abort();
+      };
+    }, [query]);
+
+    const results = searchFilter ? artistResults : albumResults;
+
     const handleClick = (Id) => {
       if(searchFilter == true){
         navigate(`/artistinfo?id=${Id}`)
@@ -105,7 +91,7 @@ export default function SearchPage(){
             type="text" 
             placeholder='Search'
             value={search}
-            onChange={(e)=>handleChange(e.target.value)}
+            onChange={(e)=>setSearch(e.target.value)}
           />
       </div>
       <div className="search-options">
@@ -148,6 +134,7 @@ export default function SearchPage(){
           Results
         </h1>
  
+        {error && <p>{error}</p>}
         <div className='search-results'>
             {
                results.map((result,id)=>{
