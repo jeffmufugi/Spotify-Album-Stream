@@ -9,6 +9,7 @@ import "./News.css";
 
 const SLIDES = 6;
 const PER_SITE = 3; // Slides from the same site
+const ROW = 4; // Cards across under "More stories"
 const SHARP = 800; // Narrower photos look blurry in the slideshow
 
 const timeAgo = (date) => {
@@ -137,9 +138,17 @@ const Ticker = ({ stories }) => (
   </div>
 );
 
+const SectionHeading = ({ title, count }) => (
+  <div className="np-top">
+    <h2>{title}</h2>
+    <span>{String(count).padStart(2, "0")}</span>
+  </div>
+);
+
 const PhotoCard = ({ story, onFail }) => (
   <li>
     <StoryLink story={story}>
+      <Byline story={story} />
       <span className="np-picture">
         <img
           src={story.image}
@@ -151,7 +160,7 @@ const PhotoCard = ({ story, onFail }) => (
         />
       </span>
       <span className="np-title">{story.title}</span>
-      <Byline story={story} />
+      <span className="np-more">read <Arrow /></span>
     </StoryLink>
   </li>
 );
@@ -170,15 +179,17 @@ export default function NewsPage() {
   } else {
     const { slides, rest, all } = data;
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
-    const photos = rest.filter(hasPhoto);
-    const headlines = rest.filter((story) => !hasPhoto(story));
+    // Only full rows of cards; stories left over join the headlines.
+    const withPhoto = rest.filter(hasPhoto);
+    const photos = withPhoto.slice(0, withPhoto.length < ROW ? ROW : withPhoto.length - (withPhoto.length % ROW));
+    const headlines = rest.filter((story) => !photos.includes(story));
     content = (
       <>
         {slides.length > 0 && <Slideshow slides={slides} />}
         <Ticker stories={all.slice(0, 8)} />
         {photos.length > 0 && (
           <section className="np-section">
-            <h2>More stories:</h2>
+            <SectionHeading title="More stories" count={photos.length} />
             <ul className="np-grid">
               {photos.map((story) => (
                 <PhotoCard key={story.id} story={story} onFail={() => setFailed((ids) => [...ids, story.id])} />
@@ -188,7 +199,7 @@ export default function NewsPage() {
         )}
         {headlines.length > 0 && (
           <section className="np-section">
-            <h2>Headlines:</h2>
+            <SectionHeading title="Headlines" count={headlines.length} />
             <ol className="np-headlines">
               {headlines.map((story, index) => (
                 <li key={story.id}>
