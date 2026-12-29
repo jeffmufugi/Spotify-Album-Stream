@@ -10,12 +10,12 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   border-radius: 12px;
-  background: linear-gradient(rgb(255 255 255 / 80%), rgb(238 238 238 / 66%));
+  background: linear-gradient(rgb(255 255 255 / 90%), rgb(242 242 242 / 80%));
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
   backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px rgb(0 0 0 / 10%);
   translate: 0 -50%;
-  transition: left 0.5s var(--smooth), border-radius 0.5s var(--smooth), box-shadow 0.5s ease;
+  transition: border-radius 0.5s var(--smooth), box-shadow 0.5s ease;
   animation: sn-in 0.5s var(--smooth);
 }
 
@@ -23,8 +23,8 @@
   display: none;
 }
 
+/* It opens in place: moving over would slip out from under the mouse and close again. */
 .sn.is-open {
-  left: 10px;
   border-radius: 18px;
   box-shadow:
     0 1px 2px rgb(0 0 0 / 5%),
@@ -41,71 +41,62 @@
 
 .sn-list {
   --row: 16px;
-  position: relative;
   padding: 5px 0;
 }
 
 .is-open .sn-list {
-  --row: 34px;
-  padding: 5px;
+  --row: 32px;
+  min-width: 146px; /* Stays put while the line moves */
+  padding: 10px 4px;
 }
 
-/* The pool of light that glides to the current section. */
-.sn-light {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  left: 5px;
-  height: var(--row);
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 4px 12px -3px rgb(0 0 0 / 18%);
-  opacity: 0;
-  translate: 0 calc(var(--at) * var(--row));
-  transition: translate 0.5s var(--smooth), height 0.5s var(--smooth), opacity 0.3s ease;
-}
-
-.is-open .sn-light {
-  opacity: 1;
-}
-
-.sn button {
+/* The class twice, to come before the pages' own button styles. */
+.sn.sn button {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
   width: 100%;
   height: var(--row);
   padding: 0 2px;
   border: 0;
-  border-radius: 13px;
   background: none;
-  color: #5c5c5c;
-  font-family: Inter, sans-serif;
+  color: #707070;
+  font-family: "Roboto Mono", monospace; /* Like the menu */
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: height 0.5s var(--smooth), padding 0.5s var(--smooth), color 0.3s ease;
+  transition: height 0.5s var(--smooth), padding 0.5s var(--smooth), color 0.35s ease;
 }
 
-.is-open button {
-  padding: 0 13px 0 11px;
+.sn.is-open button {
+  padding: 0 14px;
 }
 
+.sn.sn button[aria-current] {
+  color: #161616;
+}
+
+/* The names arrive one after another, from the top. */
 .sn-name {
   max-width: 0;
   overflow: hidden;
+  padding-block: 4px; /* Room for the tails of letters */
   opacity: 0;
-  transition: max-width 0.5s var(--smooth), margin 0.5s var(--smooth), opacity 0.25s ease;
+  translate: -8px 0;
+  transition: max-width 0.5s var(--smooth), opacity 0.15s ease, translate 0.5s var(--smooth);
 }
 
 .is-open .sn-name {
-  max-width: 100px;
-  margin-left: 12px;
+  max-width: 120px;
   opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s, calc(60ms + var(--i) * 18ms), calc(var(--i) * 18ms);
+  transition-duration: 0.5s, 0.35s, 0.6s;
 }
 
 .sn-tick {
@@ -118,8 +109,10 @@
   transition: width 0.5s var(--smooth), margin 0.5s var(--smooth), background-color 0.3s ease;
 }
 
-.sn button[aria-current] {
-  color: #1f1f1f;
+/* Open, only the current section keeps its line, which moves its name in. */
+.is-open .sn-tick {
+  width: 0;
+  margin-right: 0;
 }
 
 /* The same rainbow as the menu's line. */
@@ -129,21 +122,27 @@
   background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
 }
 
+.sn.is-open button[aria-current] .sn-tick {
+  width: 16px;
+  margin-right: 9px;
+}
+
 @media (hover: hover) {
-  .sn button:hover {
-    color: #1f1f1f;
+  .sn.sn button:hover {
+    color: #161616;
   }
 
-  .sn button:not([aria-current]):hover .sn-tick {
-    width: 10px;
-    margin-right: 0;
-    background: #464646;
+  .sn.is-open button:not([aria-current]):hover .sn-tick {
+    width: 6px;
+    margin-right: 7px;
+    background: #161616;
   }
 }
 
 .sn button:focus-visible {
   outline: 2px solid #464646;
-  outline-offset: -2px;
+  outline-offset: -3px;
+  border-radius: 10px;
 }
 
 /* Fingers need a bit more. */

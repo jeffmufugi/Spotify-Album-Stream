@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, tinyPhoto } from "./api";
-import { fetchArtist, toAlbums } from "./artist";
+import { fetchArtist, photosFor, toAlbums } from "./artist";
 import useArtColors from "./useArtColors";
 import useNear from "./useNear";
 import usePreview from "./usePreview";
@@ -112,7 +112,7 @@ export default function ArtistPage() {
           <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
 
-        <TourDates artistId={artistId} artist={name} image={image} tour={artist.tour} tracks={topTracks} onListen={setListening} />
+        <TourDates artistId={artistId} artist={name} image={image} photos={photosFor(artist)} tour={artist.tour} tracks={topTracks} onListen={setListening} />
 
         <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} onOpen={() => preview.url && preview.toggle(preview.url)} />
 

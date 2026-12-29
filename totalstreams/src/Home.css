@@ -281,6 +281,12 @@
   font-weight: 600;
 }
 
+/* Discover keeps the numbers in its lists light, so the big total stands out. */
+.is-discover .ap-number,
+.is-discover .ap-streams {
+  font-weight: 400;
+}
+
 /* Under a video, the views take the artist's place. */
 .hp .hp-card .ap-streams {
   font-weight: 400;
@@ -323,6 +329,149 @@
   font-variant-numeric: tabular-nums;
 }
 
+.hp .tour .tour-title {
+  font-family: Inter, sans-serif;
+  font-size: clamp(32px, 3.5vw, 62px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+
+/* The biggest names, like the posters outside a venue. */
+.tour .tour-posters {
+  display: grid;
+  grid-template-columns: repeat(var(--posters), 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tour-posters .hp-card {
+  width: auto;
+}
+
+.tour-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.tour-photo img {
+  display: block;
+  aspect-ratio: 4 / var(--posters); /* Fewer posters are wider, and stay as tall */
+  object-position: 50% 25%;
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A single show fills the width without filling the screen. */
+.tour-posters .hp-card:only-child .tour-photo img {
+  aspect-ratio: 3;
+}
+
+.tour-photo::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 62%));
+  content: "";
+}
+
+.tour-photo time {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 14px;
+  color: #fff;
+  font-family: Inter, sans-serif;
+  font-size: clamp(30px, 3.1vw, 54px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+}
+
+.tour-near {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 14px;
+  padding: 5px 9px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 88%);
+  color: #161616;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.tour-bill {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.tour-bill > span {
+  min-width: 0;
+}
+
+.tour-name {
+  display: block;
+  margin-bottom: 3px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(17px, 1.35vw, 22px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.tour-bill .hp-by {
+  display: block;
+}
+
+/* On top of the poster's own link. */
+.tour-bill a.tour-tickets,
+.tour-bill .hp-icon {
+  position: relative;
+  z-index: 1;
+}
+
+.tour-bill .tour-tickets {
+  width: max-content;
+  padding-top: 4px;
+}
+
+@media (hover: hover) {
+  .hp-card:hover .tour-photo img {
+    transform: scale(1.03);
+  }
+}
+
+/* Smaller screens: a row to swipe, cut off at the edge to show there is more. */
+@media (max-width: 900px) {
+  .tour .tour-posters {
+    display: flex;
+    margin-right: calc(-1 * var(--gap));
+    padding-right: var(--gap);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tour-posters .hp-card {
+    width: clamp(210px, 62vw, 270px);
+  }
+
+  .tour-photo img {
+    aspect-ratio: 4 / 5;
+  }
+
+  .tour-posters .hp-card:only-child {
+    width: 100%;
+  }
+
+  .tour-posters .hp-card:only-child .tour-photo img {
+    aspect-ratio: 1;
+  }
+}
+
 .tour-count {
   text-align: right;
 }
@@ -339,6 +488,18 @@
 .tour-none {
   margin-bottom: 8px;
   color: var(--muted);
+}
+
+.tour .tour-all {
+  padding: 12px 0 0;
+}
+
+.tour-elsewhere {
+  margin: 14px 0 0;
+}
+
+.tour-elsewhere a {
+  color: var(--ink);
 }
 
 /* Reads as part of the line it's in, and opens the device's own list. */

@@ -1,17 +1,31 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { tinyPhoto } from "./api";
 import Arrow from "./Arrow";
-import { CITY_CHOICES, kmBetween } from "./bigCities";
+import { CITY_CHOICES } from "./bigCities";
 import SaveShow from "./SaveShow";
 import { toShow } from "./savedShows";
-import { FEWEST_SHOWS, showDay, upcoming } from "./tour";
+import { FEWEST_SHOWS, isNear as isNearby, showDay, upcoming, withVenues } from "./tour";
 import useArea, { HOME } from "./useArea";
 
-const SIZE = 20;
-const MOST_NEAR = 14; // Leaves room for the biggest tours elsewhere
-const NEAR = 110; // Kilometers, about 70 miles: Baltimore is near DC, Philadelphia isn't
+const POSTERS = 5; // The biggest names, with their photo
+const SIZE = 10; // The list under them
+const MOST_NEAR = 6; // Of those, which leaves room for the biggest tours elsewhere
+// The genres scripts/genres.mjs files artists under, in this order.
+const GENRES = ["Hip-hop", "R&B", "Pop", "Latin", "Rock & indie", "Country", "Electronic"];
+const FEWEST = 2; // A genre with less than this isn't worth a filter
 const NAMES = CITY_CHOICES.map(({ name }) => name).sort((a, b) => a.localeCompare(b));
 
+// Venues whose own rules keep their shows off this list (see scripts/dc-shows.mjs).
+const ELSEWHERE = [
+  ["Jiffy Lube Live", "https://www.ticketmaster.com/jiffy-lube-live-tickets-bristow/venue/172099"],
+  ["Capital One Arena", "https://www.capitalonearena.com/events"],
+  ["Union Stage and the Howard", "https://www.unionstagepresents.com/the-howard/shows"],
+];
+
+// How big a name an artist is: on a real tour first, then by the Wikipedia pages about them.
+const fameOf = ({ total, pages = 40 }) => (total >= FEWEST_SHOWS ? 1000 : pages);
+const byFame = (a, b) => fameOf(b) - fameOf(a) || bySoonest(a, b);
 const bySoonest = (a, b) => new Date(a.next.at) - new Date(b.next.at);
 const dayOf = ({ at }) => at.slice(0, 10);
 
@@ -20,48 +34,93 @@ const withLocal = (tours, local) => {
   const all = new Map(tours.map((tour) => [tour.artistId, { ...tour, ...upcoming(tour) }]));
   for (const { dates, ...artist } of local) {
     const tour = all.get(artist.artistId) ?? { ...artist, total: 0, dates: [] };
-    const more = upcoming({ total: 0, dates }).dates.filter((date) => !tour.dates.some((other) => dayOf(other) === dayOf(date)));
-    all.set(artist.artistId, { ...tour, dates: [...tour.dates, ...more] });
+    all.set(artist.artistId, { ...tour, ...withVenues(tour, dates) });
   }
   return [...all.values()];
 };
 
+const Tickets = ({ show, artist }) => (
+  <a className="tour-tickets" href={show.url} target="_blank" rel="noreferrer" aria-label={`Tickets for ${artist} at ${show.venue}`}>
+    tickets <Arrow />
+  </a>
+);
+
 // Artists on tour: the ones playing in the DMV, or wherever the visitor chose, then whoever plays
-// next. Each row opens the artist's page.
+// next. The buttons narrow it to a genre. Each poster and row opens the artist's page.
 export default function OnTour({ tours, local }) {
-  const { area, estimated, choice, choose } = useArea();
-  const all = withLocal(tours, local).map((tour) => {
-    const near = area && tour.dates.find((date) => date.lat !== undefined && kmBetween(date, area) < NEAR);
+  const venues = [...new Set(local.flatMap(({ dates }) => upcoming({ total: 0, dates }).dates.map(({ venue }) => venue)))].sort();
+  const { area, venue, estimated, choice, choose } = useArea(venues);
+  const [isLong, setLong] = useState(false);
+  const [genre, setGenre] = useState("All");
+  const everyone = withLocal(tours, local).map((tour) => {
+    const near = tour.dates.find((date) =>
+      venue ? date.venue === venue : isNearby(date, area)
+    );
     return { ...tour, isNear: Boolean(near), next: near || tour.dates[0] };
   });
-  // The biggest tours get a place first, however far ahead they come.
-  const near = all
-    .filter(({ isNear }) => isNear)
-    .sort((a, b) => (b.total >= FEWEST_SHOWS) - (a.total >= FEWEST_SHOWS) || bySoonest(a, b))
-    .slice(0, MOST_NEAR)
-    .sort(bySoonest);
-  const rest = all.filter(({ isNear, total, next }) => !isNear && next && total >= FEWEST_SHOWS).sort(bySoonest);
-  const artists = [...near, ...rest].slice(0, SIZE);
-  if (artists.length < 4) return null;
+  if (everyone.filter(({ next }) => next).length < 4) return null;
+
+  const genres = GENRES.filter((name) => everyone.filter((tour) => tour.next && tour.genre === name).length >= FEWEST);
+  const chosen = genres.includes(genre) ? genre : "All";
+  const all = chosen === "All" ? everyone : everyone.filter((tour) => tour.genre === chosen);
+  const near = all.filter(({ isNear }) => isNear).sort(byFame);
+  const rest = all.filter(({ isNear, total, next }) => !venue && !isNear && next && (chosen !== "All" || total >= FEWEST_SHOWS));
+  const posters = [...near, ...rest.sort(byFame)].slice(0, POSTERS).sort(bySoonest);
+  const isLeft = (tour) => !posters.includes(tour);
+  const nearLeft = near.filter(isLeft);
+  const restLeft = rest.filter(isLeft).sort(bySoonest);
+  const count = nearLeft.length + restLeft.length;
+  const nearest = isLong ? nearLeft : nearLeft.slice(0, venue ? SIZE : Math.max(MOST_NEAR, SIZE - restLeft.length));
+  const artists = [...nearest.sort(bySoonest), ...restLeft].slice(0, isLong ? count : SIZE);
 
   return (
     <section className="hp-section ap-tracks hp-songs tour">
-      <h2>On tour:</h2>
+      <h2 className="tour-title">On tour</h2>
       <p className="ap-hint">
-        From Spotify and The Anthem ·{" "}
+        From Spotify and the venues ·{" "}
         <select className="tour-area" aria-label="Show concerts near" value={choice} onChange={(event) => choose(event.target.value)}>
           <option value={HOME.name}>{HOME.name}</option>
           {estimated && <option value="auto">Near me ({estimated.name})</option>}
           <option value="everywhere">Everywhere</option>
+          <optgroup label="Around DC">
+            {venues.map((name) => <option key={name} value={name}>{name}</option>)}
+          </optgroup>
           <optgroup label="Near">
             {NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
           </optgroup>
         </select>
       </p>
-      {area && near.length === 0 && (
-        <p className="tour-none">Nothing listed near {area.name} yet. These artists play soonest.</p>
+      {genres.length > 1 && (
+        <div className="hp-genres" role="group" aria-label="Genre">
+          {["All", ...genres].map((name) => (
+            <button key={name} type="button" aria-pressed={name === chosen} onClick={() => setGenre(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
       )}
-      <ol style={{ "--rows": Math.ceil(artists.length / 2) }}>
+      {area && near.length === 0 && (
+        <p className="tour-none">{chosen === "All" ? "Nothing" : `No ${chosen === "R&B" ? chosen : chosen.toLowerCase()}`} listed {venue ? `at ${venue}` : `near ${area.name}`} yet.{!venue && " These artists play soonest."}</p>
+      )}
+      <ul className="tour-posters" style={{ "--posters": Math.max(3, posters.length) }}>
+        {posters.map(({ artistId, artist, image, next }) => (
+          <li key={artistId} className="hp-card">
+            <span className="tour-photo">
+              <img src={image} alt="" width="640" height="800" loading="lazy" decoding="async" />
+              <time dateTime={dayOf(next)}>{showDay(next.at)}</time>
+            </span>
+            <span className="tour-bill">
+              <span>
+                <Link to={`/artistinfo?id=${artistId}`} className="tour-name ap-open"><span className="line">{artist}</span></Link>
+                <span className="hp-by">{next.venue}, {next.city}</span>
+                {next.url && <Tickets show={next} artist={artist} />}
+              </span>
+              <SaveShow show={toShow(next, { artistId, artist, image })} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {artists.length > 0 && <ol style={{ "--rows": Math.ceil(artists.length / 2) }}>
         {artists.map(({ artistId, artist, image, total, isNear, next }) => (
           <li key={artistId} className="ap-track">
             <time className="tour-day" dateTime={dayOf(next)}>{showDay(next.at)}</time>
@@ -74,9 +133,7 @@ export default function OnTour({ tours, local }) {
               <span className="tour-count">
                 {total > 0 && <span className="ap-streams">{total} {total === 1 ? "show" : "shows"}</span>}
                 {next.url ? (
-                  <a className="tour-tickets" href={next.url} target="_blank" rel="noreferrer" aria-label={`Tickets for ${artist} at ${next.venue}`}>
-                    tickets <Arrow />
-                  </a>
+                  <Tickets show={next} artist={artist} />
                 ) : (
                   isNear && <span>near you</span>
                 )}
@@ -85,7 +142,21 @@ export default function OnTour({ tours, local }) {
             <SaveShow show={toShow(next, { artistId, artist, image })} />
           </li>
         ))}
-      </ol>
+      </ol>}
+      {!isLong && count > artists.length && (
+        <button type="button" className="tour-all" onClick={() => setLong(true)}><span className="line">show all {count + posters.length}</span></button>
+      )}
+      {area === HOME && !venue && (
+        <p className="tour-none tour-elsewhere">
+          Not listed here:{" "}
+          {ELSEWHERE.map(([name, url], index) => (
+            <span key={name}>
+              {index > 0 && ", "}
+              <a href={url} target="_blank" rel="noreferrer"><span className="line">{name}</span></a>
+            </span>
+          ))}
+        </p>
+      )}
     </section>
   );
 }

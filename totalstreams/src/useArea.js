@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import { CITY_CHOICES } from "./bigCities";
 
-// Where to look for shows: the DMV unless the visitor chose their estimated area ("auto"), a city, or
-// "everywhere".
+// Where to look for shows: the DMV unless the visitor chose their estimated area ("auto"), a city, one
+// of `venues`, or "everywhere".
 export const HOME = { name: "DC / DMV", lat: 38.91, lon: -77.04 };
 const KEY = "showsNear";
 const read = () => {
@@ -15,7 +15,7 @@ const read = () => {
   }
 };
 
-export default function useArea() {
+export default function useArea(venues) {
   const [choice, setChoice] = useState(read);
   const { data: estimated } = useQuery({
     queryKey: ["area"],
@@ -31,10 +31,12 @@ export default function useArea() {
       // Storage is full or off
     }
   };
-  const isKnown = choice === "everywhere" || (choice === "auto" && estimated);
+  const venue = venues.find((name) => name === choice);
+  const isKnown = venue || choice === "everywhere" || (choice === "auto" && estimated);
   const city = CITY_CHOICES.find(({ name }) => name === choice);
   return {
     area: choice === "everywhere" ? null : (choice === "auto" && estimated) || city || HOME,
+    venue,
     estimated,
     choice: isKnown || city ? choice : HOME.name,
     choose,

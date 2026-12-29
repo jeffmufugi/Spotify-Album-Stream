@@ -80,7 +80,7 @@ export default function HomePage() {
   const stopMusic = () => preview.url && preview.toggle(preview.url);
 
   return (
-    <div className="ap hp">
+    <div className="ap hp is-discover">
       <main>
         <div className="ap-main hp-hero">
           <div className="ap-info">
@@ -158,10 +158,10 @@ export default function HomePage() {
 
         <AlbumRow title="New releases" albums={newReleases} />
         <ForYou />
+        <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
 
         <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
-        <OnTour tours={tours} local={dcShows} />
         <MusicVideos onOpen={stopMusic} />
         <TopVideos onOpen={stopMusic} />
 

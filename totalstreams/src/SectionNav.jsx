@@ -210,10 +210,9 @@ export default function SectionNav() {
       onFocus={(event) => event.target.matches(":focus-visible") && setOpen(true)}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
     >
-      <div className="sn-list" style={{ "--at": Math.max(0, items.findIndex(({ name }) => name === current)) }}>
-        <span className="sn-light" />
-        {items.map((item) => (
-          <button key={item.name} type="button" aria-current={item.name === current || undefined} onClick={() => pick(item)}>
+      <div className="sn-list">
+        {items.map((item, index) => (
+          <button key={item.name} type="button" style={{ "--i": index }} aria-current={item.name === current || undefined} onClick={() => pick(item)}>
             <span className="sn-tick" />
             <span className="sn-name">{item.name}</span>
           </button>

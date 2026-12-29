@@ -1,4 +1,4 @@
-import { cityOf } from "./bigCities.js";
+import { cityOf, kmBetween } from "./bigCities.js";
 
 export const FEWEST_SHOWS = 5; // Less than this is a festival or two, not a tour
 
@@ -26,6 +26,17 @@ export const toTour = (artist) => {
 export const upcoming = ({ total, dates }) => {
   const next = dates.filter(({ at }) => new Date(at) > Date.now() - 3 * 60 * 60 * 1000);
   return { total: total - (dates.length - next.length), dates: next };
+};
+
+// Whether a show is within 110 km, about 70 miles: Baltimore is near DC, Philadelphia isn't.
+export const isNear = (date, area) => Boolean(area) && date.lat !== undefined && kmBetween(date, area) < 110;
+
+// The upcoming shows with more from the venues' own calendars, leaving out days that are listed already.
+export const withVenues = (tour, dates) => {
+  const listed = upcoming(tour);
+  const days = new Set(listed.dates.map(({ at }) => at.slice(0, 10)));
+  const more = upcoming({ total: 0, dates }).dates.filter(({ at }) => !days.has(at.slice(0, 10)));
+  return { ...listed, dates: [...listed.dates, ...more] };
 };
 
 // "in 25 days", counting days on the calendar.

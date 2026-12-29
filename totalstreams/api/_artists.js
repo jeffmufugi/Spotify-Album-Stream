@@ -33,8 +33,9 @@ export const findByKey = async (property, keys) => {
 // "KATSEYE" is listed as "Katseye", and "NCT DREAM" as "NCT Dream".
 const withoutCaps = (name) => name.replace(/\p{Lu}{4,}/gu, (word) => word[0] + word.slice(1).toLowerCase());
 
-// By name, leaving out names that more than one artist has: { [name]: id }.
-export const findByName = async (names) => {
+// By name, leaving out names that more than one artist has: { [name]: { id, pages } }. The number of
+// Wikipedia pages about them says how widely known they are.
+export const findKnown = async (names) => {
   if (names.length === 0) return {};
   const spellings = [...new Set(names.flatMap((name) => [name, withoutCaps(name)]))];
   const labels = spellings.flatMap((name) => LANGUAGES.map((language) => `${quote(name)}@${language}`));
@@ -46,10 +47,14 @@ export const findByName = async (names) => {
       const found = rows.filter((row) => row.name === name || row.name === withoutCaps(name));
       const isOnly = new Set(found.map(({ artist }) => artist)).size === 1;
       const fewest = found.some((row) => row.name === name) ? FEWEST_PAGES : FEWEST_PAGES * 3; // Less certain
-      return isOnly && Number(found[0].pages) >= fewest ? [[name, found[0].id]] : [];
+      return isOnly && Number(found[0].pages) >= fewest ? [[name, { id: found[0].id, pages: Number(found[0].pages) }]] : [];
     })
   );
 };
+
+// The same with only the IDs: { [name]: id }.
+export const findByName = async (names) =>
+  Object.fromEntries(Object.entries(await findKnown(names)).map(([name, { id }]) => [name, id]));
 
 const SEPARATOR = /(,\s+|\s+&\s+|\s+x\s+|\s+(?:feat|ft)\.?\s+)/i;
 

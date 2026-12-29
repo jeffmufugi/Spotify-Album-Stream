@@ -2552,7 +2552,8 @@
           "lat": -32.05,
           "lon": 115.75
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "6P5NO5hzJbuOqSdyPB7SJM",
@@ -2593,7 +2594,8 @@
           "lat": 29.79,
           "lon": -95.37
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "40ZNYROS4zLfyyBSs2PGe2",
@@ -2634,7 +2636,8 @@
           "lat": 41.86,
           "lon": -87.62
         }
-      ]
+      ],
+      "genre": "Country"
     },
     {
       "artistId": "1McMsnEElThX1knmY4oliG",
@@ -2675,7 +2678,8 @@
           "lat": 33.94,
           "lon": -118.34
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
@@ -2716,7 +2720,8 @@
           "lat": -37.82,
           "lon": 144.95
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "6hp2uD84OrQ3u3ukmTjLz2",
@@ -2757,7 +2762,8 @@
           "lat": 43.67,
           "lon": -79.31
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "790FomKkXshlbRYZFtlgla",
@@ -2798,7 +2804,8 @@
           "lat": 37.42,
           "lon": -6
         }
-      ]
+      ],
+      "genre": "Latin"
     },
     {
       "artistId": "0ys2OFYzWYB5hRDLCsBqxt",
@@ -2839,7 +2846,8 @@
           "lat": 19.4,
           "lon": -99.1
         }
-      ]
+      ],
+      "genre": "Latin"
     },
     {
       "artistId": "4oUHIQIBe0LHzYfvXNW4QM",
@@ -2880,7 +2888,8 @@
           "lat": 42.09,
           "lon": -71.26
         }
-      ]
+      ],
+      "genre": "Country"
     },
     {
       "artistId": "2qanRMyA5bNuTvz1dK45OP",
@@ -2921,7 +2930,8 @@
           "lat": 53.46,
           "lon": -2.29
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "45dkTj5sMRSjrmBSBeiHym",
@@ -2929,7 +2939,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5ebeefdef74a162b2913094ad9c",
       "checked": 1798564751093,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "5ZS223C6JyBfXasXxrRqOk",
@@ -2946,7 +2957,8 @@
           "lat": 29.75,
           "lon": -95.36
         }
-      ]
+      ],
+      "genre": "R&B"
     },
     {
       "artistId": "7wlFDEWiM5OoIAt8RSli8b",
@@ -2954,7 +2966,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb776e469c846c205685141317",
       "checked": 1798564758148,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Hip-hop"
     },
     {
       "artistId": "1gR0gsQYfi6joyO1dlp76N",
@@ -2979,7 +2992,8 @@
           "lat": 35.22,
           "lon": -119.26
         }
-      ]
+      ],
+      "genre": "Electronic"
     },
     {
       "artistId": "4Gso3d4CscCijv0lmajZWs",
@@ -2987,7 +3001,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb95ef459a84c75fbdc20a070c",
       "checked": 1798516416940,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Hip-hop"
     },
     {
       "artistId": "57vWImR43h4CaDao012Ofp",
@@ -3012,7 +3027,8 @@
           "lat": 51.5,
           "lon": 0
         }
-      ]
+      ],
+      "genre": "R&B"
     },
     {
       "artistId": "7tYKF4w9nC0nq9CsPZTHyP",
@@ -3020,7 +3036,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5ebfd0a9fb6c252a3ba44079acf",
       "checked": 1798553874088,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "R&B"
     },
     {
       "artistId": "2YZyLoL8N0Wb9xBt1NhZWg",
@@ -3028,7 +3045,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb39ba6dcd4355c03de0b50918",
       "checked": 1798516995423,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Hip-hop"
     },
     {
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
@@ -3045,7 +3063,8 @@
           "lat": 51.51,
           "lon": -0.17
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "3TVXtAsR1Inumwj472S9r4",
@@ -3053,7 +3072,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb4293385d324db8558179afd9",
       "checked": 1798515743767,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Hip-hop"
     },
     {
       "artistId": "4V8LLVI7PbaPR0K2TGSxFF",
@@ -3061,7 +3081,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5ebdf2728294ff77dd11eeb18fb",
       "checked": 1798561905762,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Hip-hop"
     },
     {
       "artistId": "3eVa5w3URK5duf6eyVDbu9",
@@ -3069,7 +3090,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb3939f5ec8323cf370fc9e99e",
       "checked": 1798561202075,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "1HY2Jd0NmPuamShAr6KMms",
@@ -3077,7 +3099,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5ebaadc18cac8d48124357c38e6",
       "checked": 1798561905767,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
@@ -3085,7 +3108,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb68412f2d0177a9ebc265ff58",
       "checked": 1798517394924,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "7GlBOeep6PqTfFi59PTUUN",
@@ -3093,7 +3117,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5ebd258ecb0d66244e6300bcf64",
       "checked": 1798561306054,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
@@ -3101,7 +3126,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb89d3ba07127dd8c954bcb70f",
       "checked": 1798517140308,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "R&B"
     },
     {
       "artistId": "4q3ewBCX7sLwd24euuV69X",
@@ -3109,7 +3135,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb81f47f44084e0a09b5f0fa13",
       "checked": 1798561906648,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Latin"
     },
     {
       "artistId": "06HL4z0CvFAxyc27GXpf02",
@@ -3117,7 +3144,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb12184bdd29403de54cb9d9c7",
       "checked": 1798517394815,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "Pop"
     },
     {
       "artistId": "5cj0lLjcoR7YOSnhnX0Po5",
@@ -3125,7 +3153,8 @@
       "image": "https://i.scdn.co/image/ab6761610000e5eb02614b953f403f2f1b23fdf9",
       "checked": 1798515714188,
       "total": 0,
-      "dates": []
+      "dates": [],
+      "genre": "R&B"
     },
     {
       "artistId": "5Berubt6ysOy2LCMyqhmXP",
@@ -3142,7 +3171,8 @@
           "lat": 34.96,
           "lon": -81.94
         }
-      ]
+      ],
+      "genre": "Hip-hop"
     }
   ],
   "dcShows": [
@@ -3150,341 +3180,400 @@
       "artistId": "6hp2uD84OrQ3u3ukmTjLz2",
       "artist": "STELLA LEFTY",
       "image": "https://i.scdn.co/image/ab6761610000e5eb37597ef39468f4fe8fcd9690",
+      "pages": 12,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/stella-lefty-long-way-home-tour",
+          "id": "https://theanthemdc.com/event/stella-lefty-long-way-home-tour#2027-01-23",
           "at": "2027-01-23T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/stella-lefty-long-way-home-tour"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "1PJVVIeS5Wu0wbZDhtC0Ht",
+      "artist": "Grace Potter",
+      "image": "https://i.scdn.co/image/ab6761610000517415708300384a871d3cdb6c15",
+      "pages": 12,
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/grace-potter-the-trespassers#2027-01-30",
+          "at": "2027-01-30T20:00-05:00",
+          "venue": "The Anthem",
+          "city": "Washington DC",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/grace-potter-the-trespassers"
+        }
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "7vk5e3vY1uw9plTHJAMwjN",
       "artist": "Alan Walker",
       "image": "https://i.scdn.co/image/ab67616100005174a122432d9108491dcc9e127a",
+      "pages": 68,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/alan-walker",
+          "id": "https://theanthemdc.com/event/alan-walker#2027-02-06",
           "at": "2027-02-06T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/alan-walker"
         }
-      ]
+      ],
+      "genre": "Electronic"
     },
     {
       "artistId": "3CjlHNtplJyTf9npxaPl5w",
       "artist": "CHVRCHES",
       "image": "https://i.scdn.co/image/ab676161000051746bba31602d0de7782d17e19e",
+      "pages": 29,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/chvrches",
+          "id": "https://theanthemdc.com/event/chvrches#2027-02-19",
           "at": "2027-02-19T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/chvrches"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "0NB5HROxc8dDBXpkIi1v3d",
       "artist": "Remi Wolf",
       "image": "https://i.scdn.co/image/ab67616100005174a9dae97c76ed2b476d75a1b1",
+      "pages": 14,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/remi-wolf",
+          "id": "https://theanthemdc.com/event/remi-wolf#2027-02-23",
           "at": "2027-02-23T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/remi-wolf"
         },
         {
-          "id": "https://theanthemdc.com/event/remi-wolf-the-mud-tour",
+          "id": "https://theanthemdc.com/event/remi-wolf-the-mud-tour#2027-02-24",
           "at": "2027-02-24T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/remi-wolf-the-mud-tour"
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "1EI0NtLHoh9KBziYCeN1vM",
       "artist": "Rhiannon Giddens",
       "image": "https://i.scdn.co/image/ab67616100005174279b20301025b0997280f5e9",
+      "pages": 14,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/rhiannon-giddens",
+          "id": "https://theanthemdc.com/event/rhiannon-giddens#2027-02-28",
           "at": "2027-02-28T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/rhiannon-giddens"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "610EjgFatGvVPtib97jQ8G",
       "artist": "NEEDTOBREATHE",
       "image": "https://i.scdn.co/image/ab67616100005174092c9ce440401b352be4e9a2",
+      "pages": 11,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/needtobreathe-the-long-surrender-tour",
+          "id": "https://theanthemdc.com/event/needtobreathe-the-long-surrender-tour#2027-03-06",
           "at": "2027-03-06T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/needtobreathe-the-long-surrender-tour"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "3nuc29fYGlQbIrwh4yrNWd",
       "artist": "Lake Street Dive",
       "image": "https://i.scdn.co/image/ab676161000051749826193e19ab2a9ebe0b28e1",
+      "pages": 5,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/lake-street-dive",
+          "id": "https://theanthemdc.com/event/lake-street-dive#2027-03-07",
           "at": "2027-03-07T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/lake-street-dive"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "6P5NO5hzJbuOqSdyPB7SJM",
       "artist": "Ashe",
       "image": "https://i.scdn.co/image/ab6761610000e5eb1ecbc7955919e10c45604e85",
+      "pages": 22,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/ashe-the-girl-of-your-dreams-tour",
+          "id": "https://theanthemdc.com/event/ashe-the-girl-of-your-dreams-tour#2027-03-19",
           "at": "2027-03-19T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/ashe-the-girl-of-your-dreams-tour"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "4ERtgeBbWRkFzIz6LaFCeY",
       "artist": "Dashboard Confessional",
       "image": "https://i.scdn.co/image/ab676161000051749a742ce396b127fe44d1d476",
+      "pages": 18,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/dashboard-confessional-unplugged-25th-anniversary-tour",
+          "id": "https://theanthemdc.com/event/dashboard-confessional-unplugged-25th-anniversary-tour#2027-03-20",
           "at": "2027-03-20T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/dashboard-confessional-unplugged-25th-anniversary-tour"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "53KTldaJ8tHSkYU3nigfwP",
       "artist": "Fonseca",
       "image": "https://i.scdn.co/image/ab676161000051748af0d0eea88acb682e126ddc",
+      "pages": 14,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/fonseca-antes-que-el-tiempo-se-vaya-tour",
+          "id": "https://theanthemdc.com/event/fonseca-antes-que-el-tiempo-se-vaya-tour#2027-03-21",
           "at": "2027-03-21T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/fonseca-antes-que-el-tiempo-se-vaya-tour"
         }
-      ]
+      ],
+      "genre": "Latin"
     },
     {
       "artistId": "3WaJSfKnzc65VDgmj2zU8B",
       "artist": "Interpol",
       "image": "https://i.scdn.co/image/ab676161000051740679cf4a5178225946cdccba",
+      "pages": 43,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/interpol",
+          "id": "https://theanthemdc.com/event/interpol#2027-03-24",
           "at": "2027-03-24T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/interpol"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "5VwCIS8jdx9ZHjApLFNrTZ",
       "artist": "Noga Erez",
       "image": "https://i.scdn.co/image/ab67616100005174bf5244cc60078a64c0217ac6",
+      "pages": 9,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/noga-erez-duck-season-tour-2027",
+          "id": "https://theanthemdc.com/event/noga-erez-duck-season-tour-2027#2027-04-04",
           "at": "2027-04-04T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/noga-erez-duck-season-tour-2027"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "67FB4n52MgexGQIG8s0yUH",
       "artist": "Lola Young",
       "image": "https://i.scdn.co/image/ab67616100005174b9fb07d9832af024020defac",
+      "pages": 26,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/lola-young-everything-begins",
+          "id": "https://theanthemdc.com/event/lola-young-everything-begins#2027-04-09",
           "at": "2027-04-09T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/lola-young-everything-begins"
         }
-      ]
+      ],
+      "genre": "R&B"
     },
     {
       "artistId": "4NHQUGzhtTLFvgF5SZesLK",
       "artist": "Tove Lo",
       "image": "https://i.scdn.co/image/ab67616100005174052316e437e3525c9f9b473b",
+      "pages": 46,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/tove-lo",
+          "id": "https://theanthemdc.com/event/tove-lo#2027-04-24",
           "at": "2027-04-24T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/tove-lo"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "0NIIxcxNHmOoyBx03SfTCD",
       "artist": "Tinashe",
       "image": "https://i.scdn.co/image/ab676161000051742aa31460f72545bb40d3fdd7",
+      "pages": 38,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/tinashe-the-show-must-go-on",
+          "id": "https://theanthemdc.com/event/tinashe-the-show-must-go-on#2027-04-26",
           "at": "2027-04-26T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/tinashe-the-show-must-go-on"
         }
-      ]
+      ],
+      "genre": "R&B"
     },
     {
       "artistId": "2qanRMyA5bNuTvz1dK45OP",
       "artist": "ADÉLA",
       "image": "https://i.scdn.co/image/ab6761610000e5eb2005cc18964c60e22c4759b5",
+      "pages": 28,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/adela",
+          "id": "https://theanthemdc.com/event/adela#2027-04-27",
           "at": "2027-04-27T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/adela"
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "13NmOYYfvONNZ9mn2qn8P2",
       "artist": "Angine de Poitrine",
       "image": "https://i.scdn.co/image/ab67616100005174c2c1d5a64ecc62ab882a62f2",
+      "pages": 26,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/angine-de-poitrine",
+          "id": "https://theanthemdc.com/event/angine-de-poitrine#2027-05-02",
           "at": "2027-05-02T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/angine-de-poitrine"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "7ohlPA8dRBtCf92zaZCaaB",
       "artist": "Crowded House",
       "image": "https://i.scdn.co/image/ab6761610000517444cb4815148bd49c0a600b89",
+      "pages": 30,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/crowded-house",
+          "id": "https://theanthemdc.com/event/crowded-house#2027-05-10",
           "at": "2027-05-10T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/crowded-house"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "2CpLIMBoE2ZzyY3ZBCRZ7j",
       "artist": "BUNT.",
       "image": "https://i.scdn.co/image/ab6761610000517410afd7f6a1c191d032d6a573",
+      "pages": 3,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/bunt",
+          "id": "https://theanthemdc.com/event/bunt#2027-05-13",
           "at": "2027-05-13T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/bunt"
         }
-      ]
+      ],
+      "genre": "Electronic"
     },
     {
       "artistId": "6sFIWsNpZYqfjUpaCgueju",
       "artist": "Carly Rae Jepsen",
       "image": "https://i.scdn.co/image/ab6761610000517455e3a8d4fe7f0053fffca258",
+      "pages": 62,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/carly-rae-jepsen-day-and-night-tour",
+          "id": "https://theanthemdc.com/event/carly-rae-jepsen-day-and-night-tour#2027-05-14",
           "at": "2027-05-14T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/carly-rae-jepsen-day-and-night-tour"
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "73mSg0dykFyhvU96tb5xQV",
       "artist": "Hermanos Gutiérrez",
       "image": "https://i.scdn.co/image/ab67616100005174de8a185ee5eef8c0e73fe3e5",
+      "pages": 9,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/hermanos-gutierrez",
+          "id": "https://theanthemdc.com/event/hermanos-gutierrez#2027-05-19",
           "at": "2027-05-19T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/hermanos-gutierrez"
@@ -3495,65 +3584,1385 @@
       "artistId": "6sM2JCBjZprP7JLMTZZSxX",
       "artist": "Hum",
       "image": "https://i.scdn.co/image/ab676161000051743400e7905737b35620dc34ab",
+      "pages": 8,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/hum",
+          "id": "https://theanthemdc.com/event/hum#2027-05-21",
           "at": "2027-05-21T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/hum"
         }
-      ]
+      ],
+      "genre": "Rock & indie"
     },
     {
       "artistId": "4AYkFtEBnNnGuoo8HaHErd",
       "artist": "Madness",
       "image": "https://i.scdn.co/image/ab676161000051749bcd17a96a1b01fabe28884d",
+      "pages": 34,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/madness",
+          "id": "https://theanthemdc.com/event/madness#2027-05-23",
           "at": "2027-05-23T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/madness"
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "4QM5QCHicznALtX885CnZC",
       "artist": "Slayyyter",
       "image": "https://i.scdn.co/image/ab67616100005174d475efee7c254f7e77a2d306",
+      "pages": 21,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/slayyyter-wort-man-in-the-world-tour",
+          "id": "https://theanthemdc.com/event/slayyyter-wort-man-in-the-world-tour#2027-06-13",
           "at": "2027-06-13T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/slayyyter-wort-man-in-the-world-tour"
         }
-      ]
+      ],
+      "genre": "Pop"
     },
     {
       "artistId": "02gSuSAWEdWa5UOvqzjX6v",
       "artist": "SIENNA SPIRO",
       "image": "https://i.scdn.co/image/ab6761610000e5ebfb0ab819bbd4502028cd1feb",
+      "pages": 22,
       "dates": [
         {
-          "id": "https://theanthemdc.com/event/sienna-spiro-my-house-tour-extended",
+          "id": "https://theanthemdc.com/event/sienna-spiro-my-house-tour-extended#2027-08-12",
           "at": "2027-08-12T20:00-05:00",
-          "city": "Washington DC",
           "venue": "The Anthem",
+          "city": "Washington DC",
           "lat": 38.88,
           "lon": -77.02,
           "url": "https://theanthemdc.com/event/sienna-spiro-my-house-tour-extended"
         }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "3K2zB87GZv1krx031en5VA",
+      "artist": "La Roux",
+      "image": "https://i.scdn.co/image/ab676161000051746d2cafedb6b8ff2851531415",
+      "pages": 26,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/la-roux-the-old-flames-tour#2027-02-03",
+          "at": "2027-02-03T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/la-roux-the-old-flames-tour"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "5JMLG56F1X5mFmWNmS0iAp",
+      "artist": "Chelsea Cutler",
+      "image": "https://i.scdn.co/image/ab6761610000517458c14d5bea996cb42eeb10b4",
+      "pages": 6,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/chelsea-cutler-is-this-the-end-tour#2027-02-06",
+          "at": "2027-02-06T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/chelsea-cutler-is-this-the-end-tour"
+        },
+        {
+          "id": "https://www.930.com/e/chelsea-cutler-is-this-the-end-tour-2#2027-02-07",
+          "at": "2027-02-07T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/chelsea-cutler-is-this-the-end-tour-2"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "5Q8NEHGX70m1kkojbtm8wa",
+      "artist": "Ibeyi",
+      "image": "https://i.scdn.co/image/ab67616100005174085fc6bf26e7e9c1a923a177",
+      "pages": 16,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/ibeyi#2027-02-08",
+          "at": "2027-02-08T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/ibeyi"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0YhUSm86okLWldQVwJkLlP",
+      "artist": "Bad Suns",
+      "image": "https://i.scdn.co/image/ab6761610000517414bdca85282f9980069cc350",
+      "pages": 6,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/bad-suns-disappear-here-a-ten-year-celebration#2027-02-10",
+          "at": "2027-02-10T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/bad-suns-disappear-here-a-ten-year-celebration"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0U7iI0Dk4Ojvi17nZboNO4",
+      "artist": "Vacations",
+      "image": "https://i.scdn.co/image/ab67616100005174eda908096e4a06db708b9117",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/vacations-pursuit-of-anything-tour#2027-02-23",
+          "at": "2027-02-23T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/vacations-pursuit-of-anything-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "1fZXjUQEkVbB0TvZX4qFR8",
+      "artist": "Lettuce",
+      "image": "https://i.scdn.co/image/ab67616100005174021e5cb79dfbc4a73c59a6e2",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/lettuce-fresh-produce-tour#2027-03-04",
+          "at": "2027-03-04T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/lettuce-fresh-produce-tour"
+        }
+      ],
+      "genre": "R&B"
+    },
+    {
+      "artistId": "6qyi8X6MdP1lu6B1K6yh3h",
+      "artist": "Silversun Pickups",
+      "image": "https://i.scdn.co/image/ab67616100005174017bb316b462437ff18c29e1",
+      "pages": 18,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/silversun-pickups-tenterhooks-tour#2027-03-06",
+          "at": "2027-03-06T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/silversun-pickups-tenterhooks-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "7qrEXiLLnWkkYHhadZ1Oij",
+      "artist": "Blondshell",
+      "image": "https://i.scdn.co/image/ab6761610000517455473577223a3b86b814b3a8",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/blondshell-scaring-strangers-tour#2027-03-15",
+          "at": "2027-03-15T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/blondshell-scaring-strangers-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "1cZQSpDsxgKIX2yW5OR9Ot",
+      "artist": "Lennon Stella",
+      "image": "https://i.scdn.co/image/ab6761610000517466dc7de5c2859688c562280c",
+      "pages": 15,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/lennon-stella#2027-03-16",
+          "at": "2027-03-16T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/lennon-stella"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "142YBUGmLWCJigFLzgguf8",
+      "artist": "Gang of Youths",
+      "image": "https://i.scdn.co/image/ab676161000051745359999aa3763e1a06b8f298",
+      "pages": 6,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/gang-of-youths#2027-03-20",
+          "at": "2027-03-20T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/gang-of-youths"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "7poQNrOwZoUcoqihg4Xex0",
+      "artist": "Wasia Project",
+      "image": "https://i.scdn.co/image/ab67616100005174f71ad0ce9d20b298ddb650af",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/wasia-project-nocturne-live-2027#2027-03-22",
+          "at": "2027-03-22T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/wasia-project-nocturne-live-2027"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "6VR4TJ20WGiho2xZWMuuWb",
+      "artist": "Lambrini Girls",
+      "image": "https://i.scdn.co/image/ab67616100005174d2d37af1198642016d1fe7f1",
+      "pages": 7,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/lambrini-girls-no-refunds-tour#2027-03-25",
+          "at": "2027-03-25T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/lambrini-girls-no-refunds-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "06W84OT2eFUNVwG85UsxJw",
+      "artist": "Caroline Rose",
+      "image": "https://i.scdn.co/image/ab676161000051749e65eed36b4a3c194aa88951",
+      "pages": 7,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/caroline-rose-uncle-carols-world-of-fun-tour#2027-03-27",
+          "at": "2027-03-27T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/caroline-rose-uncle-carols-world-of-fun-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2SRIVGDkdqQnrQdaXxDkJt",
+      "artist": "Haken",
+      "image": "https://i.scdn.co/image/ab67616100005174e5065ded5c8fdb1d9659768f",
+      "pages": 11,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/haken-in-a-fever-dream-tour#2027-03-28",
+          "at": "2027-03-28T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/haken-in-a-fever-dream-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "5mHUmlJWkcoOk1NbjfrXWz",
+      "artist": "Temper City",
+      "image": "https://i.scdn.co/image/ab6761610000517458cd69025e54b4f139005b6e",
+      "pages": 7,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/temper-city-self-aware-tour#2027-04-03",
+          "at": "2027-04-03T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/temper-city-self-aware-tour"
+        }
       ]
+    },
+    {
+      "artistId": "2S5hlvw4CMtMGswFtfdK15",
+      "artist": "Royal Blood",
+      "image": "https://i.scdn.co/image/ab67616100005174feb10ed615ad2cf54842acdc",
+      "pages": 21,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/royal-blood-north-america-2027#2027-04-04",
+          "at": "2027-04-04T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/royal-blood-north-america-2027"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "392WuM1Yb4QRI0GG4epyn5",
+      "artist": "Goldie Boutilier",
+      "image": "https://i.scdn.co/image/ab67616100005174538b82fb1c98daec6604b5bf",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/goldie-boutilier-the-godmother-tour#2027-04-05",
+          "at": "2027-04-05T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/goldie-boutilier-the-godmother-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "6pmxr66tMAePxzOLfjGNcX",
+      "artist": "Beirut",
+      "image": "https://i.scdn.co/image/ab6761610000517474e420308f9f9d89e36c3c95",
+      "pages": 29,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/beirut#2027-04-06",
+          "at": "2027-04-06T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/beirut"
+        },
+        {
+          "id": "https://www.930.com/e/beirut-2#2027-04-07",
+          "at": "2027-04-07T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/beirut-2"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2Sp19cOHSqAUlE64hekARW",
+      "artist": "Teenage Fanclub",
+      "image": "https://i.scdn.co/image/ab67616100005174ed2125fae255e7442a2d19a0",
+      "pages": 20,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/teenage-fanclub#2027-04-09",
+          "at": "2027-04-09T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/teenage-fanclub"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2vnB6tuQMaQpORiRdvXF9H",
+      "artist": "Beach Bunny",
+      "image": "https://i.scdn.co/image/ab676161000051746aa8dbf09b240f22f5abb6f9",
+      "pages": 6,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/beach-bunny-out-of-office-tour#2027-04-13",
+          "at": "2027-04-13T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/beach-bunny-out-of-office-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0AepkoQhYvkjEzzwIcGxdV",
+      "artist": "Jacob Banks",
+      "image": "https://i.scdn.co/image/ab6761610000517439f326ae0cb2b399e67e8dc6",
+      "pages": 8,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/jacob-banks#2027-04-24",
+          "at": "2027-04-24T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/jacob-banks"
+        }
+      ],
+      "genre": "R&B"
+    },
+    {
+      "artistId": "6qxpnaukVayrQn6ViNvu9I",
+      "artist": "BigXthaPlug",
+      "image": "https://i.scdn.co/image/ab67616100005174caecec918fd007e143100ed0",
+      "pages": 8,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/bigxthaplug-better-over-time-tour#2027-04-25",
+          "at": "2027-04-25T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/bigxthaplug-better-over-time-tour"
+        }
+      ],
+      "genre": "Hip-hop"
+    },
+    {
+      "artistId": "0TJB3EE2efClsYIDQ8V2Jk",
+      "artist": "Elbow",
+      "image": "https://i.scdn.co/image/ab676161000051742dee92c802411c160b1bb6d9",
+      "pages": 21,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/elbow-asleep-in-the-back-25th-anniversary-tour#2027-04-28",
+          "at": "2027-04-28T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/elbow-asleep-in-the-back-25th-anniversary-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0Ya43ZKWHTKkAbkoJJkwIB",
+      "artist": "The Wombats",
+      "image": "https://i.scdn.co/image/ab676161000051744eb9a8e62a4cfcdf61c4a03a",
+      "pages": 20,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/the-wombats-a-guide-to-love-loss-and-desperation-20th-anniversary#2027-05-01",
+          "at": "2027-05-01T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/the-wombats-a-guide-to-love-loss-and-desperation-20th-anniversary"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4dM6NDYSfLcspt8GLoT5aE",
+      "artist": "Hippie Sabotage",
+      "image": "https://i.scdn.co/image/ab676161000051745045b2b4b3140f3202d35dc3",
+      "pages": 6,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/hippie-sabotage-high-off-revolution-tour-2027#2027-05-09",
+          "at": "2027-05-09T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/hippie-sabotage-high-off-revolution-tour-2027"
+        }
+      ],
+      "genre": "Electronic"
+    },
+    {
+      "artistId": "7xovAENFxmyEWhzbnHsB3Z",
+      "artist": "The Airborne Toxic Event",
+      "image": "https://i.scdn.co/image/ab67616100005174c19497c55f6194216961636a",
+      "pages": 7,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/the-airborne-toxic-event-the-way-home-20-year-anniversary-tour#2027-05-20",
+          "at": "2027-05-20T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/the-airborne-toxic-event-the-way-home-20-year-anniversary-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "5hAhrnb0Ch4ODwWu4tsbpi",
+      "artist": "Yo La Tengo",
+      "image": "https://i.scdn.co/image/ab67616100005174ad8a54844b1b0ac42f0dd71c",
+      "pages": 24,
+      "dates": [
+        {
+          "id": "https://www.930.com/e/an-evening-with-yo-la-tengo#2027-05-21",
+          "at": "2027-05-21T20:00-05:00",
+          "venue": "9:30 Club",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://www.930.com/e/an-evening-with-yo-la-tengo"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "251UrhgNbMr15NLzQ2KyKq",
+      "artist": "Rayland Baxter",
+      "image": "https://i.scdn.co/image/ab67616100005174073ac6868530336237bdfb28",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/rayland-baxter-the-true-violet-tour#2027-01-23",
+          "at": "2027-01-23T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/rayland-baxter-the-true-violet-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "26cMerAxjx9GedFt0lMDjm",
+      "artist": "Bella Poarch",
+      "image": "https://i.scdn.co/image/ab67616100005174ed19c0f19b98d1d6c7c924ee",
+      "pages": 42,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/bella-poarch-presents-picnic-at-the-cemetery-tour#2027-02-01",
+          "at": "2027-02-01T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/bella-poarch-presents-picnic-at-the-cemetery-tour"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "0sKsReKseslDlhxmbN6wLk",
+      "artist": "BabyTron",
+      "image": "https://i.scdn.co/image/ab676161000051741ff261f69fb001b1b8a38ea2",
+      "pages": 12,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/babytron-the-iv-tour#2027-02-21",
+          "at": "2027-02-21T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/babytron-the-iv-tour"
+        }
+      ],
+      "genre": "Hip-hop"
+    },
+    {
+      "artistId": "3YJDqtTSjydvUpTvU1fJ6O",
+      "artist": "CG5",
+      "image": "https://i.scdn.co/image/ab6761610000517490b55fcb46a5459fa7fa6be3",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/an-evening-with-cg5#2027-02-27",
+          "at": "2027-02-27T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/an-evening-with-cg5"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "6sHCvZe1PHrOAuYlwTLNH4",
+      "artist": "Gus Dapperton",
+      "image": "https://i.scdn.co/image/ab67616100005174dc3bafde5e1e9eee45e984f9",
+      "pages": 9,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/gus-dapperton-4-dear-life-tour#2027-03-11",
+          "at": "2027-03-11T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/gus-dapperton-4-dear-life-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0O0g9JMOVNoIgLG6dgaYMY",
+      "artist": "Robyn Hitchcock",
+      "image": "https://i.scdn.co/image/ab676161000051747ee230798089eb63a50a7238",
+      "pages": 15,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/robyn-hitchcock-live-and-electric-full-band-shows#2027-03-18",
+          "at": "2027-03-18T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/robyn-hitchcock-live-and-electric-full-band-shows"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "70LuGDrcHRTN0dQJoLN7rf",
+      "artist": "Alex Sampson",
+      "image": "https://i.scdn.co/image/ab676161000051744a5ef75bc16ea073a9c92a8d",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/alex-sampson#2027-03-20",
+          "at": "2027-03-20T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/alex-sampson"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "3vldh5Ceynytj6Iglw4haP",
+      "artist": "Tommy Lefroy",
+      "image": "https://i.scdn.co/image/ab67616100005174ca56582674842137de5cff73",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/tommy-lefroy#2027-03-21",
+          "at": "2027-03-21T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/tommy-lefroy"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "6iZTyHbQWGzpiWoyI0zz9F",
+      "artist": "Priya Ragu",
+      "image": "https://i.scdn.co/image/ab67616100005174b7d31a03a0f77c401f2a8404",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/priya-ragu#2027-03-25",
+          "at": "2027-03-25T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/priya-ragu"
+        }
+      ],
+      "genre": "R&B"
+    },
+    {
+      "artistId": "5rZUNweztKBI1Xy3XhYHoJ",
+      "artist": "Danielle Ponder",
+      "image": "https://i.scdn.co/image/ab67616100005174d97903ed6daea74757e9194d",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/danielle-ponder#2027-03-29",
+          "at": "2027-03-29T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/danielle-ponder"
+        }
+      ],
+      "genre": "R&B"
+    },
+    {
+      "artistId": "3ohcHMuUq1717s8AH17hfT",
+      "artist": "The White Buffalo",
+      "image": "https://i.scdn.co/image/ab676161000051749c0f0686fcc3c0c3883d9030",
+      "pages": 12,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/the-white-buffalo#2027-03-31",
+          "at": "2027-03-31T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/the-white-buffalo"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0h1gX589xBKUCijeC8Bewy",
+      "artist": "Charlotte Adigéry",
+      "image": "https://i.scdn.co/image/ab6761610000517462f761c54e198402cd61a741",
+      "pages": 10,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/charlotte-adigery-bolis-pupul-mainland-madinina#2027-04-02",
+          "at": "2027-04-02T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/charlotte-adigery-bolis-pupul-mainland-madinina"
+        }
+      ],
+      "genre": "Electronic"
+    },
+    {
+      "artistId": "1jSaZgaKHmgc7VTgML528r",
+      "artist": "Clap Your Hands Say Yeah",
+      "image": "https://i.scdn.co/image/ab67616100005174b38108cd4ab497ee1c59741d",
+      "pages": 15,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/clap-your-hands-say-yeah#2027-04-05",
+          "at": "2027-04-05T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/clap-your-hands-say-yeah"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0uAjBatvB4ubpd4kCfjmNt",
+      "artist": "A Flock Of Seagulls",
+      "image": "https://i.scdn.co/image/ab67616100005174d1fe8a526df0baa7767043e4",
+      "pages": 25,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/a-flock-of-seagulls#2027-04-12",
+          "at": "2027-04-12T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/a-flock-of-seagulls"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "6VTvaLJ9arNmKi8e1ekOwW",
+      "artist": "cleopatrick",
+      "image": "https://i.scdn.co/image/ab67616100005174331563ee7dcb55d5df225b5c",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/cleopatrick#2027-04-26",
+          "at": "2027-04-26T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/cleopatrick"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4ogwGU9VPWrnVBs1GEwZVV",
+      "artist": "Temples",
+      "image": "https://i.scdn.co/image/ab67616100005174a490cc1e1fa77792ced829ca",
+      "pages": 11,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/temples-the-bliss-tour#2027-04-27",
+          "at": "2027-04-27T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/temples-the-bliss-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "3mZqziCJj4pq3P2VBpmK6p",
+      "artist": "Friendly Fires",
+      "image": "https://i.scdn.co/image/ab6761610000517455c5b1b702ba846a7bcbe4dd",
+      "pages": 12,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/friendly-fires#2027-04-28",
+          "at": "2027-04-28T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/friendly-fires"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "7I3bkknknQkIiatWiupQgD",
+      "artist": "Beach Weather",
+      "image": "https://i.scdn.co/image/ab67616100005174b63779a7ea34bd4fa735d0cc",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/beach-weather#2027-04-29",
+          "at": "2027-04-29T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/beach-weather"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4cJD9t5QBFTUQcd3xfbOb2",
+      "artist": "Dillom",
+      "image": "https://i.scdn.co/image/ab67616100005174537c7718307ccda8c43a2fe6",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://theatlantis.com/e/dillom#2027-05-12",
+          "at": "2027-05-12T20:00-05:00",
+          "venue": "The Atlantis",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.02,
+          "url": "https://theatlantis.com/e/dillom"
+        }
+      ],
+      "genre": "Hip-hop"
+    },
+    {
+      "artistId": "5w75MoT8FfcGOMgjgrj1cz",
+      "artist": "Richard Thompson",
+      "image": "https://i.scdn.co/image/ab67616100005174dac2ff3f3bb9b0211bba5168",
+      "pages": 25,
+      "dates": [
+        {
+          "id": "https://www.thelincolndc.com/e/richard-thompson-band#2027-01-19",
+          "at": "2027-01-19T20:00-05:00",
+          "venue": "Lincoln Theatre",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.03,
+          "url": "https://www.thelincolndc.com/e/richard-thompson-band"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "6aZyMrc4doVtZyKNilOmwu",
+      "artist": "Colbie Caillat",
+      "image": "https://i.scdn.co/image/ab676161000051749763e9261ff1ad574a235068",
+      "pages": 45,
+      "dates": [
+        {
+          "id": "https://www.thelincolndc.com/e/colbie-caillat-coco-20th-anniversary-tour#2027-04-16",
+          "at": "2027-04-16T20:00-05:00",
+          "venue": "Lincoln Theatre",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.03,
+          "url": "https://www.thelincolndc.com/e/colbie-caillat-coco-20th-anniversary-tour"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "2NQEwAVHBNcI0tGMLlWwF1",
+      "artist": "Mat Kearney",
+      "image": "https://i.scdn.co/image/ab676161000051747f6d0a502bbcdb47e60f8ee9",
+      "pages": 11,
+      "dates": [
+        {
+          "id": "https://www.thelincolndc.com/e/mat-kearney-hanging-by-a-heartstring-tour#2027-04-22",
+          "at": "2027-04-22T20:00-05:00",
+          "venue": "Lincoln Theatre",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.03,
+          "url": "https://www.thelincolndc.com/e/mat-kearney-hanging-by-a-heartstring-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "6UL7BodGc5iVmQGlMwHR0g",
+      "artist": "Steel Pulse",
+      "image": "https://i.scdn.co/image/ab676161000051747b0863ab8d24bc7c167e572a",
+      "pages": 18,
+      "dates": [
+        {
+          "id": "https://www.thelincolndc.com/e/steel-pulse-reggae-against-racism-tour#2027-05-09",
+          "at": "2027-05-09T20:00-05:00",
+          "venue": "Lincoln Theatre",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.03,
+          "url": "https://www.thelincolndc.com/e/steel-pulse-reggae-against-racism-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "32aUoW94mJ7xTJI7fG0V1G",
+      "artist": "Whitney",
+      "image": "https://i.scdn.co/image/ab67616100005174695783c5bb6005bcee035406",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://www.thelincolndc.com/e/whitney-light-upon-the-lake-10th-anniversary-tour#2027-06-19",
+          "at": "2027-06-19T20:00-05:00",
+          "venue": "Lincoln Theatre",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -77.03,
+          "url": "https://www.thelincolndc.com/e/whitney-light-upon-the-lake-10th-anniversary-tour"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "540vIaP2JwjQb9dm3aArA4",
+      "artist": "DJ Snake",
+      "image": "https://i.scdn.co/image/ab67616100005174175df1a8848d8ff67c6d5600",
+      "pages": 45,
+      "dates": [
+        {
+          "id": "https://www.ticketmaster.com/event/15006537880E3B99#2026-12-29",
+          "at": "2026-12-29T20:00-05:00",
+          "venue": "Echostage",
+          "city": "Washington DC",
+          "lat": 38.92,
+          "lon": -76.97,
+          "url": "https://www.ticketmaster.com/event/15006537880E3B99"
+        }
+      ],
+      "genre": "Electronic"
+    },
+    {
+      "artistId": "1GmsPCcpKgF9OhlNXjOsbS",
+      "artist": "Lizzy McAlpine",
+      "image": "https://i.scdn.co/image/ab676161000051743f8e736157f7fe8e34dc5f7d",
+      "pages": 14,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/lizzy-mcalpine-the-over-country-tour-2#2027-06-25",
+          "at": "2027-06-25T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/lizzy-mcalpine-the-over-country-tour-2"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "3Ngh2zDBRPEriyxQDAMKd1",
+      "artist": "Matchbox Twenty",
+      "image": "https://i.scdn.co/image/ab6761610000517407481cf6a8a9a7f6dcae30a8",
+      "pages": 34,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/matchbox-twenty-30#2027-07-16",
+          "at": "2027-07-16T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/matchbox-twenty-30"
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "6TcnmlCSxihzWOQJ8k0rNS",
+      "artist": "Third Eye Blind",
+      "image": "https://i.scdn.co/image/ab676161000051746b1e8135b0741308a3f38ded",
+      "pages": 22,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/third-eye-blind-311#2027-07-17",
+          "at": "2027-07-17T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/third-eye-blind-311"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4NpFxQe2UvRCAjto3JqlSl",
+      "artist": "Greta Van Fleet",
+      "image": "https://i.scdn.co/image/ab67616100005174ec2b054086a86562dbd8a779",
+      "pages": 28,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/greta-van-fleet-into-the-beginning#2027-07-21",
+          "at": "2027-07-21T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/greta-van-fleet-into-the-beginning"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2QMsj4XJ7ne2hojxt6v5eb",
+      "artist": "Riley Green",
+      "image": "https://i.scdn.co/image/ab6761610000517427756c7300095b1e65f3718a",
+      "pages": 9,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/riley-green-thats-just-me-tour#2027-07-22",
+          "at": "2027-07-22T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/riley-green-thats-just-me-tour"
+        }
+      ],
+      "genre": "Country"
+    },
+    {
+      "artistId": "3qnGvpP8Yth1AqSBMqON5x",
+      "artist": "Leon Bridges",
+      "image": "https://i.scdn.co/image/ab67616100005174180ad25ea84456fc0dcb7e50",
+      "pages": 14,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/leon-bridges-presents-the-happiness-anytime-tour#2027-07-23",
+          "at": "2027-07-23T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/leon-bridges-presents-the-happiness-anytime-tour"
+        }
+      ],
+      "genre": "R&B"
+    },
+    {
+      "artistId": "3SXwqSqAoBz9WCI9PDQzY6",
+      "artist": "Fontaines D.C.",
+      "image": "https://i.scdn.co/image/ab6761610000517450d562d05673af1ca1380a07",
+      "pages": 25,
+      "dates": [
+        {
+          "id": "https://merriweathermusic.com/event/fontaines-d-c#2027-09-30",
+          "at": "2027-09-30T20:00-05:00",
+          "venue": "Merriweather Post Pavilion",
+          "city": "Columbia, MD",
+          "lat": 39.21,
+          "lon": -76.86,
+          "url": "https://merriweathermusic.com/event/fontaines-d-c"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2XIbOWDT5vZPW7jNyzdfcK",
+      "artist": "Caskets",
+      "image": "https://i.scdn.co/image/ab676161000051748a18067b8bf394302fa76b3d",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/caskets/#2027-02-09",
+          "at": "2027-02-09T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/caskets/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "2vd2HnNh4pdYa9gDVHFjEu",
+      "artist": "As I Lay Dying",
+      "image": "https://i.scdn.co/image/ab6761610000517497917683424a6f5c044ca4da",
+      "pages": 33,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/as-i-lay-dying-2/#2027-02-18",
+          "at": "2027-02-18T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/as-i-lay-dying-2/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "3qyg72RGnGdF521zMU02u9",
+      "artist": "Northlane",
+      "image": "https://i.scdn.co/image/ab67616100005174f9dc3a82b666097cf2f48031",
+      "pages": 16,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/northlane-the-anemoia-tour/#2027-02-24",
+          "at": "2027-02-24T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/northlane-the-anemoia-tour/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "7yk35uHNQclPXFGFoTU44w",
+      "artist": "The Pharcyde",
+      "image": "https://i.scdn.co/image/7959e017ada2921da27ba3d8e93222d70b121733",
+      "pages": 16,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/the-pharcyde-2/#2027-03-06",
+          "at": "2027-03-06T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/the-pharcyde-2/"
+        }
+      ],
+      "genre": "Hip-hop"
+    },
+    {
+      "artistId": "3v3VSKylQE69ztn5TUVlFE",
+      "artist": "Nile",
+      "image": "https://i.scdn.co/image/ab676161000051743f1f1e47c73e6622cf3dc65b",
+      "pages": 31,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/nile-coroner/#2027-04-07",
+          "at": "2027-04-07T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/nile-coroner/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4KlYg0F5KG9QNDFKaeTNAy",
+      "artist": "VNV Nation",
+      "image": "https://i.scdn.co/image/ab67616100005174345be110699a051c0c41815e",
+      "pages": 25,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/vnv-nation-an-evening-with/#2027-04-10",
+          "at": "2027-04-10T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/vnv-nation-an-evening-with/"
+        }
+      ],
+      "genre": "Electronic"
+    },
+    {
+      "artistId": "521Yl3LUvD7G9dMRO4fpCy",
+      "artist": "Korpiklaani",
+      "image": "https://i.scdn.co/image/ab67616100005174da501752b6e2f5c6ed2e98eb",
+      "pages": 49,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/korpiklaani-2/#2027-04-13",
+          "at": "2027-04-13T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/korpiklaani-2/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "05MlomiA9La0OiNIAGqECk",
+      "artist": "Delta Sleep",
+      "image": "https://i.scdn.co/image/ab676161000051748fb76925ff5063431e9de49b",
+      "pages": 5,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/delta-sleep/#2027-04-14",
+          "at": "2027-04-14T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/delta-sleep/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0qqxspZOkbN00bu6DaRIrn",
+      "artist": "Four Year Strong",
+      "image": "https://i.scdn.co/image/ab67616100005174f03c2c1672dfbbb812860f81",
+      "pages": 15,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/four-year-strong-rise-or-die-trying-25-year-anniversary-tour/#2027-04-24",
+          "at": "2027-04-24T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/four-year-strong-rise-or-die-trying-25-year-anniversary-tour/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "1W5khHrkcznsyChxwIBfAI",
+      "artist": "Unto Others",
+      "image": "https://i.scdn.co/image/ab67616100005174e24345d345bdd500affa2130",
+      "pages": 4,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/unto-others/#2027-04-25",
+          "at": "2027-04-25T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/unto-others/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "4tususHNaR68xdgLstlGBA",
+      "artist": "Of Mice & Men",
+      "image": "https://i.scdn.co/image/ab67616100005174db9bbab9b7527362c934234c",
+      "pages": 17,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/of-mice-men/#2027-05-04",
+          "at": "2027-05-04T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/of-mice-men/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "0l7GXb53ndWn97ul8Hpfzd",
+      "artist": "Slomosa",
+      "image": "https://i.scdn.co/image/ab67616100005174fd23770741f79b358593733f",
+      "pages": 7,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/slomosa/#2027-05-05",
+          "at": "2027-05-05T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/slomosa/"
+        }
+      ],
+      "genre": "Rock & indie"
+    },
+    {
+      "artistId": "5Vp7LqcfAtx2U1RfIX8i7r",
+      "artist": "Point North",
+      "image": "https://i.scdn.co/image/ab67616100005174102db50c4ac4904a389dd56d",
+      "pages": 3,
+      "dates": [
+        {
+          "id": "https://www.baltimoresoundstage.com/events/point-north/#2027-05-21",
+          "at": "2027-05-21T20:00-05:00",
+          "venue": "Baltimore Soundstage",
+          "city": "Baltimore",
+          "lat": 39.29,
+          "lon": -76.61,
+          "url": "https://www.baltimoresoundstage.com/events/point-north/"
+        }
+      ],
+      "genre": "Rock & indie"
     }
   ]
 }

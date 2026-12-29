@@ -3,15 +3,30 @@ import Arrow from "./Arrow";
 import SaveShow from "./SaveShow";
 import { toShow } from "./savedShows";
 import tapSpot from "./tapSpot";
-import { FEWEST_SHOWS, showDay, upcoming } from "./tour";
+import { dcShows } from "./charts.json";
+import { FEWEST_SHOWS, isNear, showDay, withVenues } from "./tour";
 import useAppleSongs from "./useAppleSongs";
+import useArea from "./useArea";
 
-// An artist's next shows. Each one, and the link to them all, asks for the bubble (`onListen`),
-// which leads to the tickets on Spotify or Apple Music.
-export default function TourDates({ artistId, artist, image, tour, tracks, onListen }) {
-  const { total, dates } = upcoming(tour);
+const MOST = 5; // Posters
+
+// An artist's next shows, as posters: the ones near DC, or wherever the visitor chose on Discover, then
+// the soonest. Spotify only gives the next four, so the DC venues' calendars add theirs, which link to
+// the venue. The others, and the link to them all, ask for the bubble (`onListen`), which leads to the
+// tickets on Spotify or Apple Music.
+export default function TourDates({ artistId, artist, image, photos, tour, tracks, onListen }) {
+  const { area } = useArea([]);
+  const listed = withVenues(tour, dcShows.find((local) => local.artistId === artistId)?.dates ?? []);
+  const total = Math.max(listed.total, listed.dates.length);
+  const dates = listed.dates
+    .map((date) => ({ ...date, near: isNear(date, area) }))
+    .sort((a, b) => b.near - a.near || new Date(a.at) - new Date(b.at))
+    .slice(0, MOST);
   const { data: songs } = useAppleSongs(artist, tracks); // Their songs lead to the right artist on Apple Music
   if (dates.length === 0) return null;
+
+  // A single show gets a poster as wide as the page, for the wide photo.
+  const pictures = dates.length === 1 && photos.banner ? [photos.banner] : photos.all;
 
   // Apple gives each show an address that can't be worked out, so it opens the artist's whole list.
   const appleId = songs?.find((song) => song?.artistId)?.artistId;
@@ -24,33 +39,37 @@ export default function TourDates({ artistId, artist, image, tour, tracks, onLis
 
   return (
     <section className="hp-section ap-tracks hp-songs tour">
-      <h2>{total >= FEWEST_SHOWS ? "On tour:" : total > 1 ? "Upcoming shows:" : "Next show:"}</h2>
+      <h2 className="tour-title">{total >= FEWEST_SHOWS ? "On tour" : total > 1 ? "Upcoming shows" : "Next show"}</h2>
       <p className="ap-hint">
         {total > dates.length ? (
           <a href={`https://open.spotify.com/artist/${artistId}/concerts`} {...link(`See all of ${artist}'s shows`)}>
             <span className="line">See all {total} shows</span>
           </a>
         ) : (
-          "Shows listed on Spotify"
+          dates.some(({ url }) => url) ? "From Spotify and the venues" : "Shows listed on Spotify"
         )}
       </p>
-      <ol style={{ "--rows": Math.ceil(dates.length / 2) }}>
-        {dates.map(({ id, at, city, venue }) => (
-          <li key={id} className="ap-track">
-            <time className="tour-day" dateTime={at.slice(0, 10)}>{showDay(at)}</time>
-            <div className="ap-row">
-              <span className="ap-name">
-                <a href={`https://open.spotify.com/concert/${id}`} {...link(`Tickets for ${artist} in ${city}`)} className="ap-open line">
-                  {city}
+      <ul className="tour-posters" style={{ "--posters": dates.length }}>
+        {dates.map(({ id, at, city, venue, url, near }, index) => (
+          <li key={id} className="hp-card">
+            <span className="tour-photo">
+              <img src={pictures[index % pictures.length]} alt="" width="640" height="800" loading="lazy" decoding="async" />
+              {near && <span className="tour-near">{area.name}</span>}
+              <time dateTime={at.slice(0, 10)}>{showDay(at)}</time>
+            </span>
+            <span className="tour-bill">
+              <span>
+                <a href={url ?? `https://open.spotify.com/concert/${id}`} {...(url ? { target: "_blank", rel: "noreferrer" } : link(`Tickets for ${artist} in ${city}`))} className="tour-name ap-open">
+                  <span className="line">{city}</span>
                 </a>
-                <span className="ap-by">{venue}</span>
+                <span className="hp-by">{venue}</span>
+                <span className="tour-tickets">tickets <Arrow /></span>
               </span>
-              <span className="tour-tickets">tickets <Arrow /></span>
-            </div>
-            <SaveShow show={toShow({ id, at, city, venue }, { artistId, artist, image })} />
+              <SaveShow show={toShow({ id, at, city, venue, url }, { artistId, artist, image })} />
+            </span>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }

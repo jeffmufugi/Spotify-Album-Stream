@@ -51,6 +51,8 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
     followers: artist.stats.followers ?? 0,
     worldRank: artist.stats.worldRank || null, // 0 when they aren't ranked
     image: artist.visuals.avatarImage?.sources?.[0]?.url,
+    photos: (artist.visuals.gallery?.items ?? []).map(({ sources }) => sources?.[0]?.url).filter(Boolean),
+    banner: artist.visuals.headerImage?.sources?.[0]?.url, // Very wide
     topTracks: (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
       key: uid ?? track.id,
       id: track.id,
@@ -69,4 +71,12 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
     tour: toTour(artist),
     albumCount: artist.discography.albums?.totalCount ?? 0,
   };
+};
+
+// Different pictures for the posters of their shows: photos first, then album covers. Their main photo is often
+// in the gallery too, under another address, so it only stands in for a gallery of one or none.
+export const photosFor = ({ image, photos, banner, albums }) => {
+  const covers = albums.map((album) => album.image);
+  const all = photos.length > 1 ? [...photos, banner, ...covers, image] : [image, banner, ...covers];
+  return { banner, all: [...new Set(all.filter(Boolean))] };
 };
