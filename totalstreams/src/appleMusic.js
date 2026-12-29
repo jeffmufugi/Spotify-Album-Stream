@@ -117,7 +117,13 @@ export const fetchAppleSongs = async ({ artist, tracks }) => {
           await getResults("search", { term: `${withoutEdition(track.name)} ${artist}`, entity: "song", limit: "25" }).catch(() => []),
           track
         );
-      return song && { url: song.trackViewUrl, preview: song.previewUrl };
+      return (
+        song && {
+          url: song.trackViewUrl,
+          preview: song.previewUrl,
+          artistId: plain(song.artistName) === plain(artist) ? song.artistId : undefined, // Not when they're a guest
+        }
+      );
     })
   );
 };

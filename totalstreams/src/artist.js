@@ -1,4 +1,5 @@
 import { getJson } from "./api";
+import { toTour } from "./tour";
 
 // What the artist and versus pages know about an artist, from one RapidAPI request.
 export const BILLION = 1e9;
@@ -65,6 +66,7 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
       country: place.country,
       listeners: place.numberOfListeners,
     })),
+    tour: toTour(artist),
     albumCount: artist.discography.albums?.totalCount ?? 0,
   };
 };

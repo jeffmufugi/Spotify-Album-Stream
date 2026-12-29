@@ -34,7 +34,7 @@ export const findByKey = async (property, keys) => {
 const withoutCaps = (name) => name.replace(/\p{Lu}{4,}/gu, (word) => word[0] + word.slice(1).toLowerCase());
 
 // By name, leaving out names that more than one artist has: { [name]: id }.
-const findByName = async (names) => {
+export const findByName = async (names) => {
   if (names.length === 0) return {};
   const spellings = [...new Set(names.flatMap((name) => [name, withoutCaps(name)]))];
   const labels = spellings.flatMap((name) => LANGUAGES.map((language) => `${quote(name)}@${language}`));

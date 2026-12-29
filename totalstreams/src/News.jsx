@@ -67,7 +67,7 @@ const Slideshow = ({ slides, paused, onPlay }) => {
                     <button type="button" onClick={() => show(index)}>
                       <img src={item.image} alt="" width="60" height="60" />
                       <span>
-                        <span className="hp-name">{item.title}</span>
+                        <span className="hp-name"><span className="line">{item.title}</span></span>
                         <VideoByline video={item} />
                       </span>
                     </button>
@@ -272,7 +272,7 @@ export default function NewsPage() {
       </main>
       <footer className="ap-footer">
         <a className="np-credit" href="https://currentsapi.services/" target="_blank" rel="noreferrer">
-          Powered by Currents News API
+          <span className="line">Powered by Currents News API</span>
         </a>
         <br />
         © 2025 Mufugi LLC. All rights reserved.

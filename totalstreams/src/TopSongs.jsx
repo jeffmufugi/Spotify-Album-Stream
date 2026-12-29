@@ -44,7 +44,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview }) {
                     to={`/album?id=${song.albumId}`}
                     state={knownAlbums.get(song.albumId)}
                     onClick={listenTo(song)}
-                    className="ap-open"
+                    className="ap-open line"
                     aria-haspopup="dialog"
                   >
                     {song.name}

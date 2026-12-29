@@ -2511,5 +2511,1049 @@
       "image": "https://i.scdn.co/image/ab67616d00001e02548f7ec52da7313de0c5e4a0",
       "streams": 13264059310
     }
+  ],
+  "tours": [
+    {
+      "artistId": "02gSuSAWEdWa5UOvqzjX6v",
+      "artist": "SIENNA SPIRO",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebfb0ab819bbd4502028cd1feb",
+      "checked": 1798564761586,
+      "total": 50,
+      "dates": [
+        {
+          "id": "4F6FYJiDvz8HlKuz1LvOqC",
+          "at": "2027-01-04T19:00+09:00",
+          "city": "Tokyo",
+          "venue": "豊洲PIT",
+          "lat": 35.65,
+          "lon": 139.79
+        },
+        {
+          "id": "5akesTBd7KhOEOMmn4Cy0I",
+          "at": "2027-01-07T20:00+09:00",
+          "city": "Seoul",
+          "venue": "명화 라이브홀",
+          "lat": 37.52,
+          "lon": 126.91
+        },
+        {
+          "id": "6KXHNEEDcSC7b40DWbWJhj",
+          "at": "2027-01-11T20:00+08:00",
+          "city": "Singapore",
+          "venue": "Capitol Theatre",
+          "lat": 1.29,
+          "lon": 103.85
+        },
+        {
+          "id": "6Xr2SY9uvIXTNaft1R177z",
+          "at": "2027-01-15T18:00+08:00",
+          "city": "Fremantle",
+          "venue": "Walyalup Fremantle Arts Centre - South Lawn",
+          "lat": -32.05,
+          "lon": 115.75
+        }
+      ]
+    },
+    {
+      "artistId": "6P5NO5hzJbuOqSdyPB7SJM",
+      "artist": "Ashe",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb1ecbc7955919e10c45604e85",
+      "checked": 1798564753280,
+      "total": 43,
+      "dates": [
+        {
+          "id": "7AOyGwvTw0nrNawJoocZRo",
+          "at": "2027-02-06T20:00-06:00",
+          "city": "Austin",
+          "venue": "Moody Center",
+          "lat": 30.28,
+          "lon": -97.73
+        },
+        {
+          "id": "6asfiqcbo82swcOKvI5RJj",
+          "at": "2027-02-16T20:00-05:00",
+          "city": "Atlanta",
+          "venue": "The Eastern",
+          "lat": 33.75,
+          "lon": -84.36
+        },
+        {
+          "id": "41w499VtCl7TOrd1xEJHBW",
+          "at": "2027-02-17T20:00-05:00",
+          "city": "Atlanta",
+          "venue": "The Eastern",
+          "lat": 33.75,
+          "lon": -84.36
+        },
+        {
+          "id": "4LuP2ecCKKVMpqGNFQ35RP",
+          "at": "2027-02-19T19:00-06:00",
+          "city": "Houston",
+          "venue": "White Oak Music Hall - Upstairs",
+          "lat": 29.79,
+          "lon": -95.37
+        }
+      ]
+    },
+    {
+      "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+      "artist": "Zach Bryan",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb6492861f8e00ecfb8cabea3f",
+      "checked": 1798564752279,
+      "total": 31,
+      "dates": [
+        {
+          "id": "6CFZnLyixhCIbUxlvH83dW",
+          "at": "2027-04-28T19:00-05:00",
+          "city": "Minneapolis",
+          "venue": "U.S. Bank Stadium",
+          "lat": 44.97,
+          "lon": -93.26
+        },
+        {
+          "id": "7IqEigs8ARGtTMFJJCZfFi",
+          "at": "2027-05-01T19:00-04:00",
+          "city": "Indianapolis",
+          "venue": "Lucas Oil Stadium",
+          "lat": 39.76,
+          "lon": -86.16
+        },
+        {
+          "id": "7Kzp4DWEYLkDTISmVDJ2iG",
+          "at": "2027-05-04T19:00-05:00",
+          "city": "Green Bay",
+          "venue": "Lambeau Field",
+          "lat": 44.5,
+          "lon": -88.06
+        },
+        {
+          "id": "069r0y3YwAY7t4AwtmytzN",
+          "at": "2027-05-07T19:00-05:00",
+          "city": "Chicago",
+          "venue": "Soldier Field",
+          "lat": 41.86,
+          "lon": -87.62
+        }
+      ]
+    },
+    {
+      "artistId": "1McMsnEElThX1knmY4oliG",
+      "artist": "Olivia Rodrigo",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebb14eb4dcfd2f3858bed06e44",
+      "checked": 1798515740867,
+      "total": 45,
+      "dates": [
+        {
+          "id": "0JgLszzt3fHETiBmGDACZH",
+          "at": "2027-01-12T19:00-08:00",
+          "city": "Inglewood",
+          "venue": "Intuit Dome",
+          "lat": 33.94,
+          "lon": -118.34
+        },
+        {
+          "id": "4Pb118Yj4gaWuGLXgitfjE",
+          "at": "2027-01-13T19:00-08:00",
+          "city": "Inglewood",
+          "venue": "Intuit Dome",
+          "lat": 33.94,
+          "lon": -118.34
+        },
+        {
+          "id": "3ApQGbPYFrrcJFLASmMFuD",
+          "at": "2027-01-16T19:00-08:00",
+          "city": "Inglewood",
+          "venue": "Intuit Dome",
+          "lat": 33.94,
+          "lon": -118.34
+        },
+        {
+          "id": "00mBwHn4Bh6bkb9TSj0seI",
+          "at": "2027-01-17T19:00-08:00",
+          "city": "Inglewood",
+          "venue": "Intuit Dome",
+          "lat": 33.94,
+          "lon": -118.34
+        }
+      ]
+    },
+    {
+      "artistId": "0du5cEVh5yTK9QJze8zA0C",
+      "artist": "Bruno Mars",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebc7688aad1bf03986934d7e26",
+      "checked": 1798517140312,
+      "total": 41,
+      "dates": [
+        {
+          "id": "1QrsScqWSOUTbQMfEEsg5U",
+          "at": "2027-02-13T17:00+08:00",
+          "city": "Perth",
+          "venue": "Optus Stadium",
+          "lat": -31.95,
+          "lon": 115.89
+        },
+        {
+          "id": "6OsYB6DniIZeWEwaCe7REE",
+          "at": "2027-02-14T17:00+08:00",
+          "city": "Perth",
+          "venue": "Optus Stadium",
+          "lat": -31.95,
+          "lon": 115.89
+        },
+        {
+          "id": "7MxoKYXnwmaVajEvJcjEfU",
+          "at": "2027-02-19T17:00+11:00",
+          "city": "Melbourne",
+          "venue": "Docklands Stadium",
+          "lat": -37.82,
+          "lon": 144.95
+        },
+        {
+          "id": "0SZwrN1grE31Muj7J8ONYs",
+          "at": "2027-02-20T17:00+11:00",
+          "city": "Melbourne",
+          "venue": "Docklands Stadium",
+          "lat": -37.82,
+          "lon": 144.95
+        }
+      ]
+    },
+    {
+      "artistId": "6hp2uD84OrQ3u3ukmTjLz2",
+      "artist": "STELLA LEFTY",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb37597ef39468f4fe8fcd9690",
+      "checked": 1798564756884,
+      "total": 45,
+      "dates": [
+        {
+          "id": "65ronSDfrf12sH8mGSYqlg",
+          "at": "2027-01-09T19:00-05:00",
+          "city": "Detroit",
+          "venue": "The Fillmore Detroit",
+          "lat": 42.34,
+          "lon": -83.05
+        },
+        {
+          "id": "7sRrq2T2OVHFT1oODo6vRN",
+          "at": "2027-01-10T19:00-05:00",
+          "city": "Columbus",
+          "venue": "Kemba Live!",
+          "lat": 39.97,
+          "lon": -83.01
+        },
+        {
+          "id": "4232ubIg3cAXaWupSnSnRn",
+          "at": "2027-01-12T19:00-05:00",
+          "city": "Toronto",
+          "venue": "HISTORY",
+          "lat": 43.67,
+          "lon": -79.31
+        },
+        {
+          "id": "15cF0QrZtKEgxDTBJGiuVP",
+          "at": "2027-01-13T19:00-05:00",
+          "city": "Toronto",
+          "venue": "HISTORY",
+          "lat": 43.67,
+          "lon": -79.31
+        }
+      ]
+    },
+    {
+      "artistId": "790FomKkXshlbRYZFtlgla",
+      "artist": "KAROL G",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb3869e286c9043f85e8e4bc06",
+      "checked": 1798564749742,
+      "total": 16,
+      "dates": [
+        {
+          "id": "3JUMZ7s3t57jNiIedNaWmS",
+          "at": "2027-02-12T20:00-03:00",
+          "city": "São Paulo",
+          "venue": "Mercado Livre Arena Pacaembu",
+          "lat": -23.54,
+          "lon": -46.67
+        },
+        {
+          "id": "3E7Xt2cxuytaHrsz1TrqCA",
+          "at": "2027-06-03T20:00+02:00",
+          "city": "Barcelona",
+          "venue": "Estadi Olímpic Lluis Companys",
+          "lat": 41.36,
+          "lon": 2.16
+        },
+        {
+          "id": "1JJKUly0IQ1RR2IPuyzq3n",
+          "at": "2027-06-04T20:00+02:00",
+          "city": "Barcelona",
+          "venue": "Estadi Olímpic Lluis Companys",
+          "lat": 41.36,
+          "lon": 2.16
+        },
+        {
+          "id": "2UHoj9uRXv3fSSNnpdloJx",
+          "at": "2027-06-11T20:00+02:00",
+          "city": "Seville",
+          "venue": "Exteriores del Estadio de la Cartuja",
+          "lat": 37.42,
+          "lon": -6
+        }
+      ]
+    },
+    {
+      "artistId": "0ys2OFYzWYB5hRDLCsBqxt",
+      "artist": "Fuerza Regida",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebce436c411ab2436c7ab2c04d",
+      "checked": 1798523400949,
+      "total": 10,
+      "dates": [
+        {
+          "id": "0HfNopRUIkl7ziOOUEJqsY",
+          "at": "2027-01-28T20:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        },
+        {
+          "id": "2oYBAOgUGJvh1egNTn1vKW",
+          "at": "2027-01-29T20:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        },
+        {
+          "id": "5TVwdxpMEoYHVOWP2tBugt",
+          "at": "2027-01-30T20:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        },
+        {
+          "id": "6iE3kb6g7hYtJX4aEtenhY",
+          "at": "2027-01-31T19:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        }
+      ]
+    },
+    {
+      "artistId": "4oUHIQIBe0LHzYfvXNW4QM",
+      "artist": "Morgan Wallen",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb98a9ee5f9cac5e3efa057f30",
+      "checked": 1798564748525,
+      "total": 15,
+      "dates": [
+        {
+          "id": "1mtTBjEZUqkDwVkDgSxwXO",
+          "at": "2027-05-21T12:00-05:00",
+          "city": "Gulf Shores",
+          "venue": "The Hangout",
+          "lat": 30.25,
+          "lon": -87.69
+        },
+        {
+          "id": "3BEmhdNzQx6Myn7VHOLdCe",
+          "at": "2027-06-11T17:30-04:00",
+          "city": "Tampa",
+          "venue": "Raymond James Stadium",
+          "lat": 27.98,
+          "lon": -82.5
+        },
+        {
+          "id": "0GAratKLnVf1JNi4bi4DeU",
+          "at": "2027-06-12T17:30-04:00",
+          "city": "Tampa",
+          "venue": "Raymond James Stadium",
+          "lat": 27.98,
+          "lon": -82.5
+        },
+        {
+          "id": "01CvVmkbWfhn8dB51ii3jK",
+          "at": "2027-06-25T19:00-04:00",
+          "city": "Foxborough",
+          "venue": "Gillette Stadium",
+          "lat": 42.09,
+          "lon": -71.26
+        }
+      ]
+    },
+    {
+      "artistId": "2qanRMyA5bNuTvz1dK45OP",
+      "artist": "ADÉLA",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb2005cc18964c60e22c4759b5",
+      "checked": 1798564754312,
+      "total": 27,
+      "dates": [
+        {
+          "id": "233NJk7H8jECjTdHbjLsci",
+          "at": "2027-01-11T20:00+01:00",
+          "city": "Prague",
+          "venue": "Forum Karlín",
+          "lat": 50.09,
+          "lon": 14.45
+        },
+        {
+          "id": "6pcQCEOM3aKaXvUSAnd5vl",
+          "at": "2027-01-13T19:00Z",
+          "city": "Dublin",
+          "venue": "3Olympia Theatre",
+          "lat": 53.34,
+          "lon": -6.27
+        },
+        {
+          "id": "5gzrmYPazYw6pBeGBsozR3",
+          "at": "2027-01-14T19:00Z",
+          "city": "Dublin",
+          "venue": "3Olympia Theatre",
+          "lat": 53.34,
+          "lon": -6.27
+        },
+        {
+          "id": "2J09ysOAvAo3DZPDnYlgiR",
+          "at": "2027-01-16T19:00Z",
+          "city": "Manchester",
+          "venue": "O2 Victoria Warehouse Manchester",
+          "lat": 53.46,
+          "lon": -2.29
+        }
+      ]
+    },
+    {
+      "artistId": "45dkTj5sMRSjrmBSBeiHym",
+      "artist": "Tate McRae",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebeefdef74a162b2913094ad9c",
+      "checked": 1798564751093,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "5ZS223C6JyBfXasXxrRqOk",
+      "artist": "Jhené Aiko",
+      "image": "https://i.scdn.co/image/ab6761610000e5eba549c55ea928defc166d971e",
+      "checked": 1798564755647,
+      "total": 1,
+      "dates": [
+        {
+          "id": "5fPz5lc479Uf3kyVTCG9rA",
+          "at": "2027-04-24T19:30-05:00",
+          "city": "Houston",
+          "venue": "Toyota Center",
+          "lat": 29.75,
+          "lon": -95.36
+        }
+      ]
+    },
+    {
+      "artistId": "7wlFDEWiM5OoIAt8RSli8b",
+      "artist": "YoungBoy Never Broke Again",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb776e469c846c205685141317",
+      "checked": 1798564758148,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "1gR0gsQYfi6joyO1dlp76N",
+      "artist": "Justice",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb31f6a05c867dce1ef426c2e0",
+      "checked": 1798564759381,
+      "total": 2,
+      "dates": [
+        {
+          "id": "69VarWXyMFm0COa8ijjJqZ",
+          "at": "2027-02-06T23:59+01:00",
+          "city": "Hamburg",
+          "venue": "Uebel & Gefährlich Turmzimmer",
+          "lat": 53.56,
+          "lon": 9.97
+        },
+        {
+          "id": "3tVSMl3kAbNqH87iz7rrlV",
+          "at": "2027-05-26T12:00-07:00",
+          "city": "Bakersfield",
+          "venue": "Lightning in a Bottle 2027",
+          "lat": 35.22,
+          "lon": -119.26
+        }
+      ]
+    },
+    {
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "artist": "Don Toliver",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb95ef459a84c75fbdc20a070c",
+      "checked": 1798516416940,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "57vWImR43h4CaDao012Ofp",
+      "artist": "Steve Lacy",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb7e3150cffbfda40c6eaf28dd",
+      "checked": 1798564762784,
+      "total": 2,
+      "dates": [
+        {
+          "id": "0wZP0QJyvxMAejv1x9qErm",
+          "at": "2027-04-26T18:30+01:00",
+          "city": "London",
+          "venue": "The O2",
+          "lat": 51.5,
+          "lon": 0
+        },
+        {
+          "id": "3K8flEsdlYvDxYzlm2Dgtv",
+          "at": "2027-04-27T18:30+01:00",
+          "city": "London",
+          "venue": "The O2",
+          "lat": 51.5,
+          "lon": 0
+        }
+      ]
+    },
+    {
+      "artistId": "7tYKF4w9nC0nq9CsPZTHyP",
+      "artist": "SZA",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebfd0a9fb6c252a3ba44079acf",
+      "checked": 1798553874088,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "2YZyLoL8N0Wb9xBt1NhZWg",
+      "artist": "Kendrick Lamar",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb39ba6dcd4355c03de0b50918",
+      "checked": 1798516995423,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
+      "artist": "Billie Eilish",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb4a21b4760d2ecb7b0dcdc8da",
+      "checked": 1798516615902,
+      "total": 1,
+      "dates": [
+        {
+          "id": "1Sif7cm1uvrXw2BdZL7UG9",
+          "at": "2027-07-03T14:00+01:00",
+          "city": "London",
+          "venue": "Hyde Park",
+          "lat": 51.51,
+          "lon": -0.17
+        }
+      ]
+    },
+    {
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "artist": "Drake",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb4293385d324db8558179afd9",
+      "checked": 1798515743767,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "4V8LLVI7PbaPR0K2TGSxFF",
+      "artist": "Tyler, The Creator",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebdf2728294ff77dd11eeb18fb",
+      "checked": 1798561905762,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "3eVa5w3URK5duf6eyVDbu9",
+      "artist": "ROSÉ",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb3939f5ec8323cf370fc9e99e",
+      "checked": 1798561202075,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "1HY2Jd0NmPuamShAr6KMms",
+      "artist": "Lady Gaga",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebaadc18cac8d48124357c38e6",
+      "checked": 1798561905767,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+      "artist": "Ariana Grande",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb68412f2d0177a9ebc265ff58",
+      "checked": 1798517394924,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "7GlBOeep6PqTfFi59PTUUN",
+      "artist": "Chappell Roan",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebd258ecb0d66244e6300bcf64",
+      "checked": 1798561306054,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
+      "artist": "The Weeknd",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb89d3ba07127dd8c954bcb70f",
+      "checked": 1798517140308,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "4q3ewBCX7sLwd24euuV69X",
+      "artist": "Bad Bunny",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb81f47f44084e0a09b5f0fa13",
+      "checked": 1798561906648,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "06HL4z0CvFAxyc27GXpf02",
+      "artist": "Taylor Swift",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb12184bdd29403de54cb9d9c7",
+      "checked": 1798517394815,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "5cj0lLjcoR7YOSnhnX0Po5",
+      "artist": "Doja Cat",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb02614b953f403f2f1b23fdf9",
+      "checked": 1798515714188,
+      "total": 0,
+      "dates": []
+    },
+    {
+      "artistId": "5Berubt6ysOy2LCMyqhmXP",
+      "artist": "YFN Lucci",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb24908bf73993ed0bdcd50370",
+      "checked": 1798516528835,
+      "total": 1,
+      "dates": [
+        {
+          "id": "5ZCSQj4wI6H2H3coJgJc4M",
+          "at": "2027-01-16T20:00-05:00",
+          "city": "Spartanburg",
+          "venue": "Spartanburg Memorial Auditorium",
+          "lat": 34.96,
+          "lon": -81.94
+        }
+      ]
+    }
+  ],
+  "dcShows": [
+    {
+      "artistId": "6hp2uD84OrQ3u3ukmTjLz2",
+      "artist": "STELLA LEFTY",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb37597ef39468f4fe8fcd9690",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/stella-lefty-long-way-home-tour",
+          "at": "2027-01-23T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/stella-lefty-long-way-home-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "7vk5e3vY1uw9plTHJAMwjN",
+      "artist": "Alan Walker",
+      "image": "https://i.scdn.co/image/ab67616100005174a122432d9108491dcc9e127a",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/alan-walker",
+          "at": "2027-02-06T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/alan-walker"
+        }
+      ]
+    },
+    {
+      "artistId": "3CjlHNtplJyTf9npxaPl5w",
+      "artist": "CHVRCHES",
+      "image": "https://i.scdn.co/image/ab676161000051746bba31602d0de7782d17e19e",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/chvrches",
+          "at": "2027-02-19T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/chvrches"
+        }
+      ]
+    },
+    {
+      "artistId": "0NB5HROxc8dDBXpkIi1v3d",
+      "artist": "Remi Wolf",
+      "image": "https://i.scdn.co/image/ab67616100005174a9dae97c76ed2b476d75a1b1",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/remi-wolf",
+          "at": "2027-02-23T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/remi-wolf"
+        },
+        {
+          "id": "https://theanthemdc.com/event/remi-wolf-the-mud-tour",
+          "at": "2027-02-24T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/remi-wolf-the-mud-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "1EI0NtLHoh9KBziYCeN1vM",
+      "artist": "Rhiannon Giddens",
+      "image": "https://i.scdn.co/image/ab67616100005174279b20301025b0997280f5e9",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/rhiannon-giddens",
+          "at": "2027-02-28T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/rhiannon-giddens"
+        }
+      ]
+    },
+    {
+      "artistId": "610EjgFatGvVPtib97jQ8G",
+      "artist": "NEEDTOBREATHE",
+      "image": "https://i.scdn.co/image/ab67616100005174092c9ce440401b352be4e9a2",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/needtobreathe-the-long-surrender-tour",
+          "at": "2027-03-06T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/needtobreathe-the-long-surrender-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "3nuc29fYGlQbIrwh4yrNWd",
+      "artist": "Lake Street Dive",
+      "image": "https://i.scdn.co/image/ab676161000051749826193e19ab2a9ebe0b28e1",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/lake-street-dive",
+          "at": "2027-03-07T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/lake-street-dive"
+        }
+      ]
+    },
+    {
+      "artistId": "6P5NO5hzJbuOqSdyPB7SJM",
+      "artist": "Ashe",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb1ecbc7955919e10c45604e85",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/ashe-the-girl-of-your-dreams-tour",
+          "at": "2027-03-19T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/ashe-the-girl-of-your-dreams-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "4ERtgeBbWRkFzIz6LaFCeY",
+      "artist": "Dashboard Confessional",
+      "image": "https://i.scdn.co/image/ab676161000051749a742ce396b127fe44d1d476",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/dashboard-confessional-unplugged-25th-anniversary-tour",
+          "at": "2027-03-20T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/dashboard-confessional-unplugged-25th-anniversary-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "53KTldaJ8tHSkYU3nigfwP",
+      "artist": "Fonseca",
+      "image": "https://i.scdn.co/image/ab676161000051748af0d0eea88acb682e126ddc",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/fonseca-antes-que-el-tiempo-se-vaya-tour",
+          "at": "2027-03-21T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/fonseca-antes-que-el-tiempo-se-vaya-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "3WaJSfKnzc65VDgmj2zU8B",
+      "artist": "Interpol",
+      "image": "https://i.scdn.co/image/ab676161000051740679cf4a5178225946cdccba",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/interpol",
+          "at": "2027-03-24T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/interpol"
+        }
+      ]
+    },
+    {
+      "artistId": "5VwCIS8jdx9ZHjApLFNrTZ",
+      "artist": "Noga Erez",
+      "image": "https://i.scdn.co/image/ab67616100005174bf5244cc60078a64c0217ac6",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/noga-erez-duck-season-tour-2027",
+          "at": "2027-04-04T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/noga-erez-duck-season-tour-2027"
+        }
+      ]
+    },
+    {
+      "artistId": "67FB4n52MgexGQIG8s0yUH",
+      "artist": "Lola Young",
+      "image": "https://i.scdn.co/image/ab67616100005174b9fb07d9832af024020defac",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/lola-young-everything-begins",
+          "at": "2027-04-09T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/lola-young-everything-begins"
+        }
+      ]
+    },
+    {
+      "artistId": "4NHQUGzhtTLFvgF5SZesLK",
+      "artist": "Tove Lo",
+      "image": "https://i.scdn.co/image/ab67616100005174052316e437e3525c9f9b473b",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/tove-lo",
+          "at": "2027-04-24T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/tove-lo"
+        }
+      ]
+    },
+    {
+      "artistId": "0NIIxcxNHmOoyBx03SfTCD",
+      "artist": "Tinashe",
+      "image": "https://i.scdn.co/image/ab676161000051742aa31460f72545bb40d3fdd7",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/tinashe-the-show-must-go-on",
+          "at": "2027-04-26T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/tinashe-the-show-must-go-on"
+        }
+      ]
+    },
+    {
+      "artistId": "2qanRMyA5bNuTvz1dK45OP",
+      "artist": "ADÉLA",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb2005cc18964c60e22c4759b5",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/adela",
+          "at": "2027-04-27T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/adela"
+        }
+      ]
+    },
+    {
+      "artistId": "13NmOYYfvONNZ9mn2qn8P2",
+      "artist": "Angine de Poitrine",
+      "image": "https://i.scdn.co/image/ab67616100005174c2c1d5a64ecc62ab882a62f2",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/angine-de-poitrine",
+          "at": "2027-05-02T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/angine-de-poitrine"
+        }
+      ]
+    },
+    {
+      "artistId": "7ohlPA8dRBtCf92zaZCaaB",
+      "artist": "Crowded House",
+      "image": "https://i.scdn.co/image/ab6761610000517444cb4815148bd49c0a600b89",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/crowded-house",
+          "at": "2027-05-10T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/crowded-house"
+        }
+      ]
+    },
+    {
+      "artistId": "2CpLIMBoE2ZzyY3ZBCRZ7j",
+      "artist": "BUNT.",
+      "image": "https://i.scdn.co/image/ab6761610000517410afd7f6a1c191d032d6a573",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/bunt",
+          "at": "2027-05-13T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/bunt"
+        }
+      ]
+    },
+    {
+      "artistId": "6sFIWsNpZYqfjUpaCgueju",
+      "artist": "Carly Rae Jepsen",
+      "image": "https://i.scdn.co/image/ab6761610000517455e3a8d4fe7f0053fffca258",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/carly-rae-jepsen-day-and-night-tour",
+          "at": "2027-05-14T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/carly-rae-jepsen-day-and-night-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "73mSg0dykFyhvU96tb5xQV",
+      "artist": "Hermanos Gutiérrez",
+      "image": "https://i.scdn.co/image/ab67616100005174de8a185ee5eef8c0e73fe3e5",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/hermanos-gutierrez",
+          "at": "2027-05-19T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/hermanos-gutierrez"
+        }
+      ]
+    },
+    {
+      "artistId": "6sM2JCBjZprP7JLMTZZSxX",
+      "artist": "Hum",
+      "image": "https://i.scdn.co/image/ab676161000051743400e7905737b35620dc34ab",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/hum",
+          "at": "2027-05-21T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/hum"
+        }
+      ]
+    },
+    {
+      "artistId": "4AYkFtEBnNnGuoo8HaHErd",
+      "artist": "Madness",
+      "image": "https://i.scdn.co/image/ab676161000051749bcd17a96a1b01fabe28884d",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/madness",
+          "at": "2027-05-23T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/madness"
+        }
+      ]
+    },
+    {
+      "artistId": "4QM5QCHicznALtX885CnZC",
+      "artist": "Slayyyter",
+      "image": "https://i.scdn.co/image/ab67616100005174d475efee7c254f7e77a2d306",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/slayyyter-wort-man-in-the-world-tour",
+          "at": "2027-06-13T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/slayyyter-wort-man-in-the-world-tour"
+        }
+      ]
+    },
+    {
+      "artistId": "02gSuSAWEdWa5UOvqzjX6v",
+      "artist": "SIENNA SPIRO",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebfb0ab819bbd4502028cd1feb",
+      "dates": [
+        {
+          "id": "https://theanthemdc.com/event/sienna-spiro-my-house-tour-extended",
+          "at": "2027-08-12T20:00-05:00",
+          "city": "Washington DC",
+          "venue": "The Anthem",
+          "lat": 38.88,
+          "lon": -77.02,
+          "url": "https://theanthemdc.com/event/sienna-spiro-my-house-tour-extended"
+        }
+      ]
+    }
   ]
 }

@@ -1,24 +1,18 @@
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { tinyCover } from "./api";
-import { appleSearch, fetchAppleSongs } from "./appleMusic";
+import { appleSearch } from "./appleMusic";
 import { BILLION } from "./artist";
 import FlipNumber from "./FlipNumber";
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
+import useAppleSongs from "./useAppleSongs";
 
 // An artist's top songs, for the artist and versus pages. The number plays a preview. The name asks
 // for the listening bubble (`onListen`), which leads to the album or a music app.
 // `isFull` is the artist page's version: two columns, flipping numbers and billion badges.
 // `knownAlbums` saves the album page a request.
 export default function ArtistSongs({ title, artist, artistId, tracks, preview, onListen, knownAlbums, isFull = false }) {
-  const apple = useQuery({
-    queryKey: ["appleSongs", artist, tracks.map(({ id }) => id)],
-    queryFn: () => fetchAppleSongs({ artist, tracks }),
-    enabled: tracks.length > 0,
-    staleTime: Infinity,
-    retry: 1,
-  });
+  const apple = useAppleSongs(artist, tracks);
 
   // Ctrl, Cmd or Shift clicks still follow the link, to the album.
   const listenTo = (track, song) => (event) => {
@@ -69,7 +63,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
                 aria-haspopup="dialog"
               >
                 <span className="ap-name">
-                  {track.name}
+                  <span className="line">{track.name}</span>
                   {isFull && track.streams >= BILLION && (
                     <span className="ae-billion">{Math.floor(track.streams / BILLION)}B+</span>
                   )}

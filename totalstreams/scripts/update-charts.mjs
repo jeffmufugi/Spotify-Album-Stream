@@ -2,13 +2,16 @@
 // Run `npm run charts` (needs RAPIDAPI_KEY in .env.local). It uses one RapidAPI request per
 // artist, one per trending album, one more for each album that is new to the chart, and one per
 // artist with a trending song that is on none of those albums (about 10). The artists' refresh also
-// uses one for each of the most streamed albums (22).
+// uses one for each of the most streamed albums (22). Tour dates come with the artists, and take a
+// few more for trending artists seen for the first time or whose saved dates have run out.
 // The artists' own albums and songs barely move, so those are refreshed every second week.
 // `npm run charts -- --trending` skips them, and `-- --all` refreshes them regardless.
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
 import { findByKey } from "../api/_artists.js";
+import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs } from "./apple-songs.mjs";
+import { fetchDcShows } from "./dc-shows.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
@@ -21,6 +24,8 @@ const TRENDING_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/mos
 const TRENDING_SIZE = 10;
 const SONG_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/most-played/100/songs.json";
 const SONGS_PER_ARTIST = 3;
+const TOUR_MAX_AGE = 28 * 24 * 60 * 60 * 1000;
+const TOUR_LOOKUPS = 8;
 const ARTISTS_MAX_AGE = 13 * 24 * 60 * 60 * 1000;
 const TRENDING_MAX_AGE = 365 * 24 * 60 * 60 * 1000;
 
@@ -56,9 +61,18 @@ const get = async (path) => {
   return body.data ?? body;
 };
 
+const tours = new Map(); // The shows of every artist fetched below, by artist ID
+
 const fetchArtist = async (id) => {
   const artist = (await get(`artist_overview/?id=${id}`))?.artist;
   if (!artist?.discography) throw new Error(`Artist ${id}: no data`);
+  tours.set(id, {
+    artistId: id,
+    artist: artist.profile.name,
+    image: artist.visuals?.avatarImage?.sources?.[0]?.url,
+    checked: Date.now(),
+    ...toTour(artist),
+  });
   return artist;
 };
 
@@ -253,15 +267,41 @@ const refreshStreams = async (list) => {
   return albums.sort((a, b) => b.streams - a.streams);
 };
 
+// Everyone's shows: the ones that came with the artists fetched this time, and the saved ones.
+const refreshTours = async (trending) => {
+  const saved = new Map((previous.tours ?? []).map((tour) => [tour.artistId, tour]));
+  const isStale = (id) => {
+    const tour = saved.get(id);
+    return !tour || Date.now() - tour.checked > TOUR_MAX_AGE || (tour.total > 0 && upcoming(tour).dates.length < 2);
+  };
+  const touring = [...saved.values()].filter(({ total }) => total > 0).map(({ artistId }) => artistId);
+  const ids = [...new Set([...trending.map(({ artistId }) => artistId), ...touring])].filter(
+    (id) => id && !tours.has(id) && isStale(id)
+  );
+  await inBatches(
+    ids.slice(0, TOUR_LOOKUPS),
+    (id) => fetchArtist(id).catch((error) => console.warn(`Kept last time's shows. ${error.message}`)),
+    2
+  );
+  return [...new Map([...saved, ...tours]).values()].filter(({ checked }) => Date.now() - checked < 2 * TOUR_MAX_AGE);
+};
+
 const now = new Date().toISOString();
 const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...charts }) => {
   const hits = trending.map(({ song }) => song);
   const before = [...previous.trending.map(({ song }) => song), ...previous.topSongs, ...(previous.mix ?? []), ...(previous.trendingSongs ?? [])].filter(Boolean);
   const songs = await addAppleSongs(uniqueBy([...topSongs, ...mix, ...hits, ...trendingSongs], "id"), before);
   const withApple = (list) => list.map(({ id }) => songs.find((song) => song.id === id));
+  const tours = await refreshTours(trending);
+  const dcShows = await fetchDcShows(tours, previous.dcShows).catch((error) => {
+    console.warn(`Kept last time's DC shows. ${error.message}`);
+    return previous.dcShows ?? [];
+  });
   const next = {
     updated: now,
     ...charts,
+    tours,
+    dcShows,
     newReleases: mergeReleases(newReleases, trending),
     trending: trending.map((album) => ({ ...album, song: withApple([album.song])[0] })),
     trendingSongs: trendingSongs.map((song) => ({ ...song, apple: withApple([song])[0].apple })),

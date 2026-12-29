@@ -65,10 +65,6 @@
   margin: 10px var(--gap) 0;
 }
 
-.vs-change:hover {
-  text-decoration: underline;
-}
-
 .vs-side:last-child {
   text-align: right;
 }
@@ -194,10 +190,6 @@
   letter-spacing: -0.05em;
   line-height: 1.25;
   text-transform: uppercase;
-}
-
-.vs-matchups a:hover {
-  text-decoration: underline;
 }
 
 /* Phones: both photos on top, the numbers underneath. */

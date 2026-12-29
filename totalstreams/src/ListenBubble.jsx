@@ -12,8 +12,9 @@ const FADE_OUT = 220; // matches the closing transition in the CSS
 // A small glass bubble asking where to listen. `spot` is what was tapped: a new one moves the
 // bubble there. The browser closes it on Escape or a tap elsewhere.
 // `album`, when given, adds a way to the album's page here: { to, state, cover }.
+// `label` says what it is for, when that isn't listening.
 // `song`, when given, can be added to a playlist (see playlistStore.js).
-export default function ListenBubble({ spot, name, album, song, spotify, apple, colors, onClose }) {
+export default function ListenBubble({ spot, name, album, song, label, spotify, apple, colors, onClose }) {
   const ref = useRef(null);
   const [light, setLight] = useState(null); // where the highlight is, and whether it glides there
 
@@ -75,7 +76,7 @@ export default function ListenBubble({ spot, name, album, song, spotify, apple, 
       popover="auto"
       className="lb"
       role="dialog"
-      aria-label={`Listen to ${name}`}
+      aria-label={label ?? `Listen to ${name}`}
       style={colors ? { "--art-1": colors[0], "--art-2": colors[1] } : undefined}
     >
       <div className="lb-options" onPointerLeave={dim}>

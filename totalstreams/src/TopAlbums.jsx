@@ -17,7 +17,7 @@ export default function TopAlbums({ albums }) {
             <div className="ap-row">
               <img src={album.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
               <span className="ap-name">
-                <Link to={`/album?id=${album.albumId}`} className="ap-open">{withoutEdition(album.name)}</Link>
+                <Link to={`/album?id=${album.albumId}`} className="ap-open line">{withoutEdition(album.name)}</Link>
                 <ArtistLinks name={album.artist} id={album.artistId} />
               </span>
               <span className="ap-streams">{album.streams.toLocaleString("en-US")}</span>

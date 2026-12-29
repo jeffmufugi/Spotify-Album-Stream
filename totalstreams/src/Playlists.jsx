@@ -84,10 +84,10 @@ export default function PlaylistsPage() {
             <nav className="pl-tabs" aria-label="Your playlists">
               {playlists.map(({ id, name }) => (
                 <button key={id} type="button" aria-pressed={id === playlist.id} onClick={() => setCurrent(id)}>
-                  {name || "Untitled"}
+                  <span className="line">{name || "Untitled"}</span>
                 </button>
               ))}
-              <button type="button" onClick={() => createPlaylist()}>+ new</button>
+              <button type="button" onClick={() => createPlaylist()}><span className="line">+ new</span></button>
             </nav>
 
             {playlist ? (
@@ -137,7 +137,7 @@ export default function PlaylistsPage() {
                         )}
                         <div className="ap-row">
                           <span className="ap-name">
-                            <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open" aria-haspopup="dialog">{song.name}</Link>
+                            <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
                             <ArtistLinks name={song.artist} id={song.artistId} />
                           </span>
                           <span className="ap-streams">{song.streams ? song.streams.toLocaleString("en-US") : "—"}</span>
@@ -190,7 +190,7 @@ export default function PlaylistsPage() {
                   <button type="button" className="pl-idea" onClick={() => addSong(song)} aria-label={`Add ${song.name} by ${song.artist}`}>
                     <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
                     <span className="ap-name">
-                      {song.name}
+                      <span className="line">{song.name}</span>
                       <span className="pl-artist">{song.artist}</span>
                     </span>
                     <span className="ap-streams">{song.streams.toLocaleString("en-US")}</span>

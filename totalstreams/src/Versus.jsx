@@ -47,7 +47,7 @@ const Side = ({ id, artist, changeTo }) => (
     <Link to={`/artistinfo?id=${id}`}>
       {artist.image ? <img src={artist.image} alt={artist.name} width="640" height="640" /> : <span className="sp-blank" />}
     </Link>
-    <Link to={changeTo} className="vs-change">change artist</Link>
+    <Link to={changeTo} className="vs-change"><span className="line">change artist</span></Link>
   </div>
 );
 

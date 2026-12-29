@@ -108,23 +108,47 @@ html, body {
   }
 }
 
-/* The current page gets the same rainbow line as the trending timer. */
-.menu-bar a::after {
-  content: "";
+/* The current page gets the same rainbow line as the trending timer. It glides between them. */
+.menu-line {
   position: absolute;
-  inset: -1px 0 auto;
+  top: -1px;
+  left: 0;
+  width: 100px; /* Menu.jsx scales it to fit */
   height: 2px;
   background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
-}
-
-.menu-bar a:hover::after,
-.menu-bar a.active::after {
-  transform: none;
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .menu-bar a:focus-visible {
   outline: 2px solid #464646;
   outline-offset: -4px;
+}
+
+/* The line under links. It draws in from the left and leaves to the right, also across several lines
+   of text. Hovering anything that opens the link, such as its cover, draws it too. */
+.line {
+  background: linear-gradient(currentColor, currentColor) no-repeat 100% calc(100% - 0.12em) / 0 max(1px, 0.05em);
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button[aria-pressed="true"] > .line {
+  background-position-x: 0;
+  background-size: 100% max(1px, 0.05em);
+}
+
+@media (hover: hover) {
+  .line:is(a):hover,
+  :is(a, button):hover .line,
+  .hp-card:not(:has(.ap-by a:hover)):hover .hp-name .line,
+  .ap-row:not(:has(.ap-by a:hover)):hover .ap-open.line {
+    background-position-x: 0;
+    background-size: 100% max(1px, 0.05em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    transition: none;
+  }
 }

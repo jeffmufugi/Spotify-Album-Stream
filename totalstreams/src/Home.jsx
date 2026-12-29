@@ -8,7 +8,7 @@ import Arrow from "./Arrow";
 import "./AlbumPage.css";
 import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums } from "./charts.json";
+import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
 import CountUp from "./CountUp";
 import AddButton from "./AddButton";
 import ForYou from "./ForYou";
@@ -16,6 +16,7 @@ import Mix from "./Mix";
 import { makeMix, songByPreview } from "./songPool";
 import MusicVideos from "./MusicVideos";
 import NowPlaying from "./NowPlaying";
+import OnTour from "./OnTour";
 import PlayMark from "./PlayMark";
 import { usePlaylists } from "./playlistStore";
 import TopAlbums from "./TopAlbums";
@@ -121,7 +122,7 @@ export default function HomePage() {
                       <button type="button" onClick={() => show(index)}>
                         <img src={item.image} alt="" width="60" height="60" />
                         <span>
-                          <span className="hp-name">{item.name}</span>
+                          <span className="hp-name"><span className="line">{item.name}</span></span>
                           <span className="hp-by">{item.artist}</span>
                         </span>
                       </button>
@@ -160,6 +161,7 @@ export default function HomePage() {
         <Mix songs={songs} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
 
         <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
+        <OnTour tours={tours} local={dcShows} />
         <MusicVideos onOpen={stopMusic} />
         <TopVideos onOpen={stopMusic} />
 

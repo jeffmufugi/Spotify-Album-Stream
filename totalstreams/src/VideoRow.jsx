@@ -33,7 +33,7 @@ export default function VideoRow({ title, videos, onOpen, children }) {
                   <img src={video.image.replace("1600x900", "800x450")} alt="" width="800" height="450" loading="lazy" decoding="async" />
                   <PlayIcon />
                 </span>
-                <VideoLink video={video} onPlay={play} className="hp-name ap-open">{video.name}</VideoLink>
+                <VideoLink video={video} onPlay={play} className="hp-name ap-open"><span className="line">{video.name}</span></VideoLink>
                 {video.views ? (
                   <span className="ap-streams">{video.views.toLocaleString("en-US")} views</span>
                 ) : (

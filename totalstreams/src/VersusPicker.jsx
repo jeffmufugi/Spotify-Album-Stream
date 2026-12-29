@@ -45,7 +45,7 @@ export default function VersusPicker({ title, linkFor, taken }) {
             {results?.map(({ id, name, image }) => (
               <Link key={id} to={linkFor(id)} className="hp-card">
                 {image ? <img src={image} alt="" width="300" height="300" /> : <span className="sp-blank" />}
-                <span className="hp-name">{name}</span>
+                <span className="hp-name"><span className="line">{name}</span></span>
               </Link>
             ))}
           </div>
@@ -69,7 +69,7 @@ export default function VersusPicker({ title, linkFor, taken }) {
                 {MATCHUPS.map(([nameA, a, nameB, b]) => (
                   <li key={a}>
                     <Link to={`/vs?a=${a}&b=${b}`}>
-                      {nameA} <span className="txtx1">vs</span> {nameB}
+                      <span className="line">{nameA} <span className="txtx1">vs</span> {nameB}</span>
                     </Link>
                   </li>
                 ))}

@@ -69,7 +69,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
                   <button type="button" onClick={() => onPlay(index)}>
                     <img src={item.image} alt="" width="44" height="44" loading="lazy" />
                     <span>
-                      <span className="hp-name">{item.name}</span>
+                      <span className="hp-name"><span className="line">{item.name}</span></span>
                       <span className="hp-by">{item.artist}</span>
                     </span>
                   </button>
@@ -92,7 +92,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
           </div>
           <p className="hp-mix-hint">
             {playlists.some((playlist) => playlist.songs.length > 0) ? (
-              <Link to="/playlists">open your playlist <Arrow /></Link>
+              <Link to="/playlists"><span className="line">open your playlist</span> <Arrow /></Link>
             ) : (
               "Add the ones you like to build a playlist."
             )}

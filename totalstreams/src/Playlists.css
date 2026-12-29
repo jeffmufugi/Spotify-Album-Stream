@@ -23,8 +23,6 @@
 
 .pl .pl-tabs button[aria-pressed="true"] {
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 5px;
 }
 
 /* The name on show is the text field, so this is only for screen readers. */

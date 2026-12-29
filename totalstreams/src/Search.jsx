@@ -12,7 +12,7 @@ import "./Search.css";
 const Card = ({ to, state, image, name, by }) => (
   <div className="hp-card">
     {image ? <img src={image} alt="" width="300" height="300" /> : <span className="sp-blank" />}
-    <Link to={to} state={state} className="hp-name ap-open">{name}</Link>
+    <Link to={to} state={state} className="hp-name ap-open"><span className="line">{name}</span></Link>
     {by && <span className="hp-by">{by}</span>}
   </div>
 );

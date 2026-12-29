@@ -8,7 +8,7 @@ export const addAppleSongs = async (songs, before = []) => {
     const tracks = songs.filter((song) => song.artist === artist);
     try {
       const matches = await fetchAppleSongs({ artist, tracks });
-      matches.forEach((match, index) => match && found.set(tracks[index].id, match));
+      matches.forEach((match, index) => match && found.set(tracks[index].id, { url: match.url, preview: match.preview }));
     } catch (error) {
       console.warn(`Apple Music, ${artist}: ${error.message}`);
     }

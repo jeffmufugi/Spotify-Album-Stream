@@ -172,7 +172,7 @@ export default function AlbumPage() {
                       <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
                     )}
                     <a href={spotifyTrack(track)} onClick={listenTo(index)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
-                      <span className="ap-name">{track.name}</span>
+                      <span className="ap-name"><span className="line">{track.name}</span></span>
                       <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
                     </a>
                   </li>

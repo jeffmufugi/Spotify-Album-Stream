@@ -151,10 +151,6 @@
   margin: 0;
 }
 
-.hp-next button:hover .hp-name {
-  text-decoration: underline;
-}
-
 .hp-section {
   margin-top: 24px;
   padding: 22px 0 0;
@@ -266,26 +262,28 @@
   color: #f2f2f2;
 }
 
+/* The same weights as the song lists: the name stands out, the artist under it stays light. */
 .hp-name {
   display: -webkit-box;
   margin-top: 8px;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 500;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.hp-card:not(:has(.ap-by a:hover)):hover .hp-name {
-  text-decoration: underline;
-}
-
 .hp-by {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .hp .ap-number,
 .hp .ap-streams {
   font-weight: 600;
+}
+
+/* Under a video, the views take the artist's place. */
+.hp .hp-card .ap-streams {
+  font-weight: 400;
 }
 
 /* The artist page's short top songs list: lighter, with more room. */
@@ -308,6 +306,65 @@
     position: static;
     margin: -4px 0 8px;
   }
+}
+
+/* The next section brings its own line. */
+.hp-section.ap-tracks {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* Shows, with the day where the songs have their number */
+.tour-day {
+  flex: none;
+  align-self: center;
+  width: 7ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-count {
+  text-align: right;
+}
+
+.tour-count > * {
+  display: block;
+}
+
+.tour-count > span:not(.ap-streams) {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tour-none {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+/* Reads as part of the line it's in, and opens the device's own list. */
+.tour-area {
+  max-width: 24ch;
+  border: 0;
+  border-bottom: 1px solid currentcolor;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  field-sizing: content;
+}
+
+/* Sits on top of the row's own link. */
+.tour-count .tour-tickets {
+  position: relative;
+  z-index: 1;
+  justify-content: flex-end;
+}
+
+.tour-tickets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .hp-songs li img {
@@ -449,10 +506,6 @@
 
 .hp-mix-hint {
   margin-top: 14px;
-}
-
-.hp-mix-hint a:hover {
-  text-decoration: underline;
 }
 
 .hp-mix-progress,

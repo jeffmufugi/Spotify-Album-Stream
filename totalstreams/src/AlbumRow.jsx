@@ -26,7 +26,7 @@ export default function AlbumRow({ title, albums, grid = false, linkArtists = tr
         {albums.map((album) => (
           <div key={album.albumId} className="hp-card">
             <img src={album.image} alt="" width="300" height="300" loading="lazy" decoding="async" />
-            <Link to={`/album?id=${album.albumId}`} state={album} className="hp-name ap-open">{album.name}</Link>
+            <Link to={`/album?id=${album.albumId}`} state={album} className="hp-name ap-open"><span className="line">{album.name}</span></Link>
             <span className="hp-by">
               {linkArtists ? <ArtistLinks name={album.artist} id={album.artistId} /> : album.artist} · {album.year}
             </span>

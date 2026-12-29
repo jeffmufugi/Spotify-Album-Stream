@@ -248,10 +248,6 @@
   }
 }
 
-.ap-tracks li a:hover .ap-name {
-  text-decoration: underline;
-}
-
 /* A row with two links: the song's covers all of it, and the artist's sits on top. */
 .ap-row {
   position: relative;
@@ -272,11 +268,6 @@
   content: "";
   position: absolute;
   inset: 0;
-}
-
-.ap-row:not(:has(.ap-by a:hover)):hover .ap-open,
-.ap-by a:hover {
-  text-decoration: underline;
 }
 
 .ap-by a {

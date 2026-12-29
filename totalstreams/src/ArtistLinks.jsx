@@ -16,7 +16,7 @@ export default function ArtistLinks({ artists, name, id, className = "" }) {
         return (
           <Fragment key={artist.name}>
             {index > 0 && ", "}
-            <Link to={artistId ? `/artistinfo?id=${artistId}` : `/search?q=${encodeURIComponent(artist.name)}`}>{artist.name}</Link>
+            <Link className="line" to={artistId ? `/artistinfo?id=${artistId}` : `/search?q=${encodeURIComponent(artist.name)}`}>{artist.name}</Link>
           </Fragment>
         );
       })}

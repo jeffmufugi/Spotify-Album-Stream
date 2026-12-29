@@ -5,6 +5,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import spotify from './api/[route].js';
 import news from './api/news.js';
 import podcasts from './api/podcasts.js';
+import area from './api/area.js';
 import artistVideos from './api/artistvideos.js';
 import musicVideos from './api/musicvideos.js';
 import trendingVideos from './api/trendingvideos.js';
@@ -13,7 +14,7 @@ import videos from './api/videos.js';
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
 const HOUR = 60 * 60 * 1000;
-const KEEP = { '/news': 6 * HOUR, '/podcasts': HOUR, '/videos': HOUR, '/musicvideos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
+const KEEP = { '/area': 0, '/news': 6 * HOUR, '/podcasts': HOUR, '/videos': HOUR, '/musicvideos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
 
 // Stands in for the news until CURRENTS_API_KEY is set. Never part of the live site.
 const sampleNews = async () => {
@@ -38,7 +39,7 @@ const devApi = {
     server.middlewares.use('/api', async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const isNews = url.pathname === '/news';
-      const own = { '/news': news, '/podcasts': podcasts, '/videos': videos, '/musicvideos': musicVideos, '/trendingvideos': trendingVideos, '/artistvideos': artistVideos }[url.pathname]; // The rest go through [route].js
+      const own = { '/area': area, '/news': news, '/podcasts': podcasts, '/videos': videos, '/musicvideos': musicVideos, '/trendingvideos': trendingVideos, '/artistvideos': artistVideos }[url.pathname]; // The rest go through [route].js
       if (isNews && !process.env.CURRENTS_API_KEY) {
         res.setHeader('Content-Type', 'application/json');
         return res.end(await sampleNews());

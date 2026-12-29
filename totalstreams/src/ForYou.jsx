@@ -30,7 +30,7 @@ export default function ForYou() {
             <span className={`hp-tiles ${tiles.length === 1 ? "is-single" : ""}`}>
               {tiles.map((image) => <img key={image} src={image} alt="" loading="lazy" decoding="async" />)}
             </span>
-            <span className="hp-name">{name || "Untitled"}</span>
+            <span className="hp-name"><span className="line">{name || "Untitled"}</span></span>
             <span className="hp-by">Playlist · {songs.length} {songs.length === 1 ? "song" : "songs"}</span>
           </Link>
         );

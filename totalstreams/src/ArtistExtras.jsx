@@ -33,7 +33,7 @@ export default function ArtistExtras({ cities, latest }) {
           <Link to={`/album?id=${latest.albumId}`} state={latest} className="ae-latest">
             <img src={latest.image} alt="" width="300" height="300" />
             <span>
-              <span className="ae-name">{latest.name}</span>
+              <span className="ae-name"><span className="line">{latest.name}</span></span>
               <span>{[TYPES[latest.type], latest.year].filter(Boolean).join(" · ")}</span>
             </span>
           </Link>

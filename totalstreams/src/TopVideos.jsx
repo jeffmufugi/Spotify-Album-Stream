@@ -46,7 +46,7 @@ export default function TopVideos({ onOpen }) {
                 <div className="ap-row">
                   <img className="hp-thumb" src={video.image.replace("hq720", "mqdefault")} alt="" width="71" height="40" loading="lazy" decoding="async" />
                   <span className="ap-name">
-                    <VideoLink video={video} onPlay={play} className="ap-open">{video.name}</VideoLink>
+                    <VideoLink video={video} onPlay={play} className="ap-open line">{video.name}</VideoLink>
                     <ArtistLinks artists={video.artists} name={video.artist} />
                   </span>
                   <span className="ap-streams">{video.views.toLocaleString("en-US")}</span>

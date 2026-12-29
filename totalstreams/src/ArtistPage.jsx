@@ -14,6 +14,7 @@ import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
+import TourDates from "./TourDates";
 import sp from "./assets/sp.png";
 import "./AlbumPage.css";
 import "./Home.css";
@@ -110,6 +111,8 @@ export default function ArtistPage() {
 
           <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
+
+        <TourDates artistId={artistId} artist={name} tour={artist.tour} tracks={topTracks} onListen={setListening} />
 
         <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} onOpen={() => preview.url && preview.toggle(preview.url)} />
 

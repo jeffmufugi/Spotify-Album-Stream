@@ -80,7 +80,7 @@ export default function SongResults({ songs }) {
               <div className="ap-row">
                 <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
                 <span className="ap-name">
-                  <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open" aria-haspopup="dialog">{song.name}</Link>
+                  <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
                   <ArtistLinks name={song.artist} id={song.artistId} />
                 </span>
                 {streams ? (

@@ -65,14 +65,10 @@
 .ae-name {
   display: -webkit-box;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
-}
-
-.ae-latest:hover .ae-name {
-  text-decoration: underline;
 }
 
 /* Marks songs past a billion streams. */

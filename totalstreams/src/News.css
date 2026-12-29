@@ -376,10 +376,6 @@
   border-top: 0;
 }
 
-.np-credit:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 760px) {
   .np-featured {
     grid-template-columns: minmax(0, 1fr);
