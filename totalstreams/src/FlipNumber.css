@@ -1,0 +1,37 @@
+/* Each digit sits in a slot that hides everything above and below it. */
+.flip {
+  white-space: nowrap;
+}
+
+.flip-slot {
+  display: inline-block;
+  clip-path: inset(0 -0.2em);
+}
+
+/* The real digit starts below its slot, pulling the others past as it arrives. The slot is
+   blank until its turn. */
+.flip-digit {
+  position: relative;
+  display: inline-block;
+  animation: flip-roll 1.3s cubic-bezier(0.16, 0.9, 0.2, 1) backwards;
+}
+
+.flip-digit::before {
+  content: attr(data-roll);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  white-space: pre;
+}
+
+@keyframes flip-roll {
+  from {
+    transform: translateY(calc((var(--roll) + 1) * 100%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-digit {
+    animation: none;
+  }
+}

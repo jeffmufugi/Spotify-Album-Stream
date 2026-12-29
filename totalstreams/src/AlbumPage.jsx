@@ -1,167 +1,171 @@
-import React, { useState, useRef, useEffect } from "react";
-import MenuBar from "./Menu";
-import sp from "./assets/sp.png";
-import { useLocation } from "react-router-dom";
-import { getJson, largeCover } from "./api";
-import ClimbingBoxLoader from "react-spinners/HashLoader";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
-import gsap from "gsap"; 
+import MenuBar from "./Menu";
+import Arrow from "./Arrow";
+import FlipNumber from "./FlipNumber";
+import sp from "./assets/sp.png";
+import AlbumStats from "./AlbumStats";
+import MoreAlbums from "./MoreAlbums";
+import { fetchAlbumMeta, getJson, largeCover } from "./api";
+import "./AlbumPage.css";
 
-const fetchAlbum = async ({ queryKey }) => {
-  const [, albumId] = queryKey;
-  const response = await getJson(`/api/album?id=${albumId}`);
-  const tracksData = response.data.album.tracks.items.map((item) => ({
-    id: item.uid,
-    name: item.track.name,
-    duration: item.track.duration.totalMilliseconds,
-    streams: item.track.playcount,
-    trackNumber: item.track.trackNumber,
-    explicit: item.track.contentRating.label === "EXPLICIT",
-    artists: item.track.artists.items[0]?.profile.name,
-    artistId: item.track.artists.items[0]?.uri.split("artist:")[1],
-    url: item.track.uri.split("track:")[1],
+const NEW_FOR_DAYS = 60;
+
+const fetchAlbum = async ({ queryKey: [, albumId] }) => {
+  const { data } = await getJson(`/api/album?id=${albumId}`);
+  const tracks = data.album.tracks.items.map(({ uid, track }) => ({
+    uid,
+    id: track.uri.split(":").pop(),
+    name: track.name,
+    streams: Number(track.playcount) || 0,
+    artists: track.artists.items.map((a) => ({ id: a.uri.split(":").pop(), name: a.profile.name })),
   }));
-  const totalPlaycount = tracksData.reduce((sum, track) => sum + parseInt(track.streams), 0);
-  return { tracksData, totalPlaycount };
+  return { tracks, total: tracks.reduce((sum, track) => sum + track.streams, 0) };
 };
 
-const fetchAlbumMeta = async ({ queryKey }) => {
-  const [, albumId] = queryKey;
-  const response = await getJson(`/api/albummeta?id=${albumId}`);
-  
-  return {
-    name: response.data.album.name,
-    image: response.data.album.coverArt.sources[2].url,
-  };
+const isNew = (date) => {
+  const age = Date.now() - new Date(date).getTime();
+  return age >= 0 && age < NEW_FOR_DAYS * 24 * 60 * 60 * 1000;
 };
+
+// The full release date, or only as much of it as Spotify knows. When it only knows the
+// year it says January 1, so that date alone counts as unknown unless marked as exact.
+const releaseLabel = ({ date, precision, year }) => {
+  if (!date) return year;
+  const day = new Date(date);
+  const isPlaceholder = day.getUTCMonth() === 0 && day.getUTCDate() === 1 && precision !== "DAY";
+  if (precision === "YEAR" || (isPlaceholder && precision !== "MONTH")) return day.getUTCFullYear();
+  return day.toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "long",
+    day: precision === "MONTH" ? undefined : "numeric",
+  });
+};
+
+// Long titles step down in size so they don't take over the page.
+const titleSize = (name) => (name.length > 60 ? "is-long" : name.length > 28 ? "is-medium" : "");
 
 export default function AlbumPage() {
-  const navigate = useNavigate();
   const location = useLocation();
   const albumId = new URLSearchParams(location.search).get("id");
 
-  const textRef = useRef(null);
-  const textRef1 = useRef(null);
-  const textRef2 = useRef(null);
-  const textRef3 = useRef(null);
-  const textRef4 = useRef(null);
-  const textRef5 = useRef(null);
-  const textRef6 = useRef(null);
+  const album = useQuery({ queryKey: ["album", albumId], queryFn: fetchAlbum, enabled: !!albumId });
 
-  const {
-    data: albumData,
-    isLoading: albumLoading,
-    error: albumError,
-  } = useQuery({
-    queryKey: ["album", albumId],
-    queryFn: fetchAlbum,
-    enabled: !!albumId,
-  });
-
-  // Links from other pages already know the name and cover; only direct visits fetch them.
-  const known = location.state?.name && location.state?.image;
-  const {
-    data: fetchedMeta,
-    isLoading: metaLoading,
-    error: metaError,
-  } = useQuery({
+  // Links from other pages already know the album's details. Direct visits fetch them, and
+  // so do links from search, which only know the year.
+  const known = location.state?.name && location.state?.image ? location.state : null;
+  const fetched = useQuery({
     queryKey: ["albumMeta", albumId],
     queryFn: fetchAlbumMeta,
-    enabled: !!albumId && !known,
+    enabled: !!albumId && !known?.date,
   });
-  const albumMeta = known
-    ? { name: location.state.name, image: largeCover(location.state.image) }
-    : fetchedMeta;
+  const meta = known
+    ? {
+        ...known,
+        type: known.type ?? fetched.data?.type,
+        date: known.date ?? fetched.data?.date,
+        precision: known.precision ?? fetched.data?.precision,
+      }
+    : fetched.data;
 
-  useEffect(() => {
-    if (!albumLoading && !metaLoading && textRef.current && textRef1.current && textRef2.current && textRef3.current  && textRef4.current && textRef5.current && textRef6.current) {
-      gsap.fromTo(textRef.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.3 });
-      gsap.fromTo(textRef1.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef2.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef5.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef3.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef4.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
-      gsap.fromTo(textRef6.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
-    }
-  }, [albumLoading, metaLoading]);
-
-
-  if (albumLoading || metaLoading) {
+  if (!albumId || album.error || (fetched.error && !known)) {
     return (
-      <div
-        style={{
-          backgroundColor: "#f2f2f2",
-          height: "100%",
-          width: "100vw",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          zIndex: "100",
-          position: "absolute",
-        }}
-      >
-        <ClimbingBoxLoader color="#464646" size={60} loading speedMultiplier={1} />
+      <div className="ap">
+        <p className="ap-message" role="alert">
+          {albumId ? "Couldn't load this album. Please try again later." : "No album selected."}
+          <Link to="/search">Search for an album</Link>
+        </p>
+        <MenuBar />
       </div>
     );
   }
 
-  if (albumError || metaError) {
-    return <div>Error fetching album data. Please try again.</div>;
+  if (!meta) {
+    return (
+      <div className="ap">
+        <p className="ap-message" role="status">Loading…</p>
+        <MenuBar />
+      </div>
+    );
   }
 
-  const handleSongClick = (trackId) => {
-    window.open(`https://open.spotify.com/track/${trackId}`, "_blank");
-  };
-
-  const handleClick = (Id) => {
-    navigate(`/artistinfo?id=${Id}`);
-  };
+  const tracks = album.data?.tracks;
+  const credited = tracks?.flatMap((track) => track.artists) ?? [];
+  const artist = credited.find((a) => a.name === meta.artist) ?? (meta.artist ? { name: meta.artist } : credited[0]);
 
   return (
-    <div className="Album-Page">
-      <div className="top-header-ap">
-        <div className="left-album-img">
-          <img ref={textRef} src={albumMeta?.image} alt="" />
-        </div>
-        <div className="right-album-details">
-          <div className="title-top">
-            <h1 ref={textRef1}>{albumMeta?.name}</h1>
+    <div className="ap">
+      <main className="ap-main">
+        <div className="ap-info">
+          <p className="ap-kind">
+            {meta.type || "Album"}
+            {meta.date && isNew(meta.date) && <span className="ap-new">New</span>}
+          </p>
+          <h1 className={`ap-title ${titleSize(meta.name)}`}>{meta.name}</h1>
+          <p className="ap-artist">
+            {artist?.id ? (
+              <Link className="txtx1" to={`/artistinfo?id=${artist.id}`}>{artist.name}</Link>
+            ) : (
+              artist?.name ?? "\u00a0"
+            )}
+            {meta.year && <span> · {releaseLabel(meta)}</span>}
+          </p>
+
+          <section className="ap-total">
+            <div>
+              <h2>Total streams:</h2>
+              <p>{album.data ? <FlipNumber value={album.data.total} /> : "Counting…"}</p>
+            </div>
+            <a className="ap-spotify" href={`https://open.spotify.com/album/${albumId}`} target="_blank" rel="noreferrer">
+              <img src={sp} alt="Open on Spotify" />
+            </a>
+          </section>
+
+          <section className="ap-tracks">
+            <h2>Tracklist:</h2>
+            {tracks ? (
+              <ol style={{ "--rows": Math.ceil(tracks.length / 2) }} className={tracks.length > 1 ? "" : "is-single"}>
+                {tracks.map((track, index) => (
+                  <li key={track.uid}>
+                    <a href={`https://open.spotify.com/track/${track.id}`} target="_blank" rel="noreferrer">
+                      <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="ap-name">{track.name}</span>
+                      <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="ap-number" role="status">Loading…</p>
+            )}
+          </section>
+
+          {tracks && <AlbumStats tracks={tracks} total={album.data.total} />}
+
+          <div className="ap-links">
+            {artist?.id && (
+              <Link to={`/artistinfo?id=${artist.id}`}>
+                <span>More from {artist.name}</span>
+                <Arrow />
+              </Link>
+            )}
+            <Link to="/search">
+              <span>Find another album</span>
+              <Arrow />
+            </Link>
           </div>
-          <div className="streams-bottom">
-            <h2 ref={textRef2}>TOTAL<br />STREAMS</h2>
-            <h3 ref={textRef3}>{albumData?.totalPlaycount.toLocaleString()}</h3>
-          </div>
-          <div className="select-count-options">
-            <p onClick={() => handleClick(albumData?.tracksData[0].artistId)} className="txtx1" ref={textRef5}>
-              {albumData?.tracksData[0].artists}
-            </p>
-            <img src={sp} alt="" ref={textRef6}/>
-          </div>
         </div>
-      </div>
-      <div className="bottom-main-tl" style={{ display: "flex", flexDirection: "column" }} ref={textRef4}>
-        <div className="tl-title">
-          <h1>TRACK LIST</h1>
+
+        <div className="ap-cover">
+          <img src={largeCover(meta.image)} alt={`${meta.name} cover`} width="640" height="640" />
         </div>
-        <div className="tracks-list" style={{ display: "flex", flex: 0.9 }}>
-          <div className="tracks">
-            {albumData?.tracksData.map((track, index) => (
-              <div key={track.id} className="song-info" onClick={() => handleSongClick(track.url)}>
-                <div className="song-tl">{index + 1}.</div>
-                <div className="title-tl">{track.name}</div>
-                <div className="streams-tl">{parseInt(track.streams).toLocaleString()}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="homellc" style={{ marginTop: "5vw" }}>
-        <p style={{ textAlign: "center", color: "grey" }}>
-          Thank you for visiting. <br />
-          © 2025 Mufugi LLC. All rights reserved.
-        </p>
-      </div>
+      </main>
+      {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}
+      <footer className="ap-footer">
+        Thank you for visiting. <br />
+        © 2025 Mufugi LLC. All rights reserved.
+      </footer>
       <MenuBar />
     </div>
   );

@@ -4,5 +4,33 @@ export const getJson = async (path) => {
   return response.json();
 };
 
-// Spotify serves each album cover in several sizes; this picks the 640px one.
-export const largeCover = (url) => url?.replace(/ab67616d0000[0-9a-f]{4}/, "ab67616d0000b273");
+// Spotify serves each album cover in several sizes; these pick the size to use (640px here).
+const coverSize = (size) => (url) => url?.replace(/ab67616d0000[0-9a-f]{4}/, `ab67616d0000${size}`);
+export const largeCover = coverSize("b273");
+export const heroCover = coverSize("82c1"); // 2000px, for the top of the home page
+
+export const fetchAlbumMeta = async ({ queryKey: [, albumId] }) => {
+  const { album } = (await getJson(`/api/albummeta?id=${albumId}`)).data;
+  return {
+    name: album.name,
+    image: album.coverArt.sources[0]?.url,
+    artist: album.artists?.items[0]?.profile.name,
+    type: album.type,
+    date: album.date?.isoString,
+    precision: album.date?.precision,
+    year: album.date?.isoString?.slice(0, 4),
+    // Up to 10 popular albums by the same artist, often including this one.
+    more: (album.moreAlbumsByArtist?.items ?? [])
+      .flatMap(({ discography }) => discography.popularReleases.items)
+      .map(({ releases }) => {
+        const release = releases.items[0];
+        return {
+          albumId: release.id,
+          name: release.name,
+          artist: album.artists?.items[0]?.profile.name,
+          image: release.coverArt.sources[0]?.url,
+          year: release.date.year,
+        };
+      }),
+  };
+};

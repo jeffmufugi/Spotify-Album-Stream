@@ -1,166 +1,120 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import MenuBar from "./Menu";
+import { trending } from "./charts.json";
+import "./AlbumPage.css";
+import "./Home.css";
+import "./Search.css";
 
-import React, { useContext, useState, useEffect } from 'react';
-import rec from "./assets/Search.svg"; 
-import rec1 from "./assets/artist.png";
-import MenuBar from './Menu';
-import { useNavigate } from "react-router-dom";
-export default function SearchPage(){
-   
+const Card = ({ to, state, image, name, by }) => (
+  <Link to={to} state={state} className="hp-card">
+    {image ? <img src={image} alt="" width="300" height="300" /> : <span className="sp-blank" />}
+    <span className="hp-name">{name}</span>
+    {by && <span className="hp-by">{by}</span>}
+  </Link>
+);
 
-    const [searchFilter,setSearchFilter]=useState(true)
-    const [search, setSearch] = useState("");
-    const [artistResults,setArtistResults] = useState([]);
-    const [albumResults,setAlbumResults] = useState([]);
-    const [error, setError] = useState("");
-    const navigate = useNavigate();
+const AlbumCard = ({ album }) => (
+  <Card
+    to={`/album?id=${album.id}`}
+    state={album}
+    image={album.image}
+    name={album.name}
+    by={[album.artist, album.year].filter(Boolean).join(" · ")}
+  />
+);
 
-    const changeFilter = (value) => {
-      // Only update state if the new value is different from the current one
-      if (value !== searchFilter) {
-        setSearchFilter(value);
-      }
-    };
-    const query = search.trim().toLowerCase();
+export default function SearchPage() {
+  const [filter, setFilter] = useState("artists");
+  const [search, setSearch] = useState("");
+  const [found, setFound] = useState(null); // { query, artists, albums } of the last answer
+  const [error, setError] = useState("");
+  const query = search.trim().toLowerCase();
 
-    // Search once typing pauses, and drop answers to older searches.
-    // Each search uses one of the monthly RapidAPI requests.
-    useEffect(() => {
-      setError("");
-      if (!query) {
-        setArtistResults([]);
-        setAlbumResults([]);
-        return;
-      }
+  // Search once typing pauses, and drop answers to older searches.
+  // Each search uses one of the monthly RapidAPI requests.
+  useEffect(() => {
+    setError("");
+    if (query.length < 2) return;
 
-      const controller = new AbortController();
-      const timer = setTimeout(async () => {
-        try {
-          const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
-            signal: controller.signal,
-          });
-          if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
-          const data = await response.json();
-
-          setArtistResults(data.artists?.items.map(item => ({
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Search answered ${response.status}`);
+        const data = await response.json();
+        setFound({
+          query,
+          artists: (data.artists?.items ?? []).map((item) => ({
+            id: item.data.uri.split(":").pop(),
             name: item.data.profile.name,
-            image: item.data.visuals?.avatarImage?.sources?.[0]?.url || "default_image_url",
-            id: item.data.uri.split(":").pop()
-          })) || []);
-          setAlbumResults(data.albums?.items.map(item => ({
+            image: item.data.visuals?.avatarImage?.sources?.[0]?.url,
+          })),
+          albums: (data.albums?.items ?? []).map((item) => ({
+            id: item.data.uri.split(":").pop(),
             name: item.data.name,
-            image: item.data.coverArt?.sources?.[0]?.url || "default_image_url",
-            id: item.data.uri.split(":").pop()
-          })) || []);
-        } catch {
-          if (controller.signal.aborted) return;
-          setError("Search isn't working right now. Please try again later.");
-          setArtistResults([]);
-          setAlbumResults([]);
-        }
-      }, 600);
-
-      return () => {
-        clearTimeout(timer);
-        controller.abort();
-      };
-    }, [query]);
-
-    const results = searchFilter ? artistResults : albumResults;
-
-    const handleClick = ({ id: Id, name, image }) => {
-      if(searchFilter == true){
-        navigate(`/artistinfo?id=${Id}`)
+            artist: item.data.artists?.items?.[0]?.profile.name,
+            year: item.data.date?.year,
+            image: item.data.coverArt?.sources?.[0]?.url,
+          })),
+        });
+      } catch {
+        if (!controller.signal.aborted) setError("Search isn't working right now. Please try again later.");
       }
-      else {navigate(`/album?id=${Id}`, { state: { name, image } });}
+    }, 900);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
     };
-  
-    return (
-      <>
-      <div className='search-page'>
-     
-      <div className='search-bar'>
-        
-        <img 
-          src={rec} 
-          alt="" 
+  }, [query]);
+
+  const results = query && !error && found?.query === query ? found[filter] : null;
+  const message = query.length < 2 ? "Keep typing…" : error || (!results ? "Searching…" : results.length === 0 ? `No ${filter} found.` : "");
+
+  return (
+    <div className="ap hp sp">
+      <main>
+        <h1 className="ap-kind">Search</h1>
+        <input
+          className="ap-title sp-input"
+          type="search"
+          aria-label="Search artists and albums"
+          placeholder="Artist or album"
+          maxLength={100}
+          autoFocus
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
         />
-          
-          <input 
-            type="text" 
-            placeholder='Search'
-            value={search}
-            onChange={(e)=>setSearch(e.target.value)}
-          />
-      </div>
-      <div className="search-options">
- { searchFilter ? (<div 
-    className={`bordered-text ${searchFilter ? 'active' : ''}`}
-    style={{ backgroundColor: '#464646', color: '#f2f2f2' }}
-    onClick={() => changeFilter(true)}  // 'true' represents "Artist"
-  >
-    Artist
-  </div>):(<div 
-    className={`bordered-text ${searchFilter ? 'active' : ''}`}
-    onClick={() => changeFilter(true)}  // 'true' represents "Artist"
-  >
-    Artist
-  </div>)}
- 
-  {searchFilter ? (
-  <div
-    className="bordered-text"
-    onClick={() => changeFilter(false)} // 'false' represents "Album"
-  >
-    Album
-  </div>
-) : (
-  <div
-    className="bordered-text"
-    style={{ backgroundColor: '#464646', color: '#f2f2f2' }}
-    onClick={() => changeFilter(false)} // 'false' represents "Album"
-  >
-    Album
-  </div>
-)}
-
-</div>
-
-
-        <h1 
-        className='txt-res'
-        >
-          Results
-        </h1>
- 
-        {error && <p>{error}</p>}
-        <div className='search-results'>
-            {
-               results.map((result,id)=>{
-                return <div className='results' key={id}  onClick={() => handleClick(result)}>
-                <img src={result.image} alt={result.name} className="artist-image" /> 
-                <p>{result.name}</p>
-              </div>
-              })
-              
-            }
-  
-         
+        <div className="ap-links">
+          {["artists", "albums"].map((option) => (
+            <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>
+              {option}
+            </button>
+          ))}
         </div>
-  
-  
-        
-      <MenuBar/>
-      <div className='bottom-nav'></div>
-  
-  
-      </div>
-      
-       
-      </>
-    )
-  
 
-
+        <section className="hp-section">
+          <h2>{query ? "Results:" : "Trending now:"}</h2>
+          {query && message && (
+            <p className="sp-message" role="status">
+              {message}
+            </p>
+          )}
+          <div className="hp-grid">
+            {!query &&
+              trending.map((album) => <AlbumCard key={album.albumId} album={{ ...album, id: album.albumId }} />)}
+            {results?.map((result) =>
+              filter === "albums" ? (
+                <AlbumCard key={result.id} album={result} />
+              ) : (
+                <Card key={result.id} to={`/artistinfo?id=${result.id}`} image={result.image} name={result.name} />
+              )
+            )}
+          </div>
+        </section>
+      </main>
+      <MenuBar />
+    </div>
+  );
 }

@@ -1,0 +1,19 @@
+.as {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.as-main {
+  display: -webkit-box;
+  margin: 4px 0;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: clamp(20px, 1.7vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

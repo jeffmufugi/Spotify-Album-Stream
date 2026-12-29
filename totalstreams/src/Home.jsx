@@ -1,19 +1,9 @@
-import React from "react";
 import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
-import a1 from "./assets/albumimg/ken.webp";
-import a2 from "./assets/albumimg/drake.jpg";
-import a3 from "./assets/albumimg/doechii.jpg";
-import a5 from "./assets/albumimg/ariana.jpg";
-import a6 from "./assets/albumimg/rose.webp";
-import a7 from "./assets/albumimg/gaga.jpg";
-import a8 from "./assets/albumimg/chap.jpg";
-import a9 from "./assets/albumimg/bill.jpg";
-import a10 from "./assets/albumimg/sza.jpg";
-import a11 from "./assets/albumimg/tyler.jpg";
 import vd from "./assets/video/streamshome.mp4";
 import poster from "./assets/video/poster.jpg";
 import LazyVideo from "./LazyVideo";
+import { heroCover } from "./api";
 //up for first header bottom for floating albums
 import ah from "./assets/albimgs/ah.jpg";
 import bb from "./assets/albimgs/bb.jpg";
@@ -31,414 +21,196 @@ import fl from "./assets/albimgs/fl.jpg";
 import dr from "./assets/albimgs/dr.jpg";
 import ad from "./assets/albimgs/ad.jpg";
 import trv from "./assets/albimgs/trv.webp";
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
-import gsap from "gsap";
+import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import AlbumRow from "./AlbumRow";
+import Arrow from "./Arrow";
+import "./AlbumPage.css";
+import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { newReleases, topAlbums, topSongs } from "./charts.json";
+import { updated, trending, newReleases, topAlbums, topSongs } from "./charts.json";
+import CountUp from "./CountUp";
 
-const albumFiles = [
-  { name: ah, left: "-1.5vw", top: "8vw", width: "12vw", height: "12vw" },
-  { name: bb, left: "13vw", top: "1vw", width: "17vw", height: "17vw" },
-  { name: or, left: "43.3vw", top: "3vw", width: "13vw", height: "13vw" },
-  { name: sb1, left: "65.8vw", top: "1.5vw", width: "20vw", height: "20vw" },
+const floatingCovers = [
+  { image: ah, left: "-1.9%", top: "17.8%", width: "15.6%" },
+  { image: bb, left: "16.9%", top: "2.2%", width: "22.1%" },
+  { image: or, left: "56.2%", top: "6.7%", width: "16.9%" },
+  { image: sb1, left: "85.5%", top: "3.3%", width: "26.0%" },
 
-  { name: es, left: "4.9vw", top: "17vw", width: "16vw", height: "16vw" },
-  { name: xx, left: "32.9vw", top: "7vw", width: "10vw", height: "10vw" },
-  { name: ts, left: "36.3vw", top: "27.5vw", width: "9vw", height: "9vw" },
-  { name: tsc, left: "57vw", top: "14vw", width: "9vw", height: "9vw" },
+  { image: es, left: "6.4%", top: "37.8%", width: "20.8%" },
+  { image: xx, left: "42.7%", top: "15.6%", width: "13.0%" },
+  { image: ts, left: "47.1%", top: "61.1%", width: "11.7%" },
+  { image: tsc, left: "74.0%", top: "31.1%", width: "11.7%" },
 
-  { name: bbb, left: "7.8vw", top: "28vw", width: "11vw", height: "11vw" },
-  { name: jb, left: "20.7vw", top: "36vw", width: "15vw", height: "15vw" },
-  { name: kl, left: "36.7vw", top: "43vw", width: "13vw", height: "13vw" },
-  { name: tent, left: "59.9vw", top: "36vw", width: "10vw", height: "10vw" },
+  { image: bbb, left: "10.1%", top: "62.2%", width: "14.3%" },
+  { image: jb, left: "26.9%", top: "80.0%", width: "19.5%" },
+  { image: kl, left: "47.7%", top: "95.6%", width: "16.9%" },
+  { image: tent, left: "77.8%", top: "80.0%", width: "13.0%" },
 
-  { name: fl, left: "0.8vw", top: "33vw", width: "14vw", height: "14vw" },
-  { name: dr, left: "22.5vw", top: "28vw", width: "14vw", height: "14vw" },
-  { name: ad, left: "45.2vw", top: "6z3vw", width: "16vw", height: "16vw" },
-  { name: trv, left: "65.4vw", top: "28vw", width: "10vw", height: "10vw" },
+  { image: fl, left: "1.0%", top: "73.3%", width: "18.2%" },
+  { image: dr, left: "29.2%", top: "62.2%", width: "18.2%" },
+  { image: ad, left: "58.7%", top: "106.7%", width: "20.8%" },
+  { image: trv, left: "84.9%", top: "62.2%", width: "13.0%" },
 ];
 
-const slider = [
-  {
-    artistName: "Drake & PARTYNEXTDOOR",
-    albumName: "$ome $exy $ongs 4 U",
-    albumImg: a2,
-    albumId: "6Rl6YoCarF2GHPSQmmFjuR",
-  },
-  {
-    artistName: "Kendrick Lamar",
-    albumName: "GNX",
-    albumImg: a1,
-    albumId: "0hvT3yIEysuuvkK73vgdcW",
-  },
-  {
-    artistName: "Billie Eilish",
-    albumName: "HIT ME HARD AND SOFT",
-    albumImg: a9,
-    albumId: "7aJuG4TFXa2hmE4z1yxc3n",
-  },
-  {
-    artistName: "SZA",
-    albumName: "SOS",
-    albumImg: a10,
-    albumId: "07w0rG5TETcyihsEIZR3qG",
-  },
-  {
-    artistName: "Tyler, The Creator",
-    albumName: "CHROMAKOPIA",
-    albumImg: a11,
-    albumId: "0U28P0QVB1QRxpqp5IHOlH",
-  },
-  {
-    artistName: "Doechii",
-    albumName: "Alligator Bites Never Heal",
-    albumImg: a3,
-    albumId: "4E2rKHVDssGJm2SCDOMMJB",
-  },
-  {
-    artistName: "Ariana Grande",
-    albumName: "eternal sunshine deluxe: brighter days ahead",
-    albumImg: a5,
-    albumId: "6cbwstHlsAIIWurIIXXBPd",
-  },
-  {
-    artistName: "Rosé",
-    albumName: "rosie",
-    albumImg: a6,
-    albumId: "7kFyd5oyJdVX2pIi6P4iHE",
-  },
-  {
-    artistName: "Lady Gaga",
-    albumName: "Mayhem",
-    albumImg: a7,
-    albumId: "2MHUaRi9OCyTN02SoyRRBJ",
-  },
-  {
-    artistName: "Chappell Roan",
-    albumName: "The Rise and Fall of a Midwest Princess",
-    albumImg: a8,
-    albumId: "0EiI8ylL0FmWWpgHVTsZjZ",
-  },
-];
+const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-// Component
+const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
+
+// Passing an album's details along saves the album page a request.
+const AlbumLink = ({ albumId, children, ...props }) => (
+  <Link to={`/album?id=${albumId}`} state={knownAlbums.get(albumId)} {...props}>
+    {children}
+  </Link>
+);
+
 export default function HomePage() {
-  const textRef = useRef(null);
-  const textRef1 = useRef(null);
-  const textRef2 = useRef(null);
-  const textRef3 = useRef(null);
-  const textRef4 = useRef(null);
-  const textRef5 = useRef(null);
-  const textRef6 = useRef(null);
-  const textRef7 = useRef(null);
-  const textRef8 = useRef(null);
-  const textRef9 = useRef(null);
-  const textRef10 = useRef(null);
+  // The last album stays underneath while the next one slides over it.
+  const [{ current, last }, setSlide] = useState({ current: 0, last: 0 });
+  const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
+  const album = trending[current];
 
-
-
-  const navigate = useNavigate();
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  // Auto-rotate carousel every 5 seconds
+  // Show each trending album for 10 seconds, and fetch the next cover halfway through.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % slider.length);
-    }, 10000);
-
-    // Clean up interval on component unmount
-    return () => clearInterval(interval);
-  }, []);
-
-  // Fetch the next photo ahead of time so the change is instant
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      new Image().src = slider[(currentIndex + 1) % slider.length].albumImg;
+    const next = (current + 1) % trending.length;
+    const preload = setTimeout(() => {
+      new Image().src = heroCover(trending[next].image);
     }, 5000);
-    return () => clearTimeout(timer);
-  }, [currentIndex]);
-
-  useEffect(() => {
-    if (
-      textRef.current &&
-      textRef1.current &&
-      textRef2.current &&
-      textRef3.current &&
-      textRef4.current &&
-      textRef5.current &&
-      textRef6.current &&
-      textRef7.current &&
-      textRef8.current &&
-      textRef9.current &&
-      textRef10.current
-    ) {
-      gsap.fromTo(
-        textRef.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-      gsap.fromTo(
-        textRef1.current,
-        { x: -80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 }
-      );
-      gsap.fromTo(
-        textRef2.current,
-        { x: -80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 }
-      );
-      gsap.fromTo(
-        textRef3.current,
-        { x: -80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 }
-      );
-      gsap.fromTo(
-        textRef4.current,
-        { y: -40, opacity: 0 },
-        { y: 0, duration: 0.5, ease: "power3.out", opacity: 1, delay: 0.3 }
-      );
-      gsap.fromTo(
-        textRef5.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-      gsap.fromTo(
-        textRef6.current,
-        { y: 20, opacity: 0 },
-        { y: 0, duration: 0.7, ease: "power3.out", opacity: 1 }
-      );
-      gsap.fromTo(
-        textRef7.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-      gsap.fromTo(
-        textRef8.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-      gsap.fromTo(
-        textRef9.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-      gsap.fromTo(
-        textRef10.current,
-        { x: 80, opacity: 0 },
-        { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.8 }
-      );
-    }
-  }, []);
-
-  // Passing the name and cover along saves the album page a request.
-  const handleAlbumClick = (albumId, known) => {
-    navigate(`/album?id=${albumId}`, { state: known });
-  };
+    const advance = setTimeout(() => show(next), 10000);
+    return () => {
+      clearTimeout(preload);
+      clearTimeout(advance);
+    };
+  }, [current]);
 
   return (
-    <>
-      <div className="homepage">
-        {slider && slider.length > 0 && (
-          <div className="top-homepage1">
-            <img
-              className="img1"
-              fetchPriority="high"
-              src={slider[currentIndex].albumImg}
-              onClick={() => handleAlbumClick(slider[currentIndex].albumId)}
-              alt=""
-              ref={textRef6}
-            />
-            <div className="head">
-              <p ref={textRef1}>
-                {slider[currentIndex].artistName || "ARTIST"}
+    <div className="ap hp">
+      <main>
+        <div className="ap-main hp-hero">
+          <div className="ap-info">
+            <div key={album.albumId} className="hp-current">
+              <p className="ap-kind">Trending #{current + 1}</p>
+              <h1 className={`ap-title ${album.name.length > 45 ? "is-long" : album.name.length > 20 ? "is-medium" : ""}`}>
+                {album.name}
+              </h1>
+              <p className="ap-kind">
+                {album.artistId ? (
+                  <Link className="txtx1" to={`/artistinfo?id=${album.artistId}`}>{album.artist}</Link>
+                ) : (
+                  <span className="txtx1 is-plain">{album.artist}</span>
+                )}
               </p>
-              <p ref={textRef2}>{slider[currentIndex].albumName}</p>
-            </div>
-            <div className="spotify-head">
-              <img src={sp} ref={textRef7} alt="" />
+              <div className="hp-count">
+                <h2>Total streams:</h2>
+                <CountUp value={album.streams} />
+                <p>updated {updatedLabel}</p>
+              </div>
+              <div className="ap-links">
+                <AlbumLink albumId={album.albumId}>
+                  <span>see the streams</span>
+                  <Arrow />
+                </AlbumLink>
+                <img className="hp-spotify" src={sp} alt="Spotify" />
+              </div>
             </div>
 
-            <div className="mid-text">
-              <p ref={textRef} className="txtx">
-                VIEW THE TOTAL
-                <br />
-                STREAMS OF
-                <br />
-                YOUR FAVORITE <br />
-                SONGS & ALBUMS.
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div className="main-contents-home">
-          <div className="top-homepage">
-            <div className="title-hp">
-              <h1 ref={textRef3}>NEW RELEASES</h1>
-            </div>
-            <div ref={textRef4} className="main-hp">
-              {newReleases.map((album) => (
-                <div
-                  key={`new-${album.albumId}`}
-                  className="alb-list"
-                  onClick={() => handleAlbumClick(album.albumId, { name: album.name, image: album.image })}
-                >
-                  <div className="alb-img">
-                    <img src={album.image} alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="alb-name">{album.name}</div>
-                </div>
-              ))}
-            </div>
+            <section className="hp-next">
+              <div key={current} className="hp-progress" />
+              <h2>Up next:</h2>
+              <ol>
+                {[1, 2, 3].map((step) => {
+                  const index = (current + step) % trending.length;
+                  const item = trending[index];
+                  return (
+                    <li key={item.albumId}>
+                      <button type="button" onClick={() => show(index)}>
+                        <img src={item.image} alt="" width="60" height="60" />
+                        <span>
+                          <span className="hp-name">{item.name}</span>
+                          <span className="hp-by">{item.artist}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
           </div>
 
-          <div className="bottom-homepage">
-            <div className="title-hp">
-              <h1 ref={textRef5}>POPULAR ALBUMS</h1>
-            </div>
-            <div className="main-hp" ref={textRef8}>
-              {topAlbums.map((album) => (
-                <div
-                  key={`album-${album.albumId}`}
-                  className="artist-list"
-                  onClick={() => handleAlbumClick(album.albumId, { name: album.name, image: album.image })}
-                >
-                  <div className="artist-img">
-                    <img src={album.image} alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="artist-name">{album.name}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bottom-homepage">
-            <div className="title-hp">
-              <h1>MOST STREAMED SONGS</h1>
-            </div>
-            <div className="main-hp" ref={textRef9}>
-              {topSongs.map((song) => (
-                <div
-                  key={`topSong-${song.id}`}
-                  className="artist-list"
-                  onClick={() => handleAlbumClick(song.albumId)}
-                >
-                  <div className="artist-img">
-                    <img src={song.image} alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="artist-name">{song.name}</div>
-                </div>
-              ))}
-            </div>
+          <div className="ap-cover">
+            <AlbumLink albumId={album.albumId} className="hp-slides">
+              <img src={heroCover(trending[last].image)} alt="" />
+              <img
+                key={album.albumId}
+                className="hp-slide"
+                src={heroCover(album.image)}
+                alt={`${album.name} by ${album.artist}`}
+                fetchpriority="high"
+              />
+            </AlbumLink>
           </div>
         </div>
 
-        <section
-          className="video"
-          style={{
-            width: "100vw",
-            marginTop: "1vw",
-            marginBottom: "1vw",
-            height: "100%",
-            position: "relative",
-          }}
-        >
-          <LazyVideo
-            src={vd}
-            poster={poster}
-            style={{
-              // position: "sticky",
-              top: 0,
-              width: "100vw",
-              height: "70vh",
-              objectFit: "cover",
-              // filter: "contrast(90%) grayscale(90%)",
-              zIndex: 4,
-              backgroundColor: "black",
-            }}
-          />
-          <p className="vid-text2">
+        <AlbumRow title="New releases" albums={newReleases} />
+        <AlbumRow title="Popular albums" albums={topAlbums} />
+
+        <section className="hp-section ap-tracks hp-songs">
+          <h2>Most streamed songs:</h2>
+          <ol style={{ "--rows": Math.ceil(topSongs.length / 2) }}>
+            {topSongs.map((song, index) => (
+              <li key={song.id}>
+                <AlbumLink albumId={song.albumId}>
+                  <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+                  <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+                  <span className="ap-name">{song.name}</span>
+                  <span className="ap-streams">{song.streams.toLocaleString()}</span>
+                </AlbumLink>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="hp-video">
+          <LazyVideo src={vd} poster={poster} />
+          <p className="hp-slogan">
             access the top music
             <br />
             which brings millions
             <br />
-            of people together.
+            of people together
           </p>
         </section>
 
-        <div
-          ref={textRef10}
-          className="albfloat"
-          style={{
-            width: "77vw",
-            height: "45vw",
-            backgroundColor: "#E9E9EB",
-            borderRadius: "2vw",
-            alignSelf: "center",
-            marginTop: "2vw",
-            marginBottom: "2vw",
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          {albumFiles.map((file, index) => (
-            <React.Fragment key={index}>
-              <img
-                loading="lazy"
-                decoding="async"
-                src={file.name}
-                alt={`album-${index}`}
-                style={{
-                  position: "absolute",
-                  width: file.width,
-                  height: file.height,
-                  objectFit: "cover",
-                  borderRadius: "0.8vw",
-                  left: file.left,
-                  top: file.top,
-                  boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-                }}
-                className="float-up"
-              />
+        <section className="ap-main hp-float">
+          <div className="ap-info">
+            <div>
+              <p className="ap-kind">Discover</p>
+              <p className="ap-title">View the streams of your favorite albums</p>
+            </div>
+            <div className="ap-links">
+              <Link to="/search">
+                <span>search albums</span>
+                <Arrow />
+              </Link>
+            </div>
+          </div>
+          <div className="ap-cover">
+            <div className="hp-covers" aria-hidden="true">
+              {["float-up", "float-in"].map((motion) =>
+                floatingCovers.map(({ image, ...position }) => (
+                  <img key={motion + image} className={motion} src={image} alt="" loading="lazy" decoding="async" style={position} />
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
 
-              <img
-                loading="lazy"
-                decoding="async"
-                src={file.name}
-                alt={`album-${index}-clone`}
-                style={{
-                  position: "absolute",
-                  width: file.width,
-                  height: file.height,
-                  objectFit: "cover",
-                  borderRadius: "0.8vw",
-                  left: file.left,
-                  top: file.top,
-                  boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-                }}
-                className="float-in"
-              />
-            </React.Fragment>
-          ))}
-
-          <p className="vid-text1" style={{ zIndex: 2 }}>
-            view the streams
-            <br />
-            of your favorite albums
-          </p>
-        </div>
-
-        <div className="homellc">
-          <p style={{ textAlign: "center", color: "grey" }}>
-            Thank you for visiting. <br />© 2025 Mufugi LLC. All rights
-            reserved.
-          </p>
-        </div>
-
-        <MenuBar />
-      </div>
-    </>
+      <footer className="ap-footer">
+        Thank you for visiting. <br />
+        © 2025 Mufugi LLC. All rights reserved.
+      </footer>
+      <MenuBar />
+    </div>
   );
 }

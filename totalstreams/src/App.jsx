@@ -14,7 +14,7 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: Infinity, // Counts change about once a day, so keep them for the visit
       gcTime: Infinity,
-      retry: 1, // Every retry uses another RapidAPI request
+      retry: false, // Every retry uses another RapidAPI request
       refetchOnWindowFocus: false, // Disable refetch on window focus
     },
   },

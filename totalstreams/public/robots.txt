@@ -1,0 +1,3 @@
+# Album and artist data costs RapidAPI requests, so crawlers should leave it alone.
+User-agent: *
+Disallow: /api/

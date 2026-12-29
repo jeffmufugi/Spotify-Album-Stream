@@ -1,160 +1,145 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
+import useNear from "./useNear";
+import AlbumRow from "./AlbumRow";
+import Arrow from "./Arrow";
+import FlipNumber from "./FlipNumber";
 import MenuBar from "./Menu";
-import albuming from "./assets/art.svg";
-import sp from "./assets/sp-artist.png";
-import ClimbingBoxLoader from "react-spinners/HashLoader";
-import gsap from "gsap"; 
-import { useRef,useEffect,useState } from "react";
+import sp from "./assets/sp.png";
+import "./AlbumPage.css";
+import "./Home.css";
 
-export default function ArtistPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const artistId = new URLSearchParams(location.search).get("id");
+const idOf = (uri) => uri?.split(":").pop();
 
-    const textRef = useRef(null);
-    const textRef1 = useRef(null);
-    const textRef2 = useRef(null);
-    const textRef3 = useRef(null);
-    const textRef4 = useRef(null);
-    const textRef5 = useRef(null);
-    const textRef6 = useRef(null);
-    const textRef7 = useRef(null);
+// Spotify gives dates in two shapes: a full string, or separate numbers.
+const dateOf = ({ isoString, year, month = 1, day = 1 }) => isoString ?? new Date(Date.UTC(year, month - 1, day)).toISOString();
 
-  // ⚡ React Query for fetching artist overview
-  const { data: artistData, error, isLoading } = useQuery({
-    queryKey: ["artistOverview", artistId],
-    queryFn: async () => {
-      const response = await getJson(`/api/artistoverview?id=${artistId}`);
-      const data = response.data;
-
-      return {
-        name: data.artist.profile.name,
-        id: data.artist.id,
-        monthlyListeners: data.artist.stats.monthlyListeners,
-        topTracks: (data.artist.discography.topTracks?.items || []).map((item) => ({
-          id: item.track?.id,
-          name: item.track?.name,
-          collaborators: item.track?.artists?.items
-            .filter((artist) => artist.profile.name !== data.artist.profile.name)
-            .map((artist) => artist.profile.name)
-            .join(", "),
-          image: item.track?.album?.coverArt?.sources?.[0]?.url || albuming,
-          streams: parseInt(item.track?.playcount || "0", 10),
-          duration: item.track?.duration?.totalMilliseconds,
-          explicit: item.track?.contentRating?.label === "EXPLICIT",
-        })),
-        albums: data.artist.discography.albums.items.map((album) => {
-          const release = album.releases.items[0];
-          return {
-            id: release.id,
-            name: release.name,
-            image: release.coverArt.sources[0]?.url,
-            year: release.date.year,
-            totalTracks: release.tracks.totalCount,
-          };
-        }),
-        headerImage: data.artist.visuals.headerImage?.sources?.[0]?.url,
-        avatarImage: data.artist.visuals.avatarImage?.sources?.[2]?.url,
-        shareUrl: data.artist.sharingInfo.shareUrl,
-      };
-    },
-    enabled: !!artistId, // ✅ Only runs if artistId exists
+const toAlbums = (albums, artist) =>
+  (albums?.items ?? []).map(({ releases }) => {
+    const release = releases.items[0];
+    return {
+      albumId: release.id,
+      name: release.name,
+      artist,
+      image: release.coverArt.sources[0]?.url,
+      type: release.type,
+      year: release.date.year,
+      date: dateOf(release.date),
+      precision: release.date.precision,
+    };
   });
 
-  useEffect(() => {
-    if (!isLoading && textRef.current && textRef1.current && textRef2.current && textRef3.current && textRef4.current && textRef5.current && textRef6.current && textRef7.current) {
-      gsap.fromTo(textRef.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.3 });
-      gsap.fromTo(textRef1.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef2.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef5.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef3.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.5 });
-      gsap.fromTo(textRef4.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
-      gsap.fromTo(textRef6.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
-      gsap.fromTo(textRef7.current, { x: -80, opacity: 0 }, { x: 0, duration: 1, ease: "power3.out", opacity: 1, delay: 0.7 });
-    }
-  }, [isLoading]);
-  const handleAlbumClick = ({ id, name, image }) => {
-    navigate(`/album?id=${id}`, { state: { name, image } });
+const fetchArtist = async ({ queryKey: [, artistId] }) => {
+  const { artist } = (await getJson(`/api/artistoverview?id=${artistId}`)).data;
+  const { name } = artist.profile;
+  return {
+    name,
+    monthlyListeners: artist.stats.monthlyListeners ?? 0,
+    image: artist.visuals.avatarImage?.sources?.[0]?.url,
+    topTracks: (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
+      key: uid ?? track.id,
+      name: track.name,
+      albumId: idOf(track.album?.uri),
+      streams: Number(track.playcount) || 0,
+    })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
+    albums: toAlbums(artist.discography.albums, name),
+    albumCount: artist.discography.albums?.totalCount ?? 0,
   };
+};
 
-  if (error) return <div>Error: {error.message}</div>;
+export default function ArtistPage() {
+  const artistId = new URLSearchParams(useLocation().search).get("id");
+  const { data: artist, error } = useQuery({
+    queryKey: ["artistOverview", artistId],
+    queryFn: fetchArtist,
+    enabled: !!artistId,
+  });
 
-  if (isLoading || !artistData) {
+  // The overview only includes the 10 newest albums. When there are more, ask for the full
+  // list once the visitor scrolls to the end of those.
+  const [end, nearEnd] = useNear(artistId);
+  const { data: allAlbums } = useQuery({
+    queryKey: ["artistAlbums", artistId],
+    queryFn: async () => {
+      const { data } = await getJson(`/api/artistalbums?id=${artistId}`);
+      return toAlbums(data.artist.discography.albums, artist.name);
+    },
+    enabled: nearEnd && !!artist && artist.albumCount > artist.albums.length,
+  });
+
+  if (!artist) {
+    const failed = !artistId || error;
     return (
-      <div style={{ backgroundColor: "#f2f2f2", height: "100%", width: "100vw", display: "flex", justifyContent: "center", alignItems: "center", zIndex: "100", position: "absolute" }}>
-        <ClimbingBoxLoader color="#464646" size={60} loading speedMultiplier={1} />
+      <div className="ap">
+        <p className="ap-message" role={failed ? "alert" : "status"}>
+          {!artistId ? "No artist selected." : error ? "Couldn't load this artist. Please try again later." : "Loading…"}
+          {failed && <Link to="/search">Search for an artist</Link>}
+        </p>
+        <MenuBar />
       </div>
     );
   }
 
-  const { name, avatarImage, monthlyListeners, topTracks, albums } = artistData;
+  const { name, monthlyListeners, image, topTracks } = artist;
+  const albums = allAlbums?.length ? allAlbums : artist.albums;
+  const albumById = new Map(albums.map((album) => [album.albumId, album]));
 
   return (
-    <div className="Artist-Page">
-      <div className="top-header-art">
-        <div className="left-artist-img" >
-          <img
-          src={avatarImage} alt={name} style={{ borderRadius: "100%" }} ref={textRef}/>
-        </div>
-        <div className="right-artist-details">
-          <div className="artist-title-top"
-                                               >
-            <h1 ref={textRef1}>{name.toUpperCase()}</h1>
-          </div>
-          <div className="artist-streams-bottom">
-            <h2 ref={textRef2}>MONTHLY LISTENERS</h2>
-            <h3
+    <div className="ap hp">
+      <main>
+        <div className="ap-main">
+          <div className="ap-info">
+            <p className="ap-kind">
+              <span className="txtx1 is-plain">Artist</span>
+            </p>
+            <h1 className={`ap-title ${name.length > 28 ? "is-medium" : ""}`}>{name}</h1>
 
-              ref={textRef3}
-            >{monthlyListeners.toLocaleString()}</h3>
-          </div>
-          <div className="select-count-options1">
-            <img src={sp} alt="Spotify" ref={textRef5}/>
-          </div>
-        </div>
-      </div>
-
-      <div className="bottom-artist-page" ref={textRef4}>
-        <div style={{ flexDirection: "column" }}
-        >
-          <h1 >TOP SONGS</h1>
-          <div className="artist-song-list" ref={textRef6}>
-            {topTracks.map((single) => (
-              <div key={single.id} className="song-list">
-                <div className="song-img">
-                  <img src={single.image} alt={single.name} />
-                </div>
-                <div className="song-name">{single.name}</div>
-                <div className="song-streams">{single.streams.toLocaleString()}</div>
+            <section className="ap-total">
+              <div>
+                <h2>Monthly listeners:</h2>
+                <p><FlipNumber value={monthlyListeners} /></p>
               </div>
-            ))}
+              <a className="ap-spotify" href={`https://open.spotify.com/artist/${artistId}`} target="_blank" rel="noreferrer">
+                <img src={sp} alt="Open on Spotify" />
+              </a>
+            </section>
+
+            {topTracks.length > 0 && (
+              <section className="ap-tracks is-airy">
+                <h2>Top songs:</h2>
+                <ol style={{ "--rows": Math.ceil(topTracks.length / 2) }} className={topTracks.length > 1 ? "" : "is-single"}>
+                  {topTracks.map((track, index) => (
+                    <li key={track.key}>
+                      <Link to={`/album?id=${track.albumId}`} state={albumById.get(track.albumId)}>
+                        <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="ap-name">{track.name}</span>
+                        <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            <div className="ap-links">
+              <Link to="/search">
+                <span>find another artist</span>
+                <Arrow />
+              </Link>
+            </div>
           </div>
+
+          <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
 
-        <div style={{ flexDirection: "column" }}
-       ref={textRef7} >
-          <h1>ALBUMS</h1>
-          <div className="artist-album-list">
-            {albums &&
-              albums.map((album) => (
-                <div className="album-list" key={album.id}>
-                  <div className="album-img">
-                    <img src={album.image} alt={album.name} onClick={() => handleAlbumClick(album)} />
-                  </div>
-                  <div className="album-name">{album.name}</div>
-                </div>
-              ))}
-          </div>
-        </div>
-      </div>
-      <div className="homellc" style={{marginTop:"5vw"}}>
-          <p style={{textAlign:"center",color:"grey"}}>
-            Thank you for visiting. <br />
-          © 2025 Mufugi LLC. All rights reserved.
-          </p>
-        </div>
+        {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid />}
+        <div ref={end} />
+      </main>
+      <footer className="ap-footer">
+        Thank you for visiting. <br />
+        © 2025 Mufugi LLC. All rights reserved.
+      </footer>
       <MenuBar />
     </div>
   );

@@ -1,0 +1,62 @@
+/* Search page. Shares its layout and type with AlbumPage.css and Home.css. */
+.sp {
+  padding-top: var(--gap);
+}
+
+.sp-input {
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.sp-input:focus {
+  border-bottom-color: var(--ink);
+}
+
+.sp-input::-webkit-search-cancel-button {
+  cursor: pointer;
+  filter: grayscale(1);
+}
+
+.sp-input::placeholder {
+  color: #b4b4b4;
+}
+
+.sp .ap-links {
+  padding: 18px 0 0;
+}
+
+/* Same rounded buttons as the other pages; the chosen one is filled. */
+.sp .ap-links button {
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp .ap-links button:hover,
+.sp .ap-links button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.sp .hp-card {
+  color: inherit;
+}
+
+.sp-blank {
+  aspect-ratio: 1;
+  background: #ddd;
+}
+
+.sp-message {
+  margin-top: 12px;
+}

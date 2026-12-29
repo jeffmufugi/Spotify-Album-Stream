@@ -3,11 +3,14 @@
 const HOST = "spotify23.p.rapidapi.com";
 
 // Turn away malformed requests before they use up the RapidAPI quota.
+// Extra parameters are refused too, as each new address would skip the saved answers.
+const PARAMS = { search: "q" }; // every other route takes an id
 const isId = (id) => typeof id === "string" && /^[A-Za-z0-9]{22}$/.test(id);
 const isSearch = (q) => typeof q === "string" && q.trim() && q.length <= 100;
 
 const routes = {
   artistoverview: ({ id }) => isId(id) && ["artist_overview", { id }],
+  artistalbums: ({ id }) => isId(id) && ["artist_albums", { id, offset: "0", limit: "100" }],
   album: ({ id }) => isId(id) && ["album_tracks", { id, offset: "0", limit: "300" }],
   albummeta: ({ id }) => isId(id) && ["album_metadata", { id }],
   search: ({ q }) =>
@@ -29,7 +32,8 @@ export default async function handler(req, res) {
     return res.status(404).json({ error: "Not found" });
   }
 
-  const target = routes[route](query);
+  const isExpected = Object.keys(query).every((name) => name === (PARAMS[route] ?? "id"));
+  const target = isExpected && routes[route](query);
   if (!target) {
     return res.status(400).json({ error: route === "search" ? "A valid q is required" : "A valid id is required" });
   }
@@ -49,8 +53,9 @@ export default async function handler(req, res) {
     if (!upstream.ok) throw new Error(`RapidAPI answered ${upstream.status}`);
     const data = await upstream.json();
 
-    // Let Vercel reuse each answer for a day, so visitors share RapidAPI calls.
-    res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=86400");
+    // Vercel reuses each answer for a week, so visitors share RapidAPI calls, and each
+    // visitor's browser keeps its own copy for a day.
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
     return res.status(200).json(data);
   } catch (error) {
     console.error(`${endpoint}: ${error.message}`);

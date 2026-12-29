@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     window.scroll({
@@ -10,7 +10,7 @@ function ScrollToTop() {
       left: 0,
       behavior:"instant" // Smooth scrolling effect
     });
-  }, [pathname]);
+  }, [pathname, search]);
 
   return null;
 }

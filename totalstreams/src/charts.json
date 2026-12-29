@@ -1,125 +1,298 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29T03:42:15.226Z",
+  "artistsUpdated": "2026-12-29T03:30:18.987Z",
+  "trending": [
+    {
+      "appleId": "6851317781",
+      "albumId": "7GPdsqrWGj2mVC5BOBxspd",
+      "name": "GIRLJUNK MIXTAPE",
+      "artist": "Doja Cat",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ffc52bed163ff61b7f7173db",
+      "date": 1798243200000,
+      "year": 2026,
+      "streams": 8279935,
+      "artistId": "5cj0lLjcoR7YOSnhnX0Po5"
+    },
+    {
+      "appleId": "6842594048",
+      "albumId": "0kufyRn6sR5QQdCpAUh9fF",
+      "name": "NITROUS",
+      "artist": "Don Toliver",
+      "image": "https://i.scdn.co/image/ab67616d00001e02bc103922646a81df582b88a3",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 335839473,
+      "artistId": "4Gso3d4CscCijv0lmajZWs"
+    },
+    {
+      "appleId": "1889992111",
+      "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+      "name": "you seem pretty sad for a girl so in love",
+      "artist": "Olivia Rodrigo",
+      "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+      "date": 1781222400000,
+      "year": 2026,
+      "streams": 4337961252,
+      "artistId": "1McMsnEElThX1knmY4oliG"
+    },
+    {
+      "appleId": "6839383557",
+      "albumId": "0rNsOpPFYgrrnsoUwNkmaP",
+      "name": "FRESH (Deluxe)",
+      "artist": "Lil Baby",
+      "image": "https://i.scdn.co/image/ab67616d00001e0231075e1a9eaa70b527aae399",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 173211334,
+      "artistId": "5f7VJjfbwm532GiveGC0ZK"
+    },
+    {
+      "appleId": "6818209777",
+      "albumId": "4gvyJRNQPBb1kOWqwZjUYI",
+      "name": "HABIBTI (FOMO)",
+      "artist": "Drake",
+      "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a",
+      "date": 1790899200000,
+      "year": 2026,
+      "streams": 687889641,
+      "artistId": "3TVXtAsR1Inumwj472S9r4"
+    },
+    {
+      "appleId": "6769568449",
+      "albumId": "0OAv7DCME2AV4q1KPO95HY",
+      "name": "ICEMAN",
+      "artist": "Drake",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "date": 1778803200000,
+      "year": 2026,
+      "streams": 2567395486,
+      "artistId": "3TVXtAsR1Inumwj472S9r4"
+    },
+    {
+      "appleId": "6848496869",
+      "albumId": "7zpGwx2CIFkr5Ac54Htiw0",
+      "name": "Abominable",
+      "artist": "Jeezy",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ad42e4ef4eff241161545ce1",
+      "date": 1797552000000,
+      "year": 2026,
+      "streams": 3661386,
+      "artistId": "4yBK75WVCQXej1p04GWqxH"
+    },
+    {
+      "appleId": "1894997820",
+      "albumId": "0TSynllAnze7KMhv6J7W18",
+      "name": "The Great Divide: The Last Of The Bugs",
+      "artist": "Noah Kahan",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c39789e2dbdad5af5736e07a",
+      "date": 1777075200000,
+      "year": 2026,
+      "streams": 2619446265,
+      "artistId": "2RQXRUsr4IW1f3mKyKsy4B"
+    },
+    {
+      "appleId": "6834596383",
+      "albumId": "49Cx6ll4BOruqwiHoPVcIj",
+      "name": "everything i said i am. / everything she said she is.",
+      "artist": "YFN Lucci",
+      "image": "https://i.scdn.co/image/ab67616d00001e02a5e8257968b743d278ee145b",
+      "date": 1795132800000,
+      "year": 2026,
+      "streams": 19924986,
+      "artistId": "5Berubt6ysOy2LCMyqhmXP"
+    },
+    {
+      "appleId": "6847755966",
+      "albumId": "7ohb6ZBhMJDQy97UgWdoJz",
+      "name": "Pisteando Con La Regida, Vol. 4",
+      "artist": "Fuerza Regida",
+      "image": "https://i.scdn.co/image/ab67616d00001e0298e607cf3e7bc95be8771daf",
+      "date": 1796256000000,
+      "year": 2026,
+      "streams": 232533354,
+      "artistId": "0ys2OFYzWYB5hRDLCsBqxt"
+    }
+  ],
   "newReleases": [
     {
       "albumId": "7rev9A5zf1NARRNtIG7Eh7",
       "name": "the eternal sunshine tour live",
       "artist": "Ariana Grande",
-      "image": "https://i.scdn.co/image/ab67616d00001e02d9dcf8e716f8c807316f31a0"
+      "image": "https://i.scdn.co/image/ab67616d00001e02d9dcf8e716f8c807316f31a0",
+      "type": "ALBUM",
+      "date": 1797033600000,
+      "year": 2026
     },
     {
       "albumId": "1q9LM9xC5ebSY216u31FOx",
       "name": "expectations (feat. Chappell Roan)",
       "artist": "Chappell Roan",
-      "image": "https://i.scdn.co/image/ab67616d00001e02706ab55cf3e8cb64efb0ccba"
+      "image": "https://i.scdn.co/image/ab67616d00001e02706ab55cf3e8cb64efb0ccba",
+      "type": "SINGLE",
+      "date": 1792108800000,
+      "year": 2026
     },
     {
       "albumId": "1V8Qu6CwkBfYucnCWxynq8",
       "name": "Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]",
       "artist": "SZA",
-      "image": "https://i.scdn.co/image/ab67616d00001e024c4af9f49f2c276dca687ced"
+      "image": "https://i.scdn.co/image/ab67616d00001e024c4af9f49f2c276dca687ced",
+      "type": "SINGLE",
+      "date": 1792022400000,
+      "year": 2026
     },
     {
       "albumId": "2nOFPiKwZSQccxG0lakaEV",
       "name": "expectations (feat. Chappell Roan) [wheel of misfortune]",
       "artist": "Chappell Roan",
-      "image": "https://i.scdn.co/image/ab67616d00001e02609b15ffbc826411e19226da"
+      "image": "https://i.scdn.co/image/ab67616d00001e02609b15ffbc826411e19226da",
+      "type": "SINGLE",
+      "date": 1792022400000,
+      "year": 2026
     },
     {
       "albumId": "4gvyJRNQPBb1kOWqwZjUYI",
       "name": "HABIBTI (FOMO)",
       "artist": "Drake",
-      "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a"
+      "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a",
+      "type": "ALBUM",
+      "date": 1790899200000,
+      "year": 2026
     },
     {
       "albumId": "4hF2gTGuPYlykYuphDxi8J",
       "name": "The Life of a Showgirl: The Encore",
       "artist": "Taylor Swift",
-      "image": "https://i.scdn.co/image/ab67616d00001e02cf3de6b538d8b1ed73a4d5d1"
+      "image": "https://i.scdn.co/image/ab67616d00001e02cf3de6b538d8b1ed73a4d5d1",
+      "type": "ALBUM",
+      "date": 1790294400000,
+      "year": 2026
     },
     {
       "albumId": "1KDCZPL93TEvA8yMMRFKcw",
       "name": "new trick",
       "artist": "ROSÉ",
-      "image": "https://i.scdn.co/image/ab67616d00001e0226967d275a8c9f248170dd22"
+      "image": "https://i.scdn.co/image/ab67616d00001e0226967d275a8c9f248170dd22",
+      "type": "SINGLE",
+      "date": 1789603200000,
+      "year": 2026
     },
     {
       "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
       "name": "petal",
       "artist": "Ariana Grande",
-      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7"
+      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+      "type": "ALBUM",
+      "date": 1785456000000,
+      "year": 2026
     },
     {
       "albumId": "0OAv7DCME2AV4q1KPO95HY",
       "name": "ICEMAN",
       "artist": "Drake",
-      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c"
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "type": "ALBUM",
+      "date": 1778803200000,
+      "year": 2026
     },
     {
       "albumId": "04HQFUF2ZerH9UAu5Lo6bP",
       "name": "Lo Arriesgo Todo",
       "artist": "Bruno Mars",
-      "image": "https://i.scdn.co/image/ab67616d00001e029452dc94f297de347c7e1e7c"
+      "image": "https://i.scdn.co/image/ab67616d00001e029452dc94f297de347c7e1e7c",
+      "type": "SINGLE",
+      "date": 1778198400000,
+      "year": 2026
     },
     {
       "albumId": "5FKnRUB5lt7z5ac1lmu3BE",
       "name": "The Devil Wears Prada 2 (Music From The Motion Picture)",
       "artist": "Lady Gaga",
-      "image": "https://i.scdn.co/image/ab67616d00001e02973cd0eba9aa4d0ce3b08228"
+      "image": "https://i.scdn.co/image/ab67616d00001e02973cd0eba9aa4d0ce3b08228",
+      "type": "ALBUM",
+      "date": 1777593600000,
+      "year": 2026
     },
     {
       "albumId": "7vI4iTxDmgEN63liQHPEX1",
       "name": "The Romantic",
       "artist": "Bruno Mars",
-      "image": "https://i.scdn.co/image/ab67616d00001e023eb8dc748f7efb1470f74395"
+      "image": "https://i.scdn.co/image/ab67616d00001e023eb8dc748f7efb1470f74395",
+      "type": "ALBUM",
+      "date": 1772150400000,
+      "year": 2026
     },
     {
       "albumId": "2YOfpbW6kCd2XHW2Ln2Uih",
       "name": "I Just Might",
       "artist": "Bruno Mars",
-      "image": "https://i.scdn.co/image/ab67616d00001e02e7623a0a60f330ee2b24d498"
+      "image": "https://i.scdn.co/image/ab67616d00001e02e7623a0a60f330ee2b24d498",
+      "type": "SINGLE",
+      "date": 1767916800000,
+      "year": 2026
     },
     {
       "albumId": "5KXRJdjRBZMPrmvt4EgXAd",
       "name": "Ya Hit (feat. Drake, Travis Scott & Loe Shimmy)",
       "artist": "Drake",
-      "image": "https://i.scdn.co/image/ab67616d00001e02cd8cf79f94a1c12a26c64ac6"
+      "image": "https://i.scdn.co/image/ab67616d00001e02cd8cf79f94a1c12a26c64ac6",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "6YnpmV2GlpzQFRqNrdfbXj",
       "name": "MSG (feat. SZA)",
       "artist": "SZA",
-      "image": "https://i.scdn.co/image/ab67616d00001e020c823a63b889d9068a43db76"
+      "image": "https://i.scdn.co/image/ab67616d00001e020c823a63b889d9068a43db76",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "0EsUHWM4mccn6i0Y9PtU2K",
       "name": "Look Like My Mama",
       "artist": "Tyler, The Creator",
-      "image": "https://i.scdn.co/image/ab67616d00001e0277f5646738f431bc00fffec3"
+      "image": "https://i.scdn.co/image/ab67616d00001e0277f5646738f431bc00fffec3",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "3rU7c934ngxDXPfjgXyzyu",
       "name": "Patient Zero",
       "artist": "Taylor Swift",
-      "image": "https://i.scdn.co/image/ab67616d00001e0216bc19366517944ef91c6654"
+      "image": "https://i.scdn.co/image/ab67616d00001e0216bc19366517944ef91c6654",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "45njppkfSKl8oSeC8FDWQs",
       "name": "My Only Vice [From GTAVI: Original Score]",
       "artist": "The Weeknd",
-      "image": "https://i.scdn.co/image/ab67616d00001e0264ce4d493d2a983e4fa1eaa6"
+      "image": "https://i.scdn.co/image/ab67616d00001e0264ce4d493d2a983e4fa1eaa6",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "1AmI2JkYhtQj1ZrswQBMcw",
       "name": "Dance With Me",
       "artist": "Bruno Mars",
-      "image": "https://i.scdn.co/image/ab67616d00001e0230fd46c1173c878938b512d9"
+      "image": "https://i.scdn.co/image/ab67616d00001e0230fd46c1173c878938b512d9",
+      "type": "SINGLE",
+      "date": 1767225600000,
+      "year": 2026
     },
     {
       "albumId": "4a6NzYL1YHRUgx9e3YZI6I",
       "name": "The Life of a Showgirl",
       "artist": "Taylor Swift",
-      "image": "https://i.scdn.co/image/ab67616d00001e02d7812467811a7da6e6a44902"
+      "image": "https://i.scdn.co/image/ab67616d00001e02d7812467811a7da6e6a44902",
+      "type": "ALBUM",
+      "date": 1759449600000,
+      "year": 2025
     }
   ],
   "topAlbums": [
@@ -127,121 +300,181 @@
       "albumId": "0OAv7DCME2AV4q1KPO95HY",
       "name": "ICEMAN",
       "artist": "Drake",
-      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c"
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "type": "ALBUM",
+      "date": 1778803200000,
+      "year": 2026
     },
     {
       "albumId": "4eLPsYPBmXABThSJ821sqY",
       "name": "DAMN.",
       "artist": "Kendrick Lamar",
-      "image": "https://i.scdn.co/image/ab67616d00001e028b52c6b9bc4e43d873869699"
+      "image": "https://i.scdn.co/image/ab67616d00001e028b52c6b9bc4e43d873869699",
+      "type": "ALBUM",
+      "date": 1492128000000,
+      "year": 2017
     },
     {
       "albumId": "7aJuG4TFXa2hmE4z1yxc3n",
       "name": "HIT ME HARD AND SOFT",
       "artist": "Billie Eilish",
-      "image": "https://i.scdn.co/image/ab67616d00001e0271d62ea7ea8a5be92d3c1f62"
+      "image": "https://i.scdn.co/image/ab67616d00001e0271d62ea7ea8a5be92d3c1f62",
+      "type": "ALBUM",
+      "date": 1715904000000,
+      "year": 2024
     },
     {
       "albumId": "07w0rG5TETcyihsEIZR3qG",
       "name": "SOS",
       "artist": "SZA",
-      "image": "https://i.scdn.co/image/ab67616d00001e02bc18bdade69ec5ef0bb25b17"
+      "image": "https://i.scdn.co/image/ab67616d00001e02bc18bdade69ec5ef0bb25b17",
+      "type": "ALBUM",
+      "date": 1670544000000,
+      "year": 2022
     },
     {
       "albumId": "2nkto6YNI4rUYTLqEwWJ3o",
       "name": "Flower Boy",
       "artist": "Tyler, The Creator",
-      "image": "https://i.scdn.co/image/ab67616d00001e028940ac99f49e44f59e6f7fb3"
+      "image": "https://i.scdn.co/image/ab67616d00001e028940ac99f49e44f59e6f7fb3",
+      "type": "ALBUM",
+      "date": 1500595200000,
+      "year": 2017
     },
     {
       "albumId": "7kFyd5oyJdVX2pIi6P4iHE",
       "name": "rosie",
       "artist": "ROSÉ",
-      "image": "https://i.scdn.co/image/ab67616d00001e027be65ce6672ed7e5aac6e966"
+      "image": "https://i.scdn.co/image/ab67616d00001e027be65ce6672ed7e5aac6e966",
+      "type": "ALBUM",
+      "date": 1733443200000,
+      "year": 2024
     },
     {
       "albumId": "6rePArBMb5nLWEaY9aQqL4",
       "name": "The Fame Monster (Deluxe Edition)",
       "artist": "Lady Gaga",
-      "image": "https://i.scdn.co/image/ab67616d00001e025c9890c0456a3719eeecd8aa"
+      "image": "https://i.scdn.co/image/ab67616d00001e025c9890c0456a3719eeecd8aa",
+      "type": "ALBUM",
+      "date": 1257379200000,
+      "year": 2009
     },
     {
       "albumId": "0EiI8ylL0FmWWpgHVTsZjZ",
       "name": "The Rise and Fall of a Midwest Princess",
       "artist": "Chappell Roan",
-      "image": "https://i.scdn.co/image/ab67616d00001e0296fa88fb1789be437d5cb4b6"
+      "image": "https://i.scdn.co/image/ab67616d00001e0296fa88fb1789be437d5cb4b6",
+      "type": "ALBUM",
+      "date": 1695340800000,
+      "year": 2023
     },
     {
       "albumId": "4a6NzYL1YHRUgx9e3YZI6I",
       "name": "The Life of a Showgirl",
       "artist": "Taylor Swift",
-      "image": "https://i.scdn.co/image/ab67616d00001e02d7812467811a7da6e6a44902"
+      "image": "https://i.scdn.co/image/ab67616d00001e02d7812467811a7da6e6a44902",
+      "type": "ALBUM",
+      "date": 1759449600000,
+      "year": 2025
     },
     {
       "albumId": "4yP0hdKOZPNshxUOjY0cZj",
       "name": "After Hours",
       "artist": "The Weeknd",
-      "image": "https://i.scdn.co/image/ab67616d00001e028863bc11d2aa12b54f5aeb36"
+      "image": "https://i.scdn.co/image/ab67616d00001e028863bc11d2aa12b54f5aeb36",
+      "type": "ALBUM",
+      "date": 1584662400000,
+      "year": 2020
     },
     {
       "albumId": "5K79FLRUCSysQnVESLcTdb",
       "name": "DeBÍ TiRAR MáS FOToS",
       "artist": "Bad Bunny",
-      "image": "https://i.scdn.co/image/ab67616d00001e02bbd45c8d36e0e045ef640411"
+      "image": "https://i.scdn.co/image/ab67616d00001e02bbd45c8d36e0e045ef640411",
+      "type": "ALBUM",
+      "date": 1736035200000,
+      "year": 2025
     },
     {
       "albumId": "58ufpQsJ1DS5kq4hhzQDiI",
       "name": "Unorthodox Jukebox",
       "artist": "Bruno Mars",
-      "image": "https://i.scdn.co/image/ab67616d00001e02926f43e7cce571e62720fd46"
+      "image": "https://i.scdn.co/image/ab67616d00001e02926f43e7cce571e62720fd46",
+      "type": "ALBUM",
+      "date": 1354838400000,
+      "year": 2012
     },
     {
       "albumId": "40GMAhriYJRO1rsY4YdrZb",
       "name": "Views",
       "artist": "Drake",
-      "image": "https://i.scdn.co/image/ab67616d00001e029416ed64daf84936d89e671c"
+      "image": "https://i.scdn.co/image/ab67616d00001e029416ed64daf84936d89e671c",
+      "type": "ALBUM",
+      "date": 1462492800000,
+      "year": 2016
     },
     {
       "albumId": "0hvT3yIEysuuvkK73vgdcW",
       "name": "GNX",
       "artist": "Kendrick Lamar",
-      "image": "https://i.scdn.co/image/ab67616d00001e02e2a0a166493a2bde5480a420"
+      "image": "https://i.scdn.co/image/ab67616d00001e02e2a0a166493a2bde5480a420",
+      "type": "ALBUM",
+      "date": 1732233600000,
+      "year": 2024
     },
     {
       "albumId": "0S0KGZnfBGSIssfF54WSJh",
       "name": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
       "artist": "Billie Eilish",
-      "image": "https://i.scdn.co/image/ab67616d00001e0250a3147b4edd7701a876c6ce"
+      "image": "https://i.scdn.co/image/ab67616d00001e0250a3147b4edd7701a876c6ce",
+      "type": "ALBUM",
+      "date": 1553817600000,
+      "year": 2019
     },
     {
       "albumId": "76290XdXVF9rPzGdNRWdCh",
       "name": "Ctrl",
       "artist": "SZA",
-      "image": "https://i.scdn.co/image/ab67616d00001e0206d56b057cce5797538a16d5"
+      "image": "https://i.scdn.co/image/ab67616d00001e0206d56b057cce5797538a16d5",
+      "type": "ALBUM",
+      "date": 1496966400000,
+      "year": 2017
     },
     {
       "albumId": "0U28P0QVB1QRxpqp5IHOlH",
       "name": "CHROMAKOPIA",
       "artist": "Tyler, The Creator",
-      "image": "https://i.scdn.co/image/ab67616d00001e02084a94988541c2402615d014"
+      "image": "https://i.scdn.co/image/ab67616d00001e02084a94988541c2402615d014",
+      "type": "ALBUM",
+      "date": 1730073600000,
+      "year": 2024
     },
     {
       "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
       "name": "petal",
       "artist": "Ariana Grande",
-      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7"
+      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+      "type": "ALBUM",
+      "date": 1785456000000,
+      "year": 2026
     },
     {
       "albumId": "1jpUMnKpRlng1OJN7LJauV",
       "name": "The Fame",
       "artist": "Lady Gaga",
-      "image": "https://i.scdn.co/image/ab67616d00001e02613aaa3ae566d9f36008aed0"
+      "image": "https://i.scdn.co/image/ab67616d00001e02613aaa3ae566d9f36008aed0",
+      "type": "ALBUM",
+      "date": 1199145600000,
+      "year": 2008
     },
     {
       "albumId": "1NAmidJlEaVgA3MpcPFYGq",
       "name": "Lover",
       "artist": "Taylor Swift",
-      "image": "https://i.scdn.co/image/ab67616d00001e02e787cffec20aa2a396a61647"
+      "image": "https://i.scdn.co/image/ab67616d00001e02e787cffec20aa2a396a61647",
+      "type": "ALBUM",
+      "date": 1566518400000,
+      "year": 2019
     }
   ],
   "topSongs": [

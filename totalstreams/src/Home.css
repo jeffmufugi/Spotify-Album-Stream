@@ -1,0 +1,396 @@
+/* Home page. Shares its layout and type with AlbumPage.css. */
+.hp {
+  --muted: var(--ink); /* No soft grey text on this page */
+}
+
+/* Slogan over the video, in the same style as the album titles. */
+.hp-slogan {
+  color: #fff;
+  font-family: Inter, sans-serif;
+  font-size: clamp(22px, 2.3vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+
+.hp button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hp button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.hp .hp-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  /* The photo touches the top and right edges of the screen. */
+  margin-right: calc(-1 * var(--gap));
+  padding-top: 0;
+}
+
+.hp-hero .ap-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: var(--gap);
+}
+
+.hp-hero .ap-title,
+.hp-float .ap-title {
+  font-size: clamp(30px, 3.1vw, 56px);
+}
+
+.hp-hero .ap-title.is-medium {
+  font-size: clamp(26px, 2.3vw, 42px);
+}
+
+.hp-hero .ap-title.is-long {
+  font-size: clamp(22px, 1.8vw, 34px);
+}
+
+.hp-count {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.hp-number {
+  display: block;
+  font-family: Inter, sans-serif;
+  font-size: clamp(26px, 2.5vw, 46px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.hp-count p {
+  font-size: 12px;
+}
+
+.hp-hero .ap-cover {
+  position: relative;
+}
+
+.hp-slides {
+  position: relative;
+  display: block;
+  height: calc(100dvh - 102px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.hp-hero .hp-slides img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.hp-slide {
+  animation: hp-slide 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+@keyframes hp-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+.hp-current {
+  animation: ap-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Rainbow text that is not a link. */
+.txtx1.is-plain {
+  cursor: default;
+}
+
+.hp-current .ap-links {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hp-spotify {
+  height: clamp(22px, 1.8vw, 30px);
+}
+
+/* Fills over the 10 seconds each trending album is shown. */
+.hp-progress {
+  height: 2px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+  transform-origin: left;
+  animation: hp-fill 10s linear;
+}
+
+@keyframes hp-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.hp-next ol {
+  margin-top: 6px;
+  list-style: none;
+}
+
+.hp-next button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 0;
+}
+
+.hp-next img {
+  flex: none;
+  object-fit: cover;
+}
+
+.hp-next .hp-name {
+  margin: 0;
+}
+
+.hp-next button:hover .hp-name {
+  text-decoration: underline;
+}
+
+.hp-section {
+  margin-top: 24px;
+  padding: 22px 0 0;
+  border: solid var(--rule);
+  border-width: 1px 0 0;
+}
+
+.hp-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hp-arrows button {
+  padding: 4px 10px;
+  font-size: 18px;
+}
+
+.hp-arrows button:hover {
+  opacity: 0.6;
+}
+
+/* The row runs to the edge of the screen so the cut-off cover shows there is more. */
+.hp-row {
+  display: flex;
+  gap: 14px;
+  margin-right: calc(-1 * var(--gap));
+  padding-right: var(--gap);
+  overflow-x: auto;
+}
+
+.hp-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: clamp(140px, 13.5vw, 240px);
+}
+
+.hp-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.hp-name {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.hp-card:hover .hp-name {
+  text-decoration: underline;
+}
+
+.hp-by {
+  font-weight: 600;
+}
+
+.hp-songs li a {
+  align-items: center;
+  padding: 5px 0;
+}
+
+.hp .ap-number,
+.hp .ap-streams {
+  font-weight: 600;
+}
+
+/* The artist page's short top songs list: lighter, with more room. */
+.ap-tracks.is-airy li a {
+  padding: 10px 0;
+}
+
+.ap-tracks.is-airy li a span {
+  font-weight: 400;
+}
+
+.hp-songs li img {
+  flex: none;
+  object-fit: cover;
+}
+
+.hp-video {
+  position: relative;
+  margin-top: 40px;
+}
+
+.hp-video video {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  object-fit: cover;
+  background: #000;
+}
+
+.hp-video::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+}
+
+.hp-video .hp-slogan {
+  position: absolute;
+  z-index: 1;
+  bottom: 20px;
+  left: var(--gap);
+}
+
+.hp .hp-float {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.hp-float .ap-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hp-float .ap-links {
+  padding-bottom: 0;
+}
+
+.hp-covers {
+  container-type: size;
+  position: relative;
+  aspect-ratio: 77 / 45;
+  overflow: hidden;
+  background: #e9e9eb;
+}
+
+.hp .hp-covers img {
+  position: absolute;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+}
+
+/* Two copies of the covers follow each other, one full loop apart. */
+.float-up {
+  animation: float-up 80s linear infinite;
+}
+
+.float-in {
+  animation: float-in 80s linear infinite;
+}
+
+@keyframes float-up {
+  to {
+    transform: translateY(-150cqh);
+  }
+}
+
+@keyframes float-in {
+  from {
+    transform: translateY(150cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-up {
+    animation: none;
+  }
+
+  .float-in {
+    display: none;
+  }
+
+  .hp-progress,
+  .hp-slide,
+  .hp-current {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hp .hp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    margin-left: calc(-1 * var(--gap));
+  }
+
+  .hp-hero .ap-info {
+    padding: 0 var(--gap);
+  }
+
+  .hp-slides {
+    height: 60dvh;
+  }
+
+  .hp-hero .ap-title {
+    min-height: 2em;
+  }
+
+  .hp-video video {
+    height: 60vh;
+  }
+
+  .hp .hp-float {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .hp-float .ap-cover {
+    order: 0;
+    padding: 0;
+  }
+
+  .hp-covers {
+    aspect-ratio: 1;
+  }
+}
+
+/* Every cover at once (search and artist pages) */
+.hp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 13.5vw, 240px), 1fr));
+  gap: 22px 14px;
+  margin-top: 12px;
+}
+
+.hp-grid .hp-card {
+  width: auto;
+}
