@@ -10,6 +10,7 @@ import videos from './api/videos.js';
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
 const HOUR = 60 * 60 * 1000;
+const KEEP = { '/news': 6 * HOUR, '/podcasts': HOUR, '/videos': HOUR }; // The news allows 250 requests a day, 4 at a time
 
 // Stands in for the news until CURRENTS_API_KEY is set. Never part of the live site.
 const sampleNews = async () => {
@@ -20,6 +21,7 @@ const sampleNews = async () => {
     description: 'Sample text. Real stories show up here once the Currents key is in .env.local.',
     url: 'https://example.com/',
     source: 'example.com',
+    site: 'Example',
     image,
     published: new Date(Date.now() - (index + 0.4) * 2 * HOUR).toISOString(),
   }));
@@ -41,7 +43,7 @@ const devApi = {
 
       const saved = new URL(`${createHash('sha1').update(req.url).digest('hex')}.json`, CACHE);
       try {
-        if (Date.now() - (await stat(saved)).mtimeMs < (own ? HOUR : 7 * 24 * HOUR)) {
+        if (Date.now() - (await stat(saved)).mtimeMs < (KEEP[url.pathname] ?? 7 * 24 * HOUR)) {
           const body = await readFile(saved);
           res.setHeader('Content-Type', 'application/json');
           return res.end(body);

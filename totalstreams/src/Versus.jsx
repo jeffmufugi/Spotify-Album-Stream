@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BILLION, fetchArtist } from "./artist";
-import { tinyPhoto } from "./api";
+import { tinyCover, tinyPhoto } from "./api";
+import { appleSearch, fetchAppleSongs } from "./appleMusic";
 import useArtColors from "./useArtColors";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
+import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
+import PreviewButton from "./PreviewButton";
+import tapSpot from "./tapSpot";
+import usePreview from "./usePreview";
 import VersusPicker from "./VersusPicker";
 import "./AlbumPage.css";
 import "./Home.css";
@@ -24,7 +29,7 @@ const STATS = [
   { label: "Followers", score: (artist) => artist.followers },
   { label: "World rank", score: (artist) => artist.worldRank && -artist.worldRank, text: (artist) => `#${artist.worldRank}` },
   { label: "Top 10 songs combined", score: (artist) => sum(artist.topTracks) },
-  { label: "Biggest top song", score: (artist) => artist.topTracks[0]?.streams, note: (artist) => artist.topTracks[0].name },
+  { label: "Biggest top song", score: (artist) => artist.topTracks[0]?.streams, note: (artist) => artist.topTracks[0].name.replace(/ [([](feat|ft|with)\b.*/i, "") },
   {
     label: "Top songs over 1 billion",
     score: (artist) => artist.topTracks.filter(({ streams }) => streams >= BILLION).length,
@@ -48,22 +53,55 @@ const Side = ({ id, artist, changeTo }) => (
   </div>
 );
 
-const TopSongs = ({ artist }) => (
-  <section className="ap-tracks is-airy">
-    <h2>{artist.name}&apos;s top songs:</h2>
-    <ol className="is-single">
-      {artist.topTracks.slice(0, 5).map((track, index) => (
-        <li key={track.key}>
-          <Link to={`/album?id=${track.albumId}`}>
-            <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
-            <span className="ap-name">{track.name}</span>
-            <span className="ap-streams">{track.streams.toLocaleString("en-US")}</span>
-          </Link>
-        </li>
-      ))}
-    </ol>
-  </section>
-);
+// The number plays a preview. The name opens the bubble, which leads to the album or a music app.
+const TopSongs = ({ artist, preview, onListen }) => {
+  const tracks = artist.topTracks.slice(0, 5);
+  const apple = useQuery({
+    queryKey: ["appleSongs", artist.name, tracks.map(({ id }) => id)],
+    queryFn: () => fetchAppleSongs({ artist: artist.name, tracks }),
+    enabled: tracks.length > 0,
+    staleTime: Infinity,
+    retry: 1,
+  });
+
+  // Ctrl, Cmd or Shift clicks still follow the link, to the album.
+  const listenTo = (track, song) => (event) => {
+    const spot = tapSpot(event);
+    if (!spot) return;
+    onListen({
+      spot,
+      name: track.name,
+      album: { to: `/album?id=${track.albumId}`, cover: tinyCover(track.cover) },
+      spotify: `https://open.spotify.com/track/${track.id}`,
+      apple: song?.url ?? appleSearch(track.name, artist.name),
+    });
+  };
+
+  return (
+    <section className="ap-tracks is-airy">
+      <h2>{artist.name}&apos;s top songs:</h2>
+      <ol className="is-single">
+        {tracks.map((track, index) => {
+          const number = String(index + 1).padStart(2, "0");
+          const song = apple.data?.[index];
+          return (
+            <li key={track.key} className="ap-track">
+              {song?.preview ? (
+                <PreviewButton number={number} name={track.name} url={song.preview} preview={preview} />
+              ) : (
+                <span className="ap-number">{number}</span>
+              )}
+              <Link to={`/album?id=${track.albumId}`} onClick={listenTo(track, song)} aria-haspopup="dialog">
+                <span className="ap-name">{track.name}</span>
+                <span className="ap-streams">{track.streams.toLocaleString("en-US")}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+};
 
 const TopCities = ({ artist }) => (
   <section className="vs-cities">
@@ -107,6 +145,9 @@ const Matchup = ({ a, b, artistA, artistB }) => {
   const title = `${artistA.name} vs ${artistB.name}`;
   const colorsA = useArtColors(tinyPhoto(artistA.image));
   const colorsB = useArtColors(tinyPhoto(artistB.image));
+  const preview = usePreview(title);
+  const [listening, setListening] = useState(null); // what the bubble is for
+  const stopListening = useCallback(() => setListening(null), []);
   useEffect(() => {
     const before = document.title;
     document.title = title;
@@ -159,8 +200,9 @@ const Matchup = ({ a, b, artistA, artistB }) => {
       </div>
 
       <div className="hp-section vs-songs">
-        <TopSongs artist={artistA} />
-        <TopSongs artist={artistB} />
+        <TopSongs artist={artistA} preview={preview} onListen={(song) => setListening({ ...song, colors: colorsA })} />
+        <TopSongs artist={artistB} preview={preview} onListen={(song) => setListening({ ...song, colors: colorsB })} />
+        <p className="vs-hint">30-second previews from Apple Music</p>
       </div>
       {artistA.cities.length > 0 && artistB.cities.length > 0 && (
         <div className="hp-section vs-songs">
@@ -168,6 +210,7 @@ const Matchup = ({ a, b, artistA, artistB }) => {
           <TopCities artist={artistB} />
         </div>
       )}
+      {listening && <ListenBubble {...listening} onClose={stopListening} />}
     </>
   );
 };

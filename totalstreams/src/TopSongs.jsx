@@ -1,0 +1,66 @@
+import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
+import { tinyCover } from "./api";
+import { appleSearch } from "./appleMusic";
+import ListenBubble from "./ListenBubble";
+import PreviewButton from "./PreviewButton";
+import tapSpot from "./tapSpot";
+import useArtColors from "./useArtColors";
+import usePreview from "./usePreview";
+
+// The home page's most streamed songs. The number plays a preview, and the rest of the row opens
+// the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
+export default function TopSongs({ songs, knownAlbums }) {
+  const preview = usePreview("home");
+  const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
+  const stopListening = useCallback(() => setListening(null), []);
+  const song = listening?.song;
+  const colors = useArtColors(tinyCover(song?.image));
+
+  const listenTo = (song) => (event) => {
+    const spot = tapSpot(event);
+    if (spot) setListening({ song, spot });
+  };
+
+  return (
+    <section className="hp-section ap-tracks hp-songs">
+      <h2>Most streamed songs:</h2>
+      <p className="ap-hint">30-second previews from Apple Music</p>
+      <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
+        {songs.map((song, index) => {
+          const number = String(index + 1).padStart(2, "0");
+          return (
+            <li key={song.id} className="ap-track">
+              {song.apple?.preview ? (
+                <PreviewButton number={number} name={song.name} url={song.apple.preview} preview={preview} />
+              ) : (
+                <span className="ap-number">{number}</span>
+              )}
+              <Link
+                to={`/album?id=${song.albumId}`}
+                state={knownAlbums.get(song.albumId)}
+                onClick={listenTo(song)}
+                aria-haspopup="dialog"
+              >
+                <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
+                <span className="ap-name">{song.name}</span>
+                <span className="ap-streams">{song.streams.toLocaleString("en-US")}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      {song && (
+        <ListenBubble
+          spot={listening.spot}
+          name={song.name}
+          album={{ to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId), cover: tinyCover(song.image) }}
+          spotify={`https://open.spotify.com/track/${song.id}`}
+          apple={song.apple?.url ?? appleSearch(song.name, song.artist)}
+          colors={colors}
+          onClose={stopListening}
+        />
+      )}
+    </section>
+  );
+}

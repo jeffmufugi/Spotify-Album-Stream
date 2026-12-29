@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ScrollToTop from './scroll.jsx';
 
@@ -43,7 +43,8 @@ function App() {
               <Route path="/artistinfo" element={<ArtistPage/>} />
               <Route path="/search" element={<SearchPage/>} />
               <Route path="/vs" element={<VersusPage/>} />
-              <Route path="/news" element={<NewsPage/>} />
+              <Route path="/culture" element={<NewsPage/>} />
+              <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}
         </Routes>
        </Suspense>
        </div>

@@ -8,7 +8,7 @@ export const ARTISTS = [
   "Drake", "Kendrick Lamar", "Travis Scott", "Kanye West", "J. Cole", "Tyler, the Creator", "Playboi Carti", "Metro Boomin", "21 Savage",
   "Lil Baby", "Lil Wayne", "Lil Uzi Vert", "Lil Durk", "Gunna", "Young Thug", "Don Toliver", "A$AP Rocky", "Nicki Minaj", "Cardi B",
   "Megan Thee Stallion", "Doechii", "Doja Cat", "GloRilla", "Latto", "Ice Spice", "Eminem", "Jay-Z", "Nas", "Snoop Dogg", "Dr. Dre", "50 Cent",
-  "Pusha T", "Clipse", "Baby Keem", "NBA YoungBoy", "Central Cee", "Yeat", "Jeezy", "Rick Ross", "Tupac",
+  "Pusha T", "Clipse", "Meek Mill", "Frank Ocean", "Baby Keem", "NBA YoungBoy", "Central Cee", "Yeat", "Jeezy", "Rick Ross", "Tupac",
   "Big Sean", "Wiz Khalifa", "Migos", "Quavo", "Rich The Kid", "Ken Carson", "Chance the Rapper", "Lil Yachty", "Denzel Curry", "MF DOOM",
 ];
 
@@ -24,11 +24,49 @@ export const BLOCKED_WORDS = [
   "horoscope", "crossword", "football", "Drake Maye", "Bowl Week", "sex", "hot shots", "birthday", "quiz", "K-pop", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
 ];
 
-// The only sites stories come from. Each one uses a request per refresh.
-// Currents doesn't carry XXL, HotNewHipHop, HipHopDX, Rap-Up, The Source, Vibe or GQ.
-export const SITES = [
-  "complex.com", "rollingstone.com", "billboard.com", "forbes.com", "nytimes.com", "theguardian.com", "bbc.co.uk", "apnews.com",
-  "pitchfork.com", "hypebeast.com", "tmz.com",
+// The only sites stories come from. The ones with `feeds` offer them for free, without limits.
+// The others come through Currents, at a request each per refresh.
+// `hipHop` feeds are only about this music, so their stories need less checking.
+export const SITES = {
+  "rollingstone.com": {
+    name: "Rolling Stone",
+    feeds: ["https://www.rollingstone.com/music/music-news/feed/", "https://www.rollingstone.com/music/music-news/feed/?paged=2"],
+  },
+  "billboard.com": {
+    name: "Billboard",
+    hipHop: true,
+    feeds: ["https://www.billboard.com/c/music/rb-hip-hop/feed/", "https://www.billboard.com/c/music/rb-hip-hop/feed/?paged=2"],
+  },
+  "pitchfork.com": { name: "Pitchfork", feeds: ["https://pitchfork.com/feed/feed-news/rss"] },
+  "xxlmag.com": { name: "XXL", hipHop: true, feeds: ["https://www.xxlmag.com/feed/"] },
+  "hypebeast.com": { name: "Hypebeast", feeds: ["https://hypebeast.com/music/feed"] },
+  "variety.com": { name: "Variety", feeds: ["https://variety.com/v/music/feed/"] },
+  "theguardian.com": { name: "The Guardian", hipHop: true, feeds: ["https://www.theguardian.com/music/hip-hop/rss"] },
+  "bbc.co.uk": { name: "BBC", feeds: ["https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"] },
+  "nytimes.com": { name: "The New York Times", feeds: ["https://rss.nytimes.com/services/xml/rss/nyt/Music.xml"] },
+  "newsroom.spotify.com": { name: "Spotify", feeds: ["https://newsroom.spotify.com/feed/", "https://newsroom.spotify.com/feed/?paged=2"] },
+  "complex.com": { name: "Complex" },
+  "forbes.com": { name: "Forbes" },
+  "apnews.com": { name: "AP News" },
+  "tmz.com": { name: "TMZ" },
+};
+
+// Spotify also writes about its app, audiobooks and business. Only headlines with one of the
+// first words and none of the second are shown, whatever the genre, and only the newest few.
+export const SPOTIFY = {
+  count: 2,
+  days: 21,
+  words: ["Billions Club", "Wrapped", "album", "albums", "artist", "artists", "song", "songs", "music", "concert", "tour", "rap", "hip-hop", "RapCaviar", "On Stage"],
+  not: ["audiobook", "audiobooks", "podcast", "podcasts", "device", "devices", "premium", "subscribers", "earnings", "investors", "app", "feature", "features"],
+};
+
+// Their photos are too small to lead the page.
+export const SMALL_PHOTO_SITES = ["theguardian.com"];
+
+// Tragedies stay in the headlines, without their photo, which can be hard to look at.
+export const SERIOUS_WORDS = [
+  "killed", "kills", "dead", "dies", "death", "deaths", "deadly", "murder", "murdered", "shot", "shooting", "stabbed", "stabbing", "stampede",
+  "crash", "suicide", "overdose", "assault", "assaulted", "rape", "abuse", "trafficking",
 ];
 
 // From these, only stories that name one of the artists above.

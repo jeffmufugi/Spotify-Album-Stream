@@ -94,6 +94,16 @@ html, body {
   text-decoration: none;
 }
 
+/* Phones: spread evenly, lined up with the page's edges. */
+@media (max-width: 480px) {
+  .menu-bar {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 6px;
+    font-size: clamp(12px, 3.6vw, 14px);
+  }
+}
+
 /* The current page gets the same rainbow line as the trending timer. */
 .menu-bar a::after {
   content: "";

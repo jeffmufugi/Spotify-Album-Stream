@@ -1,4 +1,7 @@
 .as {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 22px var(--gap);
   padding: 22px 0;
   border-bottom: 1px solid var(--rule);
 }

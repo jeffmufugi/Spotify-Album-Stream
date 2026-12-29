@@ -30,6 +30,7 @@ import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
 import { updated, trending, newReleases, topAlbums, topSongs } from "./charts.json";
 import CountUp from "./CountUp";
+import TopSongs from "./TopSongs";
 
 const floatingCovers = [
   { image: ah, left: "-1.9%", top: "17.8%", width: "15.6%" },
@@ -154,21 +155,7 @@ export default function HomePage() {
         <AlbumRow title="New releases" albums={newReleases} />
         <AlbumRow title="Popular albums" albums={topAlbums} />
 
-        <section className="hp-section ap-tracks hp-songs">
-          <h2>Most streamed songs:</h2>
-          <ol style={{ "--rows": Math.ceil(topSongs.length / 2) }}>
-            {topSongs.map((song, index) => (
-              <li key={song.id}>
-                <AlbumLink albumId={song.albumId}>
-                  <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
-                  <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
-                  <span className="ap-name">{song.name}</span>
-                  <span className="ap-streams">{song.streams.toLocaleString()}</span>
-                </AlbumLink>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <TopSongs songs={topSongs} knownAlbums={knownAlbums} />
 
         <section className="hp-video">
           <LazyVideo src={vd} poster={poster} />

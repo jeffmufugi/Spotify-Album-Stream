@@ -5,6 +5,7 @@
 // `npm run charts -- --trending` skips them, and `-- --all` refreshes them regardless.
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
+import { addAppleSongs } from "./apple-songs.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
@@ -155,7 +156,8 @@ const fetchTrending = async () => {
 
 const now = new Date().toISOString();
 const save = async (charts) => {
-  await writeFile(OUT, JSON.stringify({ updated: now, ...charts }, null, 2) + "\n");
+  const topSongs = await addAppleSongs(charts.topSongs, previous.topSongs);
+  await writeFile(OUT, JSON.stringify({ updated: now, ...charts, topSongs }, null, 2) + "\n");
   if (remaining) console.log(`RapidAPI requests left this month: ${remaining}`);
 };
 
@@ -211,6 +213,7 @@ const topSongs = uniqueBy(
       id: track.id,
       albumId: track.album?.uri?.split(":").pop(),
       name: track.name,
+      artist: track.artists?.items?.[0]?.profile?.name ?? artist.profile.name,
       image: cover(track.album ?? {}),
       streams: Number(track.playcount),
     }))

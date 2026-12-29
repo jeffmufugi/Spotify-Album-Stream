@@ -212,6 +212,34 @@
   padding: 5px 0;
 }
 
+/* On album pages the number is a play button, beside the link. */
+.ap-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ap-track > .ap-number {
+  width: 24px;
+}
+
+.ap-track a {
+  flex: 1;
+  min-width: 0;
+}
+
+.ap-tracks {
+  position: relative;
+}
+
+.ap-hint {
+  position: absolute;
+  top: 23px;
+  right: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .ap-tracks li a:hover .ap-name {
   text-decoration: underline;
 }

@@ -6,6 +6,9 @@ import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import sp from "./assets/sp.png";
+import PreviewButton from "./PreviewButton";
+import tapSpot from "./tapSpot";
+import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
 import MoreAlbums from "./MoreAlbums";
 import useArtColors from "./useArtColors";
@@ -56,6 +59,8 @@ export default function AlbumPage() {
 
   const [listening, setListening] = useState(null); // what the Spotify or Apple Music bubble is for
   const stopListening = useCallback(() => setListening(null), []);
+
+  const preview = usePreview(albumId);
 
   const album = useQuery({ queryKey: ["album", albumId], queryFn: fetchAlbum, enabled: !!albumId });
 
@@ -111,10 +116,8 @@ export default function AlbumPage() {
 
   // Opens the bubble. Ctrl, Cmd or Shift clicks still follow the link, to Spotify.
   const listenTo = (index) => (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    const { left, width, top, bottom } = event.currentTarget.getBoundingClientRect();
-    setListening({ index, x: event.clientX || left + width / 2, top, bottom });
+    const spot = tapSpot(event);
+    if (spot) setListening({ index, ...spot });
   };
   const spotifyAlbum = `https://open.spotify.com/album/${albumId}`;
   const spotifyTrack = (track) => `https://open.spotify.com/track/${track.id}`;
@@ -152,12 +155,24 @@ export default function AlbumPage() {
 
           <section className="ap-tracks">
             <h2>Tracklist:</h2>
+            {apple.data?.tracks.some((track) => track.preview) && (
+              <p className="ap-hint">30-second previews from Apple Music</p>
+            )}
             {tracks ? (
               <ol style={{ "--rows": Math.ceil(tracks.length / 2) }} className={tracks.length > 1 ? "" : "is-single"}>
                 {tracks.map((track, index) => (
-                  <li key={track.uid}>
-                    <a href={spotifyTrack(track)} onClick={listenTo(index)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
+                  <li key={track.uid} className="ap-track">
+                    {apple.data?.tracks[index].preview ? (
+                      <PreviewButton
+                        number={String(index + 1).padStart(2, "0")}
+                        name={track.name}
+                        url={apple.data.tracks[index].preview}
+                        preview={preview}
+                      />
+                    ) : (
                       <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+                    )}
+                    <a href={spotifyTrack(track)} onClick={listenTo(index)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
                       <span className="ap-name">{track.name}</span>
                       <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
                     </a>
@@ -195,7 +210,7 @@ export default function AlbumPage() {
           spot={listening}
           name={listeningTrack?.name ?? meta.name}
           spotify={listeningTrack ? spotifyTrack(listeningTrack) : spotifyAlbum}
-          apple={(listeningTrack && apple.data?.tracks[listening.index]) ?? appleUrl}
+          apple={(listeningTrack && apple.data?.tracks[listening.index].url) ?? appleUrl}
           colors={colors}
           onClose={stopListening}
         />

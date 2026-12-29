@@ -1,4 +1,4 @@
-/* Music news. The slideshow and type come from the home and album pages. */
+/* The Culture page: music news, videos and podcasts. The slideshow and type come from the home and album pages. */
 .np main {
   flex: 1;
 }
@@ -108,7 +108,81 @@
   line-height: 0.86;
 }
 
-/* Four matching cards across, divided by hairlines. */
+/* The top story, with two more stacked beside it. */
+.np-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 32px 37px;
+  padding: 18px 0 40px;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+
+.np-featured.is-alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.np-featured .is-lead {
+  position: relative;
+  grid-row: 1 / 3;
+}
+
+.np-featured:not(.is-alone) .is-lead::after {
+  content: "";
+  position: absolute;
+  inset: 0 -19px 0 auto;
+  border-right: 1px solid var(--rule);
+}
+
+.np-featured li:last-child:not(.is-lead) {
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.np-featured a {
+  display: flex;
+  flex-direction: column;
+}
+
+.np-featured .np-title {
+  margin-top: 8px;
+  font-size: clamp(20px, 1.75vw, 32px);
+}
+
+.np-featured .is-lead .np-title {
+  max-width: 22ch;
+  margin-top: 12px;
+  font-size: clamp(30px, 3.9vw, 72px);
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.np-deck {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.is-lead .np-deck {
+  max-width: 62ch;
+  margin-top: 16px;
+  font-size: 15px;
+  -webkit-line-clamp: 3;
+}
+
+.is-lead .np-more {
+  margin-top: 20px;
+}
+
+/* Matching cards across, divided by hairlines. */
 .np-grid {
   display: grid;
   grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));
@@ -140,8 +214,7 @@
 
 .np-picture {
   display: block;
-  height: 28vw; /* The same for every card, though the outer ones are a little wider */
-  margin-top: 14px;
+  aspect-ratio: 1.91; /* The shape news sites cut their photos to, so nothing is cropped */
   overflow: hidden;
   background: #ddd;
 }
@@ -152,7 +225,7 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 25%;
-  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease;
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .np-title {
@@ -173,6 +246,31 @@
   -webkit-line-clamp: 4;
 }
 
+.np-picture + .np-by {
+  margin-top: 14px;
+}
+
+.np-grid.np-stories {
+  border-top-color: var(--rule);
+}
+
+.np-grid.np-stories li {
+  padding-top: 18px;
+}
+
+/* The outer cards are a little wider, so a set height keeps the photos level. */
+@media (min-width: 1001px) {
+  .np-stories .np-picture {
+    height: 11.6vw;
+    aspect-ratio: auto;
+  }
+}
+
+.np-grid.np-stories .np-title {
+  margin: 8px 0 0;
+  font-size: clamp(18px, 1.45vw, 26px);
+}
+
 .np-more {
   display: inline-flex;
   align-items: center;
@@ -184,7 +282,7 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.np-grid a:hover .np-more .ap-arrow {
+:is(.np-grid, .np-featured) a:hover .np-more .ap-arrow {
   transform: translate(4px, -4px);
 }
 
@@ -218,7 +316,6 @@
 
 .np-row .np-picture {
   position: relative;
-  height: auto;
 }
 
 .np-videos {
@@ -227,6 +324,7 @@
 
 .np-videos .np-picture {
   aspect-ratio: 16 / 9;
+  margin-top: 14px;
 }
 
 .np-podcasts {
@@ -267,20 +365,13 @@
   transform: scale(1.12);
 }
 
-/* Black and white, so photos from different sites match; color comes back on hover.
-   Videos and podcasts keep their own colors. */
 @media (hover: hover) {
-  .np-grid:not(.np-row) .np-picture img {
-    filter: grayscale(1) contrast(1.05);
-  }
-
   /* Covers have words in every corner, so their button waits for the mouse. */
   .np-podcasts a:not(:hover, :focus-visible) .np-play {
     opacity: 0;
   }
 
-  .np-grid a:hover .np-picture img {
-    filter: none;
+  :is(.np-grid, .np-featured) a:hover .np-picture img {
     transform: scale(1.03);
   }
 }
@@ -385,6 +476,31 @@
 }
 
 @media (max-width: 760px) {
+  .np-featured {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 28px;
+    padding: 0 0 32px;
+  }
+
+  .np-featured .is-lead {
+    grid-row: auto;
+  }
+
+  .np-featured:not(.is-alone) .is-lead::after {
+    content: none;
+  }
+
+  /* The top story's photo runs edge to edge. */
+  .is-lead .np-picture {
+    margin: 0 calc(-1 * var(--gap));
+  }
+
+  .np-featured li:not(.is-lead) {
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+
   .np .np-hero .ap-title {
     min-height: 0;
     font-size: 30px;
@@ -416,10 +532,6 @@
     overflow-x: auto;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-  }
-
-  .np-picture {
-    height: min(86vw, 390px);
   }
 
   .np-grid.np-row {

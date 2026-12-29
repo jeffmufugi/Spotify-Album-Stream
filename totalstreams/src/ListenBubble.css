@@ -107,6 +107,20 @@
   transition: scale 0.45s var(--smooth);
 }
 
+.lb-cover {
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+/* All three choices still fit on the smallest phones. */
+@media (max-width: 350px) {
+  .lb a {
+    gap: 6px;
+    padding: 0 8px 0 6px;
+    font-size: 12px;
+  }
+}
+
 .lb a:hover img {
   scale: 1.1;
 }

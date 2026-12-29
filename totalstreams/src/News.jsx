@@ -7,7 +7,8 @@ import "./AlbumPage.css";
 import "./Home.css";
 import "./News.css";
 
-const ROW = 4; // Cards across under "Top stories"
+const FEATURED = 3; // The big story and the two beside it
+const ROW = 4; // Cards across under them
 
 const timeAgo = (date) => {
   const minutes = Math.max(1, Math.round((Date.now() - new Date(date)) / 60000));
@@ -62,7 +63,7 @@ const StoryLink = ({ story, children, ...props }) => (
 
 const Byline = ({ story }) => (
   <span className="np-by">
-    <span>{story.source}</span> · {timeAgo(story.published)}
+    <span>{story.site}</span> · {timeAgo(story.published)}
   </span>
 );
 
@@ -231,13 +232,15 @@ const SectionHeading = ({ title, count, children }) => (
   </div>
 );
 
-const PhotoCard = ({ story, onFail }) => (
-  <li>
+// Complex sends its photos in any width.
+const sharper = (image) => image.replace(/^(https:\/\/images\.complex\.com\/.*\bw_)1200\b/, "$11800");
+
+const StoryCard = ({ story, isLead, onFail }) => (
+  <li className={isLead ? "is-lead" : undefined}>
     <StoryLink story={story}>
-      <Byline story={story} />
       <span className="np-picture">
         <img
-          src={story.image}
+          src={isLead ? sharper(story.image) : story.image}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -245,8 +248,10 @@ const PhotoCard = ({ story, onFail }) => (
           onError={onFail}
         />
       </span>
+      <Byline story={story} />
       <span className="np-title">{story.title}</span>
-      <span className="np-more">read <Arrow /></span>
+      {story.description && <span className="np-deck">{story.description}</span>}
+      {isLead && <span className="np-more">read the story <Arrow /></span>}
     </StoryLink>
   </li>
 );
@@ -316,22 +321,31 @@ export default function NewsPage() {
     content = <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>;
   } else {
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
-    // Only full rows of cards; stories left over join the headlines.
+    // One big story with two beside it, then a row. Any that would leave gaps join the headlines.
     const withPhoto = stories.filter(hasPhoto);
-    const photos = withPhoto.slice(0, withPhoto.length < ROW ? ROW : withPhoto.length - (withPhoto.length % ROW));
+    const featured = withPhoto.slice(0, withPhoto.length < FEATURED ? 1 : FEATURED);
+    const rest = withPhoto.slice(FEATURED, FEATURED + ROW);
+    const row = rest.length > 1 ? rest : [];
+    const photos = [...featured, ...row];
+    const storyCard = (story, isLead) => (
+      <StoryCard key={story.id} story={story} isLead={isLead} onFail={() => setFailed((ids) => [...ids, story.id])} />
+    );
     const headlines = stories.filter((story) => !photos.includes(story));
     content = (
       <>
         {slides.length > 0 && <Slideshow slides={slides} paused={playing !== null} onPlay={setPlaying} />}
-        {stories.length > 0 && <Ticker stories={stories.slice(0, 8)} />}
+        {stories.length > 0 && <Ticker stories={stories.filter(({ isSerious }) => !isSerious).slice(0, 8)} />}
         {photos.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Top stories" count={photos.length} />
-            <ul className="np-grid" style={{ "--across": Math.min(ROW, photos.length) }}>
-              {photos.map((story) => (
-                <PhotoCard key={story.id} story={story} onFail={() => setFailed((ids) => [...ids, story.id])} />
-              ))}
+            <ul className={`np-featured ${featured.length === 1 ? "is-alone" : ""}`}>
+              {featured.map((story, index) => storyCard(story, index === 0))}
             </ul>
+            {row.length > 0 && (
+              <ul className="np-grid np-stories" style={{ "--across": row.length }}>
+                {row.map((story) => storyCard(story, false))}
+              </ul>
+            )}
           </section>
         )}
         {videos.length > 0 && (
@@ -368,7 +382,7 @@ export default function NewsPage() {
   return (
     <div className="ap hp np">
       <main>
-        <h1 className="np-heading">Music news</h1>
+        <h1 className="np-heading">Culture</h1>
         {content}
       </main>
       <footer className="ap-footer">

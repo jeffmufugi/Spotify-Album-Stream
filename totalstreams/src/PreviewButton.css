@@ -1,0 +1,103 @@
+.pb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center start;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A bigger area to tap than what shows. */
+.pb::after {
+  content: "";
+  position: absolute;
+  inset: 0 -5px 0 -12px;
+}
+
+.pb > * {
+  grid-area: 1 / 1;
+  transition: opacity 0.2s ease, scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pb svg {
+  width: 24px;
+  height: 24px;
+  margin: -3px 0 -3px -3px;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.pb circle {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.pb-track {
+  stroke: var(--rule);
+}
+
+.pb-ring {
+  stroke: rgb(93, 136, 0);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.pb .ap-number {
+  opacity: 0;
+}
+
+.pb:active svg {
+  scale: 0.88;
+}
+
+.pb.is-loading svg {
+  animation: pb-wait 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pb-wait {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* With a mouse, the number shows until the row is pointed at. */
+@media (hover: hover) {
+  .pb:not(.is-playing) .ap-number {
+    opacity: 1;
+  }
+
+  .pb:not(.is-playing) svg {
+    opacity: 0;
+    scale: 0.7;
+  }
+
+  li:hover > .pb .ap-number,
+  .pb:focus-visible .ap-number {
+    opacity: 0;
+  }
+
+  li:hover > .pb svg,
+  .pb:focus-visible svg {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb > *,
+  .pb-ring {
+    transition: none;
+  }
+
+  .pb.is-loading svg {
+    animation: none;
+  }
+}

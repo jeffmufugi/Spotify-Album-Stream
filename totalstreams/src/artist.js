@@ -52,8 +52,10 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
     image: artist.visuals.avatarImage?.sources?.[0]?.url,
     topTracks: (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
       key: uid ?? track.id,
+      id: track.id,
       name: track.name,
       albumId: idOf(track.album?.uri),
+      cover: track.album?.coverArt?.sources?.[0]?.url,
       streams: Number(track.playcount) || 0,
     })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
     albums,

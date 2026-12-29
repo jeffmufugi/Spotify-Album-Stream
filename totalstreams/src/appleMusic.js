@@ -4,7 +4,7 @@ const APPLE = "https://itunes.apple.com";
 const plain = (text) =>
   text
     .normalize("NFKD")
-    .replace(/ - (single|ep)$/i, "")
+    .replace(/ - (single|ep|from .*)$/i, "")
     .replace(/[([](feat|ft|with)\b.*?[)\]]/gi, "")
     .toLowerCase()
     .replace(/&/g, "and")
@@ -23,12 +23,11 @@ const getResults = async (path, params) => {
 export const appleSearch = (name, artist = "") =>
   `https://music.apple.com/us/search?${new URLSearchParams({ term: `${name} ${artist}`.trim() })}`;
 
-// Apple's album search leaves out explicit albums, but an artist's list and the song search
-// include them.
-const artistAlbums = async (artist) => {
+// Apple's searches leave out most explicit releases, but an artist's own list includes them.
+const artistList = async (artist, entity) => {
   const artists = await getResults("search", { term: artist, entity: "musicArtist", limit: "5" });
   const match = artists.find(({ artistName }) => plain(artistName) === plain(artist));
-  return match ? getResults("lookup", { id: match.artistId, entity: "album", limit: "200" }) : [];
+  return match ? getResults("lookup", { id: match.artistId, entity, limit: "200" }) : [];
 };
 const albumsFromSongs = (name, artist) =>
   getResults("search", { term: `${withoutEdition(name)} ${artist}`, entity: "song", limit: "50" });
@@ -47,10 +46,10 @@ const findAlbum = async (name, artist, trackCount) => {
           plain(album.artistName).includes(plain(artist))
       )
       .sort((a, b) => score(b) - score(a))[0];
-  return best(await artistAlbums(artist)) ?? best(await albumsFromSongs(name, artist));
+  return best(await artistList(artist, "album")) ?? best(await albumsFromSongs(name, artist));
 };
 
-// Returns the album's link and one link per track, or null when Apple doesn't have the album.
+// Returns the album's link, and a link and 30-second preview per track, or null when Apple doesn't have the album.
 export const fetchAppleLinks = async ({ name, artist, tracks }) => {
   const album = await findAlbum(name, artist, tracks.length);
   if (!album) return null;
@@ -58,8 +57,43 @@ export const fetchAppleLinks = async ({ name, artist, tracks }) => {
   const url = album.collectionViewUrl.split("?")[0]; // Without the song a search result points to
   const songs = (await getResults("lookup", { id: album.collectionId, entity: "song", limit: "200" }).catch(() => []))
     .filter(({ wrapperType, trackViewUrl }) => wrapperType === "track" && trackViewUrl);
-  const linkFor = (track, index) =>
+  const songFor = (track, index) =>
     songs.find((song) => plain(song.trackName) === plain(track.name)) ??
     (songs.length === tracks.length ? songs[index] : songs.find((song) => base(song.trackName) === base(track.name)));
-  return { url, tracks: tracks.map((track, index) => linkFor(track, index)?.trackViewUrl ?? url) };
+  return {
+    url,
+    tracks: tracks.map((track, index) => {
+      const song = songFor(track, index);
+      return { url: song?.trackViewUrl ?? url, preview: song?.previewUrl };
+    }),
+  };
+};
+
+// Returns a link and 30-second preview for each of an artist's songs, in the same order. Songs
+// Apple doesn't have are left empty.
+export const fetchAppleSongs = async ({ artist, tracks }) => {
+  const find = (songs, track) => {
+    const score = (song) =>
+      (plain(song.trackName) === plain(track.name) ? 2 : 0) + (song.trackExplicitness !== "cleaned" ? 1 : 0);
+    return songs
+      .filter(
+        (song) =>
+          song.trackViewUrl &&
+          plain(song.artistName).includes(plain(artist)) &&
+          [plain, base].some((same) => same(song.trackName) === same(track.name))
+      )
+      .sort((a, b) => score(b) - score(a))[0];
+  };
+  const songs = await artistList(artist, "song");
+  return Promise.all(
+    tracks.map(async (track) => {
+      const song =
+        find(songs, track) ??
+        find(
+          await getResults("search", { term: `${withoutEdition(track.name)} ${artist}`, entity: "song", limit: "25" }).catch(() => []),
+          track
+        );
+      return song && { url: song.trackViewUrl, preview: song.previewUrl };
+    })
+  );
 };
