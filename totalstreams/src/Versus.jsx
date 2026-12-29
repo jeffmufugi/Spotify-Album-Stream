@@ -153,6 +153,7 @@ const Matchup = ({ a, b, artistA, artistB }) => {
             key={index}
             title={`${artist.name}'s top songs:`}
             artist={artist.name}
+            artistId={index === 0 ? a : b}
             tracks={artist.topTracks.slice(0, 5)}
             preview={preview}
             onListen={(song) => setListening({ ...song, colors })}

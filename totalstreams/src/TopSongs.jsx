@@ -1,17 +1,18 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { tinyCover } from "./api";
+import ArtistLinks from "./ArtistLinks";
+import AddButton from "./AddButton";
 import { appleSearch } from "./appleMusic";
 import ListenBubble from "./ListenBubble";
+import { toSong } from "./songPool";
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
-import usePreview from "./usePreview";
 
-// The home page's most streamed songs. The number plays a preview, and the rest of the row opens
+// A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
-export default function TopSongs({ songs, knownAlbums }) {
-  const preview = usePreview("home");
+export default function TopSongs({ title, songs, knownAlbums, preview }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const song = listening?.song;
@@ -24,7 +25,7 @@ export default function TopSongs({ songs, knownAlbums }) {
 
   return (
     <section className="hp-section ap-tracks hp-songs">
-      <h2>Most streamed songs:</h2>
+      <h2>{title}</h2>
       <p className="ap-hint">30-second previews from Apple Music</p>
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
         {songs.map((song, index) => {
@@ -36,16 +37,23 @@ export default function TopSongs({ songs, knownAlbums }) {
               ) : (
                 <span className="ap-number">{number}</span>
               )}
-              <Link
-                to={`/album?id=${song.albumId}`}
-                state={knownAlbums.get(song.albumId)}
-                onClick={listenTo(song)}
-                aria-haspopup="dialog"
-              >
+              <div className="ap-row">
                 <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
-                <span className="ap-name">{song.name}</span>
+                <span className="ap-name">
+                  <Link
+                    to={`/album?id=${song.albumId}`}
+                    state={knownAlbums.get(song.albumId)}
+                    onClick={listenTo(song)}
+                    className="ap-open"
+                    aria-haspopup="dialog"
+                  >
+                    {song.name}
+                  </Link>
+                  <ArtistLinks artists={song.artists?.slice(0, 3)} name={song.artist} id={song.artistId} />
+                </span>
                 <span className="ap-streams">{song.streams.toLocaleString("en-US")}</span>
-              </Link>
+              </div>
+              <AddButton song={toSong(song)} className="hp-icon" />
             </li>
           );
         })}
@@ -57,7 +65,7 @@ export default function TopSongs({ songs, knownAlbums }) {
           album={{ to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId), cover: tinyCover(song.image) }}
           spotify={`https://open.spotify.com/track/${song.id}`}
           apple={song.apple?.url ?? appleSearch(song.name, song.artist)}
-          song={{ ...song, apple: song.apple?.url, preview: song.apple?.preview }}
+          song={toSong(song)}
           colors={colors}
           onClose={stopListening}
         />

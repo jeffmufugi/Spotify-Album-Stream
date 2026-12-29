@@ -153,19 +153,6 @@
   text-underline-offset: 3px;
 }
 
-.pl .ap-links > button {
-  padding: 11px 20px;
-  border: 1px solid var(--ink);
-  border-radius: 99px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.pl .ap-links > button:hover,
-.pl .ap-links .is-main {
-  background: var(--ink);
-  color: #f2f2f2;
-}
-
 @media (max-width: 760px) {
   .pl-cover {
     position: static;

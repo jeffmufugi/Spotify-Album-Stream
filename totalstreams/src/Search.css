@@ -67,13 +67,6 @@
   border: 0;
 }
 
-.sp-artist {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .sp-tap {
   color: var(--muted);
   font-size: 12px;

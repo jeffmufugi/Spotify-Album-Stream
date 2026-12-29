@@ -11,7 +11,7 @@ import tapSpot from "./tapSpot";
 // for the listening bubble (`onListen`), which leads to the album or a music app.
 // `isFull` is the artist page's version: two columns, flipping numbers and billion badges.
 // `knownAlbums` saves the album page a request.
-export default function ArtistSongs({ title, artist, tracks, preview, onListen, knownAlbums, isFull = false }) {
+export default function ArtistSongs({ title, artist, artistId, tracks, preview, onListen, knownAlbums, isFull = false }) {
   const apple = useQuery({
     queryKey: ["appleSongs", artist, tracks.map(({ id }) => id)],
     queryFn: () => fetchAppleSongs({ artist, tracks }),
@@ -34,6 +34,7 @@ export default function ArtistSongs({ title, artist, tracks, preview, onListen, 
         id: track.id,
         name: track.name,
         artist,
+        artistId,
         albumId: track.albumId,
         image: track.cover,
         streams: track.streams,

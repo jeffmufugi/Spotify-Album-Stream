@@ -23,6 +23,26 @@ const getResults = async (path, params) => {
   return (await response.json()).results;
 };
 
+// Tells whether two titles are the same song, whatever its edition or guests.
+export const songKey = base;
+
+// An artist's music videos, the closest to the original song first.
+export const fetchAppleVideos = async (artist) =>
+  (await artistList(artist, "musicVideo"))
+    .filter((video) => video.kind === "music-video" && video.trackViewUrl && video.artworkUrl100 && isBy(video, artist))
+    .map((video) => ({
+      id: String(video.trackId),
+      source: "apple",
+      show: "Apple Music",
+      name: video.trackName,
+      title: `${video.artistName}: ${video.trackName}`,
+      artist: video.artistName,
+      published: video.releaseDate,
+      image: video.artworkUrl100.replace(/[^/]+$/, "1600x900mv.webp"),
+      url: video.trackViewUrl.split("?")[0],
+    }))
+    .sort((a, b) => a.name.length - b.name.length);
+
 // Used until the album is found, and for albums Apple doesn't have.
 export const appleSearch = (name, artist = "") =>
   `https://music.apple.com/us/search?${new URLSearchParams({ term: `${name} ${artist}`.trim() })}`;

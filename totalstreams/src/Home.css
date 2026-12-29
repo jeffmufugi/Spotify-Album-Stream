@@ -3,17 +3,6 @@
   --muted: var(--ink); /* No soft grey text on this page */
 }
 
-/* Slogan over the video, in the same style as the album titles. */
-.hp-slogan {
-  color: #fff;
-  font-family: Inter, sans-serif;
-  font-size: clamp(22px, 2.3vw, 42px);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 0.96;
-  text-transform: uppercase;
-}
-
 .hp button {
   border: 0;
   background: none;
@@ -199,6 +188,7 @@
 }
 
 .hp-card {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -212,6 +202,70 @@
   object-fit: cover;
 }
 
+/* Music videos: wider cards, with a play button and genres to pick from. */
+.hp-videos .hp-card {
+  width: clamp(250px, 27vw, 480px);
+}
+
+.hp-video {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.hp-video img {
+  height: 100%;
+  aspect-ratio: auto;
+  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hp-video .np-play {
+  top: auto;
+  right: 12px; /* Vevo's logo is on the left */
+  bottom: 12px;
+  left: auto;
+}
+
+@media (hover: hover) {
+  .hp-card:hover .hp-video img {
+    transform: scale(1.03);
+  }
+
+  .hp-card:hover .np-play {
+    transform: scale(1.12);
+  }
+}
+
+.hp-genres {
+  display: flex;
+  gap: 8px;
+  min-height: 38px;
+  margin: 0 calc(-1 * var(--gap)) 14px;
+  padding: 0 var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hp .hp-genres button {
+  flex: none;
+  padding: 9px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hp .hp-genres button:hover {
+  border-color: var(--ink);
+}
+
+.hp .hp-genres button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
 .hp-name {
   display: -webkit-box;
   margin-top: 8px;
@@ -221,17 +275,12 @@
   -webkit-line-clamp: 2;
 }
 
-.hp-card:hover .hp-name {
+.hp-card:not(:has(.ap-by a:hover)):hover .hp-name {
   text-decoration: underline;
 }
 
 .hp-by {
   font-weight: 600;
-}
-
-.hp-songs li a {
-  align-items: center;
-  padding: 5px 0;
 }
 
 .hp .ap-number,
@@ -244,6 +293,11 @@
   padding: 10px 0;
 }
 
+.ap-tracks.is-airy .ap-row {
+  padding: 10px 0;
+}
+
+.ap-tracks.is-airy .ap-row span,
 .ap-tracks.is-airy li a span {
   font-weight: 400;
 }
@@ -261,45 +315,35 @@
   object-fit: cover;
 }
 
-.hp-video {
-  position: relative;
-  margin-top: 40px;
-}
-
-.hp-video video {
-  display: block;
-  width: 100%;
-  height: 70vh;
+.hp-songs li img.hp-thumb {
+  width: 71px;
+  height: 40px;
   object-fit: cover;
-  background: #000;
 }
 
-.hp-video::after {
-  content: "";
-  position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+.hp .ap-links > button {
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.hp-video .hp-slogan {
-  position: absolute;
-  z-index: 1;
-  bottom: 20px;
-  left: var(--gap);
+.hp .ap-links > button:hover,
+.hp .ap-links .is-main {
+  background: var(--ink);
+  color: #f2f2f2;
 }
 
 .hp .hp-float {
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
 }
 
 .hp-float .ap-info {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-}
-
-.hp-float .ap-links {
-  padding-bottom: 0;
 }
 
 .hp-covers {
@@ -310,43 +354,276 @@
   background: #e9e9eb;
 }
 
-.hp .hp-covers img {
+/* As tall as the text beside it. */
+@media (min-width: 761px) {
+  .hp-float .ap-cover {
+    display: grid;
+  }
+
+  .hp-covers {
+    aspect-ratio: auto;
+    min-height: 480px;
+  }
+}
+
+/* Wider than the picture, so covers drift past its edges, and always tall enough to fill it. */
+.hp-floating {
+  --unit: max(1.14cqw, 1.18cqh);
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--unit) * 50);
+  width: calc(var(--unit) * 100);
+  height: calc(var(--unit) * 200);
+  animation: hp-float-by 80s linear infinite;
+}
+
+@keyframes hp-float-by {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.hp-covers button {
   position: absolute;
   aspect-ratio: 1;
-  height: auto;
+}
+
+.hp .hp-covers img {
+  position: static;
+  height: 100%;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+}
+
+/* The rest fade back while one plays. */
+.hp-covers.is-playing img {
+  filter: grayscale(1) contrast(0.7) brightness(1.2);
+}
+
+.hp-covers button:hover {
+  z-index: 1;
+}
+
+/* The song that's playing, in the middle of the others. */
+.hp-covers .hp-mix-cover {
+  z-index: 2;
+  inset: 0;
+  height: 64%;
+  margin: auto;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.45);
+  animation: hp-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hp-covers.is-playing .hp-mix-cover img {
+  filter: none;
+  scale: none;
+}
+
+@keyframes hp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@media (hover: hover) {
+  /* They hold still to be tapped. */
+  .hp-covers:hover .hp-floating {
+    animation-play-state: paused;
+  }
+
+  .hp-covers button:hover img {
+    filter: none;
+    scale: 1.08;
+  }
+}
+
+.hp .hp-mix-count {
+  margin-top: 14px;
+}
+
+.hp-reason,
+.hp-mix-hint {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.hp-mix-hint {
+  margin-top: 14px;
+}
+
+.hp-mix-hint a:hover {
+  text-decoration: underline;
+}
+
+.hp-mix-progress,
+.hp-now-line {
+  height: 2px;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+  transform-origin: left;
+  transition: transform 0.3s linear;
+}
+
+.hp-float .ap-info {
+  gap: 20px;
+}
+
+.hp-float .hp-next {
+  margin: auto 0;
+}
+
+.hp-float .ap-links {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.hp .hp-float .ap-links button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-mark,
+.hp-playmark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.hp-mark {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hp-playmark {
+  fill: currentcolor;
+}
+
+.hp .hp-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.hp .hp-icon:hover {
+  background: rgb(70 70 70 / 12%);
+}
+
+.hp .hp-icon[aria-pressed="true"] {
+  color: rgb(93, 136, 0);
+}
+
+/* The trending album's biggest song, on a glass pill over its cover. */
+.hp-hear {
+  position: absolute;
+  bottom: 20px;
+  left: calc(var(--gap) + 20px);
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - var(--gap) - 40px);
+  padding: 4px;
+  border-radius: 99px;
+  background: rgb(242 242 242 / 0.78);
+  backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.22);
+}
+
+.hp-hear > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 6px 0 16px;
+  font-weight: 600;
+}
+
+.hp-hear > button:first-child span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A playlist's card: four covers in one square. */
+.hp-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.hp-tiles.is-single {
+  grid-template-columns: 1fr;
+}
+
+.hp-now {
+  position: fixed;
+  z-index: 3;
+  bottom: 52px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(480px, calc(100vw - 24px));
+  margin-bottom: 10px;
+  padding: 8px 10px 8px 8px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgb(242 242 242 / 0.82);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 10px 36px rgb(0 0 0 / 0.24);
+  translate: -50% 0;
+  animation: hp-now 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hp-now-line {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.hp-now img {
+  flex: none;
+  border-radius: 7px;
   object-fit: cover;
 }
 
-/* Two copies of the covers follow each other, one full loop apart. */
-.float-up {
-  animation: float-up 80s linear infinite;
+.hp-now p {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6px;
+  font-size: 12px;
 }
 
-.float-in {
-  animation: float-in 80s linear infinite;
+.hp-now p span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@keyframes float-up {
-  to {
-    transform: translateY(-150cqh);
-  }
+.hp-now .hp-now-name {
+  font-size: 14px;
+  font-weight: 600;
 }
 
-@keyframes float-in {
+@keyframes hp-now {
   from {
-    transform: translateY(150cqh);
+    opacity: 0;
+    transform: translateY(20px);
   }
 }
 
+/* Two copies of the covers follow each other, one full loop apart. */
 @media (prefers-reduced-motion: reduce) {
-  .float-up {
-    animation: none;
-  }
-
-  .float-in {
-    display: none;
-  }
-
+  .hp-floating,
+  .hp-now,
+  .hp-covers .hp-mix-cover,
   .hp-progress,
   .hp-slide,
   .hp-current {
@@ -368,12 +645,13 @@
     height: 60dvh;
   }
 
-  .hp-hero .ap-title {
-    min-height: 2em;
+  .hp-hear {
+    left: 16px;
+    max-width: calc(100% - 32px);
   }
 
-  .hp-video video {
-    height: 60vh;
+  .hp-hero .ap-title {
+    min-height: 2em;
   }
 
   .hp .hp-float {

@@ -24,7 +24,7 @@ export default function MoreAlbums({ albumId, artist }) {
 
   return (
     <div ref={marker} className="hp">
-      {albums.length > 0 && <AlbumRow title={`More from ${artist.name}`} albums={albums} />}
+      {albums.length > 0 && <AlbumRow title={`More from ${artist.name}`} albums={albums.map((album) => ({ ...album, artistId: album.artist === artist.name ? artist.id : undefined }))} />}
     </div>
   );
 }

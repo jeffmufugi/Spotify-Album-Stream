@@ -1,26 +1,6 @@
 import MenuBar from "./Menu";
 import sp from "./assets/sp.png";
-import vd from "./assets/video/streamshome.mp4";
-import poster from "./assets/video/poster.jpg";
-import LazyVideo from "./LazyVideo";
 import { heroCover } from "./api";
-//up for first header bottom for floating albums
-import ah from "./assets/albimgs/ah.jpg";
-import bb from "./assets/albimgs/bb.jpg";
-import or from "./assets/albimgs/or.jpg";
-import sb1 from "./assets/albimgs/sb1.webp";
-import es from "./assets/albimgs/es.webp";
-import xx from "./assets/albimgs/xx.jpg";
-import ts from "./assets/albimgs/ts.jpg";
-import tsc from "./assets/albimgs/tsc.jpg";
-import bbb from "./assets/albimgs/bbb.jpg";
-import jb from "./assets/albimgs/jb.jpg";
-import kl from "./assets/albimgs/kl.jpg";
-import tent from "./assets/albimgs/tent.jpg";
-import fl from "./assets/albimgs/fl.jpg";
-import dr from "./assets/albimgs/dr.jpg";
-import ad from "./assets/albimgs/ad.jpg";
-import trv from "./assets/albimgs/trv.webp";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import AlbumRow from "./AlbumRow";
@@ -28,31 +8,21 @@ import Arrow from "./Arrow";
 import "./AlbumPage.css";
 import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { updated, trending, newReleases, topAlbums, topSongs } from "./charts.json";
+import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums } from "./charts.json";
 import CountUp from "./CountUp";
+import AddButton from "./AddButton";
+import ForYou from "./ForYou";
+import Mix from "./Mix";
+import { makeMix, songByPreview } from "./songPool";
+import MusicVideos from "./MusicVideos";
+import NowPlaying from "./NowPlaying";
+import PlayMark from "./PlayMark";
+import { usePlaylists } from "./playlistStore";
+import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
-
-const floatingCovers = [
-  { image: ah, left: "-1.9%", top: "17.8%", width: "15.6%" },
-  { image: bb, left: "16.9%", top: "2.2%", width: "22.1%" },
-  { image: or, left: "56.2%", top: "6.7%", width: "16.9%" },
-  { image: sb1, left: "85.5%", top: "3.3%", width: "26.0%" },
-
-  { image: es, left: "6.4%", top: "37.8%", width: "20.8%" },
-  { image: xx, left: "42.7%", top: "15.6%", width: "13.0%" },
-  { image: ts, left: "47.1%", top: "61.1%", width: "11.7%" },
-  { image: tsc, left: "74.0%", top: "31.1%", width: "11.7%" },
-
-  { image: bbb, left: "10.1%", top: "62.2%", width: "14.3%" },
-  { image: jb, left: "26.9%", top: "80.0%", width: "19.5%" },
-  { image: kl, left: "47.7%", top: "95.6%", width: "16.9%" },
-  { image: tent, left: "77.8%", top: "80.0%", width: "13.0%" },
-
-  { image: fl, left: "1.0%", top: "73.3%", width: "18.2%" },
-  { image: dr, left: "29.2%", top: "62.2%", width: "18.2%" },
-  { image: ad, left: "58.7%", top: "106.7%", width: "20.8%" },
-  { image: trv, left: "84.9%", top: "62.2%", width: "13.0%" },
-];
+import TopVideos from "./TopVideos";
+import usePreview from "./usePreview";
+import useVisible from "./useVisible";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -71,8 +41,30 @@ export default function HomePage() {
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
   const album = trending[current];
 
-  // Show each trending album for 10 seconds, and fetch the next cover halfway through.
+  // Set once, so the songs don't reshuffle as they are saved.
+  const { playlists } = usePlaylists();
+  const [songs] = useState(() => makeMix(playlists));
+  const [mixAt, setMixAt] = useState(0);
+  // These have the same buttons as the bar at the bottom, so it only shows when they're out of sight.
+  const [mixRef, isMixVisible] = useVisible();
+  const [hearRef, isHearVisible] = useVisible();
+  const preview = usePreview("home", (url) => {
+    if (url === songs[mixAt].preview) playMix((mixAt + 1) % songs.length); // The mix plays on by itself
+  });
+  const playMix = (index) => {
+    setMixAt(index);
+    preview.toggle(songs[index].preview);
+  };
+  const playing = songByPreview.get(preview.url);
+  const heroSong = songByPreview.get(album.song?.apple?.preview);
+  const isHeroPlaying = !!heroSong && playing === heroSong;
+  const isInMix = preview.url === songs[mixAt].preview;
+  const isBarShown = !!playing && !(isMixVisible && isInMix) && !(isHearVisible && isHeroPlaying);
+
+  // Show each trending album for 10 seconds, or as long as its song plays, and fetch the next
+  // cover halfway through.
   useEffect(() => {
+    if (isHeroPlaying) return;
     const next = (current + 1) % trending.length;
     const preload = setTimeout(() => {
       new Image().src = heroCover(trending[next].image);
@@ -82,7 +74,9 @@ export default function HomePage() {
       clearTimeout(preload);
       clearTimeout(advance);
     };
-  }, [current]);
+  }, [current, isHeroPlaying]);
+
+  const stopMusic = () => preview.url && preview.toggle(preview.url);
 
   return (
     <div className="ap hp">
@@ -116,10 +110,10 @@ export default function HomePage() {
             </div>
 
             <section className="hp-next">
-              <div key={current} className="hp-progress" />
+              <div key={current} className="hp-progress" style={isHeroPlaying ? { animation: "none" } : undefined} />
               <h2>Up next:</h2>
               <ol>
-                {[1, 2, 3].map((step) => {
+                {[1, 2, 3, 4, 5].map((step) => {
                   const index = (current + step) % trending.length;
                   const item = trending[index];
                   return (
@@ -149,54 +143,36 @@ export default function HomePage() {
                 fetchpriority="high"
               />
             </AlbumLink>
+            {heroSong && (
+              <div key={heroSong.id} ref={hearRef} className="hp-hear">
+                <button type="button" onClick={() => preview.toggle(heroSong.preview)}>
+                  <PlayMark isPlaying={isHeroPlaying} />
+                  <span>{heroSong.name}</span>
+                </button>
+                <AddButton song={heroSong} className="hp-icon" />
+              </div>
+            )}
           </div>
         </div>
 
         <AlbumRow title="New releases" albums={newReleases} />
+        <ForYou />
+        <Mix songs={songs} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
+
+        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
+        <MusicVideos onOpen={stopMusic} />
+        <TopVideos onOpen={stopMusic} />
+
         <AlbumRow title="Popular albums" albums={topAlbums} />
-
-        <TopSongs songs={topSongs} knownAlbums={knownAlbums} />
-
-        <section className="hp-video">
-          <LazyVideo src={vd} poster={poster} />
-          <p className="hp-slogan">
-            access the top music
-            <br />
-            which brings millions
-            <br />
-            of people together
-          </p>
-        </section>
-
-        <section className="ap-main hp-float">
-          <div className="ap-info">
-            <div>
-              <p className="ap-kind">Discover</p>
-              <p className="ap-title">View the streams of your favorite albums</p>
-            </div>
-            <div className="ap-links">
-              <Link to="/search">
-                <span>search albums</span>
-                <Arrow />
-              </Link>
-            </div>
-          </div>
-          <div className="ap-cover">
-            <div className="hp-covers" aria-hidden="true">
-              {["float-up", "float-in"].map((motion) =>
-                floatingCovers.map(({ image, ...position }) => (
-                  <img key={motion + image} className={motion} src={image} alt="" loading="lazy" decoding="async" style={position} />
-                ))
-              )}
-            </div>
-          </div>
-        </section>
+        <TopSongs title="Most streamed songs:" songs={topSongs} knownAlbums={knownAlbums} preview={preview} />
+        <TopAlbums albums={streamedAlbums.slice(0, 20)} />
       </main>
 
       <footer className="ap-footer">
-        Thank you for visiting. <br />
+        30-second previews from Apple Music. <br />
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
+      {isBarShown && <NowPlaying song={playing} preview={preview} onNext={() => playMix((mixAt + 1) % songs.length)} />}
       <MenuBar />
     </div>
   );

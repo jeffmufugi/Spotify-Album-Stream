@@ -9,6 +9,7 @@ import usePreview from "./usePreview";
 import AlbumRow from "./AlbumRow";
 import ArtistExtras from "./ArtistExtras";
 import ArtistSongs from "./ArtistSongs";
+import ArtistVideos from "./ArtistVideos";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
@@ -84,6 +85,7 @@ export default function ArtistPage() {
                 key={artistId}
                 title="Top songs:"
                 artist={name}
+                artistId={artistId}
                 tracks={topTracks}
                 preview={preview}
                 onListen={setListening}
@@ -109,7 +111,9 @@ export default function ArtistPage() {
           <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
 
-        {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid />}
+        <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} onOpen={() => preview.url && preview.toggle(preview.url)} />
+
+        {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid linkArtists={false} />}
         <div ref={end} />
       </main>
       {listening && <ListenBubble {...listening} colors={colors} onClose={stopListening} />}

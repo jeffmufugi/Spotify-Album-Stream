@@ -91,8 +91,17 @@ export const SHOWS = [
   { name: "GRAMMYs", channel: "UCq4isO8ZYOZfmvGJ-_1UdIA", count: 1, artistsOnly: true },
 ];
 
-// Countries whose Apple Music video charts decide which new music videos are big worldwide.
-export const CHART_COUNTRIES = ["us", "gb", "ca", "au", "de", "fr"];
+// The music videos on Discover: the countries whose Apple Music charts they come from, English
+// ones first, and the filters. Charts name genres in their own language. A video joins the first match.
+export const MUSIC_VIDEO_COUNTRIES = ["us", "gb", "ca", "au", "ng", "za", "de", "fr", "nl", "mx", "es", "br", "kr", "jp"];
+export const MUSIC_VIDEO_GENRES = [
+  { name: "K-pop", match: /k-pop|한국/i },
+  { name: "Latin", match: /latin|español|mexicana|urbano|salsa|sertanejo|brasileira|baile funk|mpb|pagode/i },
+  { name: "Afrobeats", match: /afro|african|amapiano|dancehall/i },
+  { name: "Hip-hop", match: /hip.?hop|\brap\b|힙합/i },
+  { name: "R&B", match: /r&b|\bsoul\b/i },
+  { name: "Pop", match: /^(indie )?pop$|^pop \/|^dance$|^(팝|댄스)$/i },
+];
 
 // Podcasts under "Listen", by the number in their Apple Podcasts link. Newest episode each.
 export const PODCASTS = [
@@ -136,3 +145,11 @@ export const VIDEO_ARTISTS = [
 
 // The most stories to show about one artist at a time.
 export const PER_ARTIST = 2;
+
+// YouTube's own music playlists behind the trending videos on Discover. YouTube keeps them up to date.
+export const TRENDING_LISTS = [
+  "PL4fGSI1pDJn69On1f-8NAvX_CYlx7QyZc", // Top 100 Music Videos United States
+  "PL4fGSI1pDJn6O1LS0XSdF3RyO0Rq_LDeI", // Top 100 Songs United States
+  "RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs", // The Hit List
+  "RDCLAK5uy_lBGRuQnsG37Akr1CY4SxL0VWFbPrbO4gs", // On Everything: Today's Hip-Hop Hits
+];

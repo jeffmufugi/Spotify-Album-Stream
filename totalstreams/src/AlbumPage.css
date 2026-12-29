@@ -252,6 +252,43 @@
   text-decoration: underline;
 }
 
+/* A row with two links: the song's covers all of it, and the artist's sits on top. */
+.ap-row {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 0;
+}
+
+.ap-tracks .ap-row .ap-name a {
+  display: inline;
+  padding: 0;
+}
+
+.ap-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ap-row:not(:has(.ap-by a:hover)):hover .ap-open,
+.ap-by a:hover {
+  text-decoration: underline;
+}
+
+.ap-by a {
+  position: relative;
+  z-index: 1;
+}
+
+.ap-name .ap-by {
+  display: block;
+  font-weight: 400;
+}
+
 .ap-number {
   color: var(--muted);
 }

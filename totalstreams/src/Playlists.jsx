@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { largeCover, tinyCover } from "./api";
+import ArtistLinks from "./ArtistLinks";
 import { appleSearch } from "./appleMusic";
 import { BILLION } from "./artist";
 import { topSongs } from "./charts.json";
@@ -8,6 +9,7 @@ import ExportPlaylist from "./ExportPlaylist";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
+import { toSong } from "./songPool";
 import { addSong, createPlaylist, deletePlaylist, hasSong, removeSong, renamePlaylist, setCurrent, usePlaylists } from "./playlistStore";
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
@@ -20,7 +22,7 @@ import "./Playlists.css";
 const TILES = 6; // One big and five small squares fill the cover
 const MOST_IDEAS = 10;
 
-const ideas = topSongs.map((song) => ({ ...song, apple: song.apple?.url, preview: song.apple?.preview }));
+const ideas = topSongs.map(toSong);
 const countSongs = (count) => `${count} ${count === 1 ? "song" : "songs"}`;
 const titleSize = (name) => (name.length > 18 ? "is-long" : name.length > 11 ? "is-medium" : "");
 
@@ -133,13 +135,13 @@ export default function PlaylistsPage() {
                         ) : (
                           <span className="ap-number">{number}</span>
                         )}
-                        <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} aria-haspopup="dialog">
+                        <div className="ap-row">
                           <span className="ap-name">
-                            {song.name}
-                            <span className="pl-artist">{song.artist}</span>
+                            <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open" aria-haspopup="dialog">{song.name}</Link>
+                            <ArtistLinks name={song.artist} id={song.artistId} />
                           </span>
                           <span className="ap-streams">{song.streams ? song.streams.toLocaleString("en-US") : "—"}</span>
-                        </Link>
+                        </div>
                         <button
                           type="button"
                           className="pl-icon"

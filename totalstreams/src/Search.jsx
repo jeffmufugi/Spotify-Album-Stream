@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import ArtistLinks from "./ArtistLinks";
 import MenuBar from "./Menu";
 import SongResults from "./SongResults";
 import useSearch from "./useSearch";
@@ -9,11 +10,11 @@ import "./Home.css";
 import "./Search.css";
 
 const Card = ({ to, state, image, name, by }) => (
-  <Link to={to} state={state} className="hp-card">
+  <div className="hp-card">
     {image ? <img src={image} alt="" width="300" height="300" /> : <span className="sp-blank" />}
-    <span className="hp-name">{name}</span>
+    <Link to={to} state={state} className="hp-name ap-open">{name}</Link>
     {by && <span className="hp-by">{by}</span>}
-  </Link>
+  </div>
 );
 
 const AlbumCard = ({ album }) => (
@@ -22,13 +23,19 @@ const AlbumCard = ({ album }) => (
     state={album}
     image={album.image}
     name={album.name}
-    by={[album.artist, album.year].filter(Boolean).join(" · ")}
+    by={
+      <>
+        <ArtistLinks name={album.artist} id={album.artistId} />
+        {album.artist && album.year && " · "}
+        {album.year}
+      </>
+    }
   />
 );
 
 export default function SearchPage() {
   const [chosen, setChosen] = useState(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(useSearchParams()[0].get("q")?.slice(0, 100) ?? ""); // Artist names can lead here
   const { query, found, error } = useSearch(search);
 
   // Shows the kind of the closest match until they choose one.

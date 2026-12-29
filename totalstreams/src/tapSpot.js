@@ -3,6 +3,6 @@
 export default function tapSpot(event) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return null;
   event.preventDefault();
-  const { left, width, top, bottom } = event.currentTarget.getBoundingClientRect();
+  const { left, width, top, bottom } = (event.currentTarget.closest(".ap-row") ?? event.currentTarget).getBoundingClientRect();
   return { x: event.clientX || left + width / 2, top, bottom };
 }

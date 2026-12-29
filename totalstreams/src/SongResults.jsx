@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { fetchAlbum, tinyCover } from "./api";
+import ArtistLinks from "./ArtistLinks";
 import { appleSearch, fetchAppleSongs } from "./appleMusic";
 import { topSongs } from "./charts.json";
 import FlipNumber from "./FlipNumber";
@@ -76,18 +77,18 @@ export default function SongResults({ songs }) {
               ) : (
                 <span className="ap-number">{number}</span>
               )}
-              <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} aria-haspopup="dialog">
+              <div className="ap-row">
                 <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
                 <span className="ap-name">
-                  {song.name}
-                  <span className="sp-artist">{song.artist}</span>
+                  <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open" aria-haspopup="dialog">{song.name}</Link>
+                  <ArtistLinks name={song.artist} id={song.artistId} />
                 </span>
                 {streams ? (
                   <span className="ap-streams"><FlipNumber value={streams} /></span>
                 ) : (
                   <span className="sp-tap">{isLoading ? "counting…" : hasFailed ? "no count" : "see streams"}</span>
                 )}
-              </Link>
+              </div>
             </li>
           );
         })}
@@ -103,6 +104,7 @@ export default function SongResults({ songs }) {
             id: heard.id,
             name: heard.name,
             artist: heard.artist,
+            artistId: heard.artistId,
             albumId: heard.albumId,
             image: heard.image,
             streams: heard.streams ?? 0, // Filled in once it loads

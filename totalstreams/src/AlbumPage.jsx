@@ -9,8 +9,10 @@ import sp from "./assets/sp.png";
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
 import { refreshCounts } from "./playlistStore";
+import { rememberAlbum } from "./recentAlbums";
 import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
+import ArtistVideos from "./ArtistVideos";
 import MoreAlbums from "./MoreAlbums";
 import useArtColors from "./useArtColors";
 import { appleSearch, fetchAppleLinks } from "./appleMusic";
@@ -84,6 +86,11 @@ export default function AlbumPage() {
     staleTime: Infinity,
     retry: 1,
   });
+
+  const { name, image, type, date, precision, year } = meta ?? {};
+  useEffect(() => {
+    if (tracks && name && image) rememberAlbum({ albumId, name, image, type, date, precision, year, artist: artist?.name, artistId: artist?.id });
+  }, [tracks, albumId, name, image, type, date, precision, year, artist?.name, artist?.id]);
 
   if (!albumId || album.error || (fetched.error && !known)) {
     return (
@@ -196,6 +203,15 @@ export default function AlbumPage() {
           <img src={largeCover(meta.image)} alt={`${meta.name} cover`} width="640" height="640" />
         </div>
       </main>
+      {tracks && artist && (
+        <ArtistVideos
+          key={`videos-${albumId}`}
+          artist={artist}
+          album={albumId}
+          tracks={tracks}
+          onOpen={() => preview.url && preview.toggle(preview.url)}
+        />
+      )}
       {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}
       {listening && (
         <ListenBubble
@@ -208,6 +224,7 @@ export default function AlbumPage() {
               id: listeningTrack.id,
               name: listeningTrack.name,
               artist: listeningTrack.artists?.[0]?.name ?? artist?.name,
+              artistId: listeningTrack.artists?.[0]?.id ?? artist?.id,
               albumId,
               image: meta.image,
               streams: listeningTrack.streams,
