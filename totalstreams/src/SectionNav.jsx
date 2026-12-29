@@ -70,7 +70,7 @@ const topOf = (element) => (element ? element.getBoundingClientRect().top + wind
 
 let hasIntroduced = false;
 
-// A slim glass strip in the right margin with a tick for each of the page's sections. It opens to
+// A slim glass strip in the left margin with a tick for each of the page's sections. It opens to
 // show their names, and picking one glides to it.
 export default function SectionNav() {
   const nav = useRef(null);
@@ -214,8 +214,8 @@ export default function SectionNav() {
         <span className="sn-light" />
         {items.map((item) => (
           <button key={item.name} type="button" aria-current={item.name === current || undefined} onClick={() => pick(item)}>
-            <span className="sn-name">{item.name}</span>
             <span className="sn-tick" />
+            <span className="sn-name">{item.name}</span>
           </button>
         ))}
       </div>
