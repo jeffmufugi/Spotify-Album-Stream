@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from "react";
+import appleIcon from "./assets/apple-music.png";
+import spotifyIcon from "./assets/spotify-icon.png";
+import "./ListenBubble.css";
+
+const EDGE = 12; // kept free on each side of the screen
+const MENU = 64; // the bar at the bottom
+const FADE_OUT = 220; // matches the closing transition in the CSS
+
+// A small glass bubble asking where to listen. `spot` is what was tapped: a new one moves the
+// bubble there. The browser closes it on Escape or a tap elsewhere.
+export default function ListenBubble({ spot, name, spotify, apple, colors, onClose }) {
+  const ref = useRef(null);
+  const [light, setLight] = useState(null); // where the highlight is, and whether it glides there
+
+  useEffect(() => {
+    const bubble = ref.current;
+    const { x, top, bottom } = spot;
+    bubble.showPopover();
+    const { offsetWidth: width, offsetHeight: height } = bubble;
+    const left = Math.max(EDGE, Math.min(x - width / 2, document.documentElement.clientWidth - width - EDGE));
+    const isAbove = bottom + height + EDGE > window.innerHeight - MENU;
+    bubble.style.left = `${left}px`;
+    bubble.style.top = `${isAbove ? top - height - 6 : bottom + 6}px`;
+    bubble.style.transformOrigin = `${x - left}px ${isAbove ? "100%" : "0"}`; // grows out of the tap
+    bubble.querySelector("a").focus({ preventScroll: true });
+
+    let timer;
+    const close = () => bubble.matches(":popover-open") && bubble.hidePopover();
+    const toggled = (event) => {
+      if (event.newState === "closed") timer = setTimeout(onClose, FADE_OUT);
+    };
+    bubble.addEventListener("beforetoggle", toggled);
+    window.addEventListener("scroll", close, { passive: true });
+    window.addEventListener("resize", close);
+    return () => {
+      clearTimeout(timer);
+      bubble.removeEventListener("beforetoggle", toggled);
+      window.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+      close();
+    };
+  }, [spot, onClose]);
+
+  const lightUp = ({ currentTarget: { offsetLeft: left, offsetWidth: width } }) =>
+    setLight((before) => ({ left, width, isOn: true, glides: !!before?.isOn }));
+  const dim = () => setLight((before) => before && { ...before, isOn: false });
+
+  const option = (label, icon, href) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onPointerEnter={lightUp}
+      onFocus={(event) => event.currentTarget.matches(":focus-visible") && lightUp(event)}
+      onClick={() => ref.current.hidePopover()}
+    >
+      <img src={icon} alt="" width="24" height="24" />
+      {label}
+    </a>
+  );
+
+  return (
+    <div
+      ref={ref}
+      popover="auto"
+      className="lb"
+      role="dialog"
+      aria-label={`Listen to ${name}`}
+      onPointerLeave={dim}
+      style={colors ? { "--art-1": colors[0], "--art-2": colors[1] } : undefined}
+    >
+      <span
+        className={`lb-light ${light?.isOn ? "is-on" : ""} ${light?.glides ? "is-gliding" : ""}`}
+        style={light ? { width: light.width, translate: `${light.left}px` } : undefined}
+      />
+      {option("Spotify", spotifyIcon, spotify)}
+      {option("Apple Music", appleIcon, apple)}
+    </div>
+  );
+}

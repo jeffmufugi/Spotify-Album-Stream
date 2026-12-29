@@ -1,12 +1,15 @@
+import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import MenuBar from "./Menu";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
+import ListenBubble from "./ListenBubble";
 import sp from "./assets/sp.png";
 import AlbumStats from "./AlbumStats";
 import MoreAlbums from "./MoreAlbums";
 import useArtColors from "./useArtColors";
+import { appleSearch, fetchAppleLinks } from "./appleMusic";
 import { fetchAlbumMeta, getJson, largeCover, tinyCover } from "./api";
 import "./AlbumPage.css";
 
@@ -51,6 +54,9 @@ export default function AlbumPage() {
   const location = useLocation();
   const albumId = new URLSearchParams(location.search).get("id");
 
+  const [listening, setListening] = useState(null); // what the Spotify or Apple Music bubble is for
+  const stopListening = useCallback(() => setListening(null), []);
+
   const album = useQuery({ queryKey: ["album", albumId], queryFn: fetchAlbum, enabled: !!albumId });
 
   // Links from other pages already know the album's details. Direct visits fetch them, and
@@ -70,6 +76,17 @@ export default function AlbumPage() {
       }
     : fetched.data;
   const colors = useArtColors(tinyCover(meta?.image));
+
+  const tracks = album.data?.tracks;
+  const credited = tracks?.flatMap((track) => track.artists) ?? [];
+  const artist = credited.find((a) => a.name === meta?.artist) ?? (meta?.artist ? { name: meta.artist } : credited[0]);
+  const apple = useQuery({
+    queryKey: ["apple", albumId],
+    queryFn: () => fetchAppleLinks({ name: meta.name, artist: artist.name, tracks }),
+    enabled: !!meta?.name && !!artist?.name && !!tracks,
+    staleTime: Infinity,
+    retry: 1,
+  });
 
   if (!albumId || album.error || (fetched.error && !known)) {
     return (
@@ -92,9 +109,17 @@ export default function AlbumPage() {
     );
   }
 
-  const tracks = album.data?.tracks;
-  const credited = tracks?.flatMap((track) => track.artists) ?? [];
-  const artist = credited.find((a) => a.name === meta.artist) ?? (meta.artist ? { name: meta.artist } : credited[0]);
+  // Opens the bubble. Ctrl, Cmd or Shift clicks still follow the link, to Spotify.
+  const listenTo = (index) => (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const { left, width, top, bottom } = event.currentTarget.getBoundingClientRect();
+    setListening({ index, x: event.clientX || left + width / 2, top, bottom });
+  };
+  const spotifyAlbum = `https://open.spotify.com/album/${albumId}`;
+  const spotifyTrack = (track) => `https://open.spotify.com/track/${track.id}`;
+  const listeningTrack = tracks?.[listening?.index];
+  const appleUrl = apple.data?.url ?? appleSearch(meta.name, artist?.name);
 
   return (
     <div className="ap">
@@ -120,8 +145,8 @@ export default function AlbumPage() {
               <h2>Total streams:</h2>
               <p>{album.data ? <FlipNumber value={album.data.total} /> : "Counting…"}</p>
             </div>
-            <a className="ap-spotify" href={`https://open.spotify.com/album/${albumId}`} target="_blank" rel="noreferrer">
-              <img src={sp} alt="Open on Spotify" />
+            <a className="ap-spotify" href={spotifyAlbum} onClick={listenTo(null)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
+              <img src={sp} alt="Listen on Spotify or Apple Music" />
             </a>
           </section>
 
@@ -131,7 +156,7 @@ export default function AlbumPage() {
               <ol style={{ "--rows": Math.ceil(tracks.length / 2) }} className={tracks.length > 1 ? "" : "is-single"}>
                 {tracks.map((track, index) => (
                   <li key={track.uid}>
-                    <a href={`https://open.spotify.com/track/${track.id}`} target="_blank" rel="noreferrer">
+                    <a href={spotifyTrack(track)} onClick={listenTo(index)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
                       <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
                       <span className="ap-name">{track.name}</span>
                       <span className="ap-streams"><FlipNumber value={track.streams} delay={index * 35} /></span>
@@ -165,6 +190,16 @@ export default function AlbumPage() {
         </div>
       </main>
       {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}
+      {listening && (
+        <ListenBubble
+          spot={listening}
+          name={listeningTrack?.name ?? meta.name}
+          spotify={listeningTrack ? spotifyTrack(listeningTrack) : spotifyAlbum}
+          apple={(listeningTrack && apple.data?.tracks[listening.index]) ?? appleUrl}
+          colors={colors}
+          onClose={stopListening}
+        />
+      )}
       <footer className="ap-footer">
         Thank you for visiting. <br />
         © 2025 Mufugi LLC. All rights reserved.

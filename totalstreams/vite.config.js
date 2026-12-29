@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import spotify from './api/[route].js';
 import news from './api/news.js';
+import podcasts from './api/podcasts.js';
 import videos from './api/videos.js';
 
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
@@ -32,7 +33,7 @@ const devApi = {
     server.middlewares.use('/api', async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const isNews = url.pathname === '/news';
-      const own = { '/news': news, '/videos': videos }[url.pathname]; // The rest go through [route].js
+      const own = { '/news': news, '/podcasts': podcasts, '/videos': videos }[url.pathname]; // The rest go through [route].js
       if (isNews && !process.env.CURRENTS_API_KEY) {
         res.setHeader('Content-Type', 'application/json');
         return res.end(await sampleNews());

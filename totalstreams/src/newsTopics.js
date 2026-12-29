@@ -37,21 +37,63 @@ export const ARTIST_ONLY_SITES = ["tmz.com"];
 // Shown even when another site has the same story with a photo, as this one can't show its own.
 export const ALWAYS_SITES = ["rollingstone.com"];
 
-// YouTube channels in the Watch section, one video each. The id is in the channel page's source.
-// A channel drops out while it has posted nothing for a month.
+// YouTube channels on the news page, all with clean, designed thumbnails. `count` is how many
+// videos each may show. The id is in the channel page's source. A channel drops out while it has
+// nothing from the last month. The ones marked `artistsOnly` also cover other things, so they
+// only show videos that name an artist from ARTISTS or VIDEO_ARTISTS.
+// `allMusic` channels count as music whatever the title says.
 export const SHOWS = [
-  { name: "The Breakfast Club", channel: "UChi08h4577eFsNXGd3sxYhw" },
-  { name: "Joe Budden", channel: "UC23_r1bpkTWaBltbXsQxysA" },
-  { name: "Sway's Universe", channel: "UCuS96jkLKpTaGB_OWnwZV_A" },
-  { name: "HOT 97", channel: "UC5RwNJQSINkzIazWaM-lM3Q" },
-  { name: "VladTV", channel: "UCg7lal8IC-xPyKfgH4rdUcA" },
-  { name: "XXL", channel: "UCbg_UMjlHJg_19SZckaKajg" },
-  { name: "Complex", channel: "UCE_--R1P5-kfBzHTca0dsnw" },
-  { name: "WorldStarHipHop", channel: "UC-yXuc1__OzjwpsJPlxYUCQ" },
-  { name: "The Needle Drop", channel: "UCt7fwAhXDy3oNFTAzF2o8Pw" },
-  { name: "Dead End Hip Hop", channel: "UCwNzLpk33dblyY2Gg-SyPxw" },
-  { name: "BigQuint Indeed", channel: "UCO_XmNLTsemq7Qn0yVQKfag" },
-  { name: "DJ Akademiks", channel: "UCs06q9pyRn8d8xy0NgzKPrA" },
+  { name: "Apple Music", channel: "UCBv7HEHuVlNAELGi5XJd85Q", count: 2, artistsOnly: true },
+  { name: "Spotify", channel: "UCRMqQWxCWE0VMvtUElm-rEA", count: 1, artistsOnly: true },
+  { name: "NPR Music", channel: "UC4eYXhJI4-7wSWc8UNRwD4A", count: 2, artistsOnly: true },
+  { name: "COLORS", channel: "UC2Qw1dzXDBAZPwS7zm37g8g", count: 2, allMusic: true },
+  { name: "Complex", channel: "UCE_--R1P5-kfBzHTca0dsnw", count: 1, artistsOnly: true },
+  { name: "Billboard", channel: "UCsVcseUYbYjldc-XgcsiEbg", count: 1, artistsOnly: true },
+  { name: "Genius", channel: "UCyFZMEnm1il5Wv3a6tPscbA", count: 1, artistsOnly: true },
+  { name: "GRAMMYs", channel: "UCq4isO8ZYOZfmvGJ-_1UdIA", count: 1, artistsOnly: true },
+];
+
+// Countries whose Apple Music video charts decide which new music videos are big worldwide.
+export const CHART_COUNTRIES = ["us", "gb", "ca", "au", "de", "fr"];
+
+// Podcasts under "Listen", by the number in their Apple Podcasts link. Newest episode each.
+export const PODCASTS = [
+  120315823, // Popcast (The New York Times)
+  788236947, // Song Exploder
+  1485250501, // The Questlove Show
+  1143845868, // Dissect
+  1096830182, // Drink Champs
+  1812462068, // Joe and Jada
+  1535809341, // The Joe Budden Podcast
+  1572182022, // New Rory & MAL
+  1232428553, // The Breakfast Club
+  1311004083, // Broken Record with Rick Rubin
+  934552872, // Switched on Pop
+];
+
+// More artists, for the `artistsOnly` channels.
+export const VIDEO_ARTISTS = [
+  // Hip hop
+  "2 Chainz", "The Alchemist", "Larry June", "Fat Joe", "Mike D", "Vic Mensa", "Ovrkast", "Molly Santana", "Cruel Santino", 
+  "Freddie Gibbs", "Vince Staples", "Earl Sweatshirt", "Boldy James", "Westside Gunn", "Conway the Machine", "Benny the Butcher", "Griselda",
+  "JID", "EarthGang", "Joey Badass", "Joey Bada$$", "Mac Miller", "Action Bronson", "Danny Brown", "JPEGMAFIA", "billy woods", "Mick Jenkins",
+  "Noname", "Smino", "Isaiah Rashad", "ScHoolboy Q", "Ab-Soul", "Jay Rock", "Rapsody", "Little Simz", "Stormzy", "Skepta",
+  "Black Thought", "The Roots", "De La Soul", "A Tribe Called Quest", "Q-Tip", "Busta Rhymes", "Missy Elliott", "Ludacris", "T.I.", "Bun B",
+  "Scarface", "Juvenile", "Big Boi", "Killer Mike", "Run the Jewels", "Wu-Tang Clan", "Raekwon", "Ghostface Killah", "Method Man", "Redman",
+  "Cypress Hill", "E-40", "Too $hort", "Lupe Fiasco", "Kid Cudi", "Cordae", "Jack Harlow", "BigXthaPlug", "Rod Wave", "Moneybagg Yo",
+  "Flo Milli", "Rico Nasty", "Tierra Whack", "Monaleo", "Doja", "Baby Rose", "Navy Blue", "Mavi", "redveil", "Paris Texas",
+  // R&B and soul
+  "SZA", "Erykah Badu", "Tamia", "Dinner Party", "Jordan Ward", "Arin Ray", "Mahalia", "Sasha Keable", "BOY SODA", "Paul Stephan", "Gabriel Jacoby",
+  "The Weeknd", "Frank Ocean", "Usher", "Chris Brown", "Summer Walker", "Kehlani", "Jhené Aiko", "H.E.R.", "Victoria Monét", "Coco Jones", "Muni Long",
+  "Ari Lennox", "Snoh Aalegra", "Giveon", "Brent Faiyaz", "Daniel Caesar", "Steve Lacy", "Leon Thomas", "Lucky Daye", "Bryson Tiller", "PARTYNEXTDOOR",
+  "Anderson .Paak", "Teyana Taylor", "Ella Mai", "Jorja Smith", "Cleo Sol", "Sault", "Ravyn Lenae", "Alex Isley", "Durand Bernarr", "Mariah the Scientist",
+  "Kali Uchis", "Thundercat", "Robert Glasper", "Alicia Keys", "Mary J. Blige", "Jill Scott", "Maxwell", "D'Angelo", "Ne-Yo", "Raphael Saadiq",
+  // Everyone else the world is listening to
+  "Taylor Swift", "Beyoncé", "Rihanna", "Bruno Mars", "Billie Eilish", "Olivia Rodrigo", "Olivia Dean", "Sabrina Carpenter", "Ariana Grande", "Lady Gaga",
+  "Adele", "Ed Sheeran", "Justin Bieber", "Harry Styles", "Dua Lipa", "Charli xcx", "Chappell Roan", "Tate McRae", "Miley Cyrus", "Lorde", "Lana Del Rey",
+  "Bad Bunny", "Shakira", "Karol G", "Rosalía", "Peso Pluma", "Rauw Alejandro", "J Balvin", "Daddy Yankee", "Burna Boy", "Tems", "Tyla", "Wizkid", "Rema",
+  "Ayra Starr", "Asake", "ROSÉ", "LISA", "JENNIE", "BLACKPINK", "BTS", "KATSEYE", "Coldplay", "Post Malone", "Raye", "Lola Young", "Sam Smith", "Madonna",
+  "Mariah Carey", "Lauryn Hill", "Michael Jackson", "Prince", "Whitney Houston", "Stevie Wonder", "Elton John", "Gorillaz", "Tame Impala", "Kylie Minogue",
 ];
 
 // The most stories to show about one artist at a time.

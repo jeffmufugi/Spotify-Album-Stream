@@ -1,4 +1,4 @@
-/* Hip hop news. The slideshow and type come from the home and album pages. */
+/* Music news. The slideshow and type come from the home and album pages. */
 .np main {
   flex: 1;
 }
@@ -189,10 +189,10 @@
 }
 
 /* One row to scroll, cut off at the edge to show there is more. */
-.np-grid.np-videos {
+.np-grid.np-row {
   grid-template-columns: none;
   grid-auto-flow: column;
-  grid-auto-columns: 26vw;
+  grid-auto-columns: var(--card);
   margin-right: calc(-1 * var(--gap));
   padding-right: var(--gap);
   overflow-x: auto;
@@ -200,13 +200,14 @@
   scrollbar-width: none;
 }
 
-.np-grid.np-videos li {
+.np-grid.np-row li {
   padding: 14px 18px 0;
   border-left: 1px solid var(--rule);
   scroll-snap-align: start;
 }
 
-.np-grid.np-videos li:first-child {
+.np-grid.np-row li:first-child {
+  padding-right: 36px; /* Keeps its picture the same size as the others */
   padding-left: 0;
   border-left: 0;
 }
@@ -215,9 +216,40 @@
   margin: auto 24px 0 auto;
 }
 
-.np-videos .np-picture {
+.np-row .np-picture {
   position: relative;
-  height: 13.3vw;
+  height: auto;
+}
+
+.np-videos {
+  --card: 36vw;
+}
+
+.np-videos .np-picture {
+  aspect-ratio: 16 / 9;
+}
+
+.np-podcasts {
+  --card: 21vw;
+}
+
+.np-podcasts .np-picture {
+  aspect-ratio: 1;
+  margin: 0 0 14px;
+}
+
+.np-podcasts .np-play {
+  top: auto;
+  right: 12px;
+  bottom: 12px;
+  left: auto;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+}
+
+.np-podcasts .np-title {
+  margin: 8px 0 0;
+  font-size: clamp(17px, 1.35vw, 24px);
+  -webkit-line-clamp: 3;
 }
 
 .np-play {
@@ -231,14 +263,20 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.np-videos a:hover .np-play {
+.np-row a:hover .np-play {
   transform: scale(1.12);
 }
 
-/* Black and white, so photos from different sites match; color comes back on hover. */
+/* Black and white, so photos from different sites match; color comes back on hover.
+   Videos and podcasts keep their own colors. */
 @media (hover: hover) {
-  .np-grid .np-picture img {
+  .np-grid:not(.np-row) .np-picture img {
     filter: grayscale(1) contrast(1.05);
+  }
+
+  /* Covers have words in every corner, so their button waits for the mouse. */
+  .np-podcasts a:not(:hover, :focus-visible) .np-play {
+    opacity: 0;
   }
 
   .np-grid a:hover .np-picture img {
@@ -293,6 +331,17 @@
 .np-player .np-title {
   margin: 14px 0 10px;
   font-size: clamp(18px, 1.7vw, 28px);
+}
+
+/* Apple's podcast player is a bar rather than a picture. */
+.np-player.is-podcast {
+  width: min(92vw, 660px);
+}
+
+.np-player.is-podcast iframe {
+  height: 175px;
+  aspect-ratio: auto;
+  background: none;
 }
 
 @keyframes np-pop {
@@ -373,12 +422,16 @@
     height: min(86vw, 390px);
   }
 
-  .np-grid.np-videos {
-    grid-auto-columns: min(80vw, 420px);
+  .np-grid.np-row {
+    grid-auto-columns: var(--card);
   }
 
-  .np-videos .np-picture {
-    height: min(42vw, 225px);
+  .np-videos {
+    --card: min(84vw, 520px);
+  }
+
+  .np-podcasts {
+    --card: min(52vw, 260px);
   }
 
   .np-top .hp-arrows {
@@ -386,7 +439,7 @@
   }
 
   .np-grid li,
-  .np-grid.np-videos li,
+  .np-grid.np-row li,
   .np-grid li:nth-child(4n) {
     padding: 14px 14px 0;
     scroll-snap-align: start;
@@ -398,9 +451,13 @@
   }
 
   .np-grid li:first-child,
-  .np-grid.np-videos li:first-child {
+  .np-grid.np-row li:first-child {
     padding-left: 0;
     border-left: 0;
+  }
+
+  .np-grid.np-row li:first-child {
+    padding-right: 28px;
   }
 }
 

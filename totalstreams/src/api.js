@@ -7,6 +7,8 @@ export const getJson = async (path) => {
 // Spotify serves each album cover in several sizes; these pick the size to use (640px here).
 const coverSize = (size) => (url) => url?.replace(/ab67616d0000[0-9a-f]{4}/, `ab67616d0000${size}`);
 export const tinyCover = coverSize("4851"); // 64px, for reading its colors
+// Artist photos have sizes of their own.
+export const tinyPhoto = (url) => url?.replace(/ab6761610000[0-9a-f]{4}/, "ab6761610000f178"); // 160px
 export const largeCover = coverSize("b273");
 export const heroCover = coverSize("82c1"); // 2000px, for the top of the home page
 

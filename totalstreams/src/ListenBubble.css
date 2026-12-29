@@ -1,0 +1,120 @@
+.lb {
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: max-content;
+  margin: 0;
+  overflow: visible;
+  padding: 5px;
+  border: 0;
+  border-radius: 18px;
+  /* Glass, tinted with the cover's colors. */
+  background:
+    linear-gradient(rgb(255 255 255 / 48%), rgb(255 255 255 / 20%)),
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--art-1, #ddd) 62%, transparent),
+      color-mix(in srgb, var(--art-2, #eee) 62%, transparent)
+    );
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  color: #2e2e2e;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 5%),
+    0 6px 14px rgb(0 0 0 / 7%),
+    0 20px 44px -8px rgb(0 0 0 / 22%);
+
+  /* Closed: fades and shrinks back into the tap. */
+  opacity: 0;
+  scale: 0.94;
+  transition:
+    opacity 0.2s ease,
+    scale 0.2s ease,
+    display 0.2s allow-discrete,
+    overlay 0.2s allow-discrete;
+}
+
+.lb:popover-open {
+  display: flex;
+  opacity: 1;
+  scale: 1;
+  transition-duration: 0.25s, 0.45s, 0.45s, 0.45s;
+  transition-timing-function: ease, var(--smooth);
+}
+
+@starting-style {
+  .lb:popover-open {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* One pool of light that glides between the options. */
+.lb-light {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 13px;
+  background:
+    radial-gradient(120% 140% at 50% -30%, rgb(255 255 255 / 95%), transparent 75%),
+    rgb(255 255 255 / 38%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 5px 14px -3px rgb(0 0 0 / 14%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.lb-light.is-on {
+  opacity: 1;
+}
+
+.lb-light.is-gliding {
+  transition:
+    opacity 0.3s ease,
+    translate 0.45s var(--smooth),
+    width 0.45s var(--smooth);
+}
+
+.lb a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 13px 0 9px;
+  border-radius: 13px;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.35s var(--smooth);
+}
+
+.lb a:active {
+  scale: 0.96;
+}
+
+.lb a:focus-visible {
+  outline-offset: -2px;
+}
+
+.lb img {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 14%));
+  transition: scale 0.45s var(--smooth);
+}
+
+.lb a:hover img {
+  scale: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb,
+  .lb *,
+  .lb:popover-open {
+    transition-duration: 0s;
+  }
+}

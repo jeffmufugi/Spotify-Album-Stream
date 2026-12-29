@@ -7,7 +7,6 @@ import "./AlbumPage.css";
 import "./Home.css";
 import "./News.css";
 
-const SLIDES = 6;
 const ROW = 4; // Cards across under "Top stories"
 
 const timeAgo = (date) => {
@@ -32,8 +31,27 @@ const findThumbnail = (id) =>
   });
 
 const fetchVideos = async () => {
-  const { videos } = await getJson("/api/videos");
-  return Promise.all(videos.map(async (video) => ({ ...video, image: await findThumbnail(video.id) })));
+  const { slides, videos } = await getJson("/api/videos");
+  const all = await Promise.all(
+    videos.map(async (video) =>
+      video.source === "youtube"
+        ? { ...video, url: `https://www.youtube.com/watch?v=${video.id}`, image: await findThumbnail(video.id) }
+        : video
+    )
+  );
+  return { videos: all, slides: slides.map((id) => all.find((video) => video.id === id)) };
+};
+
+const fetchPodcasts = async () => (await getJson("/api/podcasts")).episodes;
+
+// Where each kind of item plays, and what its link is called.
+const SOURCES = {
+  youtube: {
+    name: "YouTube",
+    player: ({ id }) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
+  },
+  apple: { name: "Apple Music", player: ({ url }) => url.replace("//music.", "//embed.music.") },
+  podcast: { name: "Apple Podcasts", player: ({ url }) => `${url.replace("//podcasts.", "//embed.podcasts.")}&theme=light` },
 };
 
 const StoryLink = ({ story, children, ...props }) => (
@@ -48,10 +66,10 @@ const Byline = ({ story }) => (
   </span>
 );
 
-// Opens the pop-up player. Still a real link, so cmd-click and the like open YouTube.
+// Opens the pop-up player. Still a real link, so cmd-click and the like open the original.
 const VideoLink = ({ video, onPlay, children, ...props }) => (
   <a
-    href={`https://www.youtube.com/watch?v=${video.id}`}
+    href={video.url}
     target="_blank"
     rel="noreferrer"
     {...props}
@@ -69,7 +87,9 @@ const viewCount = new Intl.NumberFormat("en", { notation: "compact" });
 
 const VideoByline = ({ video }) => (
   <span className="np-by">
-    <span>{video.show}</span> · {timeAgo(video.published)} · {viewCount.format(video.views)} views
+    <span>{video.show}</span> · {timeAgo(video.published)}
+    {video.views && ` · ${viewCount.format(video.views)} views`}
+    {video.minutes && ` · ${video.minutes} min`}
   </span>
 );
 
@@ -79,7 +99,7 @@ const PlayIcon = () => (
   </svg>
 );
 
-// The video over the page. Escape, the close button or a click beside it closes it.
+// The video or podcast over the page. Escape, the close button or a click beside it closes it.
 const Player = ({ video, onClose }) => {
   const dialog = useRef(null);
   useEffect(() => {
@@ -94,7 +114,7 @@ const Player = ({ video, onClose }) => {
   return (
     <dialog
       ref={dialog}
-      className="np-player"
+      className={`np-player is-${video.source}`}
       aria-label={video.title}
       onClose={onClose}
       onClick={({ target, currentTarget }) => target === currentTarget && currentTarget.close()}
@@ -105,15 +125,15 @@ const Player = ({ video, onClose }) => {
           <button type="button" onClick={() => dialog.current.close()}>close ✕</button>
         </div>
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&playsinline=1&rel=0`}
+          src={SOURCES[video.source].player(video)}
           title={video.title}
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allow="autoplay *; encrypted-media *; fullscreen; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
         <p className="np-title">{video.title}</p>
-        <a className="np-more" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">
-          open on YouTube <Arrow />
+        <a className="np-more" href={video.url} target="_blank" rel="noreferrer">
+          open on {SOURCES[video.source].name} <Arrow />
         </a>
       </div>
     </dialog>
@@ -138,7 +158,7 @@ const Slideshow = ({ slides, paused, onPlay }) => {
       <div className="ap-info">
         <div key={video.id} className="hp-current">
           <p className="ap-kind">
-            <span className="txtx1 is-plain">Hip hop videos</span> {current + 1}/{slides.length}
+            <span className="txtx1 is-plain">Big right now</span> {current + 1}/{slides.length}
           </p>
           <h2 className={`ap-title ${video.title.length > 60 ? "is-long" : "is-medium"}`}>{video.title}</h2>
           <VideoByline video={video} />
@@ -245,22 +265,34 @@ const VideoCard = ({ video, onPlay }) => (
   </li>
 );
 
-const Watch = ({ videos, onPlay }) => {
+const PodcastCard = ({ episode, onPlay }) => (
+  <li>
+    <VideoLink video={episode} onPlay={onPlay}>
+      <span className="np-picture">
+        <img src={episode.image} alt="" loading="lazy" />
+        <PlayIcon />
+      </span>
+      <VideoByline video={episode} />
+      <span className="np-title">{episode.title}</span>
+    </VideoLink>
+  </li>
+);
+
+// A row of cards to scroll sideways.
+const Row = ({ title, className, count, children }) => {
   const row = useRef(null);
   const scroll = (direction) =>
     row.current.scrollBy({ left: direction * row.current.clientWidth * 0.75, behavior: "smooth" });
   return (
     <section className="np-section">
-      <SectionHeading title="Watch" count={videos.length}>
+      <SectionHeading title={title} count={count}>
         <div className="hp-arrows">
-          <button type="button" aria-label="Scroll videos back" onClick={() => scroll(-1)}>←</button>
-          <button type="button" aria-label="Scroll videos forward" onClick={() => scroll(1)}>→</button>
+          <button type="button" aria-label={`Scroll ${title} back`} onClick={() => scroll(-1)}>←</button>
+          <button type="button" aria-label={`Scroll ${title} forward`} onClick={() => scroll(1)}>→</button>
         </div>
       </SectionHeading>
-      <ul className="np-grid np-videos" ref={row}>
-        {videos.map((video) => (
-          <VideoCard key={video.id} video={video} onPlay={onPlay} />
-        ))}
+      <ul className={`np-grid np-row ${className}`} ref={row}>
+        {children}
       </ul>
     </section>
   );
@@ -269,12 +301,14 @@ const Watch = ({ videos, onPlay }) => {
 export default function NewsPage() {
   const news = useQuery({ queryKey: ["news"], queryFn: fetchNews, staleTime: 10 * 60 * 1000 });
   const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
-  const [playing, setPlaying] = useState(null); // The video in the pop-up
+  const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });
+  const [playing, setPlaying] = useState(null); // The video or podcast in the pop-up
   const [failed, setFailed] = useState([]); // Stories whose photo didn't load
 
   let content;
   const stories = news.data ?? [];
-  const videos = watch.data ?? [];
+  const { videos, slides } = watch.data ?? { videos: [], slides: [] };
+  const episodes = listen.data ?? [];
   // Wait for both, so the page doesn't jump when the second one arrives.
   if (news.isPending || watch.isPending) {
     content = <p className="ap-message" role="status">Loading…</p>;
@@ -288,7 +322,7 @@ export default function NewsPage() {
     const headlines = stories.filter((story) => !photos.includes(story));
     content = (
       <>
-        {videos.length > 0 && <Slideshow slides={videos.slice(0, SLIDES)} paused={playing !== null} onPlay={setPlaying} />}
+        {slides.length > 0 && <Slideshow slides={slides} paused={playing !== null} onPlay={setPlaying} />}
         {stories.length > 0 && <Ticker stories={stories.slice(0, 8)} />}
         {photos.length > 0 && (
           <section className="np-section">
@@ -300,7 +334,16 @@ export default function NewsPage() {
             </ul>
           </section>
         )}
-        {videos.length > 0 && <Watch videos={videos} onPlay={setPlaying} />}
+        {videos.length > 0 && (
+          <Row title="Watch" className="np-videos" count={videos.length}>
+            {videos.map((video) => <VideoCard key={video.id} video={video} onPlay={setPlaying} />)}
+          </Row>
+        )}
+        {episodes.length > 0 && (
+          <Row title="Listen" className="np-podcasts" count={episodes.length}>
+            {episodes.map((episode) => <PodcastCard key={episode.id} episode={episode} onPlay={setPlaying} />)}
+          </Row>
+        )}
         {headlines.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Headlines" count={headlines.length} />
@@ -325,7 +368,7 @@ export default function NewsPage() {
   return (
     <div className="ap hp np">
       <main>
-        <h1 className="np-heading">Hip hop news</h1>
+        <h1 className="np-heading">Music news</h1>
         {content}
       </main>
       <footer className="ap-footer">

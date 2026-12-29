@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BILLION, fetchArtist } from "./artist";
+import { tinyPhoto } from "./api";
+import useArtColors from "./useArtColors";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import MenuBar from "./Menu";
@@ -103,6 +105,8 @@ const ShareButton = ({ title }) => {
 
 const Matchup = ({ a, b, artistA, artistB }) => {
   const title = `${artistA.name} vs ${artistB.name}`;
+  const colorsA = useArtColors(tinyPhoto(artistA.image));
+  const colorsB = useArtColors(tinyPhoto(artistB.image));
   useEffect(() => {
     const before = document.title;
     document.title = title;
@@ -124,6 +128,9 @@ const Matchup = ({ a, b, artistA, artistB }) => {
 
   return (
     <>
+      {/* Each artist's side glows in the colors of their photo. */}
+      {colorsA && <div className="vs-glow" style={{ "--art-1": colorsA[0], "--art-2": colorsA[1] }} />}
+      {colorsB && <div className="vs-glow is-right" style={{ "--art-1": colorsB[0], "--art-2": colorsB[1] }} />}
       <p className="ap-kind">{verdict}</p>
       <h1 className={`ap-title vs-title ${title.length > 34 ? "is-medium" : ""}`}>
         {artistA.name} <span className="txtx1 is-plain">vs</span> {artistB.name}
