@@ -57,6 +57,9 @@ export default function NowPlaying() {
   const wasOpen = useRef(false); // The tap that closes the bubble shouldn't open it again
   const heard = listening?.song;
   const colors = useArtColors(tinyCover(song?.image));
+  // The last cover's colors stay until the next one's are read, so they fade into each other.
+  const [tint, setTint] = useState(null);
+  if (colors && colors !== tint) setTint(colors);
   const upNext = queue.slice(queue.findIndex(({ preview }) => preview === song?.preview) + 1);
   const isListed = hasList && upNext.length > 0;
   useEffect(() => {
@@ -87,7 +90,7 @@ export default function NowPlaying() {
     <>
       <div className="now-dock">
         {isListed && <UpNext songs={upNext} onClose={() => setList(false)} />}
-        <div ref={bar} className="now" role="region" aria-label="Now playing" style={colors ? { "--art-1": colors[0] } : undefined}>
+        <div ref={bar} className="now" role="region" aria-label="Now playing" style={tint ? { "--now-1": tint[0], "--now-2": tint[1] } : undefined}>
           <button
             type="button"
             className="now-cover"

@@ -21,7 +21,20 @@
   pointer-events: auto;
 }
 
-/* The cover is the bar's round end, so both share one circle. */
+/* Registered as colors so they can fade from one song's to the next. */
+@property --now-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --now-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* The cover is the bar's round end, so both share one circle. Its colors run softly out of it. */
 .now {
   --tall: 52px;
   position: relative;
@@ -34,11 +47,17 @@
   padding-right: 8px;
   border-radius: calc(var(--tall) / 2);
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--art-1, transparent) 30%, transparent), transparent 70%),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--now-1) 52%, transparent),
+      color-mix(in srgb, var(--now-2) 32%, transparent) 55%,
+      transparent
+    ),
     rgb(244 244 244 / 0.78);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  transition: --now-1 0.8s ease, --now-2 0.8s ease;
   animation: now-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -118,7 +137,7 @@
 }
 
 .now-text > :not(.now-name) {
-  opacity: 0.75;
+  opacity: 0.95;
 }
 
 .now .now-name {
@@ -371,5 +390,9 @@
   .now-more,
   .now-cover img {
     animation: none;
+  }
+
+  .now {
+    transition: none;
   }
 }
