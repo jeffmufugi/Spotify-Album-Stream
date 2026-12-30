@@ -3,6 +3,17 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/:page(album|artistinfo|vs|match|friend)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|Slackbot|Discordbot|TelegramBot|LinkedInBot|Pinterestbot|redditbot|SkypeUriPreview|Snap URL Preview).*"
+        }
+      ],
+      "destination": "/api/preview?page=:page"
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
