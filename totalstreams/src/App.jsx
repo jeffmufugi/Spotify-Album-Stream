@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { resume } from './account';
+import NowPlaying from './NowPlaying';
 import ScrollToTop from './scroll.jsx';
 
 // Each page's code loads when it is first opened
@@ -61,6 +62,7 @@ function App() {
         </Routes>
        </Suspense>
        </div>
+       <NowPlaying />
     </Router>
     </QueryClientProvider>
   )

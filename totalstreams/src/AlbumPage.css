@@ -13,9 +13,10 @@
   overflow-x: clip;
   background: #f2f2f2;
   color: var(--ink);
-  font-family: "Roboto Mono", monospace;
+  font-family: Inter, sans-serif;
   font-size: 14px;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
 }
 
 /* A soft fade of the cover's colors over the top left quarter of the screen. */
@@ -52,6 +53,7 @@
 .ap h2 {
   font-size: 14px;
   font-weight: 600;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -282,6 +284,14 @@
 
 .ap-number {
   color: var(--muted);
+}
+
+/* Digits of the same width, so counts line up. */
+.ap-number,
+.ap-streams,
+.flip,
+.rs-length {
+  font-variant-numeric: tabular-nums;
 }
 
 .ap-streams {

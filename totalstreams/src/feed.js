@@ -57,6 +57,7 @@ const fetchReleases = async (artists) => {
     return [{
       id: String(album.collectionId),
       name,
+      title: `${name} by ${album.artistName}`,
       type: kind,
       artist: album.artistName,
       by,

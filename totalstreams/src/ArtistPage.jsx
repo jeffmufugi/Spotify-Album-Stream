@@ -29,7 +29,7 @@ export default function ArtistPage() {
   });
 
   const colors = useArtColors(tinyPhoto(artist?.image));
-  const preview = usePreview(artistId);
+  const preview = usePreview();
   const [listening, setListening] = useState(null); // what the bubble is for
   const stopListening = useCallback(() => setListening(null), []);
 
@@ -116,7 +116,7 @@ export default function ArtistPage() {
 
         <TourDates artistId={artistId} artist={name} image={image} photos={photosFor(artist)} tour={artist.tour} tracks={topTracks} onListen={setListening} />
 
-        <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} onOpen={() => preview.url && preview.toggle(preview.url)} />
+        <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} />
 
         {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid linkArtists={false} />}
         <div ref={end} />

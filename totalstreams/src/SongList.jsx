@@ -26,7 +26,7 @@ export default function SongList({ title, hint, songs, preview, note, onAdd, isN
     const spot = tapSpot(event);
     if (spot) setListening({ song, spot });
   };
-  const player = preview.from?.(songs) ?? preview; // The page may play the rest of the list after it
+  const player = preview.from(songs); // The rest of the list follows
   const shown = isOpen ? songs : songs.slice(0, FEW);
 
   return (

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { songKey } from "./appleMusic";
 import { mix, topSongs, trendingSongs } from "./charts.json";
 import { findSongs } from "./feed";
+import ShuffleButton from "./ShuffleButton";
 import SongList from "./SongList";
 import { toSong } from "./songPool";
 
@@ -46,14 +47,7 @@ const Songs = ({ songs, preview }) => {
     <>
       <div className="hp-heading">
         <h2 className="tour-title">Songs for you</h2>
-        {songs.length > SIZE && (
-          <button type="button" className="yo-shuffle" onClick={shuffle}>
-            <svg viewBox="0 0 16 16" aria-hidden="true" style={{ rotate: `${turns * 180}deg` }}>
-              <path d="M1.5 4.5h2.6c1 0 1.9.5 2.4 1.3l2.9 4.4c.5.8 1.4 1.3 2.4 1.3h2.7M1.5 11.5h2.6c1 0 1.9-.5 2.4-1.3M9.4 5.8c.5-.8 1.4-1.3 2.4-1.3h2.7M12.5 2.5l2 2-2 2M12.5 9.5l2 2-2 2" />
-            </svg>
-            shuffle
-          </button>
-        )}
+        {songs.length > SIZE && <ShuffleButton onClick={shuffle} />}
       </div>
       <div key={turns} className={turns > 0 ? "yo-dealt" : undefined}>
         <SongList songs={hand.shown} preview={preview} note={({ streams, year }) => (streams ? streams.toLocaleString("en-US") : <span className="yo-year">{year}</span>)} />

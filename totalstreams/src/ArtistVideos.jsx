@@ -41,8 +41,8 @@ const pickAlbum = (tracks, { top, latest }, apple) => {
 };
 
 // An album's music videos when given its `tracks`, or else the artist's most viewed ones. They load
-// once the visitor scrolls near them. `onOpen` lets the page stop its music.
-export default function ArtistVideos({ artist, album, tracks, onOpen }) {
+// once the visitor scrolls near them.
+export default function ArtistVideos({ artist, album, tracks }) {
   const [marker, isNear] = useNear(album ?? artist.id);
   const { data: videos, isLoading } = useQuery({
     queryKey: ["artistVideos", artist.id ?? artist.name, album],
@@ -62,7 +62,7 @@ export default function ArtistVideos({ artist, album, tracks, onOpen }) {
   return (
     <div ref={marker} className="hp">
       {(isLoading || videos?.length > 0) && (
-        <VideoRow title={tracks ? "Music videos:" : "Top videos on YouTube:"} videos={videos} onOpen={onOpen} />
+        <VideoRow title={tracks ? "Music videos:" : "Top videos on YouTube:"} videos={videos} />
       )}
     </div>
   );

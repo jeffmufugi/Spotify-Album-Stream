@@ -7,7 +7,6 @@ import feedRows, { emptyRows, rowsAtFirst, SHAPES } from "./feedRows";
 import PlayRelease from "./PlayRelease";
 import Reader, { PlayIcon, PopUpLink, VideoLink } from "./Reader";
 import { introduce } from "./recentPlays";
-import ReleaseSheet from "./ReleaseSheet";
 import { showDay } from "./tour";
 import useSize from "./useSize";
 
@@ -44,15 +43,6 @@ export default function NewForYou({ artists, preview }) {
   const isNew = ({ at }) => before && new Date(at) > before && new Date(at) < Date.now();
   const fresh = rows.flat().filter(isNew).length;
 
-  const quiet = () => preview.url && preview.toggle(preview.url);
-  const open = (release) => {
-    quiet();
-    setOpened(release);
-  };
-  const play = (video) => {
-    quiet();
-    setPlaying(video);
-  };
 
   return (
     <section className="hp-section yo-feed">
@@ -82,9 +72,9 @@ export default function NewForYou({ artists, preview }) {
                     {item.kind === "video" ? <PlayIcon /> : firstSongs?.[item.id] && <PlayRelease song={firstSongs[item.id]} preview={player} />}
                   </span>
                   {item.kind === "video" ? (
-                    <VideoLink video={item} onPlay={play} className="tour-name ap-open"><span className="line">{item.name}</span></VideoLink>
+                    <VideoLink video={item} onPlay={setPlaying} className="tour-name ap-open"><span className="line">{item.name}</span></VideoLink>
                   ) : (
-                    <PopUpLink url={item.url} onOpen={() => open(item)} className="tour-name ap-open" aria-haspopup="dialog">
+                    <PopUpLink url={item.url} onOpen={() => setOpened(item)} className="tour-name ap-open" aria-haspopup="dialog">
                       <span className="line">{item.name}</span>
                     </PopUpLink>
                   )}
@@ -101,7 +91,7 @@ export default function NewForYou({ artists, preview }) {
         <button type="button" className="yo-more" onClick={() => setLong(!isLong)}><span className="line">{isLong ? "show less" : "show more"}</span></button>
       )}
       {playing && <Reader kind="videos" items={rows.flat().filter(({ kind }) => kind === "video")} first={playing} onClose={() => setPlaying(null)} />}
-      {opened && <ReleaseSheet item={opened} onClose={() => setOpened(null)} />}
+      {opened && <Reader kind="releases" items={rows.flat().filter(({ kind }) => kind === "release")} first={opened} onClose={() => setOpened(null)} />}
     </section>
   );
 }

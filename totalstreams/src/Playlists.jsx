@@ -46,13 +46,11 @@ export default function PlaylistsPage() {
   const biggest = songs.reduce((best, song) => (song.streams > (best?.streams ?? -1) ? song : best), null);
   const colors = useArtColors(tinyCover(biggest?.image));
 
-  // When a preview ends, the next song's begins, so a playlist plays through like a mixtape.
+  // It plays through like a mixtape.
   useEffect(() => introduce(songs));
   const playable = songs.filter(({ preview }) => preview);
-  const preview = usePreview(playlist?.id, (url) => {
-    const next = playable[playable.findIndex((song) => song.preview === url) + 1];
-    if (next) preview.toggle(next.preview);
-  });
+  const preview = usePreview().from(playable);
+  const isPlaying = playable.some((song) => song.preview === preview.url);
 
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
@@ -154,8 +152,8 @@ export default function PlaylistsPage() {
             {playlist && (
               <div className="ap-links">
                 {playable.length > 0 && (
-                  <button type="button" className="is-main" onClick={() => preview.toggle(preview.url ?? playable[0].preview)}>
-                    {preview.url ? "stop" : "play the mixtape"}
+                  <button type="button" className="is-main" onClick={() => preview.toggle(isPlaying ? preview.url : playable[0].preview)}>
+                    {isPlaying ? "pause" : "play the mixtape"}
                   </button>
                 )}
                 {songs.length > 0 && <ExportPlaylist songs={songs} colors={colors} />}

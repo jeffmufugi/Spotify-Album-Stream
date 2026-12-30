@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Arrow from "./Arrow";
+import { pause } from "./player";
+import ReleasePanel from "./ReleasePanel";
 import "./Reader.css";
 
 const timeAgo = (date) => {
@@ -157,6 +159,7 @@ const VideoPanel = ({ item: video, isNear, isResting, position, onClose }) => {
 const KINDS = {
   stories: { Panel: StoryPanel, Heading: ({ item }) => <Byline story={item} /> },
   videos: { Panel: VideoPanel },
+  releases: { Panel: ReleasePanel },
   podcasts: { Panel: PodcastPanel, Heading: ({ item }) => <VideoByline video={item} /> },
 };
 
@@ -197,7 +200,7 @@ const Slide = ({ kind, item, isCurrent, onShow, onClose, ...props }) => {
   );
 };
 
-// Stories, videos or podcasts side by side over the page, to swipe or scroll through. The arrow keys
+// Stories, videos, podcasts or releases side by side over the page, to swipe or scroll through. The arrow keys
 // work too. Escape, a close button or a click beside them closes it.
 export default function Reader({ kind, items: latest, first, onClose }) {
   const dialog = useRef(null);
@@ -247,6 +250,7 @@ export default function Reader({ kind, items: latest, first, onClose }) {
       latestShow.current(target.current + step);
     };
     place();
+    if (["videos", "podcasts"].includes(kind)) pause(); // Not two sounds at once
     window.addEventListener("resize", place);
     window.addEventListener("keydown", pressed);
     return () => {
@@ -255,14 +259,14 @@ export default function Reader({ kind, items: latest, first, onClose }) {
       window.removeEventListener("resize", place);
       window.removeEventListener("keydown", pressed);
     };
-  }, []);
+  }, [kind]);
 
   const close = () => dialog.current.close();
   const turn = (step) => show(target.current + step);
   return (
     <dialog ref={dialog} className={`np-reader is-${kind}`} aria-label={kind} onClose={onClose}>
-      {/* The video's colors, glowing softly around it. */}
-      {kind === "videos" && (
+      {/* The picture's colors, glowing softly around it. */}
+      {["videos", "releases"].includes(kind) && (
         <img key={items[resting].id} className="np-ambient" src={items[resting].image.replace("1600x900", "320x180")} alt="" />
       )}
       <ul ref={strip} onScroll={scrolled} onClick={(event) => event.target === event.currentTarget && close()}>

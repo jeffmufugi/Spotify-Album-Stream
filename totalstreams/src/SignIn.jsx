@@ -69,7 +69,7 @@ const SignInForm = ({ onEnter, onDone }) => {
       {step === "email" && (
         <>
           <h2>Sign in</h2>
-          <p>New here or coming back, it&apos;s the same: we email you a code. No password.</p>
+          <p>Your artists, songs and playlists stay with you on every device. New here or coming back, we just email you a code. No password.</p>
           <input key="email" type="email" name="email" autoComplete="email" aria-label="Your email" placeholder="you@email.com" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
         </>
       )}

@@ -69,8 +69,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 32px;
   padding-bottom: 14px;
+}
+
+.yo-save {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.yo-why {
+  max-width: 33ch;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 760px) {
+  .yo-under:has(.yo-save .yo-why) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .yo-save {
+    justify-content: space-between;
+  }
 }
 
 .yo h3 {
@@ -184,9 +207,10 @@
 }
 
 .yo-suggested {
+  container-type: inline-size;
   position: absolute;
   inset: 0;
-  animation: yo-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: yo-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 45ms) backwards;
 }
 
 @keyframes yo-swap {
@@ -254,7 +278,7 @@
   right: 12px;
   bottom: 14px;
   font-family: Inter, sans-serif;
-  font-size: clamp(20px, 2.3vw, 40px);
+  font-size: min(clamp(20px, 2.3vw, 40px), (100cqi - 26px) / (var(--letters) * 0.52)); /* The longest word fits */
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 0.98;

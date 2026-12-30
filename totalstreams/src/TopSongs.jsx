@@ -18,6 +18,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview }) {
   const song = listening?.song;
   const colors = useArtColors(tinyCover(song?.image));
 
+  const player = preview.from(songs.map(toSong));
   const listenTo = (song) => (event) => {
     const spot = tapSpot(event);
     if (spot) setListening({ song, spot });
@@ -33,7 +34,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview }) {
           return (
             <li key={song.id} className="ap-track">
               {song.apple?.preview ? (
-                <PreviewButton number={number} name={song.name} url={song.apple.preview} preview={preview} />
+                <PreviewButton number={number} name={song.name} url={song.apple.preview} preview={player} />
               ) : (
                 <span className="ap-number">{number}</span>
               )}

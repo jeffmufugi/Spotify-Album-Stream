@@ -32,7 +32,7 @@ export default function MenuBar() {
     // The links move when the window or the font changes.
     let isFirst = true;
     const observer = new ResizeObserver(() => {
-      if (!isFirst) moveTo(null, false);
+      if (!isFirst && menu.current) moveTo(null, false); // Not while the page is leaving
       isFirst = false;
     });
     observer.observe(menu.current);

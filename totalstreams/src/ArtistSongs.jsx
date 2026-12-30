@@ -31,6 +31,8 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
     if (apple.data) introduce(tracks.map((track, index) => toSong(track, apple.data[index])));
   });
 
+  const player = preview.from(tracks.map((track, index) => toSong(track, apple.data?.[index])));
+
   // Ctrl, Cmd or Shift clicks still follow the link, to the album.
   const listenTo = (track, song) => (event) => {
     const spot = tapSpot(event);
@@ -59,7 +61,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
           return (
             <li key={track.key} className="ap-track">
               {song?.preview ? (
-                <PreviewButton number={number} name={track.name} url={song.preview} preview={preview} />
+                <PreviewButton number={number} name={track.name} url={song.preview} preview={player} />
               ) : (
                 <span className="ap-number">{number}</span>
               )}

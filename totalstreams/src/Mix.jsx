@@ -48,7 +48,7 @@ const bigCover = (url) => largeCover(url)?.replace("300x300bb", "640x640bb"); //
 
 // Songs by artists who are new to the visitor (see useDiscoverMix.js), one after another, to keep or skip. The covers floating by are the
 // ones coming up, and tapping one plays it.
-export default function Mix({ songs, isPersonal, hasArtists, current, preview, onPlay, sectionRef }) {
+export default function Mix({ songs, isPersonal, hasArtists, current, preview, onPlay }) {
   const { playlists } = usePlaylists();
   const song = songs[current];
   const isPlaying = preview.url === song.preview;
@@ -64,7 +64,7 @@ export default function Mix({ songs, isPersonal, hasArtists, current, preview, o
   };
 
   return (
-    <section ref={sectionRef} className="ap-main hp-float" data-nav="In your lane">
+    <section className="ap-main hp-float" data-nav="In your lane">
       <div className="ap-info">
         <div>
           <p className="ap-kind">{isPersonal ? "In your lane" : "Discover"}</p>

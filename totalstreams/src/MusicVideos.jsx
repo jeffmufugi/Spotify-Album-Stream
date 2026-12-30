@@ -7,7 +7,7 @@ import VideoRow from "./VideoRow";
 const fetchMusicVideos = async () => (await getJson("/api/musicvideos")).genres;
 
 // Discover's music videos, by genre.
-export default function MusicVideos({ onOpen }) {
+export default function MusicVideos() {
   const [near, isNear] = useNear("music-videos");
   const { data: genres, isError } = useQuery({
     queryKey: ["musicvideos"],
@@ -22,7 +22,7 @@ export default function MusicVideos({ onOpen }) {
   const { name, videos } = genres?.find((genre) => genre.name === chosen) ?? genres?.[0] ?? {};
   return (
     <div ref={near}>
-      <VideoRow title="Music videos:" videos={videos} onOpen={onOpen}>
+      <VideoRow title="Music videos:" videos={videos}>
         <div className="hp-genres" role="group" aria-label="Genre">
           {genres?.map((genre) => (
             <button key={genre.name} type="button" aria-pressed={genre.name === name} onClick={() => setChosen(genre.name)}>

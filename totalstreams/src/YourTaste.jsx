@@ -2,12 +2,15 @@ import { useRef, useState } from "react";
 import Arrow from "./Arrow";
 import CloseToYours from "./CloseToYours";
 import ShareButton from "./ShareButton";
+import ShuffleButton from "./ShuffleButton";
 import TasteCard from "./TasteCard";
+import useSuggested from "./useSuggested";
 
 const inWords = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
 
 // Artists close to the ones the visitor follows, then what the songs they saved say about them. The picture to share opens on its own, so it's seen before it's sent.
 export default function YourTaste({ name, followed, artists, songs, level, total, link }) {
+  const suggested = useSuggested(followed);
   const dialog = useRef(null);
   const [isSharing, setSharing] = useState(false);
   const open = () => {
@@ -20,11 +23,12 @@ export default function YourTaste({ name, followed, artists, songs, level, total
       <div className="hp-heading">
         <h2 className="tour-title">Your taste</h2>
         <div className="ap-links">
+          {suggested.canShuffle && <ShuffleButton onClick={suggested.shuffle} />}
           <button type="button" className="is-main" onClick={open}><span>share your card</span><Arrow /></button>
           {link && <ShareButton label="match with a friend" title={`${name || "My"} taste in music`} url={link} />}
         </div>
       </div>
-      <CloseToYours followed={followed} />
+      <CloseToYours suggested={suggested} />
       {level && (
         <div className="yo-facts">
           <p>

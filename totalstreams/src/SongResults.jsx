@@ -23,7 +23,7 @@ const known = Object.fromEntries(
 export default function SongResults({ songs }) {
   const queryClient = useQueryClient();
   const [details, setDetails] = useState(known); // { streams, apple, preview, isLoading } by song
-  const preview = usePreview("search");
+  const preview = usePreview().from(songs.map((song) => ({ ...song, streams: 0, ...details[song.id] })));
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const heard = listening && { ...listening.song, ...details[listening.song.id] };

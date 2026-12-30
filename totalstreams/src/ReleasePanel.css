@@ -1,29 +1,14 @@
-/* A release over the page: the cover beside its songs, or above them on phones. */
-.rs {
-  width: min(1040px, calc(100vw - 48px));
-  max-width: none;
-  max-height: none;
-  margin: auto;
+/* A release in the pop-up: the cover beside its songs, or above them on phones. */
+.np-reader.is-releases {
+  --card: min(1040px, 100vw - 130px);
+}
+
+.np-reader.is-releases article {
   padding: 0;
-  border: 0;
-  background: #f2f2f2;
   color: #161616;
-  animation: rs-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.rs::backdrop {
-  background: radial-gradient(circle at 30% 40%, var(--art-1, transparent), transparent 60%), radial-gradient(circle at 75% 65%, var(--art-2, transparent), transparent 60%), rgb(0 0 0 / 72%);
-  backdrop-filter: blur(14px);
-}
-
-@keyframes rs-in {
-  from {
-    opacity: 0;
-    translate: 0 24px;
-  }
-}
-
-.rs .rs-body {
+.rs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -88,7 +73,7 @@
 .rs .rs-note,
 .rs .rs-links,
 .rs .rs-length {
-  font-family: "Roboto Mono", monospace;
+  font-family: Inter, sans-serif;
   font-size: 12px;
 }
 
@@ -118,7 +103,7 @@
   border-radius: 99px;
   background: none;
   color: #161616;
-  font: 12px "Roboto Mono", monospace;
+  font: 12px Inter, sans-serif;
   cursor: pointer;
 }
 
@@ -178,6 +163,7 @@
 .rs .rs-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 18px;
   margin-top: auto;
   padding-top: 14px;
@@ -190,16 +176,15 @@
 .rs .rs-links > span {
   margin-left: auto;
   color: #6a6a6a;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 760px) {
-  .rs {
-    width: calc(100vw - 20px);
-    max-height: calc(100dvh - 20px);
-    overflow-y: auto;
+  .np-reader.is-releases {
+    --card: calc(100vw - 44px);
   }
 
-  .rs .rs-body {
+  .rs {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -221,11 +206,5 @@
 
   .rs .rs-songs {
     overflow: visible;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rs {
-    animation: none;
   }
 }

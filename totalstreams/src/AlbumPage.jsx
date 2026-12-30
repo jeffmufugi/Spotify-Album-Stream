@@ -52,7 +52,7 @@ export default function AlbumPage() {
   const [listening, setListening] = useState(null); // what the Spotify or Apple Music bubble is for
   const stopListening = useCallback(() => setListening(null), []);
 
-  const preview = usePreview(albumId);
+  const preview = usePreview();
 
   const album = useQuery({ queryKey: ["album", albumId], queryFn: fetchAlbum, enabled: !!albumId });
 
@@ -183,7 +183,7 @@ export default function AlbumPage() {
                         number={String(index + 1).padStart(2, "0")}
                         name={track.name}
                         url={apple.data.tracks[index].preview}
-                        preview={preview}
+                        preview={preview.from(tracks.map(toSong))}
                       />
                     ) : (
                       <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
@@ -226,7 +226,6 @@ export default function AlbumPage() {
           artist={artist}
           album={albumId}
           tracks={tracks}
-          onOpen={() => preview.url && preview.toggle(preview.url)}
         />
       )}
       {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}

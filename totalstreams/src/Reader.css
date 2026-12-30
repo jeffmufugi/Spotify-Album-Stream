@@ -59,7 +59,7 @@
   backdrop-filter: blur(10px);
 }
 
-.np-reader ul {
+.np-reader > ul {
   position: relative;
   display: flex;
   align-items: center;
@@ -73,7 +73,7 @@
   list-style: none;
 }
 
-.np-reader li {
+.np-reader > ul > li {
   flex: none;
   width: var(--card);
   max-height: calc(100dvh - 32px);
@@ -88,7 +88,7 @@
   transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.np-reader li.is-current {
+.np-reader > ul > li.is-current {
   opacity: 1;
   transform: none;
   cursor: auto;
@@ -148,18 +148,18 @@
   }
 }
 
-.np-reader.is-videos li {
+.np-reader.is-videos > ul > li {
   background: #101010;
   color: #f2f2f2;
 }
 
-.np-reader.is-videos li {
+.np-reader.is-videos > ul > li {
   max-height: calc(100dvh - 20px);
 }
 
 /* Wide screens: 10px above and below. Any height to spare goes to the bar. */
 @media (min-aspect-ratio: 3/2) {
-  .np-reader.is-videos li {
+  .np-reader.is-videos > ul > li {
     height: calc(100dvh - 20px);
   }
 
@@ -178,7 +178,7 @@
   }
 }
 
-.np-reader.is-videos li.is-current {
+.np-reader.is-videos > ul > li.is-current {
   box-shadow: 0 40px 120px rgb(0 0 0 / 0.55);
 }
 
@@ -367,12 +367,12 @@
     transform: translateX(5px) scale(1.15);
   }
 
-  .np-reader:has(.np-turn:not(.is-next):hover) li:has(+ .is-current) {
+  .np-reader:has(.np-turn:not(.is-next):hover) > ul > li:has(+ .is-current) {
     opacity: 0.85;
     transform: translateX(10px) scale(0.95);
   }
 
-  .np-reader:has(.np-turn.is-next:hover) .is-current + li {
+  .np-reader:has(.np-turn.is-next:hover) > ul > .is-current + li {
     opacity: 0.85;
     transform: translateX(-10px) scale(0.95);
   }
@@ -509,7 +509,7 @@
     animation: none;
   }
 
-  .np-reader li,
+  .np-reader > ul > li,
   .np-turn .np-chevron {
     transition: none;
   }

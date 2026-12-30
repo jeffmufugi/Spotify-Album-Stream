@@ -71,7 +71,7 @@ const Matchup = ({ a, b, artistA, artistB }) => {
   const title = `${artistA.name} vs ${artistB.name}`;
   const colorsA = useArtColors(tinyPhoto(artistA.image));
   const colorsB = useArtColors(tinyPhoto(artistB.image));
-  const preview = usePreview(title);
+  const preview = usePreview();
   const [listening, setListening] = useState(null); // what the bubble is for
   const stopListening = useCallback(() => setListening(null), []);
   useEffect(() => {

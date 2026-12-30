@@ -15,7 +15,6 @@ import Mix from "./Mix";
 import UpNext from "./UpNext";
 import { songByPreview } from "./songPool";
 import MusicVideos from "./MusicVideos";
-import NowPlaying from "./NowPlaying";
 import OnTour from "./OnTour";
 import PlayMark from "./PlayMark";
 import TopAlbums from "./TopAlbums";
@@ -23,11 +22,12 @@ import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
 import useDiscoverMix from "./useDiscoverMix";
 import usePreview from "./usePreview";
-import useVisible from "./useVisible";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
+
+const heroSongs = trending.map(({ song }) => songByPreview.get(song?.apple?.preview)).filter(Boolean);
 
 // Passing an album's details along saves the album page a request.
 const AlbumLink = ({ albumId, children, ...props }) => (
@@ -45,22 +45,19 @@ export default function HomePage() {
   const [isMixUsed, setMixUsed] = useState(false);
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);
   const [mixAt, setMixAt] = useState(0);
-  // These have the same buttons as the bar at the bottom, so it only shows when they're out of sight.
-  const [mixRef, isMixVisible] = useVisible();
-  const [hearRef, isHearVisible] = useVisible();
-  const preview = usePreview("home", (url) => {
-    if (url === songs[mixAt].preview) playMix((mixAt + 1) % songs.length); // The mix plays on by itself
-  });
+  const preview = usePreview();
   const playMix = (index) => {
     setMixUsed(true);
     setMixAt(index);
-    preview.toggle(songs[index].preview);
+    preview.from(songs).toggle(songs[index].preview);
   };
-  const playing = songByPreview.get(preview.url) ?? songs.find((song) => song.preview === preview.url);
+  // The player may move on by itself, or from its own buttons.
+  const playingAt = preview.url ? songs.findIndex((song) => song.preview === preview.url) : -1;
+  useEffect(() => {
+    if (playingAt >= 0) setMixAt(playingAt);
+  }, [playingAt]);
   const heroSong = songByPreview.get(album.song?.apple?.preview);
-  const isHeroPlaying = !!heroSong && playing === heroSong;
-  const isInMix = preview.url === songs[mixAt].preview;
-  const isBarShown = !!playing && !(isMixVisible && isInMix) && !(isHearVisible && isHeroPlaying);
+  const isHeroPlaying = !!heroSong && preview.url === heroSong.preview;
 
   // Show each trending album for 10 seconds, or as long as its song plays, and fetch the next
   // cover halfway through.
@@ -76,8 +73,6 @@ export default function HomePage() {
       clearTimeout(advance);
     };
   }, [current, isHeroPlaying]);
-
-  const stopMusic = () => preview.url && preview.toggle(preview.url);
 
   return (
     <div className="ap hp is-discover">
@@ -135,8 +130,8 @@ export default function HomePage() {
               />
             </AlbumLink>
             {heroSong && (
-              <div key={heroSong.id} ref={hearRef} className="hp-hear">
-                <button type="button" onClick={() => preview.toggle(heroSong.preview)}>
+              <div key={heroSong.id} className="hp-hear">
+                <button type="button" onClick={() => preview.from(heroSongs).toggle(heroSong.preview)}>
                   <PlayMark isPlaying={isHeroPlaying} />
                   <span>{heroSong.name}</span>
                 </button>
@@ -148,11 +143,11 @@ export default function HomePage() {
 
         <AlbumRow title="New releases" albums={newReleases} />
         <OnTour tours={tours} local={dcShows} />
-        <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
+        <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
 
         <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
-        <MusicVideos onOpen={stopMusic} />
-        <TopVideos onOpen={stopMusic} />
+        <MusicVideos />
+        <TopVideos />
 
         <AlbumRow title="Popular albums" albums={topAlbums} />
         <TopSongs title="Most streamed songs:" songs={topSongs} knownAlbums={knownAlbums} preview={preview} />
@@ -163,14 +158,6 @@ export default function HomePage() {
         30-second previews from Apple Music. <br />
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
-      {isBarShown && (
-        <NowPlaying
-          song={playing}
-          preview={preview}
-          onBack={() => playMix(isInMix ? (mixAt - 1 + songs.length) % songs.length : mixAt)}
-          onNext={() => playMix((mixAt + 1) % songs.length)}
-        />
-      )}
       <MenuBar />
     </div>
   );

@@ -1,9 +1,12 @@
 import { getJson } from "./api";
+import { mix, streamedAlbums, topAlbums, topSongs, trending, trendingSongs } from "./charts.json";
 
-// Artists close to the ones the visitor follows, but not among them: [{ id, name, image, score, like }], the
-// closest first. `like` are the followed artists they're closest to. An artist that's close to several of
-// them beats one that's close to only one.
+// Artists close to the ones the visitor follows, but not among them: [{ id, name, image, score, like, isFamiliar }],
+// the closest first. `like` are the followed artists they're closest to. An artist that's close to several
+// of them beats one that's close to only one. `isFamiliar` ones are in the charts here, or close to about everyone.
 const MOST_ARTISTS = 20;
+const EVERYWHERE = 5; // On this many lists
+const inCharts = new Set([topAlbums, topSongs, trending, trendingSongs, streamedAlbums, mix].flat().map(({ artistId }) => artistId));
 const PER_ARTIST = 2; // So one followed artist doesn't fill the list
 
 const listFor = async (id, { artists, similar }) => {
@@ -18,6 +21,9 @@ export const findSimilar = async (followed, size) => {
   const skip = new Set(followed.map(({ id }) => id));
   const names = new Set(followed.map(({ name }) => name.toLowerCase()));
 
+  const listings = new Map(); // How many lists each artist is on
+  for (const id of Object.values(saved.similar).flat()) listings.set(id, (listings.get(id) ?? 0) + 1);
+
   const found = new Map();
   lists.forEach((list, index) =>
     list.forEach((artist, place) => {
@@ -31,7 +37,7 @@ export const findSimilar = async (followed, size) => {
   );
   const ranked = [...found.values()]
     .sort((a, b) => b.score - a.score)
-    .map(({ like, ...artist }) => ({ ...artist, like: like.sort((a, b) => b.points - a.points).map(({ name }) => name) }));
+    .map(({ like, ...artist }) => ({ ...artist, isFamiliar: inCharts.has(artist.id) || listings.get(artist.id) >= EVERYWHERE, like: like.sort((a, b) => b.points - a.points).map(({ name }) => name) }));
 
   const counts = new Map();
   const isSpread = ({ like: [first] }) => {

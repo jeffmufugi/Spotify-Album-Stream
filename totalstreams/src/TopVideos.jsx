@@ -17,8 +17,8 @@ const fetchTrending = async () =>
   }));
 
 // Trending music videos with their views, like the most streamed songs. They open in the pop-up,
-// to swipe through. `onOpen` lets the page stop its music.
-export default function TopVideos({ onOpen }) {
+// to swipe through.
+export default function TopVideos() {
   const [near, isNear] = useNear("top-videos");
   const { data: videos } = useQuery({
     queryKey: ["trendingvideos"],
@@ -28,10 +28,6 @@ export default function TopVideos({ onOpen }) {
     retry: 1,
   });
   const [playing, setPlaying] = useState(null);
-  const play = (video) => {
-    onOpen();
-    setPlaying(video);
-  };
 
   return (
     <div ref={near}>
@@ -46,7 +42,7 @@ export default function TopVideos({ onOpen }) {
                 <div className="ap-row">
                   <img className="hp-thumb" src={video.image.replace("hq720", "mqdefault")} alt="" width="71" height="40" loading="lazy" decoding="async" />
                   <span className="ap-name">
-                    <VideoLink video={video} onPlay={play} className="ap-open line">{video.name}</VideoLink>
+                    <VideoLink video={video} onPlay={setPlaying} className="ap-open line">{video.name}</VideoLink>
                     <ArtistLinks artists={video.artists} name={video.artist} />
                   </span>
                   <span className="ap-streams">{video.views.toLocaleString("en-US")}</span>

@@ -30,7 +30,7 @@ const findPreview = (song) =>
 const Taste = ({ friend }) => {
   const { playlists } = usePlaylists();
   const { name } = useProfile();
-  const preview = usePreview("match");
+  const preview = usePreview();
   const mine = useMemo(() => savedSongs(playlists), [playlists]);
   const saved = new Map(mine.map((song) => [song.id, song]));
   const myArtists = new Set(artistsOf(mine).map((artist) => artist.name));

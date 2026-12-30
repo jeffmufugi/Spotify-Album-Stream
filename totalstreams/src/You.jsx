@@ -10,9 +10,7 @@ import Library from "./Library";
 import { packTaste } from "./matchLink";
 import MenuBar from "./Menu";
 import NewForYou from "./NewForYou";
-import NowPlaying from "./NowPlaying";
 import { usePlaylists } from "./playlistStore";
-import { introduced } from "./recentPlays";
 import { LONGEST_NAME, setName, useProfile } from "./profile";
 import { useSavedShows } from "./savedShows";
 import Account from "./SignIn";
@@ -40,25 +38,7 @@ export default function YouPage() {
   const user = useAccount();
   const shows = useSavedShows();
   const followed = useFollowed();
-
-  // One player for the whole page. Each list hands over its songs with the one that's tapped, and they follow.
-  const [queue, setQueue] = useState([]);
-  const player = usePreview("you", (url) => {
-    const next = queue[queue.findIndex((song) => song.preview === url) + 1];
-    if (next) player.toggle(next.preview);
-  });
-  const preview = {
-    ...player,
-    from: (list) => ({
-      ...player,
-      toggle: (url) => {
-        setQueue(list.filter((song) => song.preview));
-        player.toggle(url);
-      },
-    }),
-  };
-  const playing = introduced(player.url);
-  const skip = (by) => () => player.toggle(queue[(queue.findIndex((song) => song.preview === player.url) + by + queue.length) % queue.length].preview);
+  const preview = usePreview();
 
   const songs = useMemo(() => savedSongs(playlists), [playlists]);
   const saved = useMemo(() => savedArtists(songs), [songs]);
@@ -110,15 +90,24 @@ export default function YouPage() {
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-            placeholder="Your name"
+            placeholder="Add your name"
             aria-label="Your name"
             maxLength={LONGEST_NAME}
             spellCheck={false}
             autoComplete="off"
           />
           <div className="yo-under">
-            <p className="ap-artist">{stats.join(" · ") || "Your music, and what's new with it"}</p>
-            {hasAccounts && <Account onEnter={() => setPicking(false)} />}
+            <div>
+              {stats.length > 0 && <p className="ap-artist">{stats.join(" · ")}</p>}
+              {!name && <p className="yo-why">This page is all yours. Tap above to put your name, or any alias, on it.</p>}
+              {name && stats.length === 0 && <p className="yo-why">Your music, and what&apos;s new with it.</p>}
+            </div>
+            {hasAccounts && (
+              <div className="yo-save">
+                {!user && <p className="yo-why">Sign in to keep your page on every device and add friends. It&apos;s optional.</p>}
+                <Account onEnter={() => setPicking(false)} />
+              </div>
+            )}
           </div>
         </header>
 
@@ -158,7 +147,6 @@ export default function YouPage() {
         {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."} <Link to="/privacy">Privacy</Link> <br />
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
-      {playing && <NowPlaying song={playing} preview={player} {...(queue.length > 1 && { onBack: skip(-1), onNext: skip(1) })} />}
       <MenuBar />
     </div>
   );
