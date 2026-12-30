@@ -18,7 +18,7 @@ export default function AlbumLink({ to, state, find, children, onClick, ...props
     try {
       const page = await findAlbumPage(client, find);
       if (page) return navigate(page.to, { state: page.state });
-      setMessage("not on Spotify yet");
+      setMessage("not here yet");
     } catch {
       setMessage("couldn't open it");
     }

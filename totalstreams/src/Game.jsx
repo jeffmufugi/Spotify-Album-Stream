@@ -90,7 +90,7 @@ const Matchup = ({ pair, onPick, onNext }) => {
       </div>
       <div className="gm-foot">
         {picked === null ? (
-          <p>Tap the song with more Spotify streams. Play them if it helps.</p>
+          <p>Tap the song with more streams. Play them if it helps.</p>
         ) : (
           <button type="button" className="gm-next" style={{ "--look": `${LOOK}ms` }} onClick={onNext}><span>next</span> <Arrow /></button>
         )}

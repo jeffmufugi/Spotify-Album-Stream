@@ -29,7 +29,7 @@ const pages = {
   album: async ({ id }) => {
     const known = albums.get(id);
     const { title, image } = known ? { title: `${known.name} by ${known.artist}`, image: known.image } : await ask("album", id);
-    const streams = known?.streams && `${known.streams.toLocaleString("en-US")} streams on Spotify. `;
+    const streams = known?.streams && `${known.streams.toLocaleString("en-US")} streams. `;
     return { title, text: `${streams || ""}See the streams for every song.`, image: bigCover(image) };
   },
   artistinfo: async ({ id }) => {

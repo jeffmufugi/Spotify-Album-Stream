@@ -99,6 +99,23 @@
   line-height: 0.86;
 }
 
+/* A new order fades in. */
+.np-turn {
+  animation: np-turn 0.7s ease;
+}
+
+@keyframes np-turn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-turn {
+    animation: none;
+  }
+}
+
 /* How many the visitor hasn't seen yet. */
 .np-top .np-fresh {
   margin: 0 20px 0 auto;

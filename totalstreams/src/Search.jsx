@@ -4,6 +4,7 @@ import ArtistLinks from "./ArtistLinks";
 import MenuBar from "./Menu";
 import SongResults from "./SongResults";
 import useSearch from "./useSearch";
+import { rotate, useTurn } from "./rotation";
 import { trending } from "./charts.json";
 import "./AlbumPage.css";
 import "./Home.css";
@@ -34,6 +35,7 @@ const AlbumCard = ({ album }) => (
 );
 
 export default function SearchPage() {
+  const turn = useTurn();
   const [chosen, setChosen] = useState(null);
   const [search, setSearch] = useState(useSearchParams()[0].get("q")?.slice(0, 100) ?? ""); // Artist names can lead here
   const { query, found, error } = useSearch(search);
@@ -75,7 +77,7 @@ export default function SearchPage() {
           {filter === "songs" && results?.length > 0 && <SongResults key={query} songs={results} />}
           <div className="hp-grid">
             {!query &&
-              trending.map((album) => <AlbumCard key={album.albumId} album={{ ...album, id: album.albumId }} />)}
+              rotate(trending, turn).map((album) => <AlbumCard key={album.albumId} album={{ ...album, id: album.albumId }} />)}
             {filter !== "songs" && results?.map((result) =>
               filter === "albums" ? (
                 <AlbumCard key={result.id} album={result} />

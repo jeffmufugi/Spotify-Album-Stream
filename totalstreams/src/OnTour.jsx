@@ -77,7 +77,6 @@ export default function OnTour({ tours, local }) {
     <section className="hp-section ap-tracks hp-songs tour">
       <h2 className="tour-title">On tour</h2>
       <p className="ap-hint">
-        From Spotify and the venues ·{" "}
         <select className="tour-area" aria-label="Show concerts near" value={choice} onChange={(event) => choose(event.target.value)}>
           <option value={HOME.name}>{HOME.name}</option>
           {estimated && <option value="auto">Near me ({estimated.name})</option>}

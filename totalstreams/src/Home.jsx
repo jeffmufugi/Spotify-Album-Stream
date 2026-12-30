@@ -1,5 +1,4 @@
 import MenuBar from "./Menu";
-import sp from "./assets/sp.png";
 import { heroCover } from "./api";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -21,6 +20,7 @@ import PlayMark from "./PlayMark";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
+import { getTurn, rotate, useTurn } from "./rotation";
 import useDiscoverMix from "./useDiscoverMix";
 import usePreview from "./usePreview";
 
@@ -39,7 +39,12 @@ const AlbumLink = ({ albumId, children, ...props }) => (
 
 export default function HomePage() {
   // The last album stays underneath while the next one slides over it.
-  const [{ current, last }, setSlide] = useState({ current: 0, last: 0 });
+  // It opens on another one every 20 minutes.
+  const [{ current, last }, setSlide] = useState(() => {
+    const first = getTurn() % trending.length;
+    return { current: first, last: first };
+  });
+  const turn = useTurn();
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
   const album = trending[current];
 
@@ -95,14 +100,13 @@ export default function HomePage() {
               <div className="hp-count">
                 <h2>Total streams:</h2>
                 <CountUp value={album.streams} />
-                <p>updated {updatedLabel}</p>
+                <p className="ap-from">Spotify streams · updated {updatedLabel}</p>
               </div>
               <div className="ap-links">
                 <AlbumLink albumId={album.albumId}>
                   <span>see the streams</span>
                   <Arrow />
                 </AlbumLink>
-                <img className="hp-spotify" src={sp} alt="Spotify" />
               </div>
             </div>
 
@@ -142,7 +146,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <AlbumRow title="New releases" albums={newReleases} />
+        <AlbumRow title="New releases" albums={rotate(newReleases, turn)} />
         <GameTeaser />
         <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
@@ -151,7 +155,7 @@ export default function HomePage() {
         <MusicVideos />
         <TopVideos />
 
-        <AlbumRow title="Popular albums" albums={topAlbums} />
+        <AlbumRow title="Popular albums" albums={rotate(topAlbums, turn)} />
         <TopSongs title="Most streamed songs:" songs={topSongs} knownAlbums={knownAlbums} preview={preview} />
         <TopAlbums albums={streamedAlbums.slice(0, 20)} />
       </main>

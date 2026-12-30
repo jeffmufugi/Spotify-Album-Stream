@@ -110,10 +110,6 @@
   justify-content: space-between;
 }
 
-.hp-spotify {
-  height: clamp(22px, 1.8vw, 30px);
-}
-
 /* Fills over the 10 seconds each trending album is shown. */
 .hp-progress {
   height: 2px;

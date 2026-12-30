@@ -11,11 +11,12 @@ import { packTaste } from "./matchLink";
 import MenuBar from "./Menu";
 import NewForYou from "./NewForYou";
 import { usePlaylists } from "./playlistStore";
-import { LONGEST_NAME, setName, useProfile } from "./profile";
+import { useProfile } from "./profile";
 import { useSavedShows } from "./savedShows";
 import Account from "./SignIn";
 import ShowsForYou from "./ShowsForYou";
 import SongsForYou from "./SongsForYou";
+import YouName from "./YouName";
 import YourTaste from "./YourTaste";
 import { levelOf, savedSongs } from "./taste";
 import useArtColors from "./useArtColors";
@@ -84,22 +85,11 @@ export default function YouPage() {
       <main>
         <header className="yo-head">
           <p className="ap-kind"><span className="txtx1 is-plain">Your page</span></p>
-          <h1 className="pl-heading">{name || "Your page"}</h1>
-          <input
-            className="ap-title pl-title"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-            placeholder="Add your name"
-            aria-label="Your name"
-            maxLength={LONGEST_NAME}
-            spellCheck={false}
-            autoComplete="off"
-          />
+          <YouName />
           <div className="yo-under">
             <div>
               {stats.length > 0 && <p className="ap-artist">{stats.join(" · ")}</p>}
-              {!name && <p className="yo-why">This page is all yours. Tap above to put your name, or any alias, on it.</p>}
+              {!name && <p className="yo-why">This page is all yours. Put your name, or any alias, on it.</p>}
               {name && stats.length === 0 && <p className="yo-why">Your music, and what&apos;s new with it.</p>}
             </div>
             {hasAccounts && (

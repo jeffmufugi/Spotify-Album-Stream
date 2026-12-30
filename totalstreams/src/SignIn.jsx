@@ -119,6 +119,44 @@ const SignInForm = ({ onEnter, onDone }) => {
   );
 };
 
+// Changes the name at the top of their page. It saves to the account by itself, like everything else.
+const NameField = () => {
+  const { name } = useProfile();
+  const [draft, setDraft] = useState(name);
+  const [isSaved, setSaved] = useState(false);
+  const next = draft.trim();
+  const isChanged = next !== name.trim();
+  const save = (event) => {
+    event.preventDefault();
+    if (!next || !isChanged) return;
+    setName(next);
+    setDraft(next);
+    setSaved(true);
+  };
+  return (
+    <form className="ac-name" onSubmit={save}>
+      <label htmlFor="account-name">Your name</label>
+      <div>
+        <input
+          id="account-name"
+          name="nickname"
+          autoComplete="nickname"
+          enterKeyHint="done"
+          placeholder="Name or alias"
+          maxLength={LONGEST_NAME}
+          spellCheck={false}
+          value={draft}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            setSaved(false);
+          }}
+        />
+        <button type="submit" disabled={!next || !isChanged}>{isSaved && !isChanged ? "saved" : "save"}</button>
+      </div>
+    </form>
+  );
+};
+
 const Manage = ({ email, onDone }) => {
   const [isBusy, setBusy] = useState(false);
   const [isSure, setSure] = useState(false);
@@ -137,6 +175,7 @@ const Manage = ({ email, onDone }) => {
   return (
     <div className="ac-form">
       <h2>Your account</h2>
+      <NameField />
       <p>Signed in as <strong>{email}</strong>. Your name, songs, playlists, artists and shows are saved to your account. Friends you add see your name and artists.</p>
       <p>Signing out takes them off this device. They&apos;re back when you sign in again.</p>
       <p className="ac-error" role="alert">{error}</p>

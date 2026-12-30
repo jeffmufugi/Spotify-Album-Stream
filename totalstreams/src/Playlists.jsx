@@ -107,6 +107,7 @@ export default function PlaylistsPage() {
               <div>
                 <h2>Combined streams:</h2>
                 <p><FlipNumber value={total} /></p>
+                <small className="ap-from">Spotify streams</small>
               </div>
             </section>
 

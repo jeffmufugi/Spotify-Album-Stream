@@ -51,3 +51,9 @@
   font: 12px/1.4 "Roboto Mono", monospace;
   resize: none;
 }
+
+/* The apps, without their own colors. */
+.lb .ex-services img,
+.lb .bb-go img {
+  filter: grayscale(1) brightness(0.55);
+}

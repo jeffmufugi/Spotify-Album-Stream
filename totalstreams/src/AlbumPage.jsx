@@ -6,7 +6,6 @@ import MenuBar from "./Menu";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
-import sp from "./assets/sp.png";
 import PreviewButton from "./PreviewButton";
 import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
@@ -165,9 +164,11 @@ export default function AlbumPage() {
             <div>
               <h2>Total streams:</h2>
               <p>{album.data ? <FlipNumber value={album.data.total} /> : "Counting…"}</p>
+              <small className="ap-from">Spotify streams</small>
             </div>
-            <a className="ap-spotify" href={spotifyAlbum} onClick={listenTo(null)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
-              <img src={sp} alt="Listen on Spotify or Apple Music" />
+            <a className="ap-listen" href={spotifyAlbum} onClick={listenTo(null)} target="_blank" rel="noreferrer" aria-haspopup="dialog">
+              <span>listen</span>
+              <Arrow />
             </a>
           </section>
 

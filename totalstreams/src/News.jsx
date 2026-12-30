@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import Arrow from "./Arrow";
@@ -6,6 +6,7 @@ import browserStore from "./browserStore";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
 import { SMALL_PHOTO_SITES } from "./newsTopics";
+import { rotate, useTurn } from "./rotation";
 import { freshFirst, getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
 import "./AlbumPage.css";
@@ -214,12 +215,14 @@ export default function NewsPage() {
   const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
   const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });
   const [open, setOpen] = useState(null); // What the pop-up opened on: { kind, items, first }
-  // What's new to them comes first. The order holds while they're here, so nothing moves as they read.
+  const turn = useTurn();
+  // What's new to them comes first, and what they opened last. Within those, the order changes every turn.
   const [before] = useState(startVisit);
   const [openedBefore] = useState(getOpened);
   const opened = useOpened();
   const isFresh = (story) => isNew(story, before) && !opened.includes(story.url);
-  const stories = useMemo(() => freshFirst(news.data ?? [], before, openedBefore), [news.data, before, openedBefore]);
+  const stories = news.data ?? [];
+  const inTurn = (list) => freshFirst(rotate(list, turn), before, openedBefore);
   useEffect(() => {
     if (news.data) rememberShown(news.data);
   }, [news.data]);
@@ -227,8 +230,9 @@ export default function NewsPage() {
 
   let content;
   let inOrder = []; // The stories as they appear on the page
-  const { videos, slides } = watch.data ?? { videos: [], slides: [] };
-  const episodes = listen.data ?? [];
+  const slides = watch.data?.slides ?? [];
+  const videos = rotate(watch.data?.videos ?? [], turn);
+  const episodes = rotate(listen.data ?? [], turn);
   const playVideo = (first) => setOpen({ kind: "videos", items: videos, first });
   const playEpisode = (first) => setOpen({ kind: "podcasts", items: episodes, first });
   const readStory = (first) => setOpen({ kind: "stories", items: inOrder, first });
@@ -241,9 +245,13 @@ export default function NewsPage() {
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
     // One big story with two beside it, then a row. Any that would leave gaps join the headlines.
     // The big one needs a sharp photo, and isn't sad news just because that's new.
-    const photographed = stories.filter(hasPhoto);
+    const photographed = inTurn(stories.filter(hasPhoto));
     const canLead = ({ source, isSerious }) => !SMALL_PHOTO_SITES.includes(source) && !isSerious;
-    const lead = photographed.find(canLead) ?? photographed[0];
+    // Of those that can be the big one, each gets a turn, new ones before the rest.
+    const leaders = stories.filter((story) => hasPhoto(story) && canLead(story));
+    const newLeaders = leaders.filter((story) => isNew(story, before) && !openedBefore.includes(story.url));
+    const unopened = leaders.filter((story) => !openedBefore.includes(story.url));
+    const lead = rotate([newLeaders, unopened, leaders].find((group) => group.length > 0), turn)?.[0] ?? photographed[0];
     const withPhoto = [lead, ...photographed.filter((story) => story !== lead)].filter(Boolean);
     const featured = withPhoto.slice(0, withPhoto.length < FEATURED ? 1 : FEATURED);
     const rest = withPhoto.slice(FEATURED, FEATURED + ROW);
@@ -252,7 +260,7 @@ export default function NewsPage() {
     const storyCard = (story, isLead) => (
       <StoryCard key={story.id} story={story} isLead={isLead} isNew={isFresh(story)} onRead={readStory} onFail={() => setFailed((ids) => [...ids, story.id])} />
     );
-    const headlines = stories.filter((story) => !photos.includes(story));
+    const headlines = inTurn(stories.filter((story) => !photos.includes(story)));
     inOrder = [...photos, ...headlines];
     content = (
       <>
@@ -261,11 +269,11 @@ export default function NewsPage() {
         {photos.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Top stories" count={photos.length} fresh={photos.filter(isFresh).length} />
-            <ul className={`np-featured ${featured.length === 1 ? "is-alone" : ""}`}>
+            <ul key={turn} className={`np-turn np-featured ${featured.length === 1 ? "is-alone" : ""}`}>
               {featured.map((story, index) => storyCard(story, index === 0))}
             </ul>
             {row.length > 0 && (
-              <ul className="np-grid np-stories" style={{ "--across": row.length }}>
+              <ul key={`row ${turn}`} className="np-turn np-grid np-stories" style={{ "--across": row.length }}>
                 {row.map((story) => storyCard(story, false))}
               </ul>
             )}
@@ -284,7 +292,7 @@ export default function NewsPage() {
         {headlines.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Headlines" count={headlines.length} fresh={headlines.filter(isFresh).length} />
-            <ol className="np-headlines">
+            <ol key={turn} className="np-turn np-headlines">
               {headlines.map((story, index) => (
                 <li key={story.id}>
                   <PopUpLink url={story.url} onOpen={() => readStory(story)}>

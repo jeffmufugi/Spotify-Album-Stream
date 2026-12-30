@@ -66,88 +66,169 @@ html, body {
   }
 }
 
-/* Bottom menu */
+/* Bottom menu: an oval of clear glass, floating over the page. */
 .menu-bar {
+  --glass: linear-gradient(rgb(255 255 255 / 34%), rgb(250 250 250 / 20%));
+  --rim: linear-gradient(160deg, #fff, rgb(255 255 255 / 25%) 32%, rgb(255 255 255 / 15%) 66%, rgb(255 255 255 / 90%));
+  --lift: contrast(0.62) brightness(1.21); /* Dark pictures get lighter behind the glass, so its words stay readable */
   position: fixed;
   z-index: 3;
-  bottom: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
   left: 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 124px)); /* Equal, so You sits in the exact middle */
-  justify-content: center;
-  justify-items: center;
-  width: 100%;
-  height: 52px;
-  border-top: 1px solid #d6d6d6;
-  background: #f2f2f2;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* Equal, so You sits in the exact middle */
+  width: min(580px, 100vw - 24px);
+  height: 56px;
+  margin: 0 auto;
+  padding: 5px;
   font-family: "Roboto Mono", monospace;
   font-size: 13px;
   font-weight: 400;
   text-transform: uppercase;
 }
 
-.menu-bar a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  color: #464646;
-  text-decoration: none;
-}
-
-/* Only the site's owner has this one. It sits beside the others, so You stays in the middle. */
-.menu-bar .menu-admin {
+/* The glass is its own layer, so Admin's can sit beside it. */
+.menu-glass,
+.menu-admin::before {
+  content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% + 342px);
+  z-index: -1;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(9px) saturate(2.1) var(--lift);
+  backdrop-filter: blur(9px) saturate(2.1) var(--lift);
+  box-shadow:
+    inset 0 1px 6px rgb(255 255 255 / 45%),
+    0 1px 3px rgb(0 0 0 / 10%),
+    0 12px 34px -4px rgb(0 0 0 / 24%);
 }
 
-.menu-admin .txtx1 {
-  animation-duration: 5s;
+.menu-glass.can-bend {
+  backdrop-filter: blur(3px) url(#menu-bend) saturate(2.1) var(--lift);
 }
 
-@media (max-width: 880px) {
-  .menu-bar.has-admin {
-    grid-template-columns: repeat(6, minmax(0, 124px));
-  }
-
-  .menu-bar .menu-admin {
-    position: relative;
-    left: 0;
-  }
-}
-
-/* Phones: across the whole width. */
-@media (max-width: 480px) {
-  .menu-bar {
-    padding: 0 4px;
-    font-size: clamp(9.5px, 3.1vw, 13px);
-  }
-
-  .menu-bar.has-admin {
-    font-size: clamp(8.5px, 2.9vw, 13px);
-  }
-
-  .menu-bar a {
-    padding: 0 2px;
-  }
-}
-
-/* The current page gets the same rainbow line as the trending timer. It glides between them. */
-.menu-line {
+/* Light catching the rim. */
+.menu-glass::after,
+.menu-admin::after {
+  content: "";
   position: absolute;
-  top: -1px;
-  left: 0;
-  width: 100px; /* Menu.jsx scales it to fit */
-  height: 2px;
-  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
-  transform-origin: left;
+  inset: 0;
+  padding: 1px;
+  border-radius: 99px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
   pointer-events: none;
 }
 
+.menu-bend {
+  position: absolute;
+}
+
+nav.menu-bar a { /* Comes before the pages' own link color */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  color: rgb(0 0 0 / 72%); /* Lets the glass tint it. On the plain page it's the site's own grey. */
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease;
+}
+
+/* The current page gets the same rainbow line as the trending timer, on the glass's top edge. It
+   glides between them. Only the rim shows it, so it follows the curve at the ends. */
+.menu-rim {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  overflow: hidden;
+  border-radius: 99px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.menu-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px; /* Menu.jsx scales it to fit */
+  height: 50%;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+  transform-origin: left;
+}
+
+/* Only the site's owner has this one. It's a bubble beside the others, so You stays in the middle. */
+nav.menu-bar .menu-admin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + 8px);
+  width: 92px;
+}
+
+/* The line slides out of the oval, and the bubble draws its own. */
+.menu-admin .menu-line {
+  left: calc(50% - 20px);
+  width: 40px;
+  transform: scaleX(0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-bar:not(:has(a:hover)) .menu-admin.active .menu-line,
+.menu-admin:hover .menu-line {
+  transform: none;
+}
+
+.menu-admin .txtx1 {
+  position: relative;
+  animation-duration: 5s;
+}
+
+@media (max-width: 800px) {
+  .menu-bar.has-admin {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  nav.menu-bar .menu-admin {
+    position: relative;
+    left: 0;
+    width: auto;
+  }
+
+  .menu-admin::before,
+  .menu-admin::after,
+  .menu-admin .menu-rim {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-bar {
+    font-size: clamp(9px, 2.8vw, 13px);
+  }
+
+  .menu-bar.has-admin {
+    font-size: clamp(8px, 2.5vw, 13px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .menu-bar {
+    --glass: #f2f2f2;
+  }
+}
+
 .menu-bar a:focus-visible {
-  outline: 2px solid #464646;
+  outline: 2px solid currentColor;
   outline-offset: -4px;
 }
 
@@ -190,6 +271,10 @@ button[aria-pressed="true"] > .line {
 @media (prefers-reduced-motion: reduce) {
   .menu-admin .txtx1 {
     animation: none;
+  }
+
+  .menu-admin .menu-line {
+    transition: none;
   }
 
   .line {

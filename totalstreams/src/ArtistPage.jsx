@@ -17,7 +17,6 @@ import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
 import TourDates from "./TourDates";
-import sp from "./assets/sp.png";
 import "./AlbumPage.css";
 import "./Home.css";
 
@@ -81,10 +80,8 @@ export default function ArtistPage() {
               <div>
                 <h2>Monthly listeners:</h2>
                 <p><FlipNumber value={monthlyListeners} /></p>
+                <small className="ap-from">on Spotify</small>
               </div>
-              <a className="ap-spotify" href={`https://open.spotify.com/artist/${artistId}`} target="_blank" rel="noreferrer">
-                <img src={sp} alt="Open on Spotify" />
-              </a>
             </section>
 
             {topTracks.length > 0 && (

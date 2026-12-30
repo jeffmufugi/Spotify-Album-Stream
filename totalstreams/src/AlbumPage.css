@@ -7,7 +7,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--gap) 80px;
+  padding: 0 var(--gap) 104px;
   position: relative;
   isolation: isolate; /* keeps the glow above the background but behind the content */
   overflow-x: clip;
@@ -131,18 +131,13 @@
   color: var(--muted);
 }
 
-.ap-spotify {
-  flex: none;
-}
-
-.ap-spotify img {
+/* Whose numbers they are, small and quiet under them. */
+.ap .ap-from {
   display: block;
-  height: clamp(24px, 2.2vw, 34px);
-  transition: scale 0.2s ease;
-}
-
-.ap-spotify:hover img {
-  scale: 1.03;
+  margin-top: 4px;
+  color: #6b6b6b;
+  font-size: 11px;
+  font-weight: 300;
 }
 
 .ap-title.is-medium {
@@ -310,6 +305,7 @@
 }
 
 /* Same rounded outline as the filters on the search page. */
+.ap .ap-listen,
 .ap .ap-links a {
   display: inline-flex;
   align-items: center;
@@ -321,6 +317,7 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.ap .ap-listen:hover,
 .ap .ap-links a:hover {
   background: var(--ink);
   color: #f2f2f2;

@@ -66,7 +66,7 @@ export default function ListenBubble({ spot, name, album, song, label, spotify, 
   };
   const option = (label, icon, href) => (
     <a href={href} target="_blank" rel="noreferrer" {...shared}>
-      <img src={icon} alt="" width="24" height="24" />
+      <img className="lb-logo" src={icon} alt="" width="24" height="24" />
       {label}
     </a>
   );

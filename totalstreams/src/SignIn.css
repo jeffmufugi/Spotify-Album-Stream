@@ -100,6 +100,43 @@
   box-shadow: 0 1px 0 var(--ink);
 }
 
+/* In the account pop-up, with its button at the end of the line. */
+.ac-name {
+  margin: 20px 0;
+}
+
+.ac-name label {
+  font-size: 12px;
+}
+
+.ac-name div {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--ink);
+}
+
+.ac-name div:focus-within {
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.ac .ac-name input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.yo .ac-name button {
+  padding: 10px 0 10px 16px;
+  font-size: 14px;
+}
+
+.ac-name button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .ac .ac-code {
   font-size: 34px;
   letter-spacing: 0.28em;

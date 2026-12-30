@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useSearch from "./useSearch";
+import { rotate, useTurn } from "./rotation";
 import { trending } from "./charts.json";
 
 const MATCHUPS = [
@@ -17,6 +18,7 @@ const trendingArtists = [
 // Picks one side of the matchup. `linkFor` gives the address for a chosen artist, and
 // `taken` is the artist already on the other side.
 export default function VersusPicker({ title, linkFor, taken }) {
+  const turn = useTurn();
   const [search, setSearch] = useState("");
   const { query, found, error } = useSearch(search);
   const results = found?.artists.filter(({ id }) => id !== taken);
@@ -55,7 +57,7 @@ export default function VersusPicker({ title, linkFor, taken }) {
           <section className="hp-section">
             <h2>Trending artists:</h2>
             <div className="ap-links">
-              {trendingArtists
+              {rotate(trendingArtists, turn)
                 .filter(([id]) => id !== taken)
                 .map(([id, name]) => (
                   <Link key={id} to={linkFor(id)}>{name}</Link>
@@ -66,7 +68,7 @@ export default function VersusPicker({ title, linkFor, taken }) {
             <section className="hp-section">
               <h2>Or jump into one:</h2>
               <ul className="vs-matchups">
-                {MATCHUPS.map(([nameA, a, nameB, b]) => (
+                {rotate(MATCHUPS, turn).map(([nameA, a, nameB, b]) => (
                   <li key={a}>
                     <Link to={`/vs?a=${a}&b=${b}`}>
                       <span className="line">{nameA} <span className="txtx1">vs</span> {nameB}</span>

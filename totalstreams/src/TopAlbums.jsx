@@ -9,7 +9,7 @@ export default function TopAlbums({ albums }) {
   return (
     <section className="hp-section ap-tracks hp-songs">
       <h2>Most streamed albums:</h2>
-      <p className="ap-hint">All songs on the album added up</p>
+      <p className="ap-hint">Spotify streams, all songs on the album added up</p>
       <ol style={{ "--rows": Math.ceil(albums.length / 2) }}>
         {albums.map((album, index) => (
           <li key={album.albumId} className="ap-track">

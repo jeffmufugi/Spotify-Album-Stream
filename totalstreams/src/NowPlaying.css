@@ -1,7 +1,7 @@
 .now {
   position: fixed;
   z-index: 3;
-  bottom: 52px;
+  bottom: calc(70px + env(safe-area-inset-bottom)); /* Above the menu */
   left: 50%;
   display: flex;
   align-items: center;
@@ -124,11 +124,11 @@
 
 /* Room to scroll the end of the page out from under it. */
 .app-container:has(+ .now) .ap {
-  padding-bottom: 150px;
+  padding-bottom: 164px;
 }
 
 .app-container:has(+ .now) .yo-done {
-  bottom: calc(144px + env(safe-area-inset-bottom));
+  bottom: calc(158px + env(safe-area-inset-bottom));
 }
 
 @media (max-width: 760px) {

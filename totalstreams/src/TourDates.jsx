@@ -40,15 +40,13 @@ export default function TourDates({ artistId, artist, image, photos, tour, track
   return (
     <section className="hp-section ap-tracks hp-songs tour">
       <h2 className="tour-title">{total >= FEWEST_SHOWS ? "On tour" : total > 1 ? "Upcoming shows" : "Next show"}</h2>
-      <p className="ap-hint">
-        {total > dates.length ? (
+      {total > dates.length && (
+        <p className="ap-hint">
           <a href={`https://open.spotify.com/artist/${artistId}/concerts`} {...link(`See all of ${artist}'s shows`)}>
             <span className="line">See all {total} shows</span>
           </a>
-        ) : (
-          dates.some(({ url }) => url) ? "From Spotify and the venues" : "Shows listed on Spotify"
-        )}
-      </p>
+        </p>
+      )}
       <ul className="tour-posters" style={{ "--posters": dates.length }}>
         {dates.map(({ id, at, city, venue, url, near }, index) => (
           <li key={id} className="hp-card">

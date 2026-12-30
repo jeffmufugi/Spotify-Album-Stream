@@ -83,7 +83,7 @@ export default async function drawCard(canvas, { name, artists, level, total, so
     write(pen, level.name, middle, top + 84, { ...TITLE, weight: 800, size: 86, least: 50, width: WIDTH - EDGE - middle });
     write(pen, `${songs} SONGS, STREAMED`, middle, top + 176, { size: 24 });
     write(pen, total.toLocaleString("en-US"), middle, top + 238, { ...TITLE, weight: 800, size: 62, least: 34, width: WIDTH - EDGE - middle, color: "#4c8a12" });
-    write(pen, "times on Spotify", middle, top + 284, { size: 26, weight: 400 });
+    write(pen, "Spotify streams", middle, top + 280, { size: 20, weight: 400 });
   } else {
     const faces = images.slice(1).filter(Boolean).slice(0, 4);
     const size = (WIDTH - EDGE - middle - 14) / 2;

@@ -61,8 +61,104 @@
   padding-top: var(--gap);
 }
 
-.yo .yo-head .pl-title {
+.yo .yo-head .ap-title {
   font-size: clamp(42px, 6vw, 104px);
+}
+
+/* Without a name, the title asks for one, and the whole question is the button. */
+.yo .yo-name button {
+  max-width: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+
+/* The rainbow line draws in under the name. */
+.yo-name-text {
+  padding-bottom: 0.04em;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918) no-repeat 0 100% / 0 max(2px, 0.05em);
+  transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* For the keyboard too, in place of a box around it. */
+.yo .yo-name button:focus-visible {
+  outline: 0;
+}
+
+.yo-name button:focus-visible .yo-name-text {
+  background-size: 100% max(2px, 0.05em);
+}
+
+.yo-name button:focus-visible .yo-edit {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+@media (hover: hover) {
+  .yo-name button:hover .yo-name-text {
+    background-size: 100% max(2px, 0.05em);
+  }
+}
+
+.yo .yo-edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 9px 14px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-family: "Roboto Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.yo-edit svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .yo-name button:hover .yo-edit,
+  .yo-naming .yo-edit:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #f2f2f2;
+  }
+}
+
+.yo-naming {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.yo-naming .pl-title {
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918) no-repeat 0 100% / 100% 2px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yo-name-text {
+    transition: none;
+  }
 }
 
 .yo-under {
@@ -560,7 +656,7 @@
 .yo-done {
   position: sticky;
   z-index: 2;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(88px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
   margin-top: 18px;
