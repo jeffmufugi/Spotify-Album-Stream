@@ -60,6 +60,9 @@ export const callDatabase = async (name, values) => {
   return check(await (await connect()).rpc(name, values));
 };
 
+// Proof of who is signed in, for the site's own server.
+export const getToken = async () => (await (await connect()).auth.getSession()).data.session?.access_token;
+
 const readLibrary = () => ({ ...getPlaylists(), artists: followedArtists.get(), shows: savedShows.get() });
 const writeLibrary = ({ playlists, currentId, artists, shows }) => {
   replacePlaylists({ playlists, currentId });

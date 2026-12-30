@@ -73,7 +73,7 @@
 .rs .rs-note,
 .rs .rs-links,
 .rs .rs-length {
-  font-family: Inter, sans-serif;
+  font-family: "Roboto Mono", monospace;
   font-size: 12px;
 }
 
@@ -103,7 +103,7 @@
   border-radius: 99px;
   background: none;
   color: #161616;
-  font: 12px Inter, sans-serif;
+  font: 12px "Roboto Mono", monospace;
   cursor: pointer;
 }
 

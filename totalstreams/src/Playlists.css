@@ -22,7 +22,7 @@
 }
 
 .pl .pl-tabs button[aria-pressed="true"] {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* The name on show is the text field, so this is only for screen readers. */
@@ -63,7 +63,6 @@
 .pl-artist {
   display: block;
   margin-top: 2px;
-  color: var(--muted);
   font-size: 12px;
 }
 

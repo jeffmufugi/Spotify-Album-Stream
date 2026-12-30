@@ -16,6 +16,7 @@ const YouPage = lazy(() => import('./You'));
 const MatchPage = lazy(() => import('./Match'));
 const FriendPage = lazy(() => import('./Friend'));
 const PrivacyPage = lazy(() => import('./Privacy'));
+const AdminPage = lazy(() => import('./Admin'));
 const PlaylistsPage = lazy(() => import('./Playlists'));
 
 const queryClient = new QueryClient({
@@ -58,6 +59,7 @@ function App() {
               <Route path="/friend" element={<FriendPage/>} />
               <Route path="/playlists" element={<PlaylistsPage/>} />
               <Route path="/privacy" element={<PrivacyPage/>} />
+              <Route path="/admin" element={<AdminPage/>} />
               <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}
         </Routes>
        </Suspense>

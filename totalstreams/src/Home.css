@@ -289,13 +289,9 @@
   display: -webkit-box;
   margin-top: 8px;
   overflow: hidden;
-  font-weight: 500;
+  font-weight: 400;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.hp-by {
-  font-weight: 400;
 }
 
 /* Numbers in lists stay light, so the big totals stand out. */
@@ -600,6 +596,19 @@
   color: #f2f2f2;
 }
 
+/* The narrow column beside the photo: the button stays on one line. */
+.hp-hero .ap-links a {
+  white-space: nowrap;
+}
+
+@media (min-width: 761px) and (max-width: 1200px) {
+  .hp .hp-hero .ap-links a {
+    gap: 6px;
+    padding: 11px 12px;
+    font-size: clamp(10px, 1.35vw, 14px);
+  }
+}
+
 .hp .hp-float {
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   margin-top: 24px;
@@ -802,7 +811,7 @@
   min-width: 0;
   height: 40px;
   padding: 0 6px 0 16px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .hp-hear > button:first-child span {

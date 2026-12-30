@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { countOpen } from "./count";
 import MenuBar from "./Menu";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
@@ -90,6 +91,7 @@ export default function AlbumPage() {
 
   const { name, image, type, date, precision, year } = meta ?? {};
   useEffect(() => {
+    if (tracks && name) countOpen("album", albumId, [name, artist?.name].filter(Boolean).join(" · "));
     if (tracks && name && image) rememberAlbum({ albumId, name, image, type, date, precision, year, artist: artist?.name, artistId: artist?.id });
   }, [tracks, albumId, name, image, type, date, precision, year, artist?.name, artist?.id]);
 

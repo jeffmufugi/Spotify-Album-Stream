@@ -48,6 +48,6 @@
   border-radius: 10px;
   background: rgb(255 255 255 / 65%);
   color: inherit;
-  font: 12px/1.4 Inter, sans-serif;
+  font: 12px/1.4 "Roboto Mono", monospace;
   resize: none;
 }

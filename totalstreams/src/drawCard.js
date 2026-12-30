@@ -4,7 +4,7 @@ export const HEIGHT = 1350;
 const PHOTO = 800; // How far down the photo goes
 const EDGE = 60;
 const INK = "#2f2f2f";
-const FONT = "Inter, sans-serif";
+const MONO = '"Roboto Mono", monospace';
 const RAINBOW = ["#d68533", "#c53b2e", "#bb358a", "#6e40c2", "#2177b8", "#21a918"];
 
 const load = (url) =>
@@ -25,7 +25,7 @@ const fill = (pen, image, x, y, width, height) => {
 };
 
 // Writes text as big as fits, up to `size`, then shortens it. Returns its size.
-const write = (pen, text, x, y, { size, least = size, width = WIDTH, weight = 500, font = FONT, color = INK, spacing = 0, align = "left" }) => {
+const write = (pen, text, x, y, { size, least = size, width = WIDTH, weight = 400, font = MONO, color = INK, spacing = 0, align = "left" }) => {
   let now = size;
   const set = () => {
     pen.font = `${weight} ${now}px ${font}`;
@@ -43,12 +43,12 @@ const write = (pen, text, x, y, { size, least = size, width = WIDTH, weight = 50
   pen.fillText(shown, x, y);
   return now;
 };
-const TITLE = { weight: 600, spacing: -0.06 };
+const TITLE = { font: "Inter, sans-serif", weight: 600, spacing: -0.06 };
 
 export default async function drawCard(canvas, { name, artists, level, total, songs }) {
   const [images] = await Promise.all([
     Promise.all(artists.slice(0, 5).map(({ image }) => load(image))),
-    ...["600 100px Inter", "800 100px Inter", "400 30px Inter", "500 30px Inter"].map((font) => document.fonts.load(font)),
+    ...["600 100px Inter", "800 100px Inter", "400 30px 'Roboto Mono'"].map((font) => document.fonts.load(font)),
   ]);
   canvas.width = WIDTH;
   canvas.height = HEIGHT;

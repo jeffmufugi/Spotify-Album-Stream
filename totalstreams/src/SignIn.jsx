@@ -114,7 +114,7 @@ const SignInForm = ({ onEnter, onDone }) => {
           </>
         )}
       </div>
-      {step === "email" && <p className="ac-small">Your email is only for signing in, and nobody else sees it. <Link to="/privacy">Privacy</Link></p>}
+      {step === "email" && <p className="ac-small">Your email is only for signing in. Other people on the site never see it. <Link to="/privacy">Privacy</Link></p>}
     </form>
   );
 };

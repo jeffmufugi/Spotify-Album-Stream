@@ -1,0 +1,399 @@
+/* Admin page. Shares its layout and type with AlbumPage.css and Home.css. */
+.ad main {
+  padding: var(--gap) 0 60px;
+}
+
+.ad button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ad button:focus-visible,
+.ad summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-bottom: 14px;
+}
+
+.ad-ranges {
+  display: flex;
+  gap: 20px;
+}
+
+.ad-ranges button {
+  padding: 10px 0;
+}
+
+.ad-note {
+  padding-bottom: 14px;
+}
+
+.ad-note,
+.ad-none,
+.ad-change,
+.ad figcaption,
+.ad .ad-line {
+  color: #6b6b6b;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.ad .is-loading {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.ad-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* The totals, which also choose what the chart shows. */
+.ad-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+}
+
+.ad .ad-tiles button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px var(--gap) 18px 0;
+  text-align: left;
+}
+
+.ad .ad-tiles button + button {
+  padding-left: var(--gap);
+  border-left: 1px solid var(--rule);
+}
+
+.ad-tiles button::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--ink);
+  content: "";
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ad-tiles button[aria-pressed="true"]::after {
+  scale: 1;
+}
+
+.ad-tiles strong,
+.ad-big {
+  font-family: Inter, sans-serif;
+  font-size: clamp(30px, 3.6vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.ad-chart {
+  margin: 0;
+  padding: 34px 0 var(--gap);
+}
+
+.ad-plot {
+  position: relative;
+  height: clamp(180px, 24vw, 320px);
+  margin-left: 48px;
+}
+
+.ad .ad-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ad-line i {
+  position: absolute;
+  right: calc(100% + 10px);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  translate: 0 -50%;
+}
+
+.ad-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.ad .ad-bars button {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+}
+
+.ad-bars span {
+  width: 66%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ink);
+  transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.ad-bars:has(.is-on) button:not(.is-on) span {
+  opacity: 0.4;
+}
+
+.ad-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #f2f2f2;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.ad-tip strong {
+  font-weight: 400;
+}
+
+.ad figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0 48px;
+}
+
+.ad-table {
+  margin-top: 14px;
+}
+
+.ad-table summary {
+  width: fit-content;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.ad-table > div {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.ad-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-table :is(th, td) {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: right;
+}
+
+.ad-table :is(th, td):first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Everyone with an account. Wider than a phone, so it scrolls sideways there. */
+.ad-people {
+  padding: 22px 0 34px;
+  border-top: 1px solid var(--rule);
+}
+
+.ad-people h2 {
+  margin-bottom: 12px;
+}
+
+.ad-scroll {
+  overflow-x: auto;
+}
+
+.ad-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ad-scroll :is(th, td) {
+  padding: 10px 20px 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.ad-scroll :is(thead th, td) {
+  color: #6b6b6b;
+  font-weight: 300;
+}
+
+.ad-scroll :is(th, td):nth-child(n + 5) {
+  text-align: right;
+}
+
+.ad-scroll :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.ad-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap) clamp(24px, 4vw, 64px);
+  padding: 22px 0 34px;
+  border-top: 1px solid var(--rule);
+}
+
+.ad-columns h2 {
+  margin-bottom: 12px;
+}
+
+.ad-ranked ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-ranked li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0 11px;
+}
+
+.ad-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ad-name .ap-by {
+  display: block;
+}
+
+.ad-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-bar {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  height: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ink);
+}
+
+.ad-big {
+  margin-bottom: 14px;
+}
+
+.ad dl {
+  margin: 0;
+}
+
+.ad dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ad dd {
+  margin: 0;
+}
+
+.ad-meter + .ad-meter {
+  margin-top: 24px;
+}
+
+.ad .ad-meter h3 {
+  margin: 0 0 2px;
+  font: inherit;
+}
+
+.ad-meter p {
+  color: #6b6b6b;
+  font-weight: 300;
+}
+
+.ad-meter > span {
+  display: block;
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--rule);
+}
+
+.ad-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--ink);
+}
+
+.ad-meter .is-high i {
+  background: #c0392b;
+}
+
+@media (max-width: 760px) {
+  .ad-columns {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ad-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ad .ad-tiles button:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ad .ad-tiles button:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .ad .ad-bars button {
+    padding: 0 0.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-bars span,
+  .ad-tiles button::after {
+    transition: none;
+  }
+}

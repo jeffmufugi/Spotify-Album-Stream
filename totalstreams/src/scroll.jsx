@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { countPage } from './count';
 
 function ScrollToTop() {
   const { pathname, search } = useLocation();
@@ -11,6 +12,8 @@ function ScrollToTop() {
       behavior:"instant" // Smooth scrolling effect
     });
   }, [pathname, search]);
+
+  useEffect(() => countPage(pathname), [pathname]);
 
   return null;
 }

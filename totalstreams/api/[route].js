@@ -1,3 +1,5 @@
+import { getCache } from "@vercel/functions";
+
 // Vercel function behind /api/*. It keeps the RapidAPI key on the server:
 // set RAPIDAPI_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
 const HOST = "spotify23.p.rapidapi.com";
@@ -26,6 +28,15 @@ const routes = {
     ],
 };
 
+// RapidAPI says with each answer how many lookups are left. Kept for the admin page (see usage.js).
+const keepLookups = async ({ headers }) => {
+  const [limit, left, seconds] = ["limit", "remaining", "reset"].map((name) => Number.parseInt(headers.get(`x-ratelimit-requests-${name}`), 10));
+  if (!Number.isFinite(left)) return;
+  const at = Date.now();
+  const lookups = { left, limit: Number.isFinite(limit) ? limit : null, resets: Number.isFinite(seconds) ? at + seconds * 1000 : null, at };
+  await getCache().set("lookups", lookups, { ttl: 40 * 24 * 60 * 60 }).catch(() => {});
+};
+
 export default async function handler(req, res) {
   const { route, ...query } = req.query;
   if (!Object.hasOwn(routes, route)) {
@@ -50,6 +61,7 @@ export default async function handler(req, res) {
       headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
       signal: AbortSignal.timeout(9000),
     });
+    await keepLookups(upstream);
     if (!upstream.ok) throw new Error(`RapidAPI answered ${upstream.status}`);
     const data = await upstream.json();
 

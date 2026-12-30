@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, tinyPhoto } from "./api";
 import { fetchArtist, photosFor, toAlbums } from "./artist";
 import useArtColors from "./useArtColors";
+import { countOpen } from "./count";
 import useNear from "./useNear";
 import usePreview from "./usePreview";
 import AlbumRow from "./AlbumRow";
@@ -27,6 +28,10 @@ export default function ArtistPage() {
     queryFn: fetchArtist,
     enabled: !!artistId,
   });
+
+  useEffect(() => {
+    if (artist?.name) countOpen("artist", artistId, artist.name);
+  }, [artistId, artist?.name]);
 
   const colors = useArtColors(tinyPhoto(artist?.image));
   const preview = usePreview();
