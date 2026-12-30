@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { tinyCover } from "./api";
 import { hasAccounts, useAccount } from "./account";
 import ArtistPicker from "./ArtistPicker";
-import { isOwner } from "./count";
 import FollowSaved from "./FollowSaved";
 import Friends from "./Friends";
 import JumpBackIn from "./JumpBackIn";
@@ -106,7 +105,6 @@ export default function YouPage() {
             {hasAccounts && (
               <div className="yo-save">
                 {!user && <p className="yo-why">Sign in to keep your page on every device and add friends. It&apos;s optional.</p>}
-                {isOwner() && <Link to="/admin" className="line">admin</Link>}
                 <Account onEnter={() => setPicking(false)} />
               </div>
             )}

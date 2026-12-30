@@ -12,6 +12,7 @@ import "./You.css";
 import "./Admin.css";
 
 const isSample = import.meta.env.DEV && new URLSearchParams(window.location.search).has("sample"); // /admin?sample shows the design with made-up numbers
+if (isSample) sessionStorage.setItem("adminSample", "yes"); // And the way back to it in the menu
 const RANGES = [7, 30, 90];
 const STORAGE = 500 * 1024 * 1024; // On Supabase's free plan
 const MEASURES = [
@@ -242,11 +243,12 @@ export default function AdminPage() {
 
   return (
     <div className="ap hp yo ad">
+      <div className="ad-glow" />
       <main>
         <header className="ad-head">
           <div>
             <p className="ap-kind"><Link to="/you" className="line">← Your page</Link></p>
-            <h1 className="ap-title">Admin</h1>
+            <h1 className="ap-title ad-title">Admin</h1>
           </div>
           {stats.data && (
             <div className="ad-ranges" role="group" aria-label="How far back">

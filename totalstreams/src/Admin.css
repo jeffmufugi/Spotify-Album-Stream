@@ -1,4 +1,94 @@
 /* Admin page. Shares its layout and type with AlbumPage.css and Home.css. */
+/* Its own look, so it's clear this isn't part of the public site: near black, with cold metal. */
+.ad.ap {
+  --paper: #0d0e10;
+  --ink: #e3e6ea;
+  --soft: #8e949c;
+  --muted: var(--soft);
+  --rule: #26292e;
+  background: var(--paper);
+  color-scheme: dark;
+}
+
+/* What shows past the ends of the page. */
+html:has(.ad),
+html:has(.ad) body {
+  background: #0d0e10;
+}
+
+.ad-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 70dvh;
+  background:
+    radial-gradient(ellipse 60% 70% at 8% 0, rgb(108 132 168 / 26%), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 70% 0, rgb(120 120 150 / 12%), transparent 70%);
+  pointer-events: none;
+  animation: ad-breathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes ad-breathe {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* Light moving slowly over steel. */
+.ad .ad-title {
+  width: fit-content;
+  padding-right: 0.06em; /* The tight spacing would cut off the last letter */
+  background: linear-gradient(100deg, #66717f, #aab4c0, #f6f8fa, #93a9c4, #6d7794, #c4ccd6, #66717f) 0 50% / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgb(150 178 218 / 42%));
+  animation: gradientMove 14s ease-in-out infinite alternate;
+}
+
+.ad .menu-bar {
+  border-color: var(--rule);
+  background: var(--paper);
+}
+
+.ad .menu-bar a:not(.menu-admin) {
+  color: #a9aeb5;
+}
+
+.ad .menu-bar a:not(.menu-admin):hover {
+  color: var(--ink);
+}
+
+.ad .menu-bar .txtx1 {
+  filter: brightness(1.45); /* The site's colors, bright enough for the dark */
+}
+
+.ad .sn {
+  background: linear-gradient(rgb(44 47 53 / 90%), rgb(28 30 34 / 85%));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%), 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.ad .sn.sn button {
+  color: #a9aeb5;
+}
+
+.ad .sn.sn button:is([aria-current], :hover) {
+  color: #fff;
+}
+
+.ad .ac-open:hover {
+  color: var(--paper);
+}
+
+/* The sign-in pop-up stays the way people know it. */
+.ad .ac {
+  --ink: #464646;
+  --muted: #6f6f6f;
+  --rule: #d6d6d6;
+  color-scheme: light;
+}
+
 .ad main {
   padding: var(--gap) 0 60px;
 }
@@ -44,7 +134,7 @@
 .ad-change,
 .ad figcaption,
 .ad .ad-line {
-  color: #6b6b6b;
+  color: var(--soft);
   font-size: 12px;
   font-weight: 300;
 }
@@ -153,7 +243,7 @@
   width: 66%;
   max-width: 24px;
   border-radius: 4px 4px 0 0;
-  background: var(--ink);
+  background: linear-gradient(#d3dae3, #707c8d);
   transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
@@ -170,7 +260,7 @@
   padding: 6px 12px;
   border-radius: 99px;
   background: var(--ink);
-  color: #f2f2f2;
+  color: var(--paper);
   font-size: 12px;
   white-space: nowrap;
   pointer-events: none;
@@ -250,7 +340,7 @@
 }
 
 .ad-scroll :is(thead th, td) {
-  color: #6b6b6b;
+  color: var(--soft);
   font-weight: 300;
 }
 
@@ -278,6 +368,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.ad .ad-name .ap-by {
+  color: var(--soft);
 }
 
 .ad-ranked li {
@@ -308,7 +402,7 @@
   left: 0;
   height: 3px;
   border-radius: 0 2px 2px 0;
-  background: var(--ink);
+  background: linear-gradient(90deg, #707c8d, #d3dae3);
 }
 
 .ad-big {
@@ -341,7 +435,7 @@
 }
 
 .ad-meter p {
-  color: #6b6b6b;
+  color: var(--soft);
   font-weight: 300;
 }
 
@@ -358,11 +452,11 @@
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: var(--ink);
+  background: linear-gradient(90deg, #707c8d, #d3dae3);
 }
 
 .ad-meter .is-high i {
-  background: #c0392b;
+  background: #e5644f;
 }
 
 @media (max-width: 760px) {
@@ -392,6 +486,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ad-glow,
+  .ad .ad-title {
+    animation: none;
+  }
+
   .ad-bars span,
   .ad-tiles button::after {
     transition: none;

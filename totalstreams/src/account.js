@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import mergeLibrary, { EMPTY, tidy } from "./mergeLibrary";
+import { isOwner, setOwner } from "./count";
 import { getPlaylists, onPlaylists, replacePlaylists } from "./playlistStore";
 import { profile } from "./profile";
 import { clearRecentAlbums } from "./recentAlbums";
@@ -34,6 +35,17 @@ const subscribe = (listener) => {
   return () => listeners.delete(listener);
 };
 export const useAccount = () => useSyncExternalStore(subscribe, () => user);
+
+// Whether to show the way to the admin page. The database decides who gets in. While a sign-in is still being
+// picked up, it goes by what this browser saw last time, so the menu doesn't jump.
+const hasSession = () => {
+  try {
+    return localStorage.getItem(SESSION) !== null;
+  } catch {
+    return false;
+  }
+};
+export const useIsAdmin = () => useSyncExternalStore(subscribe, () => isOwner() && (user !== null || hasSession()));
 
 // Only people with an account download the code for it.
 let client;
@@ -146,7 +158,21 @@ document.addEventListener("visibilitychange", () => {
   if (user && document.visibilityState === "visible" && Date.now() - lastCheck > REST) syncSoon().catch(() => {});
 });
 
-const enter = (found) => setUser({ id: found.id, email: found.email });
+// Asks once per visit. From then on this browser's visits aren't counted either.
+const ASKED = "adminAsked";
+const checkAdmin = async (id) => {
+  if (isOwner() || sessionStorage.getItem(ASKED) === id) return;
+  const isAdmin = check(await (await connect()).rpc("is_admin"));
+  sessionStorage.setItem(ASKED, id);
+  if (!isAdmin) return;
+  setOwner();
+  if (user?.id === id) setUser({ ...user });
+};
+
+const enter = (found) => {
+  setUser({ id: found.id, email: found.email });
+  checkAdmin(found.id).catch(() => {}); // The admin page's own address still works
+};
 
 // Picks up where they left off, on every page.
 export const resume = async () => {

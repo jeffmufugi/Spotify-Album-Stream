@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import Arrow from "./Arrow";
+import browserStore from "./browserStore";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
 import { withPicture } from "./youtube";
@@ -24,12 +25,34 @@ const fetchVideos = async () => {
 
 const fetchPodcasts = async () => (await getJson("/api/podcasts")).episodes;
 
+// The videos the slideshow opened on before, the last one first, so each visit opens on another.
+const openers = browserStore("cultureOpeners", [], (saved) => Array.isArray(saved) && saved.every((id) => typeof id === "string"));
+// The biggest it hasn't opened on yet, or else the one from longest ago.
+const pickOpener = (slides) => {
+  const age = ({ id }) => {
+    const place = openers.get().indexOf(id);
+    return place === -1 ? Infinity : place;
+  };
+  const oldest = Math.max(...slides.map(age));
+  return slides.findIndex((slide) => age(slide) === oldest);
+};
+
 // The home page's slideshow, with videos. It waits while one is playing.
 const Slideshow = ({ slides, paused, onPlay }) => {
   // The last picture stays underneath while the next one slides over it.
-  const [{ current, last }, setSlide] = useState({ current: 0, last: 0 });
+  const [slide, setSlide] = useState(() => {
+    const first = pickOpener(slides);
+    return { current: first, last: first };
+  });
+  const current = slide.current % slides.length; // A newer list can be shorter
+  const last = slide.last % slides.length;
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
   const video = slides[current];
+
+  const opener = useRef(video.id);
+  useEffect(() => {
+    openers.set([opener.current, ...openers.get().filter((id) => id !== opener.current)].slice(0, 30));
+  }, []);
 
   useEffect(() => {
     if (slides.length < 2 || paused) return;
