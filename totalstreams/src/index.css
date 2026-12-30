@@ -72,9 +72,10 @@ html, body {
   z-index: 3;
   bottom: 0;
   left: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 124px)); /* Equal, so You sits in the exact middle */
   justify-content: center;
-  gap: 36px;
+  justify-items: center;
   width: 100%;
   height: 52px;
   border-top: 1px solid #d6d6d6;
@@ -95,18 +96,16 @@ html, body {
   text-decoration: none;
 }
 
-/* Phones: spread evenly, lined up with the page's edges. */
+/* Phones: across the whole width. */
 @media (max-width: 480px) {
   .menu-bar {
-    justify-content: space-between;
-    gap: 0;
-    padding: 0 6px;
+    padding: 0 4px;
     font-size: clamp(9.5px, 3.1vw, 13px);
     letter-spacing: 0.05em;
   }
 
   .menu-bar a {
-    padding: 0 6px;
+    padding: 0 2px;
   }
 }
 
