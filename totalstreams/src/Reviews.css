@@ -1,0 +1,268 @@
+/* Ratings and reviews on an album's page. */
+.rv-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rv-line strong {
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.rv {
+  position: relative;
+  margin-top: 24px;
+  padding: 22px 0 10px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 0;
+}
+
+.rv-sample {
+  position: absolute;
+  top: 24px;
+  right: 0;
+  font-size: 11px;
+  font-weight: 300;
+}
+
+.rv-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: calc(2 * var(--gap));
+  margin-top: 18px;
+}
+
+.rv-score > p {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.rv-score strong {
+  margin-left: -0.04em;
+  font-family: Inter, sans-serif;
+  font-size: clamp(72px, 8vw, 140px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+}
+
+.rv-score > .rv-soon {
+  font-size: 14px;
+}
+
+.rv-spread {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  height: 72px;
+  margin-top: 20px;
+}
+
+.rv-spread span {
+  display: flex;
+  align-items: flex-end;
+}
+
+.rv-spread i {
+  width: 100%;
+  background: rgb(70 70 70 / 30%);
+  transition: background-color 0.2s ease, height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-spread span:hover i {
+  background: var(--ink);
+}
+
+.rv-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 300;
+}
+
+.rv-yours {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.rv.yo h3 {
+  margin: 0 0 14px;
+  font-family: Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.rv-why {
+  margin-bottom: 14px;
+}
+
+.rv-words {
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rv-yours .rv-words {
+  margin-top: 14px;
+}
+
+.rv textarea {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-family: Inter, sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.rv textarea:focus {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.rv-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.rv-tools button {
+  padding: 6px 0;
+}
+
+.rv .rv-post,
+.rv .rv-more {
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+}
+
+.rv .rv-post {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.rv button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rv-as,
+.rv-rules {
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.rv-error {
+  margin-top: 10px;
+  color: #b3261e;
+}
+
+/* Two columns that fill up evenly, whatever the length of each review. */
+.rv-list ul {
+  columns: 2;
+  column-gap: calc(2 * var(--gap));
+  list-style: none;
+}
+
+.rv-list li {
+  padding: 0 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+}
+
+.rv-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-bottom: 8px;
+}
+
+.rv-who strong {
+  font-weight: 400;
+}
+
+.rv-who > span:last-child {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.rv-report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  min-height: 28px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 300;
+}
+
+.rv-report button {
+  padding: 6px 0;
+}
+
+.rv-report button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .rv-list ul {
+    columns: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .rv-sample {
+    position: static;
+    margin-top: 4px;
+  }
+
+  .rv-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .rv-list {
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .st.is-picker {
+    width: 100%;
+    max-width: 300px;
+  }
+}

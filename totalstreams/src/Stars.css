@@ -1,0 +1,44 @@
+.st {
+  position: relative;
+  display: inline-block;
+  width: 84px;
+  color: var(--ink);
+  vertical-align: -0.12em;
+}
+
+.st svg {
+  display: block;
+  width: 100%;
+}
+
+.st-empty {
+  fill: rgb(70 70 70 / 16%);
+}
+
+.st-full {
+  fill: currentcolor;
+  transform-box: fill-box;
+}
+
+.st.is-picker {
+  width: min(100%, 236px);
+}
+
+.st.is-picker > div {
+  position: absolute;
+  inset: -8px 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.st.is-picker button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.st.is-picker button:focus-visible {
+  outline-offset: 0;
+}
+
+.st.is-busy {
+  opacity: 0.55;
+}

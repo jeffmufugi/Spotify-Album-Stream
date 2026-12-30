@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import Arrow from "./Arrow";
-import { findReleases } from "./feed";
+import { findReleases, spreadOut } from "./feed";
 import { lastSeen } from "./lastVisit";
 import { MOST_ARTISTS } from "./NewForYou";
 import { usePlaylists } from "./playlistStore";
@@ -62,7 +62,7 @@ function Artists() {
   if (known.length === 0) {
     return <Item to="/you" images={knownArtists.slice(0, 2).map(({ image }) => sameSize(image))} kind="Make it yours" ask="Pick your artists" />;
   }
-  const out = data.filter(({ at }) => new Date(at) <= Date.now());
+  const out = spreadOut(data, known).filter(({ at }) => new Date(at) <= Date.now());
   const fresh = seen ? out.filter(({ at }) => new Date(at) > seen) : [];
   const shown = fresh.length > 0 ? fresh : out;
   const images = shown.length > 0 ? shown.slice(0, 2).map(({ image }) => image.replace("640x640bb", "160x160bb")) : known.slice(0, 2).map(({ image }) => sameSize(image)).filter(Boolean);

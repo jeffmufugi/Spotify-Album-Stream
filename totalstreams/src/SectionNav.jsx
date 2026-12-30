@@ -47,6 +47,10 @@ const NAMES = [
   ["artists you both like", "Artists"],
   ["you both saved", "In common"],
   ["steal from", "Steal"],
+  ["songs for", "Songs"],
+  ["they'd probably", "Artists"],
+  ["you'd probably", "Artists"],
+  ["you two", "You two"],
 ];
 const GAP = 24; // kept above a section after jumping to it
 const SETTLE = 1200; // how long to hold on to it while the sections around it load

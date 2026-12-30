@@ -61,6 +61,7 @@ export default function DiscoverHero({ preview }) {
       <div className="dh-info">
         <div key={album.albumId} className="dh-album">
           <p className="ap-kind">Trending #{current + 1}</p>
+          <p className="dh-all">Across all genres</p>
           <h1 className="ap-title" style={linesOf(album.name)}>{album.name}</h1>
           <p className="ap-kind">
             {album.artistId ? (

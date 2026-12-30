@@ -17,6 +17,8 @@ import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
 import ArtistVideos from "./ArtistVideos";
 import MoreAlbums from "./MoreAlbums";
+import Reviews, { ScoreLine } from "./Reviews";
+import { hasReviews } from "./reviewStore";
 import useArtColors from "./useArtColors";
 import { appleSearch, fetchAppleLinks } from "./appleMusic";
 import { fetchAlbum, fetchAlbumMeta, largeCover, tinyCover } from "./api";
@@ -133,6 +135,8 @@ export default function AlbumPage() {
     );
   }
 
+  const rated = hasReviews && artist?.id ? { albumId, name, artist: artist.name, artistId: artist.id, image } : null;
+
   // Opens the bubble. Ctrl, Cmd or Shift clicks still follow the link, to Spotify.
   const listenTo = (index) => (event) => {
     const spot = tapSpot(event);
@@ -162,6 +166,7 @@ export default function AlbumPage() {
             )}
             {meta.year && <span> · {releaseLabel(meta)}</span>}
           </p>
+          {rated && <ScoreLine album={rated} />}
 
           <section className="ap-total">
             <div>
@@ -226,6 +231,7 @@ export default function AlbumPage() {
           <img src={largeCover(meta.image)} alt={`${meta.name} cover`} width="640" height="640" />
         </div>
       </main>
+      {rated && <Reviews key={`reviews-${albumId}`} album={rated} />}
       {tracks && artist && (
         <ArtistVideos
           key={`videos-${albumId}`}

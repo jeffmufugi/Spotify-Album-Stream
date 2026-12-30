@@ -8,6 +8,8 @@ import { isStill, keyOf, songOf, withPicture } from "./youtube";
 // What's new from the visitor's artists. None of it uses a RapidAPI request.
 const DAY = 24 * 60 * 60 * 1000;
 const FEWEST = 12; // Of each kind, so a few artists still fill the page
+const PER_ARTIST = 6;
+const MOST_VIDEOS = 18;
 const eachFor = (artists) => Math.min(4, Math.max(2, Math.ceil(FEWEST / artists.length)));
 
 // Their own pages here, for releases on Discover too.
@@ -15,7 +17,7 @@ const albums = [...trending, ...newReleases, ...topAlbums];
 const albumIdOf = ({ name, artist }) =>
   albums.find((album) => songKey(album.name) === songKey(name) && songKey(artist).includes(songKey(album.artist)))?.albumId;
 
-const limitEach = (items, most) => {
+export const limitEach = (items, most) => {
   const counts = new Map();
   return items.filter(({ by }) => {
     counts.set(by.id, (counts.get(by.id) ?? 0) + 1);
@@ -46,7 +48,8 @@ const withAppleIds = async (artists) => {
 const fetchReleases = async (artists) => {
   const known = await withAppleIds(artists);
   if (known.length === 0) return [];
-  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "album", limit: "6", sort: "recent" });
+  // Apple's order is only roughly the newest first, so a few would miss some.
+  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "album", limit: "50", sort: "recent" });
   const seen = new Set();
   return results.flatMap((album) => {
     if (album.wrapperType !== "collection" || !album.artworkUrl100) return [];
@@ -68,19 +71,20 @@ const fetchReleases = async (artists) => {
   });
 };
 
+// Few enough of each artist's that one doesn't take over.
+export const spreadOut = (items, artists) => limitEach(items, eachFor(artists));
+
+// All of them from the last nine months, the newest first. Pages show some at a time (see spreadOut).
 export const findReleases = async (artists) => {
   const releases = (await fetchReleases(artists)).filter(({ at }) => Date.now() - new Date(at) < 270 * DAY);
-  return limitEach(
-    releases.sort((a, b) => new Date(b.at) - new Date(a.at)).map((release) => ({ kind: "release", ...release, albumId: albumIdOf(release) })),
-    eachFor(artists)
-  );
+  return releases.sort((a, b) => new Date(b.at) - new Date(a.at)).map((release) => ({ kind: "release", ...release, albumId: albumIdOf(release) }));
 };
 
-// The artists' own songs, up to 100 each, in the shape playlists keep them but without Spotify's IDs.
-export const findSongs = async (artists) => {
+// The artists' own songs, up to `most` each (fewer come back much faster), in the shape playlists keep them but without Spotify's IDs.
+export const findSongs = async (artists, most = 100) => {
   const known = await withAppleIds(artists);
   if (known.length === 0) return [];
-  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "song", limit: "100" });
+  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "song", limit: String(most) });
   return results.flatMap((song) => {
     const by = known.find(({ appleId }) => appleId === song.artistId)?.by;
     if (!by || song.kind !== "song" || !song.previewUrl || !song.artworkUrl100 || song.trackExplicitness === "cleaned") return [];
@@ -92,6 +96,7 @@ export const findSongs = async (artists) => {
       image: song.artworkUrl100.replace(/[^/]+$/, "300x300bb.webp"),
       streams: 0, // Apple doesn't say
       year: song.releaseDate?.slice(0, 4),
+      genre: song.primaryGenreName,
       album: song.collectionName,
       apple: song.trackViewUrl,
       preview: song.previewUrl,
@@ -144,7 +149,7 @@ export const findVideos = async (artists) => {
     .filter(({ title, at }) => !isStill(title) && Date.now() - new Date(at) < 120 * DAY)
     .sort((a, b) => new Date(b.at) - new Date(a.at));
   const once = recent.filter((video, index) => recent.findIndex((other) => other.by.id === video.by.id && keyOf(other.name) === keyOf(video.name)) === index);
-  return Promise.all(limitEach(once, eachFor(artists)).slice(0, 10).map(withPicture));
+  return Promise.all(limitEach(once, PER_ARTIST).slice(0, MOST_VIDEOS).map(withPicture));
 };
 
 // Every show by the artists, the ones near the visitor first.

@@ -1,17 +1,6 @@
 // The genre each touring artist is filed under, from Apple's public search. Uses no RapidAPI requests.
+import { familyOf } from "../src/genreNames.js";
 import { simple } from "../src/words.js";
-
-// Apple's genre names, by the filter they go under on the site. The first match counts.
-const FILTERS = [
-  ["Comedy", /comedy|spoken/i], // Left out of the concerts
-  ["Latin", /latin|m[uú]sica|urbano|reggaeton|salsa|bachata/i],
-  ["Hip-hop", /hip-hop|rap/i],
-  ["R&B", /r&b|soul|funk/i],
-  ["Country", /country|americana|bluegrass/i],
-  ["Electronic", /electronic|dance|house|techno|dubstep/i],
-  ["Rock & indie", /rock|alternative|indie|metal|punk|folk|songwriter/i],
-  ["Pop", /pop/i],
-];
 
 // Set by hand, by Spotify artist ID, whatever Apple says.
 const FIXED = {
@@ -25,7 +14,7 @@ const lookUp = async (artist) => {
   if (!response.ok) throw new Error(`Apple answered ${response.status}`);
   const { results } = await response.json();
   const genre = results.find(({ artistName }) => simple(artistName) === simple(artist))?.primaryGenreName;
-  return FILTERS.find(([, names]) => names.test(genre ?? ""))?.[0];
+  return familyOf(genre);
 };
 
 // Adds `genre` to each artist, asking Apple only about the ones not in `before`. Whoever can't be

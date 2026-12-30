@@ -44,6 +44,12 @@
   animation: ap-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.dh-all {
+  color: #6b6b6b;
+  font-size: 12px;
+  font-weight: 300;
+}
+
 /* As big as fits the width and `--tall`, on one to four lines. A capital is about 0.6em wide. */
 .dh .ap-title {
   --tall: clamp(84px, 19dvh, 210px);

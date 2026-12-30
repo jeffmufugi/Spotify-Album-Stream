@@ -9,7 +9,7 @@ const EVERYWHERE = 5; // On this many lists
 const inCharts = new Set([topAlbums, topSongs, trending, trendingSongs, streamedAlbums, mix].flat().map(({ artistId }) => artistId));
 const PER_ARTIST = 2; // So one followed artist doesn't fill the list
 
-const listFor = async (id, { artists, similar }) => {
+export const listFor = async (id, { artists, similar }) => {
   if (similar[id]) return similar[id].map((other) => ({ id: other, name: artists[other][0], image: `https://i.scdn.co/image/${artists[other][1]}` }));
   return (await getJson(`/api/similar?id=${id}`)).artists;
 };

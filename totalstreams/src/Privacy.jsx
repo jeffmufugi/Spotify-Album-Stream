@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import MenuBar from "./Menu";
+import { hasReviews } from "./reviewStore";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Privacy.css";
@@ -18,6 +19,13 @@ export default function PrivacyPage() {
         <p>Your email is only used to send you sign-in codes. We don&apos;t sell it, show it to other people on the site or send you ads. The site&apos;s owner can see each account&apos;s email, name, when it joined and last signed in, and how many artists, songs, playlists, shows and friends it has. Supabase stores accounts for us, and an email service delivers the codes.</p>
         <h2>Friends</h2>
         <p>If you add a friend, you see each other&apos;s name and the artists you follow, and nothing else. Anyone with your invite link can see your name and add you. You can make a new link or remove someone any time, and removing ends it for both of you.</p>
+        {hasReviews && (
+          <>
+            <h2>Ratings and reviews</h2>
+            <p>Reviews are public. Anyone can read yours, with your username, your stars and the day you wrote it. A rating without a review only counts toward the album&apos;s score, without your username. Your email never shows.</p>
+            <p>You can change or remove yours any time. Anyone signed in can report a review, and the site&apos;s owner can hide reviews and ban people who post hate, spam or links. We keep who reported what, and only the owner can see how often a review was reported and why.</p>
+          </>
+        )}
         <h2>Counting visits</h2>
         <p>We count how many people visit, the pages, albums and artists they open, whether they open a story, video or podcast on Culture, the songs they play, the site they came from, and whether they&apos;re on a phone or a computer. These are only totals for each day. There are no tracking cookies, and nothing in them says who you are.</p>
         <p>We also count accounts, and which artists are followed the most.</p>
@@ -26,7 +34,7 @@ export default function PrivacyPage() {
         <h2>Other sites</h2>
         <p>Pictures, videos and song previews come from Spotify, Apple and YouTube, which can see that your browser asked for them.</p>
         <h2>Leaving</h2>
-        <p>Open Your page, then Account, then Delete account. Your email and everything saved with it is deleted from our database right away. What&apos;s saved in your browser stays there.</p>
+        <p>Open Your page, then Account, then Delete account. Your email and everything saved with it{hasReviews && ", your ratings and reviews too,"} is deleted from our database right away. What&apos;s saved in your browser stays there.</p>
       </main>
       <MenuBar />
     </div>

@@ -4,6 +4,8 @@ import { Link, Navigate } from "react-router-dom";
 import { callDatabase, getToken, resume, useAccount, useIsAdmin } from "./account";
 import { setOwner } from "./count";
 import MenuBar from "./Menu";
+import Moderation from "./Moderation";
+import { hasReviews } from "./reviewStore";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -231,6 +233,7 @@ const Stats = ({ data, days }) => {
           <Meter name="Database" part={size / STORAGE}>{Math.round(size / 1024 / 1024)} MB of 500 MB</Meter>
         </section>
       </div>
+      {hasReviews && <Moderation />}
       <People people={people} />
     </>
   );

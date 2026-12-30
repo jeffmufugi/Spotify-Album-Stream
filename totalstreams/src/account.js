@@ -75,6 +75,19 @@ export const callDatabase = async (name, values) => {
   return check(await (await connect()).rpc(name, values));
 };
 
+// The same, for what anyone may read. Visitors without an account don't download the code for accounts.
+export const readDatabase = async (name, values) => {
+  if (user || localStorage.getItem(SESSION)) return callDatabase(name, values);
+  if (!isConnected) throw new Error("Not connected");
+  const response = await fetch(`${ADDRESS}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: { apikey: KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(values),
+  });
+  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  return response.json();
+};
+
 // Proof of who is signed in, for the site's own server.
 export const getToken = async () => (await (await connect()).auth.getSession()).data.session?.access_token;
 

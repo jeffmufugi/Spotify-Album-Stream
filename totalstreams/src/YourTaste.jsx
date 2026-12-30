@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Arrow from "./Arrow";
 import CloseToYours from "./CloseToYours";
 import ShareButton from "./ShareButton";
@@ -25,6 +26,7 @@ export default function YourTaste({ name, followed, artists, songs, level, total
         <div className="ap-links">
           {suggested.canShuffle && <ShuffleButton onClick={suggested.shuffle} />}
           <button type="button" className="is-main" onClick={open}><span>share your card</span><Arrow /></button>
+          <Link to="/vibe"><span>read someone&apos;s vibe</span><Arrow /></Link>
           {link && <ShareButton label="match with a friend" title={`${name || "My"} taste in music`} url={link} />}
         </div>
       </div>

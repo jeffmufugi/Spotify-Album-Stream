@@ -1,66 +1,128 @@
-.now {
+/* The player and what opens from it, stacked above the menu. */
+.now-dock {
   position: fixed;
   z-index: 3;
-  bottom: calc(70px + env(safe-area-inset-bottom)); /* Above the menu */
+  bottom: calc(78px + env(safe-area-inset-bottom)); /* Above the menu */
   left: 50%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: min(520px, calc(100vw - 24px));
-  margin-bottom: 10px;
-  padding: 8px 12px 8px 8px;
-  overflow: hidden;
-  border-radius: 28px; /* Half its height, so the ends are round */
-  background: rgb(242 242 242 / 0.82);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7);
-  backdrop-filter: blur(22px) saturate(1.7);
-  box-shadow: 0 10px 36px rgb(0 0 0 / 0.24);
+  gap: 8px;
+  width: min(380px, calc(100vw - 24px));
   color: #464646;
   font-family: "Roboto Mono", monospace;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.3;
+  pointer-events: none;
   translate: -50% 0;
+}
+
+.now-dock > * {
+  pointer-events: auto;
+}
+
+/* The cover is the bar's round end, so both share one circle. */
+.now {
+  --tall: 52px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tall) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 8px;
+  border-radius: calc(var(--tall) / 2);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--art-1, transparent) 30%, transparent), transparent 70%),
+    rgb(244 244 244 / 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
   animation: now-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes now-in {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(12px);
   }
 }
 
-.now-line {
-  position: absolute;
-  inset: 0 28px auto; /* Clear of the curves */
-  height: 2px;
-  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
-  transform-origin: left;
-  transition: transform 0.3s linear;
-}
-
-.now img {
+.now-dock button {
   flex: none;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.now-dock :is(.now-cover, .now-play),
+.now-dock button:hover,
+.now-dock button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.now-dock button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.now-dock :is(a, button, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.now .now-cover {
+  width: var(--tall);
+  height: var(--tall);
+  overflow: hidden;
+  background: #ddd;
+}
+
+.now-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  animation: now-swap 0.5s ease;
 }
 
-.now p {
-  flex: 1;
+@keyframes now-swap {
+  from {
+    opacity: 0;
+  }
+}
+
+.now-text {
   min-width: 0;
-  margin-left: 8px;
-  font-size: 12px;
+  margin: 0;
+  font-size: 11px;
 }
 
-.now p span {
+.now-text span {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.now-text > :not(.now-name) {
+  opacity: 0.75;
+}
+
 .now .now-name {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .now a {
@@ -68,87 +130,246 @@
   text-decoration: none;
 }
 
-.now button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 40px;
-  border: 0;
-  border-radius: 99px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+.now-controls {
+  display: flex;
+  align-items: center;
 }
 
-.now button:hover {
-  background: rgb(70 70 70 / 12%);
-}
-
-.now :is(a, button):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
-
-.now button[aria-pressed="true"] {
-  color: rgb(93, 136, 0);
-}
-
-.now svg {
-  width: 14px;
-  height: 14px;
+.now-play svg {
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 
-.now svg.hp-mark,
-.now-close svg {
+.now-play.is-loading svg {
+  animation: now-wait 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes now-wait {
+  to {
+    opacity: 0.3;
+  }
+}
+
+.now-dock :is(.now-icon, .hp-mark) {
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.now svg.now-note {
-  width: 16px;
-  height: 16px;
+.now-dock :is(.is-back, .is-next) {
+  fill: currentColor;
 }
 
-.now-note path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.3;
+.now-icon text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 6.5px;
+  font-weight: 700;
+}
+
+.now-toggle svg {
+  transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.now-toggle[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+/* On: a small dot under it. */
+.now-more button[aria-pressed="true"] {
+  position: relative;
+}
+
+.now-more button[aria-pressed="true"]::after {
+  position: absolute;
+  bottom: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+/* The check already says it. */
+.now-more button[aria-label*="your playlist"]::after {
+  content: none !important;
+}
+
+.now input[type="range"] {
+  min-width: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.now input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--line, 2px);
+  border-radius: 9px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 / calc(var(--part) * 100%) 100%, rgb(70 70 70 / 14%);
+  transition: height 0.2s ease;
+}
+
+.now input[type="range"]::-moz-range-track {
+  height: var(--line, 2px);
+  border-radius: 9px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 / calc(var(--part) * 100%) 100%, rgb(70 70 70 / 14%);
+}
+
+.now input[type="range"]::-webkit-slider-thumb {
+  width: 12px;
+  height: 100%;
+  opacity: 0;
+  -webkit-appearance: none;
+}
+
+.now input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 2px;
+  border: 0;
+  opacity: 0;
+}
+
+/* A hairline along the bottom edge that thickens to be dragged. */
+.now .now-seek {
+  --line: 1.5px;
+  position: absolute;
+  top: calc(var(--tall) - 13px);
+  right: calc(var(--tall) / 2);
+  left: calc(var(--tall) + 12px);
+  display: flex;
+  align-items: flex-end;
+  width: auto;
+  height: 13px;
+}
+
+.now .now-seek::-webkit-slider-runnable-track {
+  align-self: flex-end;
+}
+
+.now .now-seek:is(:hover, :active, :focus-visible) {
+  --line: 4px;
+}
+
+.now-more {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 4px 12px;
+  animation: now-swap 0.3s ease;
+}
+
+.now-volume {
+  display: flex;
+  align-items: center;
+}
+
+.now-volume input {
+  width: 56px;
+  height: 24px;
+}
+
+@media (hover: none) {
+  .now-volume input {
+    display: none; /* Phones have buttons for it */
+  }
+
+  .now .now-seek {
+    --line: 2px;
+  }
+}
+
+.now-queue {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 10px 10px;
+  background: rgb(244 244 244 / 0.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+  animation: now-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.now-queue header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 6px 10px;
+}
+
+.now-queue h2 {
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.now-queue ol {
+  max-height: min(292px, 40dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.now-queue li button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  padding: 8px 10px;
+  border-radius: 0;
+  text-align: left;
+}
+
+.now-queue li button:active:not(:disabled) {
+  scale: 1;
+}
+
+.now-queue li img {
+  flex: none;
+  object-fit: cover;
+}
+
+.now-queue li button > span {
+  min-width: 0;
+}
+
+.now-queue li button > span > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now-queue li button > span > span + span {
+  font-size: 12px;
+  font-weight: 300;
 }
 
 /* Room to scroll the end of the page out from under it. */
-.app-container:has(+ .now) .ap {
-  padding-bottom: 164px;
+.app-container:has(+ .now-dock) .ap {
+  padding-bottom: 200px;
 }
 
-.app-container:has(+ .now) .yo-done {
-  bottom: calc(158px + env(safe-area-inset-bottom));
-}
-
-@media (max-width: 760px) {
-  .now {
-    gap: 0;
-    padding-right: 8px;
-  }
-
-  .now button {
-    width: 34px;
-  }
-
-  /* The note's bubble saves the song too, which leaves the name some room. */
-  .now .now-add {
-    display: none;
-  }
+.app-container:has(+ .now-dock) .yo-done {
+  bottom: calc(142px + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .now {
+  .now,
+  .now-queue,
+  .now-more,
+  .now-cover img {
     animation: none;
   }
 }

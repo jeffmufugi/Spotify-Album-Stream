@@ -16,6 +16,7 @@ import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
 import { rotate, useTurn } from "./rotation";
+import VibeTeaser from "./VibeTeaser";
 import useDiscoverMix from "./useDiscoverMix";
 import usePreview from "./usePreview";
 
@@ -45,6 +46,7 @@ export default function HomePage() {
 
         <AlbumRow title="New releases" albums={rotate(newReleases, turn)} />
         <GameTeaser />
+        <VibeTeaser />
         <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
 

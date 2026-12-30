@@ -48,6 +48,13 @@ export default function YouPage() {
   const songs = useMemo(() => savedSongs(playlists), [playlists]);
   const saved = useMemo(() => savedArtists(songs), [songs]);
   const artists = useMemo(() => withCounts(followed, saved), [followed, saved]);
+  // Whose songs or albums they saved without following them, for shuffling what's new.
+  const others = useMemo(() => {
+    const albums = kept.filter(({ kind, artistId }) => kind === "album" && artistId).map(({ artistId, artist }) => ({ id: artistId, name: artist, count: 1 }));
+    const all = new Map([...albums, ...saved.filter(({ id }) => id)].map((artist) => [artist.id, artist]));
+    for (const { id } of followed) all.delete(id);
+    return [...all.values()];
+  }, [kept, saved, followed]);
   const level = levelOf(songs);
   const total = songs.reduce((sum, song) => sum + song.streams, 0);
   const isEnough = artists.length >= FEWEST_ARTISTS;
@@ -125,7 +132,7 @@ export default function YouPage() {
           </section>
         ) : (
           <>
-            <NewForYou artists={artists} preview={preview} />
+            <NewForYou artists={artists} others={others} preview={preview} />
             <ShowsForYou artists={followed} />
             <SongsForYou artists={artists} saved={songs} preview={preview} />
             <JumpBackIn />
