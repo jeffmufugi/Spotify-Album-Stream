@@ -8,6 +8,7 @@ import useArtColors from "./useArtColors";
 import { countOpen } from "./count";
 import useNear from "./useNear";
 import usePreview from "./usePreview";
+import { newestFirst, pickBiggest } from "./biggestAlbum";
 import AlbumRow from "./AlbumRow";
 import ArtistExtras from "./ArtistExtras";
 import ArtistSongs from "./ArtistSongs";
@@ -64,7 +65,10 @@ export default function ArtistPage() {
   }
 
   const { name, monthlyListeners, image, topTracks } = artist;
-  const albums = allAlbums?.length ? allAlbums : artist.albums;
+  // The newest first. Their biggest one may be older than the first 10, and then it follows them.
+  const listed = allAlbums?.length ? allAlbums : artist.albums;
+  const { biggest } = artist;
+  const albums = biggest && !pickBiggest(listed, biggest) ? newestFirst([...listed, biggest]) : listed;
   const albumById = new Map(albums.map((album) => [album.albumId, album]));
 
   return (
@@ -121,7 +125,7 @@ export default function ArtistPage() {
 
         <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} />
 
-        {albums.length > 0 && <AlbumRow title="Albums" albums={albums} grid linkArtists={false} />}
+        {albums.length > 0 && <AlbumRow title="Albums" albums={albums} biggest={biggest} grid linkArtists={false} />}
         <div ref={end} />
       </main>
       {listening && <ListenBubble {...listening} colors={colors} onClose={stopListening} />}

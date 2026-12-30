@@ -216,6 +216,75 @@
   object-fit: cover;
 }
 
+/* The artist's biggest album glows: a blurred copy of its cover turns behind it, so its colors travel
+   around the edges. The copy is large enough to fill its square at every angle. */
+.hp-aura {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  filter: blur(18px) saturate(1.9) brightness(1.15);
+  animation: hp-breathe 5s ease-in-out infinite alternate;
+}
+
+.hp-aura img {
+  animation: hp-turn 14s linear infinite;
+}
+
+.hp-aura + img {
+  position: relative;
+}
+
+@keyframes hp-breathe {
+  from {
+    opacity: 0.75;
+    transform: scale(1.03);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes hp-turn {
+  from {
+    transform: scale(1.45);
+  }
+
+  to {
+    transform: scale(1.45) rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-aura,
+  .hp-aura img {
+    animation: none;
+  }
+}
+
+/* A scrolling row cuts off what's outside it, so it makes room for the glow. */
+.hp-row.has-aura {
+  margin-block: -56px;
+  margin-left: calc(-1 * var(--gap));
+  padding-block: 56px;
+  padding-left: var(--gap);
+}
+
+.hp-heading:has(+ .has-aura) {
+  position: relative;
+  z-index: 1; /* Keeps the arrows on top of that room */
+}
+
+.hp-biggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
 /* Music videos: wider cards, with a play button and genres to pick from. */
 .hp-videos .hp-card {
   width: clamp(250px, 27vw, 480px);

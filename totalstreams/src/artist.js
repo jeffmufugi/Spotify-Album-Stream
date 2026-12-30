@@ -1,4 +1,5 @@
 import { getJson } from "./api";
+import { findBiggest } from "./biggestAlbum";
 import { toTour } from "./tour";
 
 // What the artist and versus pages know about an artist, from one RapidAPI request.
@@ -45,6 +46,15 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
   const { artist } = (await getJson(`/api/artistoverview?id=${artistId}`)).data;
   const { name } = artist.profile;
   const albums = toAlbums(artist.discography.albums, name);
+  const popular = toAlbums(artist.discography.popularReleases, name).filter(({ type }) => type === "ALBUM");
+  const topTracks = (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
+    key: uid ?? track.id,
+    id: track.id,
+    name: track.name,
+    albumId: idOf(track.album?.uri),
+    cover: track.album?.coverArt?.sources?.[0]?.url,
+    streams: Number(track.playcount) || 0,
+  })).sort((a, b) => b.streams - a.streams); // Spotify orders them by recent popularity
   return {
     name,
     monthlyListeners: artist.stats.monthlyListeners ?? 0,
@@ -53,15 +63,10 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
     image: artist.visuals.avatarImage?.sources?.[0]?.url,
     photos: (artist.visuals.gallery?.items ?? []).map(({ sources }) => sources?.[0]?.url).filter(Boolean),
     banner: artist.visuals.headerImage?.sources?.[0]?.url, // Very wide
-    topTracks: (artist.discography.topTracks?.items ?? []).map(({ uid, track }) => ({
-      key: uid ?? track.id,
-      id: track.id,
-      name: track.name,
-      albumId: idOf(track.album?.uri),
-      cover: track.album?.coverArt?.sources?.[0]?.url,
-      streams: Number(track.playcount) || 0,
-    })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
-    albums,
+    topTracks,
+    albums, // The newest 10
+    popular, // Up to 20, the most popular right now first
+    biggest: findBiggest(artistId, [...albums, ...popular], topTracks),
     singles: toAlbums(artist.discography.singles, name), // The newest 10
     latest: toLatest(artist.discography.latest, albums, name),
     cities: (artist.stats.topCities?.items ?? []).slice(0, 5).map((place) => ({
