@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import mergeLibrary, { EMPTY, tidy } from "./mergeLibrary";
-import { isOwner, setOwner } from "./count";
+import { setOwner } from "./count";
 import { getPlaylists, onPlaylists, replacePlaylists } from "./playlistStore";
 import { profile } from "./profile";
 import { clearRecentAlbums } from "./recentAlbums";
@@ -36,16 +36,19 @@ const subscribe = (listener) => {
 };
 export const useAccount = () => useSyncExternalStore(subscribe, () => user);
 
-// Whether to show the way to the admin page. The database decides who gets in. While a sign-in is still being
-// picked up, it goes by what this browser saw last time, so the menu doesn't jump.
-const hasSession = () => {
+// Whether to show the way to the admin page: only to the account the database said is an admin, not to others
+// who sign in on the same browser. The database decides who gets in. While a sign-in is still being picked up,
+// it goes by whose it is, so the menu doesn't jump.
+const ADMIN = "adminAccount";
+const isAdminNow = () => {
   try {
-    return localStorage.getItem(SESSION) !== null;
+    const admin = localStorage.getItem(ADMIN);
+    return admin !== null && admin === (user?.id ?? JSON.parse(localStorage.getItem(SESSION))?.user?.id);
   } catch {
     return false;
   }
 };
-export const useIsAdmin = () => useSyncExternalStore(subscribe, () => isOwner() && (user !== null || hasSession()));
+export const useIsAdmin = () => useSyncExternalStore(subscribe, isAdminNow);
 
 // Only people with an account download the code for it.
 let client;
@@ -158,14 +161,18 @@ document.addEventListener("visibilitychange", () => {
   if (user && document.visibilityState === "visible" && Date.now() - lastCheck > REST) syncSoon().catch(() => {});
 });
 
-// Asks once per visit. From then on this browser's visits aren't counted either.
-const ASKED = "adminAsked";
+// Asks once per visit. From then on an admin's browser isn't counted either.
+const ASKED = "adminCheck";
 const checkAdmin = async (id) => {
-  if (isOwner() || sessionStorage.getItem(ASKED) === id) return;
+  if (sessionStorage.getItem(ASKED) === id) return;
   const isAdmin = check(await (await connect()).rpc("is_admin"));
   sessionStorage.setItem(ASKED, id);
-  if (!isAdmin) return;
-  setOwner();
+  if (isAdmin) {
+    setOwner();
+    localStorage.setItem(ADMIN, id);
+  } else if (localStorage.getItem(ADMIN) === id) {
+    localStorage.removeItem(ADMIN);
+  }
   if (user?.id === id) setUser({ ...user });
 };
 

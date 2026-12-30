@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { callDatabase, getToken, resume, useAccount } from "./account";
+import { Link, Navigate } from "react-router-dom";
+import { callDatabase, getToken, resume, useAccount, useIsAdmin } from "./account";
 import { setOwner } from "./count";
 import MenuBar from "./Menu";
-import Account from "./SignIn";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -12,7 +11,6 @@ import "./You.css";
 import "./Admin.css";
 
 const isSample = import.meta.env.DEV && new URLSearchParams(window.location.search).has("sample"); // /admin?sample shows the design with made-up numbers
-if (isSample) sessionStorage.setItem("adminSample", "yes"); // And the way back to it in the menu
 const RANGES = [7, 30, 90];
 const STORAGE = 500 * 1024 * 1024; // On Supabase's free plan
 const MEASURES = [
@@ -222,6 +220,7 @@ const Stats = ({ data, days }) => {
 // Usage numbers and accounts, for admins only. The database refuses anyone else, whatever this page shows.
 export default function AdminPage() {
   const user = useAccount();
+  const isAdmin = useIsAdmin();
   const [isReady, setReady] = useState(isSample);
   const [days, setDays] = useState(30);
   useEffect(() => {
@@ -241,6 +240,10 @@ export default function AdminPage() {
   }, [isIn]);
   const isRefused = stats.error?.message === "Admins only";
 
+  // For everyone else there is no page here. Until it's clear who this is, it stays empty.
+  if (isRefused) return <Navigate to="/" replace />;
+  if (!isAdmin && !isSample && !stats.data) return stats.isError || (isReady && !user) ? <Navigate to="/" replace /> : null;
+
   return (
     <div className="ap hp yo ad">
       <div className="ad-glow" />
@@ -259,12 +262,10 @@ export default function AdminPage() {
         {isSample && <p className="ad-note">Made-up numbers, just to see the design. The real ones only show on the live site, to you.</p>}
         {!isReady || (stats.isLoading && user) ? (
           <p role="status">Loading…</p>
-        ) : !user && !isSample ? (
-          <div className="ad-gate"><p>Sign in with the admin account.</p><Account /></div>
         ) : stats.data ? (
           <div className={stats.isPlaceholderData ? "is-loading" : ""}><Stats data={stats.data} days={stats.data.daily.length} /></div>
         ) : (
-          <p role="alert">{isRefused ? "There's nothing here for this account." : "Couldn't load the numbers. Try again in a moment."}</p>
+          <p role="alert">Couldn&apos;t load the numbers. Try again in a moment.</p>
         )}
       </main>
       <MenuBar />

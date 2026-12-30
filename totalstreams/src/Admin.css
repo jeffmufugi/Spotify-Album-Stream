@@ -150,13 +150,6 @@ html:has(.ad) body {
   transition: opacity 0.2s ease;
 }
 
-.ad-gate {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
 /* The totals, which also choose what the chart shows. */
 .ad-tiles {
   display: grid;

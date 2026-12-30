@@ -15,7 +15,7 @@ export default function MenuBar() {
   const [bend, setBend] = useState(null); // The glass's size and edge, where the browser can bend it
   const { pathname } = useLocation();
   const isAdmin = useIsAdmin();
-  const isSample = import.meta.env.DEV && !isAdmin && sessionStorage.getItem("adminSample") === "yes";
+  const isSample = import.meta.env.DEV && !isAdmin && pathname === "/admin"; // Only on the page itself
   const hasAdmin = isAdmin || isSample;
 
   // Puts the line on the glass's edge, over a link's word, or over the current page's. Pages outside the menu have none.
