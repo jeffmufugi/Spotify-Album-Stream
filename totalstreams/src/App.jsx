@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { resume } from './account';
 import ScrollToTop from './scroll.jsx';
 
 // Each page's code loads when it is first opened
@@ -12,6 +13,7 @@ const VersusPage = lazy(() => import('./Versus'));
 const NewsPage = lazy(() => import('./News'));
 const YouPage = lazy(() => import('./You'));
 const MatchPage = lazy(() => import('./Match'));
+const PrivacyPage = lazy(() => import('./Privacy'));
 const PlaylistsPage = lazy(() => import('./Playlists'));
 
 const queryClient = new QueryClient({
@@ -25,6 +27,8 @@ const queryClient = new QueryClient({
   },
 });
 
+
+resume().catch(() => {}); // Offline: this browser's copy is still here
 
 function App() {
  
@@ -50,6 +54,7 @@ function App() {
               <Route path="/you" element={<YouPage/>} />
               <Route path="/match" element={<MatchPage/>} />
               <Route path="/playlists" element={<PlaylistsPage/>} />
+              <Route path="/privacy" element={<PrivacyPage/>} />
               <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}
         </Routes>
        </Suspense>

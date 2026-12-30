@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
-import { appleSearch } from "./appleMusic";
 import { BILLION } from "./artist";
 import { topSongs } from "./charts.json";
 import ExportPlaylist from "./ExportPlaylist";
@@ -14,6 +13,7 @@ import { addSong, createPlaylist, deletePlaylist, hasSong, removeSong, renamePla
 import PreviewButton from "./PreviewButton";
 import SongCover from "./SongCover";
 import { introduce } from "./recentPlays";
+import songLinks from "./songLinks";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
@@ -128,7 +128,7 @@ export default function PlaylistsPage() {
                         )}
                         <div className="ap-row">
                           <span className="ap-name">
-                            <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
+                            <Link to={songLinks(song).href} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
                             <ArtistLinks name={song.artist} id={song.artistId} />
                           </span>
                           <span className="ap-streams">{song.streams ? song.streams.toLocaleString("en-US") : "—"}</span>
@@ -199,9 +199,7 @@ export default function PlaylistsPage() {
           <ListenBubble
             spot={listening.spot}
             name={heard.name}
-            album={{ to: `/album?id=${heard.albumId}`, cover: tinyCover(heard.image) }}
-            spotify={`https://open.spotify.com/track/${heard.id}`}
-            apple={heard.apple ?? appleSearch(heard.name, heard.artist)}
+            {...songLinks(heard).bubble}
             song={heard}
             colors={heardColors}
             onClose={stopListening}

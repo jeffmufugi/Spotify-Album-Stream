@@ -37,6 +37,8 @@ const NAMES = [
   ["start with these", "Start"],
   ["who do you listen to", "Artists"],
   ["new for you", "New"],
+  ["shows for you", "Shows"],
+  ["songs for you", "Songs"],
   ["your taste", "Taste"],
   ["your library", "Library"],
   ["songs", "Songs"],

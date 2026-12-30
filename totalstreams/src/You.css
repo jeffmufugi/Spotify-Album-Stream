@@ -6,15 +6,6 @@
   gap: 10px;
 }
 
-.yo-level {
-  margin-bottom: 8px;
-  font-family: Inter, sans-serif;
-  font-size: clamp(24px, 2.2vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-}
-
 .yo-tip {
   margin-top: -10px;
   padding-bottom: 24px;
@@ -74,6 +65,14 @@
   font-size: clamp(42px, 6vw, 104px);
 }
 
+.yo-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+}
+
 .yo h3 {
   margin-bottom: 10px;
   font-size: 14px;
@@ -89,22 +88,24 @@
   margin: 8px 0 16px;
 }
 
-/* New for you: pictures of one height, each as wide as its shape. */
-.yo-feed .hp-row {
-  --tall: clamp(210px, 21vw, 340px);
+/* New for you: each row fills the width, with its pictures at one height. */
+.yo-line {
+  display: grid;
+  gap: 14px;
   list-style: none;
-  scrollbar-width: none;
+}
+
+.yo-line + .yo-line {
+  margin-top: 26px;
 }
 
 .yo-feed .hp-card {
-  width: calc(var(--tall) * var(--shape));
+  width: auto;
 }
 
 .yo-pic {
   position: relative;
   display: block;
-  height: var(--tall);
-  aspect-ratio: auto;
   margin-bottom: 10px;
   overflow: hidden;
   background: #ddd;
@@ -118,16 +119,12 @@
   object-position: 50% 25%;
 }
 
-.yo-feed .tour-bill {
-  padding-top: 0;
-}
-
 .yo-feed .tour-near.is-new {
   background: #161616;
   color: #fff;
 }
 
-.yo-feed [aria-busy="true"] .yo-pic {
+.yo-feed [aria-busy] .yo-pic {
   animation: yo-wait 1.4s ease-in-out infinite alternate;
 }
 
@@ -137,67 +134,144 @@
   }
 }
 
-/* Their taste, with the picture to share beside it. */
-.yo-taste {
+/* Their artists as one picture, wider the more they saved. Pointing at one opens it up. */
+.yo-taste .hp-heading {
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.yo-taste .hp-heading .ap-links {
+  padding: 0;
+}
+
+.yo .yo-strip {
+  display: flex;
+  gap: 4px;
+  height: clamp(320px, 36vw, 600px);
+  list-style: none;
+}
+
+.yo-strip li {
+  position: relative;
+  flex: var(--wide) 1 0;
+  min-width: 0;
+  overflow: hidden;
+  background: #ddd;
+  color: #fff;
+  transition: flex-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yo .yo-strip img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.yo-strip li::after {
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 72%));
+  content: "";
+}
+
+.yo-place,
+.yo-who {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+}
+
+.yo-place {
+  top: 14px;
+  font-size: 13px;
+  text-shadow: 0 0 12px rgb(0 0 0 / 60%);
+}
+
+.yo-who {
+  right: 12px;
+  bottom: 14px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(20px, 2.3vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.yo-who small {
+  display: block;
+  margin-top: 8px;
+  font-family: "Roboto Mono", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@media (hover: hover) and (min-width: 761px) {
+  .yo-strip li:hover {
+    flex-grow: 3.2;
+  }
+}
+
+.yo-facts {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(290px, 26vw, 420px);
-  grid-template-rows: auto 1fr;
-  gap: 0 calc(2 * var(--gap));
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 18px 40px;
+  padding: 22px 0 18px;
 }
 
-.yo-taste .ap-total {
-  margin-top: 22px;
+.yo-facts p:last-child {
+  text-align: right;
 }
 
-.yo-taste .ap-total p {
-  font-size: clamp(34px, 5.6vw, 92px);
+.yo-facts strong {
+  display: block;
+  margin-bottom: 8px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(34px, 5vw, 84px);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
 }
 
-.yo-taste .ap-tracks {
-  padding: 0 0 12px;
+/* The card to share, on its own over the page. */
+.yo-sheet {
+  margin: auto;
+  padding: 0;
+  overflow: visible;
   border: 0;
+  background: none;
 }
 
-.yo-taste .ae {
-  border-bottom: 0;
-}
-
-.yo-card {
-  grid-row: span 2;
+.yo-sheet::backdrop {
+  background: rgb(0 0 0 / 72%);
+  backdrop-filter: blur(10px);
 }
 
 .yo-card canvas {
   display: block;
-  width: 100%;
+  width: min(86vw, calc((100dvh - 130px) * 0.8));
   height: auto;
   background: #ddd;
 }
 
-/* From underground to hitmaker, with theirs lit up. */
-.yo .yo-scale {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  margin-top: 22px;
-  list-style: none;
+.yo-card .ap-links {
+  justify-content: center;
+  padding: 16px 0 0;
 }
 
-.yo .yo-scale li {
-  display: block;
-  padding-top: 8px;
-  border-top: 4px solid var(--rule);
-  color: #707070;
-  font-size: 12px;
+.yo .yo-card .ap-links > button {
+  border-color: #f2f2f2;
+  background: none;
+  color: #f2f2f2;
 }
 
-.yo .yo-scale li::before {
-  content: none;
-}
-
-.yo .yo-scale li[aria-current] {
-  border-image: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918) 1;
-  color: var(--ink);
-  font-weight: 600;
+.yo .yo-card .ap-links > button.is-main {
+  background: #f2f2f2;
+  color: #161616;
 }
 
 .yo-hint {
@@ -206,7 +280,70 @@
 
 .yo-taste .yo-tip {
   margin-top: 0;
-  padding-bottom: 28px;
+  padding: 12px 0 28px;
+}
+
+.yo-songs .ap-tracks {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+}
+
+.yo-songs > .yo-hint {
+  margin-top: 14px;
+}
+
+.yo .yo-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.yo .yo-shuffle:hover {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.yo-shuffle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yo-year {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .yo-dealt .ap-track {
+    animation: yo-deal 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .yo-dealt .ap-track:nth-child(5n + 2) { animation-delay: 0.04s; }
+  .yo-dealt .ap-track:nth-child(5n + 3) { animation-delay: 0.08s; }
+  .yo-dealt .ap-track:nth-child(5n + 4) { animation-delay: 0.12s; }
+  .yo-dealt .ap-track:nth-child(5n) { animation-delay: 0.16s; }
+}
+
+@keyframes yo-deal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.yo-shows .ap-tracks {
+  border: 0;
 }
 
 .yo .ap-links > button.is-main {
@@ -370,12 +507,95 @@
   cursor: default;
 }
 
-@media (max-width: 900px) {
-  .yo-taste {
-    display: block;
+/* Followed artists: the face opens their page, and the check unfollows. */
+.yo-face {
+  position: relative;
+}
+
+.yo-face a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.yo-face a::after {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 66%));
+  content: "";
+}
+
+.yo .yo-picker .yo-face button {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background: none;
+}
+
+.yo-picker .yo-face button::after,
+.yo-picker .yo-find::after {
+  content: none;
+}
+
+.yo .yo-picker .yo-find {
+  aspect-ratio: 1;
+  background: rgb(70 70 70 / 7%);
+  transition: background-color 0.2s ease;
+}
+
+.yo .yo-picker .yo-find:hover {
+  background: rgb(70 70 70 / 14%);
+}
+
+.yo-picker .yo-find svg {
+  position: static;
+  width: 32%;
+  height: auto;
+  padding: 0;
+  background: none;
+  stroke: currentcolor;
+  stroke-width: 0.6;
+  opacity: 1;
+  scale: 1;
+}
+
+.yo-picker li .yo-find span {
+  color: inherit;
+  text-align: left;
+}
+
+.yo .yo-follow-all {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Phones: the biggest artist across the top, with the others under it. */
+@media (max-width: 760px) {
+  .yo .yo-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
   }
 
-  .yo-card {
-    max-width: 460px;
+  .yo-strip li {
+    aspect-ratio: 1;
+  }
+
+  .yo-strip li:first-child,
+  .yo-strip li:last-child:nth-child(even) {
+    grid-column: span 2;
+    aspect-ratio: 16 / 11;
+  }
+
+  .yo-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .yo-facts p:last-child {
+    text-align: left;
   }
 }

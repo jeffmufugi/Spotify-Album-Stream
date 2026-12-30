@@ -1,0 +1,153 @@
+.yo .ac-open {
+  flex: none;
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.yo .ac-open:hover {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.ac {
+  width: min(92vw, 460px);
+  margin: auto;
+  padding: 34px 32px 28px;
+  border: 0;
+  background: #f2f2f2;
+  color: var(--ink);
+  animation: ac-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ac::backdrop {
+  background: rgb(0 0 0 / 60%);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes ac-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* The site's rainbow along the top. */
+.ac::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+  content: "";
+}
+
+.yo .ac .ac-close {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  padding: 12px;
+}
+
+.ac-close svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.yo .ac h2 {
+  margin: 0 40px 12px 0;
+  font-family: Inter, sans-serif;
+  font-size: clamp(32px, 8vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+
+.ac p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ac p + p {
+  margin-top: 8px;
+}
+
+.ac strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ac input {
+  width: 100%;
+  margin-top: 20px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+
+.ac input:focus {
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.ac .ac-code {
+  font-size: 34px;
+  letter-spacing: 0.28em;
+}
+
+.ac .ac-error {
+  min-height: 21px;
+  margin-top: 10px;
+  color: #b3261e;
+}
+
+.ac-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+
+.yo .ac-buttons button {
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.yo .ac-buttons .is-main {
+  padding: 13px 24px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.ac-buttons button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ac .ac-small {
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+.yo .ac a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ac {
+    animation: none;
+  }
+}

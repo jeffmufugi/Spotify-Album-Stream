@@ -13,6 +13,7 @@ import CountUp from "./CountUp";
 import AddButton from "./AddButton";
 import ForYou from "./ForYou";
 import Mix from "./Mix";
+import UpNext from "./UpNext";
 import { makeMix, songByPreview } from "./songPool";
 import MusicVideos from "./MusicVideos";
 import NowPlaying from "./NowPlaying";
@@ -117,17 +118,7 @@ export default function HomePage() {
                 {[1, 2, 3, 4, 5].map((step) => {
                   const index = (current + step) % trending.length;
                   const item = trending[index];
-                  return (
-                    <li key={item.albumId}>
-                      <button type="button" onClick={() => show(index)}>
-                        <img src={item.image} alt="" width="60" height="60" />
-                        <span>
-                          <span className="hp-name"><span className="line">{item.name}</span></span>
-                          <span className="hp-by">{item.artist}</span>
-                        </span>
-                      </button>
-                    </li>
-                  );
+                  return <UpNext key={item.albumId} item={item} size="60" onPick={() => show(index)} />;
                 })}
               </ol>
             </section>

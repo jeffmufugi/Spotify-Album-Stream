@@ -134,12 +134,34 @@
   list-style: none;
 }
 
-.hp-next button {
+/* Culture's list, where the whole line is one button. */
+.hp-next li > button {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   padding: 6px 0;
+}
+
+/* The name's button covers the whole line, with the artist's link on top of it. */
+.hp-queued {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.hp-queued > span {
+  min-width: 0;
+}
+
+.hp-queued button {
+  text-align: left;
+}
+
+.hp-queued .hp-by {
+  display: block;
 }
 
 .hp-next img {
@@ -817,9 +839,9 @@
   gap: 6px;
   width: min(480px, calc(100vw - 24px));
   margin-bottom: 10px;
-  padding: 8px 10px 8px 8px;
+  padding: 8px 14px 8px 8px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 28px; /* Half its height, so the ends are round */
   background: rgb(242 242 242 / 0.82);
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 10px 36px rgb(0 0 0 / 0.24);
@@ -829,12 +851,12 @@
 
 .hp-now-line {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0 28px auto; /* Clear of the curves */
 }
 
 .hp-now img {
   flex: none;
-  border-radius: 7px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -924,18 +946,4 @@
 
 .hp-grid .hp-card {
   width: auto;
-}
-
-/* Follows an artist, for the visitor's own page. */
-.hp .ap-links .hp-follow {
-  padding: 11px 20px;
-  border: 1px solid var(--ink);
-  border-radius: 99px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.hp .ap-links .hp-follow:hover,
-.hp .ap-links .hp-follow[aria-pressed="true"] {
-  background: var(--ink);
-  color: #f2f2f2;
 }

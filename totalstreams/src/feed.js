@@ -7,8 +7,8 @@ import { isStill, keyOf, songOf, withPicture } from "./youtube";
 
 // What's new from the visitor's artists. None of it uses a RapidAPI request.
 const DAY = 24 * 60 * 60 * 1000;
-const MOST = 16;
-const EACH = 2; // Of one kind from one artist
+const FEWEST = 12; // Of each kind, so a few artists still fill the page
+const eachFor = (artists) => Math.min(4, Math.max(2, Math.ceil(FEWEST / artists.length)));
 
 // Their own pages here, for releases on Discover too.
 const albums = [...trending, ...newReleases, ...topAlbums];
@@ -26,17 +26,25 @@ const limitEach = (items, most) => {
 // The newest releases by a few artists ({ id, name }), with one lookup for all of them. Apple's IDs
 // don't change, so the browser keeps them.
 const appleIds = browserStore("appleArtists", {}, (saved) => typeof saved === "object" && saved !== null && !Array.isArray(saved));
-const appleIdOf = async ({ id, name }) => {
-  const saved = appleIds.get()[id];
-  if (saved !== undefined) return saved;
+const findAppleId = async ({ id, name }) => {
   const artists = await getResults("search", { term: name, entity: "musicArtist", limit: "5" });
   const found = artists.find(({ artistName }) => plain(artistName) === plain(name))?.artistId ?? null;
   appleIds.set({ ...appleIds.get(), [id]: found });
   return found;
 };
-const fetchReleases = async (artists) => {
+const asked = new Map(); // So two sections asking at once share one request
+const appleIdOf = (artist) => {
+  const saved = appleIds.get()[artist.id];
+  if (saved !== undefined) return Promise.resolve(saved);
+  if (!asked.has(artist.id)) asked.set(artist.id, findAppleId(artist).finally(() => asked.delete(artist.id)));
+  return asked.get(artist.id);
+};
+const withAppleIds = async (artists) => {
   const found = await Promise.all(artists.map(async (by) => ({ by, appleId: await appleIdOf(by).catch(() => null) })));
-  const known = found.filter(({ appleId }) => appleId);
+  return found.filter(({ appleId }) => appleId);
+};
+const fetchReleases = async (artists) => {
+  const known = await withAppleIds(artists);
   if (known.length === 0) return [];
   const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "album", limit: "6", sort: "recent" });
   const seen = new Set();
@@ -63,8 +71,30 @@ export const findReleases = async (artists) => {
   const releases = (await fetchReleases(artists)).filter(({ at }) => Date.now() - new Date(at) < 270 * DAY);
   return limitEach(
     releases.sort((a, b) => new Date(b.at) - new Date(a.at)).map((release) => ({ kind: "release", ...release, albumId: albumIdOf(release) })),
-    EACH
+    eachFor(artists)
   );
+};
+
+// The artists' own songs, up to 100 each, in the shape playlists keep them but without Spotify's IDs.
+export const findSongs = async (artists) => {
+  const known = await withAppleIds(artists);
+  if (known.length === 0) return [];
+  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "song", limit: "100" });
+  return results.flatMap((song) => {
+    const by = known.find(({ appleId }) => appleId === song.artistId)?.by;
+    if (!by || song.kind !== "song" || !song.previewUrl || !song.artworkUrl100 || song.trackExplicitness === "cleaned") return [];
+    return [{
+      id: `apple-${song.trackId}`,
+      name: song.trackName.replace(/ \[[^\]]*\]| \((from|music from) [^)]*\)/gi, "") || song.trackName, // Which film or edition
+      artist: by.name,
+      artistId: by.id,
+      image: song.artworkUrl100.replace(/[^/]+$/, "300x300bb.webp"),
+      streams: 0, // Apple doesn't say
+      year: song.releaseDate?.slice(0, 4),
+      apple: song.trackViewUrl,
+      preview: song.previewUrl,
+    }];
+  });
 };
 
 export const findVideos = async (artists) => {
@@ -82,24 +112,15 @@ export const findVideos = async (artists) => {
     .filter(({ title, at }) => !isStill(title) && Date.now() - new Date(at) < 120 * DAY)
     .sort((a, b) => new Date(b.at) - new Date(a.at));
   const once = recent.filter((video, index) => recent.findIndex((other) => other.by.id === video.by.id && keyOf(other.name) === keyOf(video.name)) === index);
-  return Promise.all(limitEach(once, EACH).slice(0, 6).map(withPicture));
+  return Promise.all(limitEach(once, eachFor(artists)).slice(0, 10).map(withPicture));
 };
 
-// Each artist's show near the visitor, or else their next one.
+// Every show by the artists, the ones near the visitor first.
 export const findShows = (artists, area) =>
   artists
     .flatMap((by) => {
       const tour = tours.find(({ artistId }) => artistId === by.id) ?? { total: 0, dates: [] };
       const { dates } = withVenues(tour, dcShows.find(({ artistId }) => artistId === by.id)?.dates ?? []);
-      const near = dates.find((date) => isNear(date, area));
-      const next = near ?? dates[0];
-      return next ? [{ kind: "show", ...next, by, near: Boolean(near) }] : [];
+      return dates.map((date) => ({ ...date, by, near: isNear(date, area) }));
     })
     .sort((a, b) => b.near - a.near || new Date(a.at) - new Date(b.at));
-
-// Takes turns between the kinds, so the row never looks like one list.
-export const mixFeed = (...lists) => {
-  const mixed = [];
-  for (let i = 0; i < Math.max(...lists.map(({ length }) => length)); i += 1) mixed.push(...lists.flatMap((list) => list[i] ?? []));
-  return mixed.slice(0, MOST);
-};

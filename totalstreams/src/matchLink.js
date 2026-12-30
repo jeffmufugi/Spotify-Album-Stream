@@ -13,6 +13,7 @@ export const packTaste = async (name, songs) => {
   const data = {
     n: name.trim(),
     s: songs
+      .filter(({ albumId }) => albumId) // Songs from Apple Music have none, and the link needs one
       .slice(0, MOST_SONGS)
       .map((song) => [song.id, song.name, song.artist, song.artistId ?? "", song.albumId ?? "", song.image?.replace(COVER, "") ?? "", song.streams ?? 0]),
     a: artistsOf(songs).slice(0, MOST_ARTISTS).map((artist) => artist.name),

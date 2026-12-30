@@ -1,0 +1,29 @@
+import { Link } from "react-router-dom";
+import MenuBar from "./Menu";
+import "./AlbumPage.css";
+import "./Home.css";
+import "./Privacy.css";
+
+export default function PrivacyPage() {
+  return (
+    <div className="ap hp">
+      <main className="pv">
+        <p className="ap-kind"><Link to="/you" className="line">← Your page</Link></p>
+        <h1 className="ap-title">Privacy</h1>
+        <h2>Without an account</h2>
+        <p>Your name, songs, playlists, artists, shows and history are saved in your browser, not with us.</p>
+        <p>To show you new videos, songs and shows, your page looks up the artists you follow, without your name.</p>
+        <h2>With an account</h2>
+        <p>We keep your email, your name, and the songs, playlists, artists and shows you saved, so your page works on all your devices. Your listening history stays on the device.</p>
+        <p>Your email is only used to send you sign-in codes. We don&apos;t sell it, show it to anyone or send you ads. Supabase stores accounts for us, and an email service delivers the codes.</p>
+        <h2>Match links</h2>
+        <p>If you send a friend a match link, the link itself holds your name and up to 24 of your songs. Anyone with the link can see them.</p>
+        <h2>Other sites</h2>
+        <p>Pictures, videos and song previews come from Spotify, Apple and YouTube, which can see that your browser asked for them.</p>
+        <h2>Leaving</h2>
+        <p>Open Your page, then Account, then Delete account. Your email and everything saved with it is deleted from our database right away. What&apos;s saved in your browser stays there.</p>
+      </main>
+      <MenuBar />
+    </div>
+  );
+}

@@ -44,10 +44,10 @@
   animation: np-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* As wide as fits with a 16:9 video and the bar under it. */
+/* As big as fits with a 16:9 video and the bar under it, with room for the arrows beside it. */
 .np-reader.is-videos {
-  --bar: 68px;
-  --card: min(88vw, 1500px, calc((100dvh - var(--bar) - 40px) * 16 / 9));
+  --bar: 56px;
+  --card: min(100vw - 80px, calc((100dvh - var(--bar) - 20px) * 16 / 9));
 }
 
 .np-reader.is-podcasts {
@@ -151,6 +151,31 @@
 .np-reader.is-videos li {
   background: #101010;
   color: #f2f2f2;
+}
+
+.np-reader.is-videos li {
+  max-height: calc(100dvh - 20px);
+}
+
+/* Wide screens: 10px above and below. Any height to spare goes to the bar. */
+@media (min-aspect-ratio: 3/2) {
+  .np-reader.is-videos li {
+    height: calc(100dvh - 20px);
+  }
+
+  .np-reader.is-videos article {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .np-reader.is-videos .np-screen {
+    flex: none;
+  }
+
+  .np-reader.is-videos .np-bar {
+    flex: 1;
+  }
 }
 
 .np-reader.is-videos li.is-current {
@@ -258,10 +283,10 @@
 }
 
 /* Phones: the title gets the whole width, with the rest under it. */
-@media (max-width: 760px) {
+@media (max-width: 760px) and (max-aspect-ratio: 3/2) {
   .np-reader.is-videos {
     --bar: auto;
-    --card: min(94vw, calc((100dvh - 160px) * 16 / 9));
+    --card: min(100vw, calc((100dvh - 160px) * 16 / 9));
   }
 
   .np-bar {

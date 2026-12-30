@@ -26,6 +26,7 @@ export default function browserStore(key, empty, isValid) {
   const get = () => state;
   return {
     get,
+    subscribe,
     set: (next) => {
       state = next;
       try {

@@ -1,10 +1,16 @@
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { largeCover } from "./api";
+import { largeCover, tinyCover } from "./api";
+import { appleSearch } from "./appleMusic";
 import AddButton from "./AddButton";
 import ArtistLinks from "./ArtistLinks";
 import Arrow from "./Arrow";
+import ListenBubble from "./ListenBubble";
 import { usePlaylists } from "./playlistStore";
 import PlayMark from "./PlayMark";
+import tapSpot from "./tapSpot";
+import UpNext from "./UpNext";
+import useArtColors from "./useArtColors";
 
 // The covers float by in four columns, each a little out of step with the next. Every column holds
 // the same sizes in another order, so the gaps stay even and the columns repeat together.
@@ -45,6 +51,14 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
   const isPlaying = preview.url === song.preview;
   const first = Math.floor(current / SPOTS.length) * SPOTS.length;
   const floating = pickFloating(songs, first);
+  const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
+  const stopListening = useCallback(() => setListening(null), []);
+  const heard = listening?.song;
+  const colors = useArtColors(tinyCover(heard?.image));
+  const listenTo = (event) => {
+    const spot = tapSpot(event);
+    if (spot) setListening({ song, spot });
+  };
 
   return (
     <section ref={sectionRef} className="ap-main hp-float" data-nav="Mix">
@@ -52,7 +66,9 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
         <div>
           <p className="ap-kind">Your mix</p>
           <div key={song.id} className="hp-current">
-            <h2 className={`ap-title ${titleSize(song.name)}`}>{song.name}</h2>
+            <h2 className={`ap-title ${titleSize(song.name)}`}>
+              <Link to={`/album?id=${song.albumId}`} onClick={listenTo} className="line" aria-haspopup="dialog">{song.name}</Link>
+            </h2>
             <p className="ap-kind"><ArtistLinks name={song.artist} id={song.artistId} /></p>
             <p className="ap-streams hp-mix-count">{song.streams.toLocaleString("en-US")} streams</p>
             <p className="hp-reason">{song.reason}</p>
@@ -64,17 +80,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
             {[1, 2, 3, 4, 5, 6].map((step) => {
               const index = (current + step) % songs.length;
               const item = songs[index];
-              return (
-                <li key={item.id}>
-                  <button type="button" onClick={() => onPlay(index)}>
-                    <img src={item.image} alt="" width="44" height="44" loading="lazy" />
-                    <span>
-                      <span className="hp-name"><span className="line">{item.name}</span></span>
-                      <span className="hp-by">{item.artist}</span>
-                    </span>
-                  </button>
-                </li>
-              );
+              return <UpNext key={item.id} item={item} size="44" onPick={() => onPlay(index)} />;
             })}
           </ol>
         </div>
@@ -130,6 +136,18 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
           )}
         </div>
       </div>
+      {heard && (
+        <ListenBubble
+          spot={listening.spot}
+          name={heard.name}
+          album={{ to: `/album?id=${heard.albumId}`, cover: tinyCover(heard.image) }}
+          spotify={`https://open.spotify.com/track/${heard.id}`}
+          apple={heard.apple ?? appleSearch(heard.name, heard.artist)}
+          song={heard}
+          colors={colors}
+          onClose={stopListening}
+        />
+      )}
     </section>
   );
 }

@@ -11,10 +11,10 @@ import ArtistExtras from "./ArtistExtras";
 import ArtistSongs from "./ArtistSongs";
 import ArtistVideos from "./ArtistVideos";
 import Arrow from "./Arrow";
+import FollowButton from "./FollowButton";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
-import { toggleFollow, useFollowed } from "./yourArtists";
 import TourDates from "./TourDates";
 import sp from "./assets/sp.png";
 import "./AlbumPage.css";
@@ -28,7 +28,6 @@ export default function ArtistPage() {
     enabled: !!artistId,
   });
 
-  const isFollowed = useFollowed().some(({ id }) => id === artistId);
   const colors = useArtColors(tinyPhoto(artist?.image));
   const preview = usePreview(artistId);
   const [listening, setListening] = useState(null); // what the bubble is for
@@ -100,9 +99,7 @@ export default function ArtistPage() {
             <ArtistExtras cities={artist.cities} latest={artist.latest} />
 
             <div className="ap-links">
-              <button type="button" className="hp-follow" aria-pressed={isFollowed} onClick={() => toggleFollow({ id: artistId, name, image })}>
-                {isFollowed ? "following" : "+ follow"}
-              </button>
+              <FollowButton key={artistId} artist={{ id: artistId, name, image }} />
               <Link to={`/vs?a=${artistId}`}>
                 <span>{name} vs…</span>
                 <Arrow />

@@ -1,0 +1,98 @@
+/* Shape, outline and hover come from the other buttons in .ap-links. */
+.ap .ap-links .fb {
+  --flow: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918, #d68533);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ap .ap-links .fb[aria-pressed="true"] {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.fb-label {
+  grid-area: 1 / 1;
+  transition: opacity 0.3s ease, translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fb-label:last-child,
+.fb[aria-pressed="true"] .fb-label:first-child {
+  opacity: 0;
+  translate: 0 110%;
+}
+
+.fb[aria-pressed="true"] .fb-label:first-child {
+  translate: 0 -110%;
+}
+
+.fb[aria-pressed="true"] .fb-label:last-child {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The colors, once: a thin outline over the plain one, and the label. */
+.fb::before {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: 99px;
+  background: var(--flow) 0 0 / 150% 100%;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap .ap-links .fb.is-seen {
+    animation: fb-edge 2.8s ease;
+  }
+
+  .fb.is-seen::before {
+    animation: fb-outline 2.8s ease, fb-flow 2.8s linear;
+  }
+
+  .fb.is-seen .fb-label {
+    animation: fb-text 2.8s ease, fb-flow 2.8s linear;
+  }
+}
+
+@keyframes fb-flow {
+  to {
+    background-position: 300% 0; /* Once around, at this size */
+  }
+}
+
+@keyframes fb-edge {
+  from,
+  65% {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+@keyframes fb-outline {
+  from,
+  65% {
+    opacity: 1;
+  }
+}
+
+@keyframes fb-text {
+  from,
+  65% {
+    color: transparent;
+    font-weight: 300;
+  }
+
+  from,
+  to {
+    background: var(--flow) 0 0 / 150% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+}

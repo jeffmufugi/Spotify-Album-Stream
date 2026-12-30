@@ -2,9 +2,9 @@ import browserStore from "./browserStore";
 
 // The previews the visitor played here, the last one first, each with how often: { ...song, plays, at }.
 const MOST = 50;
-const store = browserStore("recentPlays", [], Array.isArray);
-export const useRecentPlays = store.use;
-export const clearRecentPlays = () => store.set([]);
+export const recentPlays = browserStore("recentPlays", [], Array.isArray);
+export const useRecentPlays = recentPlays.use;
+export const clearRecentPlays = () => recentPlays.set([]);
 
 // Players only know a preview's address, so lists of songs introduce theirs first.
 const known = new Map();
@@ -14,7 +14,7 @@ export const rememberPlay = (url) => {
   const song = known.get(url);
   if (!song) return;
   const { id, name, artist, artistId, albumId, image, streams, apple, preview } = song;
-  const before = store.get().find((play) => play.id === id);
+  const before = recentPlays.get().find((play) => play.id === id);
   const play = { id, name, artist, artistId, albumId, image, streams, apple, preview, plays: (before?.plays ?? 0) + 1, at: Date.now() };
-  store.set([play, ...store.get().filter((other) => other.id !== id)].slice(0, MOST));
+  recentPlays.set([play, ...recentPlays.get().filter((other) => other.id !== id)].slice(0, MOST));
 };

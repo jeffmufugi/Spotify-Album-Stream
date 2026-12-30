@@ -37,6 +37,9 @@ const subscribe = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
+export const getPlaylists = () => state;
+export const replacePlaylists = save;
+export const onPlaylists = subscribe;
 export const usePlaylists = () => useSyncExternalStore(subscribe, () => state);
 
 const change = (id, update) =>
