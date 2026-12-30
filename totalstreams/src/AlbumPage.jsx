@@ -7,6 +7,7 @@ import MenuBar from "./Menu";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
+import SaveButton from "./SaveButton";
 import PreviewButton from "./PreviewButton";
 import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
@@ -150,6 +151,7 @@ export default function AlbumPage() {
           <p className="ap-kind">
             {meta.type || "Album"}
             {meta.date && isNew(meta.date) && <span className="ap-new">New</span>}
+            <SaveButton kind="album" item={{ albumId, name, image, type, date, precision, year, artist: artist?.name, artistId: artist?.id }} look="text" />
           </p>
           <h1 className={`ap-title ${titleSize(meta.name)}`}>{meta.name}</h1>
           <p className="ap-artist">

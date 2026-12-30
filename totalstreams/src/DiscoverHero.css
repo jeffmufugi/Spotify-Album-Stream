@@ -1,0 +1,354 @@
+/* The top of Discover: the whole cover against the top and right edges, everything else beside it. */
+.is-discover {
+  --side: clamp(400px, min(100dvh - 176px, 56vw), 1100px);
+}
+
+.dh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  column-gap: var(--gap);
+  min-height: var(--side);
+  margin-right: calc(-1 * var(--gap));
+}
+
+.dh-cover {
+  position: relative;
+  grid-area: 1 / 2;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.dh-cover img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dh-info {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  grid-area: 1 / 1;
+  gap: 18px;
+  padding-top: var(--gap);
+}
+
+.dh-album {
+  animation: ap-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* As big as fits the width and `--tall`, on one to four lines. A capital is about 0.6em wide. */
+.dh .ap-title {
+  --tall: clamp(84px, 19dvh, 210px);
+  --biggest: min(112px, 13dvh);
+  font-size: min(
+    var(--biggest),
+    max(
+      min(100cqw / (var(--line-1) * 0.62), var(--tall) / 0.96),
+      min(100cqw / (var(--line-2) * 0.62), var(--tall) / 1.92),
+      min(100cqw / (var(--line-3) * 0.62), var(--tall) / 2.88),
+      min(100cqw / (var(--line-4) * 0.62), var(--tall) / 3.84)
+    )
+  );
+}
+
+.dh-count {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.dh .hp-number {
+  font-size: clamp(34px, min(9.5cqw, 8dvh), 76px);
+  line-height: 1.05;
+}
+
+.dh-links {
+  display: flex;
+  gap: 10px;
+  padding-top: 18px;
+}
+
+.dh .dh-links > * {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dh .dh-links > :hover {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.dh .dh-links .dh-play {
+  flex: 0 1 auto;
+  min-width: 0;
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.dh .dh-links .dh-play:hover {
+  background: #2c2c2c;
+}
+
+.dh-play svg {
+  flex: none;
+}
+
+.dh-song {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dh-short {
+  display: none;
+}
+
+/* One row of as many covers as fit. */
+.dh-next ol {
+  display: grid;
+  grid-template: auto / repeat(auto-fill, minmax(clamp(84px, 11.5dvh, 150px), 1fr));
+  grid-auto-rows: 0;
+  column-gap: 12px;
+  margin-top: 10px;
+  overflow: hidden;
+  list-style: none;
+}
+
+.dh-next .hp-progress {
+  margin-bottom: 12px;
+}
+
+.dh-next li {
+  position: relative;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.dh-next img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 7px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.dh .dh-next button,
+.dh-by {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dh-by {
+  font-weight: 300;
+}
+
+@container (max-width: 560px) {
+  .dh-song,
+  .dh .dh-links .sb span {
+    display: none;
+  }
+
+  .dh-short {
+    display: inline;
+  }
+
+  .dh .dh-links .sb {
+    width: 44px;
+    padding: 0;
+  }
+}
+
+/* Phones, and tablets held upright */
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+  .dh {
+    display: block;
+    margin-left: calc(-1 * var(--gap));
+  }
+
+  .dh-cover {
+    display: block;
+  }
+
+  .dh-info {
+    margin: 0 var(--gap);
+    padding-top: 14px;
+  }
+
+  /* Every title takes the same room, so the page below stays still. */
+  .dh .ap-title {
+    --tall: 76px;
+    --biggest: 78px;
+    display: flex;
+    align-items: center;
+    min-height: 76px;
+  }
+
+  .dh-count {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .dh-links {
+    gap: 8px;
+    padding-top: 14px;
+  }
+
+  .dh .dh-links > * {
+    padding: 0 16px;
+  }
+
+  .dh .dh-links .dh-see {
+    flex: 1 0 auto;
+    max-width: 320px;
+    justify-content: center;
+  }
+
+  /* The rest are a swipe away. */
+  .dh-next ol {
+    display: flex;
+    margin-right: calc(-1 * var(--gap));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dh-next li {
+    flex: none;
+    width: 104px;
+  }
+}
+
+/* Short laptop screens */
+@media (min-width: 761px) and (max-height: 800px) and (orientation: landscape) {
+  .dh-info {
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .dh .ap-title {
+    --tall: 13.5dvh;
+    --biggest: 10dvh;
+  }
+
+  .dh-count {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .dh .hp-number {
+    font-size: min(9.5cqw, 7dvh);
+  }
+
+  .dh-links {
+    padding-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-album {
+    animation: none;
+  }
+}
+
+/* What's there for the visitor today: the game, and their artists. */
+.td {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--side) - var(--gap)); /* In line with the cover */
+}
+
+.td a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 0;
+}
+
+.td a + a {
+  padding-left: var(--gap);
+  border-left: 1px solid var(--rule);
+}
+
+.td a:first-child {
+  padding-right: var(--gap);
+}
+
+.td-pics {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.td-pics img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+}
+
+.td-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.td-text > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.td-kind {
+  font-size: 12px;
+}
+
+.td-ask {
+  font-family: Inter, sans-serif;
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.td a > svg {
+  flex: none;
+  transition: transform 0.25s ease;
+}
+
+.td a:hover > svg {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+  .td {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 22px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .td a:first-child,
+  .td a + a {
+    padding: 11px 0;
+  }
+
+  .td a + a {
+    border-top: 1px solid var(--rule);
+    border-left: 0;
+  }
+}

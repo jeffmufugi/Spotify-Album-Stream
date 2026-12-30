@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import ArtistLinks from "./ArtistLinks";
 import Reader, { PlayIcon, VideoLink } from "./Reader";
+import SaveButton from "./SaveButton";
 import "./Home.css";
 
 // A row of videos to scroll sideways. They open in the pop-up, to swipe through. Without `videos`
@@ -35,6 +36,7 @@ export default function VideoRow({ title, videos, children }) {
                 ) : (
                   <ArtistLinks className="hp-by" artists={video.artists} name={video.artist} />
                 )}
+                <SaveButton kind="video" item={video} look="glass" />
               </div>
             ))
           : [1, 2, 3, 4].map((card) => (

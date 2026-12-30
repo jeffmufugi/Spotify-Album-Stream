@@ -1,0 +1,113 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { heroCover } from "./api";
+import Arrow from "./Arrow";
+import { trending, updated } from "./charts.json";
+import CountUp from "./CountUp";
+import PlayMark from "./PlayMark";
+import SaveButton from "./SaveButton";
+import { songByPreview } from "./songPool";
+import "./DiscoverHero.css";
+
+const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const songOf = ({ song }) => songByPreview.get(song?.apple?.preview);
+const songs = trending.map(songOf).filter(Boolean);
+
+// How many letters the longest line has when a title is split evenly over one to four lines. The styles
+// pick the split that lets the title be the biggest.
+const linesOf = (title) => {
+  const words = title.split(" ");
+  const longest = (count, from = 0) => {
+    if (count === 1) return words.slice(from).join(" ").length;
+    let best = Infinity;
+    for (let to = from + 1; to <= words.length - count + 1; to += 1) {
+      best = Math.min(best, Math.max(words.slice(from, to).join(" ").length, longest(count - 1, to)));
+    }
+    return best;
+  };
+  return Object.fromEntries([1, 2, 3, 4].map((count) => [`--line-${count}`, longest(Math.min(count, words.length))]));
+};
+
+// The week's trending albums, from number one down, each with its whole cover.
+export default function DiscoverHero({ preview }) {
+  // The last album stays underneath while the next one slides over it.
+  const [{ current, last }, setSlide] = useState({ current: 0, last: 0 });
+  const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
+  const album = trending[current];
+  const song = songOf(album);
+  const isPlaying = !!song && preview.url === song.preview;
+
+  // Shows each album for 10 seconds, or as long as its song plays, and fetches the next cover halfway through.
+  useEffect(() => {
+    if (isPlaying) return;
+    const next = (current + 1) % trending.length;
+    const preload = setTimeout(() => {
+      new Image().src = heroCover(trending[next].image);
+    }, 5000);
+    const advance = setTimeout(() => show(next), 10000);
+    return () => {
+      clearTimeout(preload);
+      clearTimeout(advance);
+    };
+  }, [current, isPlaying]);
+
+  return (
+    <div className="dh">
+      <Link to={`/album?id=${album.albumId}`} state={album} className="dh-cover">
+        <img src={heroCover(trending[last].image)} alt="" />
+        <img key={album.albumId} className="hp-slide" src={heroCover(album.image)} alt={`${album.name} by ${album.artist}`} fetchpriority="high" />
+      </Link>
+
+      <div className="dh-info">
+        <div key={album.albumId} className="dh-album">
+          <p className="ap-kind">Trending #{current + 1}</p>
+          <h1 className="ap-title" style={linesOf(album.name)}>{album.name}</h1>
+          <p className="ap-kind">
+            {album.artistId ? (
+              <Link className="txtx1" to={`/artistinfo?id=${album.artistId}`}>{album.artist}</Link>
+            ) : (
+              <span className="txtx1 is-plain">{album.artist}</span>
+            )}
+          </p>
+          <div className="dh-count">
+            <h2>Total streams:</h2>
+            <CountUp value={album.streams} />
+            <p className="ap-from">Spotify streams · updated {updatedLabel}</p>
+          </div>
+          <div className="dh-links">
+            {song && (
+              <button type="button" className="dh-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)}>
+                <PlayMark isPlaying={isPlaying} />
+                <span className="dh-song">{isPlaying ? "pause" : "play"} {song.name}</span>
+                <span className="dh-short">{isPlaying ? "pause" : "play"}</span>
+              </button>
+            )}
+            <Link to={`/album?id=${album.albumId}`} state={album} className="dh-see">
+              <span>see the streams</span>
+              <Arrow />
+            </Link>
+            <SaveButton kind="album" item={album} look="pill" />
+          </div>
+        </div>
+
+        <section className="dh-next">
+          <div key={current} className="hp-progress" style={isPlaying ? { animation: "none" } : undefined} />
+          <h2>Up next:</h2>
+          <ol>
+            {trending.slice(1).map((_, step) => {
+              const index = (current + step + 1) % trending.length;
+              const item = trending[index];
+              return (
+                <li key={item.albumId}>
+                  <img src={item.image} alt="" loading="lazy" />
+                  <button type="button" className="ap-open" onClick={() => show(index)}><span className="line">{item.name}</span></button>
+                  <span className="dh-by">{item.artist}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+    </div>
+  );
+}

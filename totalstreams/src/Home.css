@@ -45,12 +45,6 @@
   font-size: clamp(22px, 1.8vw, 34px);
 }
 
-.hp-count {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
-}
-
 .hp-number {
   display: block;
   font-family: Inter, sans-serif;
@@ -60,10 +54,6 @@
   letter-spacing: -0.06em;
   line-height: 1.15;
   white-space: nowrap;
-}
-
-.hp-count p {
-  font-size: 12px;
 }
 
 .hp-hero .ap-cover {
@@ -854,37 +844,6 @@
   color: rgb(93, 136, 0);
 }
 
-/* The trending album's biggest song, on a glass pill over its cover. */
-.hp-hear {
-  position: absolute;
-  bottom: 20px;
-  left: calc(var(--gap) + 20px);
-  display: flex;
-  align-items: center;
-  max-width: calc(100% - var(--gap) - 40px);
-  padding: 4px;
-  border-radius: 99px;
-  background: rgb(242 242 242 / 0.78);
-  backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: 0 8px 30px rgb(0 0 0 / 0.22);
-}
-
-.hp-hear > button:first-child {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  height: 40px;
-  padding: 0 6px 0 16px;
-  font-weight: 400;
-}
-
-.hp-hear > button:first-child span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* A playlist's card: four covers in one square. */
 .hp-tiles {
   display: grid;
@@ -920,11 +879,6 @@
 
   .hp-slides {
     height: 60dvh;
-  }
-
-  .hp-hear {
-    left: 16px;
-    max-width: calc(100% - 32px);
   }
 
   .hp-hero .ap-title {

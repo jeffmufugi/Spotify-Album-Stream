@@ -10,7 +10,7 @@ import { introduce } from "./recentPlays";
 import { showDay } from "./tour";
 import useSize from "./useSize";
 
-const MOST_ARTISTS = 12;
+export const MOST_ARTISTS = 12;
 const MOST_CHANNELS = 6; // Their videos take the longest to look up
 const HOUR = 60 * 60 * 1000;
 

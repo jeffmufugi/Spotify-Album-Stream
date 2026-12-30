@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Arrow from "./Arrow";
 import { pause } from "./player";
 import ReleasePanel from "./ReleasePanel";
+import SaveButton from "./SaveButton";
 import "./Reader.css";
 
 const timeAgo = (date) => {
@@ -67,11 +68,12 @@ export const PlayIcon = () => (
 // Complex sends its photos in any width.
 export const sharper = (image) => image.replace(/^(https:\/\/images\.complex\.com\/.*\bw_)1200\b/, "$11800");
 
-const PanelEnd = ({ url, label, position }) => (
+const PanelEnd = ({ url, label, position, children }) => (
   <div className="np-panel-end">
     <a className="np-full" href={url} target="_blank" rel="noreferrer">
       {label} <Arrow />
     </a>
+    {children}
     <span>{position}</span>
   </div>
 );
@@ -108,6 +110,7 @@ const StoryPanel = ({ item: story, isNear, onNext, onClose }) => {
         </div>
         <div className="np-story-end">
           <a href={story.url} target="_blank" rel="noreferrer"><span className="line">Read on {story.site}</span> <Arrow /></a>
+          <SaveButton kind="story" item={story} look="text" />
           {onNext && <button type="button" onClick={onNext}>Next story</button>}
         </div>
       </div>
@@ -133,7 +136,9 @@ const PodcastPanel = ({ item: episode, isNear, isResting, position }) => (
       {isResting ? <Player video={episode} /> : isNear && <img src={episode.image} alt="" />}
     </div>
     <p className="np-title">{episode.title}</p>
-    <PanelEnd url={episode.url} label={SOURCES.podcast.name} position={position} />
+    <PanelEnd url={episode.url} label={SOURCES.podcast.name} position={position}>
+      <SaveButton kind="podcast" item={episode} look="text" />
+    </PanelEnd>
   </>
 );
 
@@ -157,6 +162,7 @@ const VideoPanel = ({ item: video, isNear, isResting, position, onClose }) => {
           <VideoByline video={video} />
         </div>
         <span className="np-position">{position}</span>
+        <SaveButton kind="video" item={video} />
         <a href={video.url} target="_blank" rel="noreferrer">
           {SOURCES[video.source].name} <Arrow />
         </a>

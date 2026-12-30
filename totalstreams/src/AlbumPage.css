@@ -345,7 +345,7 @@
 }
 
 .ap .site-name {
-  margin-bottom: 18px;
+  margin: 22px 0 14px;
   color: var(--ink);
   font-family: Inter, sans-serif;
   font-size: clamp(38px, 5.6vw, 104px);

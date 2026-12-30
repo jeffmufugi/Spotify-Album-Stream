@@ -415,7 +415,11 @@
         "artist": "Doja Cat",
         "image": "https://i.scdn.co/image/ab67616d00001e02ffc52bed163ff61b7f7173db",
         "streams": 751431,
-        "artistId": "5cj0lLjcoR7YOSnhnX0Po5"
+        "artistId": "5cj0lLjcoR7YOSnhnX0Po5",
+        "apple": {
+          "url": "https://music.apple.com/us/album/09/6851317781?i=6851317803&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/63/dd/72/63dd72f9-f77d-17f8-9b28-430186ccfaba/mzaf_7921394711697304800.plus.aac.p.m4a"
+        }
       }
     },
     {
@@ -587,7 +591,11 @@
         "artist": "Jeezy",
         "image": "https://i.scdn.co/image/ab67616d00001e02ad42e4ef4eff241161545ce1",
         "streams": 844655,
-        "artistId": "4yBK75WVCQXej1p04GWqxH"
+        "artistId": "4yBK75WVCQXej1p04GWqxH",
+        "apple": {
+          "url": "https://music.apple.com/us/album/black-n-blue/6848496869?i=6848496873&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/20/7e/1a207e01-67f0-b108-2a96-7a641329ca98/mzaf_6868267472508107694.plus.aac.p.m4a"
+        }
       }
     },
     {
@@ -631,7 +639,11 @@
         "artist": "YFN Lucci",
         "image": "https://i.scdn.co/image/ab67616d00001e02a5e8257968b743d278ee145b",
         "streams": 2671030,
-        "artistId": "5Berubt6ysOy2LCMyqhmXP"
+        "artistId": "5Berubt6ysOy2LCMyqhmXP",
+        "apple": {
+          "url": "https://music.apple.com/us/album/exposed/6834596383?i=6834596707&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e6/c9/58/e6c9584e-5063-ff0a-c472-2351176e6347/mzaf_15949973670618404438.plus.aac.p.m4a"
+        }
       }
     },
     {

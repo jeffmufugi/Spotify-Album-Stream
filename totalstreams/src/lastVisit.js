@@ -16,3 +16,13 @@ export const visitBefore = () => {
   }
   return before;
 };
+
+// The same, for other pages: looking there doesn't count as a visit.
+export const lastSeen = () => {
+  if (before) return before;
+  try {
+    return JSON.parse(localStorage.getItem(KEY))?.at ?? null;
+  } catch {
+    return null;
+  }
+};

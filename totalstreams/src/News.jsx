@@ -7,6 +7,7 @@ import { countCulture } from "./count";
 import Footer from "./Footer";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
+import SaveButton from "./SaveButton";
 import { rotate, useTurn } from "./rotation";
 import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
@@ -98,6 +99,7 @@ const Slideshow = ({ slides, paused, onPlay }) => {
               <span>watch the video</span>
               <Arrow />
             </VideoLink>
+            <SaveButton kind="video" item={video} look="pill" />
           </div>
         </div>
 
@@ -214,6 +216,7 @@ const VideoCard = ({ video, onPlay }) => (
       <span className="np-title">{video.title}</span>
       <span className="np-more">watch <Arrow /></span>
     </VideoLink>
+    <SaveButton kind="video" item={video} />
   </li>
 );
 
@@ -227,6 +230,7 @@ const PodcastCard = ({ episode, onPlay }) => (
       <VideoByline video={episode} />
       <span className="np-title">{episode.title}</span>
     </VideoLink>
+    <SaveButton kind="podcast" item={episode} look="glass" />
   </li>
 );
 

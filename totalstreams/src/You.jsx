@@ -13,6 +13,8 @@ import MenuBar from "./Menu";
 import NewForYou from "./NewForYou";
 import { usePlaylists } from "./playlistStore";
 import { useProfile } from "./profile";
+import Saved from "./Saved";
+import { useSavedItems } from "./savedItems";
 import { useSavedShows } from "./savedShows";
 import Account from "./SignIn";
 import ShowsForYou from "./ShowsForYou";
@@ -39,6 +41,7 @@ export default function YouPage() {
   const { name } = useProfile();
   const user = useAccount();
   const shows = useSavedShows();
+  const kept = useSavedItems();
   const followed = useFollowed();
   const preview = usePreview();
 
@@ -78,7 +81,7 @@ export default function YouPage() {
     };
   }, [isToFriends]);
 
-  const stats = [count(songs.length, "song"), count(playlists.length, "playlist"), count(shows.length, "show"), count(artists.length, "artist")].filter(Boolean);
+  const stats = [count(songs.length, "song"), count(playlists.length, "playlist"), count(shows.length, "show"), count(artists.length, "artist"), kept.length > 0 && `${kept.length} saved`].filter(Boolean);
 
   return (
     <div className="ap hp pl yo">
@@ -128,6 +131,7 @@ export default function YouPage() {
             <JumpBackIn />
           </>
         )}
+        {(!isPicking || kept.length > 0) && <Saved />}
         {(!isPicking || songs.length + playlists.length + shows.length > 0) && (
           <Library songs={songs} playlists={playlists} showCount={shows.length} followCount={followed.length} preview={preview} />
         )}

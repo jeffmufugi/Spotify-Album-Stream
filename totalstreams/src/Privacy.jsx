@@ -11,10 +11,10 @@ export default function PrivacyPage() {
         <p className="ap-kind"><Link to="/you" className="line">← Your page</Link></p>
         <h1 className="ap-title">Privacy</h1>
         <h2>Without an account</h2>
-        <p>Your name, songs, playlists, artists, shows and history are saved in your browser, not with us.</p>
+        <p>Your name, songs, playlists, artists, shows, history and what you save for later are kept in your browser, not with us.</p>
         <p>To show you new videos, songs and shows, your page looks up the artists you follow, without your name.</p>
         <h2>With an account</h2>
-        <p>We keep your email, your name, and the songs, playlists, artists and shows you saved, so your page works on all your devices. Your listening history stays on the device.</p>
+        <p>We keep your email, your name, and the songs, playlists, artists and shows you saved, so your page works on all your devices. Your listening history, and the videos, stories, podcasts and albums you save for later, stay on the device.</p>
         <p>Your email is only used to send you sign-in codes. We don&apos;t sell it, show it to other people on the site or send you ads. The site&apos;s owner can see each account&apos;s email, name, when it joined and last signed in, and how many artists, songs, playlists, shows and friends it has. Supabase stores accounts for us, and an email service delivers the codes.</p>
         <h2>Friends</h2>
         <p>If you add a friend, you see each other&apos;s name and the artists you follow, and nothing else. Anyone with your invite link can see your name and add you. You can make a new link or remove someone any time, and removing ends it for both of you.</p>

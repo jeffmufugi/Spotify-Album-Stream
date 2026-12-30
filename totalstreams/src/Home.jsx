@@ -1,54 +1,28 @@
 import Footer from "./Footer";
 import MenuBar from "./Menu";
-import { heroCover } from "./api";
-import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import AlbumRow from "./AlbumRow";
-import Arrow from "./Arrow";
 import "./AlbumPage.css";
 import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
-import CountUp from "./CountUp";
+import { trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
+import DiscoverHero from "./DiscoverHero";
 import GameTeaser from "./GameTeaser";
-import AddButton from "./AddButton";
 import Mix from "./Mix";
-import UpNext from "./UpNext";
-import { songByPreview } from "./songPool";
 import MusicVideos from "./MusicVideos";
 import OnTour from "./OnTour";
-import PlayMark from "./PlayMark";
+import Today from "./Today";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
-import { getTurn, rotate, useTurn } from "./rotation";
+import { rotate, useTurn } from "./rotation";
 import useDiscoverMix from "./useDiscoverMix";
 import usePreview from "./usePreview";
 
-const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-
 const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
 
-const heroSongs = trending.map(({ song }) => songByPreview.get(song?.apple?.preview)).filter(Boolean);
-
-// Passing an album's details along saves the album page a request.
-const AlbumLink = ({ albumId, children, ...props }) => (
-  <Link to={`/album?id=${albumId}`} state={knownAlbums.get(albumId)} {...props}>
-    {children}
-  </Link>
-);
-
 export default function HomePage() {
-  // The last album stays underneath while the next one slides over it.
-  // It opens on another one every 20 minutes.
-  const [{ current, last }, setSlide] = useState(() => {
-    const first = getTurn() % trending.length;
-    return { current: first, last: first };
-  });
   const turn = useTurn();
-  const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
-  const album = trending[current];
-
   const [isMixUsed, setMixUsed] = useState(false);
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);
   const [mixAt, setMixAt] = useState(0);
@@ -63,89 +37,11 @@ export default function HomePage() {
   useEffect(() => {
     if (playingAt >= 0) setMixAt(playingAt);
   }, [playingAt]);
-  const heroSong = songByPreview.get(album.song?.apple?.preview);
-  const isHeroPlaying = !!heroSong && preview.url === heroSong.preview;
-
-  // Show each trending album for 10 seconds, or as long as its song plays, and fetch the next
-  // cover halfway through.
-  useEffect(() => {
-    if (isHeroPlaying) return;
-    const next = (current + 1) % trending.length;
-    const preload = setTimeout(() => {
-      new Image().src = heroCover(trending[next].image);
-    }, 5000);
-    const advance = setTimeout(() => show(next), 10000);
-    return () => {
-      clearTimeout(preload);
-      clearTimeout(advance);
-    };
-  }, [current, isHeroPlaying]);
-
   return (
     <div className="ap hp is-discover">
       <main>
-        <div className="ap-main hp-hero">
-          <div className="ap-info">
-            <div key={album.albumId} className="hp-current">
-              <p className="ap-kind">Trending #{current + 1}</p>
-              <h1 className={`ap-title ${album.name.length > 45 ? "is-long" : album.name.length > 20 ? "is-medium" : ""}`}>
-                {album.name}
-              </h1>
-              <p className="ap-kind">
-                {album.artistId ? (
-                  <Link className="txtx1" to={`/artistinfo?id=${album.artistId}`}>{album.artist}</Link>
-                ) : (
-                  <span className="txtx1 is-plain">{album.artist}</span>
-                )}
-              </p>
-              <div className="hp-count">
-                <h2>Total streams:</h2>
-                <CountUp value={album.streams} />
-                <p className="ap-from">Spotify streams · updated {updatedLabel}</p>
-              </div>
-              <div className="ap-links">
-                <AlbumLink albumId={album.albumId}>
-                  <span>see the streams</span>
-                  <Arrow />
-                </AlbumLink>
-              </div>
-            </div>
-
-            <section className="hp-next">
-              <div key={current} className="hp-progress" style={isHeroPlaying ? { animation: "none" } : undefined} />
-              <h2>Up next:</h2>
-              <ol>
-                {[1, 2, 3, 4, 5].map((step) => {
-                  const index = (current + step) % trending.length;
-                  const item = trending[index];
-                  return <UpNext key={item.albumId} item={item} size="60" onPick={() => show(index)} />;
-                })}
-              </ol>
-            </section>
-          </div>
-
-          <div className="ap-cover">
-            <AlbumLink albumId={album.albumId} className="hp-slides">
-              <img src={heroCover(trending[last].image)} alt="" />
-              <img
-                key={album.albumId}
-                className="hp-slide"
-                src={heroCover(album.image)}
-                alt={`${album.name} by ${album.artist}`}
-                fetchpriority="high"
-              />
-            </AlbumLink>
-            {heroSong && (
-              <div key={heroSong.id} className="hp-hear">
-                <button type="button" onClick={() => preview.from(heroSongs).toggle(heroSong.preview)}>
-                  <PlayMark isPlaying={isHeroPlaying} />
-                  <span>{heroSong.name}</span>
-                </button>
-                <AddButton song={heroSong} className="hp-icon" />
-              </div>
-            )}
-          </div>
-        </div>
+        <DiscoverHero preview={preview} />
+        <Today />
 
         <AlbumRow title="New releases" albums={rotate(newReleases, turn)} />
         <GameTeaser />

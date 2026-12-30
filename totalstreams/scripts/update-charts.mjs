@@ -10,7 +10,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
 import { findByKey } from "../api/_artists.js";
 import { toTour, upcoming } from "../src/tour.js";
-import { addAppleSongs } from "./apple-songs.mjs";
+import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
@@ -308,7 +308,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     tours: touring.slice(0, tours.length),
     dcShows: touring.slice(tours.length).filter(({ genre }) => genre !== "Comedy"),
     newReleases: mergeReleases(newReleases, trending),
-    trending: trending.map((album) => ({ ...album, song: withApple([album.song])[0] })),
+    trending: await addFromAlbums(trending.map((album) => ({ ...album, song: withApple([album.song])[0] }))),
     trendingSongs: trendingSongs.map((song) => ({ ...song, apple: withApple([song])[0].apple })),
     topSongs: withApple(topSongs),
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
