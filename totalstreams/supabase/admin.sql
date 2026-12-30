@@ -37,6 +37,7 @@ begin
       when 'visit' then i in ('all', 'new')
       when 'device' then i in ('phone', 'computer')
       when 'page' then i in ('discover', 'culture', 'you', 'versus', 'search', 'album', 'artist', 'playlists', 'match', 'friend', 'privacy', 'game')
+      when 'open' then i in ('culture', 'story', 'video', 'podcast')
       when 'source' then i ~ '^[a-z0-9.-]{3,60}$'
       when 'album' then i ~ '^[A-Za-z0-9]{22}$'
       when 'artist' then i ~ '^[A-Za-z0-9]{22}$'

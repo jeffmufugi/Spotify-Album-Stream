@@ -4,6 +4,7 @@ import { tinyCover } from "./api";
 import { hasAccounts, useAccount } from "./account";
 import ArtistPicker from "./ArtistPicker";
 import FollowSaved from "./FollowSaved";
+import Footer from "./Footer";
 import Friends from "./Friends";
 import JumpBackIn from "./JumpBackIn";
 import Library from "./Library";
@@ -133,10 +134,9 @@ export default function YouPage() {
         {isEnough && !isPicking && <YourTaste name={name.trim()} followed={followed} artists={artists} songs={songs} level={level} total={total} link={link} />}
         {hasAccounts && !isPicking && <Friends name={name.trim()} followed={followed} />}
       </main>
-      <footer className="ap-footer">
-        {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."} <Link to="/privacy">Privacy</Link> <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."} <Link to="/privacy">Privacy</Link>
+      </Footer>
       <MenuBar />
     </div>
   );

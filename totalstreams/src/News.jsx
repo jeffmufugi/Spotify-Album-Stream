@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import Arrow from "./Arrow";
 import browserStore from "./browserStore";
+import { countCulture } from "./count";
+import Footer from "./Footer";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
-import { SMALL_PHOTO_SITES } from "./newsTopics";
 import { rotate, useTurn } from "./rotation";
 import { freshFirst, getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
@@ -13,8 +14,7 @@ import "./AlbumPage.css";
 import "./Home.css";
 import "./News.css";
 
-const FEATURED = 3; // The big story and the two beside it
-const ROW = 4; // Cards across under them
+const TOP = 6; // Top stories
 
 const fetchNews = async () => (await getJson("/api/news")).stories;
 
@@ -116,52 +116,53 @@ const Slideshow = ({ slides, paused, onPlay }) => {
   );
 };
 
-// Headlines gliding by in big type. The second copy makes the loop seamless.
-const Ticker = ({ stories }) => (
-  <div className="np-ticker" aria-hidden="true">
-    <div style={{ animationDuration: `${stories.length * 9}s` }}>
-      {[0, 1].map((copy) => (
-        <p key={copy}>
-          {stories.map((story) => (
-            <span key={story.id}>
-              {story.title} <span className="txtx1 is-plain">/</span>
-            </span>
-          ))}
-        </p>
-      ))}
-    </div>
-  </div>
-);
-
 const SectionHeading = ({ title, count, fresh = 0, children }) => (
   <div className="np-top">
     <h2>{title}</h2>
     {children}
     {fresh > 0 && <span className="np-fresh"><span className="txtx1 is-plain">{fresh} new</span></span>}
-    <span>{String(count).padStart(2, "0")}</span>
+    {count > 0 && <span>{String(count).padStart(2, "0")}</span>}
   </div>
 );
 
-const StoryCard = ({ story, isLead, isNew, onRead, onFail }) => (
-  <li className={isLead ? "is-lead" : undefined}>
-    <PopUpLink url={story.url} onOpen={() => onRead(story)}>
-      <span className="np-picture">
-        <img
-          src={isLead ? sharper(story.image) : story.image}
-          alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onLoad={({ currentTarget }) => currentTarget.naturalWidth < 50 && onFail()}
-          onError={onFail}
-        />
-      </span>
-      <Byline story={story} isNew={isNew} />
-      <span className="np-title">{story.title}</span>
-      {story.description && <span className="np-deck">{story.description}</span>}
-      {isLead && <span className="np-more">read the story <Arrow /></span>}
-    </PopUpLink>
-  </li>
-);
+// The top stories: one picture, beside a list of headlines. It shows the story the mouse or keyboard is on.
+const TopStories = ({ stories, isFresh, onRead, onFail }) => {
+  const [url, setUrl] = useState(null);
+  const current = stories.find((story) => story.url === url) ?? stories[0];
+  return (
+    <div className="np-turn np-cover-story">
+      <PopUpLink url={current.url} className="np-stage" tabIndex={-1} aria-hidden="true" onOpen={() => onRead(current)}>
+        {stories.map((story) => (
+          <img
+            key={story.url}
+            className={story === current ? "is-on" : undefined}
+            src={sharper(story.image)}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onLoad={({ currentTarget }) => currentTarget.naturalWidth < 50 && onFail(story)}
+            onError={() => onFail(story)}
+          />
+        ))}
+      </PopUpLink>
+      <ol>
+        {stories.map((story) => (
+          <li key={story.url} className={story === current ? "is-on" : undefined}>
+            <PopUpLink
+              url={story.url}
+              onOpen={() => onRead(story)}
+              onPointerEnter={({ pointerType }) => pointerType === "mouse" && setUrl(story.url)}
+              onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && setUrl(story.url)}
+            >
+              <span className="np-title">{story.title}</span>
+              <Byline story={story} isNew={isFresh(story)} />
+            </PopUpLink>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
 
 const VideoCard = ({ video, onPlay }) => (
   <li>
@@ -215,6 +216,13 @@ export default function NewsPage() {
   const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
   const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });
   const [open, setOpen] = useState(null); // What the pop-up opened on: { kind, items, first }
+  const counted = useRef(new Set()); // Each kind counts once per look at the page
+  const countOnce = (item) => {
+    if (counted.current.has(item)) return;
+    counted.current.add(item);
+    countCulture(item);
+  };
+  useEffect(() => countOnce("culture"), []);
   const turn = useTurn();
   // What's new to them comes first, and what they opened last. Within those, the order changes every turn.
   const [before] = useState(startVisit);
@@ -233,9 +241,18 @@ export default function NewsPage() {
   const slides = watch.data?.slides ?? [];
   const videos = rotate(watch.data?.videos ?? [], turn);
   const episodes = rotate(listen.data ?? [], turn);
-  const playVideo = (first) => setOpen({ kind: "videos", items: videos, first });
-  const playEpisode = (first) => setOpen({ kind: "podcasts", items: episodes, first });
-  const readStory = (first) => setOpen({ kind: "stories", items: inOrder, first });
+  const playVideo = (first) => {
+    countOnce("video");
+    setOpen({ kind: "videos", items: videos, first });
+  };
+  const playEpisode = (first) => {
+    countOnce("podcast");
+    setOpen({ kind: "podcasts", items: episodes, first });
+  };
+  const readStory = (first) => {
+    countOnce("story");
+    setOpen({ kind: "stories", items: inOrder, first });
+  };
   // Wait for both, so the page doesn't jump when the second one arrives.
   if (news.isPending || watch.isPending) {
     content = <p className="ap-message" role="status">Loading…</p>;
@@ -243,40 +260,17 @@ export default function NewsPage() {
     content = <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>;
   } else {
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
-    // One big story with two beside it, then a row. Any that would leave gaps join the headlines.
-    // The big one needs a sharp photo, and isn't sad news just because that's new.
-    const photographed = inTurn(stories.filter(hasPhoto));
-    const canLead = ({ source, isSerious }) => !SMALL_PHOTO_SITES.includes(source) && !isSerious;
-    // Of those that can be the big one, each gets a turn, new ones before the rest.
-    const leaders = stories.filter((story) => hasPhoto(story) && canLead(story));
-    const newLeaders = leaders.filter((story) => isNew(story, before) && !openedBefore.includes(story.url));
-    const unopened = leaders.filter((story) => !openedBefore.includes(story.url));
-    const lead = rotate([newLeaders, unopened, leaders].find((group) => group.length > 0), turn)?.[0] ?? photographed[0];
-    const withPhoto = [lead, ...photographed.filter((story) => story !== lead)].filter(Boolean);
-    const featured = withPhoto.slice(0, withPhoto.length < FEATURED ? 1 : FEATURED);
-    const rest = withPhoto.slice(FEATURED, FEATURED + ROW);
-    const row = rest.length > 1 ? rest : [];
-    const photos = [...featured, ...row];
-    const storyCard = (story, isLead) => (
-      <StoryCard key={story.id} story={story} isLead={isLead} isNew={isFresh(story)} onRead={readStory} onFail={() => setFailed((ids) => [...ids, story.id])} />
-    );
+    // Whichever is first changes every turn. Sad news stays in the headlines, without a picture.
+    const photos = inTurn(stories.filter((story) => hasPhoto(story) && !story.isSerious)).slice(0, TOP);
     const headlines = inTurn(stories.filter((story) => !photos.includes(story)));
     inOrder = [...photos, ...headlines];
     content = (
       <>
         {slides.length > 0 && <Slideshow slides={slides} paused={open !== null} onPlay={playVideo} />}
-        {stories.length > 0 && <Ticker stories={stories.filter(({ isSerious }) => !isSerious).slice(0, 8)} />}
         {photos.length > 0 && (
           <section className="np-section">
-            <SectionHeading title="Top stories" count={photos.length} fresh={photos.filter(isFresh).length} />
-            <ul key={turn} className={`np-turn np-featured ${featured.length === 1 ? "is-alone" : ""}`}>
-              {featured.map((story, index) => storyCard(story, index === 0))}
-            </ul>
-            {row.length > 0 && (
-              <ul key={`row ${turn}`} className="np-turn np-grid np-stories" style={{ "--across": row.length }}>
-                {row.map((story) => storyCard(story, false))}
-              </ul>
-            )}
+            <SectionHeading title="Top stories" fresh={photos.filter(isFresh).length} />
+            <TopStories key={turn} stories={photos} isFresh={isFresh} onRead={readStory} onFail={({ id }) => setFailed((ids) => [...ids, id])} />
           </section>
         )}
         {videos.length > 0 && (
@@ -316,13 +310,11 @@ export default function NewsPage() {
         <h1 className="np-heading">Culture</h1>
         {content}
       </main>
-      <footer className="ap-footer">
+      <Footer>
         <a className="np-credit" href="https://currentsapi.services/" target="_blank" rel="noreferrer">
           <span className="line">Powered by Currents News API</span>
         </a>
-        <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      </Footer>
       <MenuBar />
       {open && <Reader {...open} onSee={open.kind === "stories" ? rememberOpened : undefined} onClose={() => setOpen(null)} />}
     </div>

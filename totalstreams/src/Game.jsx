@@ -4,6 +4,7 @@ import { largeCover, tinyCover } from "./api";
 import Arrow from "./Arrow";
 import { updated } from "./charts.json";
 import FlipNumber from "./FlipNumber";
+import Footer from "./Footer";
 import GameCard from "./GameCard";
 import MenuBar from "./Menu";
 import PlayMark from "./PlayMark";
@@ -284,10 +285,9 @@ export default function GamePage() {
   return (
     <div className="ap hp gm">
       <main>{mode === "daily" ? <Daily heading={heading} onEndless={() => change("endless")} /> : <Endless heading={heading} />}</main>
-      <footer className="ap-footer">
-        Spotify streams as of {countedOn}. 30-second previews from Apple Music. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Spotify streams as of {countedOn}. 30-second previews from Apple Music.
+      </Footer>
       <MenuBar />
     </div>
   );

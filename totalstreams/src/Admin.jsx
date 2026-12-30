@@ -125,6 +125,24 @@ const Ranked = ({ title, nav, list = [], to, show = ({ label, item }) => label |
   </section>
 );
 
+// How many looks at Culture led to opening something, to see whether each part earns its place.
+const OPENED = { story: "Opened a story", video: "Played a video", podcast: "Played a podcast" };
+const CultureUse = ({ list = [] }) => {
+  const total = (name) => list.find(({ item }) => item === name)?.n ?? 0;
+  const looks = total("culture");
+  return (
+    <section>
+      <h2 data-nav="Culture">Culture</h2>
+      <p className="ad-big">{full(looks)}</p>
+      <dl>
+        {Object.entries(OPENED).map(([item, name]) => (
+          <div key={item}><dt>{name}</dt><dd>{full(total(item))}{looks > 0 && ` · ${Math.round((total(item) / looks) * 100)}%`}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+};
+
 const showDate = (time) => (time ? new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "–");
 const SAVED = ["artists", "songs", "playlists", "shows", "friends"];
 
@@ -193,7 +211,7 @@ const Stats = ({ data, days }) => {
         <Ranked title="Where they came from" list={top.source} show={({ item }) => (item === "direct" ? "Typed in, or an app" : item)} />
         <Ranked title="Phone or computer" list={top.device} show={({ item }) => DEVICES[item]} />
       </div>
-      <div className="ad-columns">
+      <div className="ad-columns is-four">
         <section>
           <h2 data-nav="Accounts">Accounts</h2>
           <p className="ad-big">{full(accounts.total)}</p>
@@ -203,6 +221,7 @@ const Stats = ({ data, days }) => {
             <div><dt>Friendships, all time</dt><dd>{full(accounts.friendships)}</dd></div>
           </dl>
         </section>
+        <CultureUse list={top.open} />
         <Ranked title="Most followed artists" list={followed} to={(id) => `/artistinfo?id=${id}`} />
         <section>
           <h2 data-nav="Limits">Limits</h2>

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getJson, tinyPhoto } from "./api";
 import { fetchArtist, photosFor, toAlbums } from "./artist";
+import Footer from "./Footer";
 import useArtColors from "./useArtColors";
 import { countOpen } from "./count";
 import useNear from "./useNear";
@@ -124,10 +125,9 @@ export default function ArtistPage() {
         <div ref={end} />
       </main>
       {listening && <ListenBubble {...listening} colors={colors} onClose={stopListening} />}
-      <footer className="ap-footer">
-        Thank you for visiting. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Thank you for visiting.
+      </Footer>
       <MenuBar />
     </div>
   );

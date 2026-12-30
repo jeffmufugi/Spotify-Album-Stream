@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <h2>Friends</h2>
         <p>If you add a friend, you see each other&apos;s name and the artists you follow, and nothing else. Anyone with your invite link can see your name and add you. You can make a new link or remove someone any time, and removing ends it for both of you.</p>
         <h2>Counting visits</h2>
-        <p>We count how many people visit, the pages, albums and artists they open, the songs they play, the site they came from, and whether they&apos;re on a phone or a computer. These are only totals for each day. There are no tracking cookies, and nothing in them says who you are.</p>
+        <p>We count how many people visit, the pages, albums and artists they open, whether they open a story, video or podcast on Culture, the songs they play, the site they came from, and whether they&apos;re on a phone or a computer. These are only totals for each day. There are no tracking cookies, and nothing in them says who you are.</p>
         <p>We also count accounts, and which artists are followed the most.</p>
         <h2>Match links</h2>
         <p>If you send a friend a match link, the link itself holds your name and up to 24 of your songs. Anyone with the link can see them.</p>

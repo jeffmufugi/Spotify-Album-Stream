@@ -1,3 +1,4 @@
+import Footer from "./Footer";
 import MenuBar from "./Menu";
 import { heroCover } from "./api";
 import { Link } from "react-router-dom";
@@ -160,10 +161,9 @@ export default function HomePage() {
         <TopAlbums albums={streamedAlbums.slice(0, 20)} />
       </main>
 
-      <footer className="ap-footer">
-        30-second previews from Apple Music. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        30-second previews from Apple Music.
+      </Footer>
       <MenuBar />
     </div>
   );

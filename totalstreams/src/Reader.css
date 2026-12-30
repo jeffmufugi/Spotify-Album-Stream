@@ -4,10 +4,6 @@
   font-size: 12px;
 }
 
-.np-by span {
-  color: rgb(93, 136, 0);
-}
-
 .np-title {
   display: block;
   font-family: Inter, sans-serif;
@@ -233,7 +229,7 @@
 }
 
 .np-bar .np-by span {
-  color: rgb(163, 214, 60); /* The site's green, light enough for the dark bar */
+  color: #f2f2f2;
 }
 
 .np-position {
@@ -433,6 +429,15 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 25%;
+}
+
+/* Square pictures of an artist: tall enough for the whole face. */
+.np-story-photo.is-portrait {
+  height: min(52dvh, (var(--card) - 28px) / 1.5);
+}
+
+.is-portrait img {
+  object-position: 50% 8%;
 }
 
 .np-reader .np-title {

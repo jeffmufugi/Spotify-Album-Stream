@@ -6,6 +6,7 @@ import { BILLION } from "./artist";
 import { topSongs } from "./charts.json";
 import ExportPlaylist from "./ExportPlaylist";
 import FlipNumber from "./FlipNumber";
+import Footer from "./Footer";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
 import { toSong } from "./songPool";
@@ -205,10 +206,9 @@ export default function PlaylistsPage() {
           />
         )}
       </main>
-      <footer className="ap-footer">
-        Playlists are saved in this browser, on this device. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Playlists are saved in this browser, on this device.
+      </Footer>
       <MenuBar />
     </div>
   );

@@ -79,6 +79,9 @@ export const countPage = (path) => {
   count("page", PAGES[path]);
 };
 
+// What Culture gets used for: each look at the page, and whether a story, video or podcast was opened in it.
+export const countCulture = (item) => count("open", item);
+
 // An album or artist counts once until the site is reloaded, however often it's reopened.
 const opened = new Set();
 export const countOpen = (kind, id, label) => {

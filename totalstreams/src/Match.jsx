@@ -4,6 +4,7 @@ import { tinyCover } from "./api";
 import { fetchAppleSongs } from "./appleMusic";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
+import Footer from "./Footer";
 import { packTaste, unpackTaste } from "./matchLink";
 import MenuBar from "./Menu";
 import { updateSong, usePlaylists } from "./playlistStore";
@@ -137,10 +138,9 @@ export default function MatchPage() {
           </p>
         )}
       </main>
-      <footer className="ap-footer">
-        Matches are worked out in your browser. Nothing is sent to us. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Matches are worked out in your browser. Nothing is sent to us.
+      </Footer>
       <MenuBar />
     </div>
   );

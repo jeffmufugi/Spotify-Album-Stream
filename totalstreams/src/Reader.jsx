@@ -88,7 +88,7 @@ const StoryPanel = ({ item: story, isNear, position }) => {
   return (
     <>
       {photo && (
-        <div className="np-story-photo">
+        <div className={`np-story-photo ${photo.startsWith("https://i.scdn.co/") ? "is-portrait" : ""}`}>
           {isNear && <img src={sharper(photo)} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
         </div>
       )}

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BILLION, fetchArtist } from "./artist";
 import { tinyPhoto } from "./api";
+import Footer from "./Footer";
 import useArtColors from "./useArtColors";
 import Arrow from "./Arrow";
 import ArtistSongs from "./ArtistSongs";
@@ -185,10 +186,9 @@ export default function VersusPage() {
   return (
     <div className="ap hp vs">
       <main>{content}</main>
-      <footer className="ap-footer">
-        Thank you for visiting. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Thank you for visiting.
+      </Footer>
       <MenuBar />
     </div>
   );

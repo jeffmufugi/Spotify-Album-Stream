@@ -20,6 +20,7 @@ export default (days) => {
       play: ranked(named(trendingSongs, (x) => x.id), days * 7),
       page: ranked([["discover"], ["album"], ["artist"], ["you"], ["culture"], ["versus"], ["search"]], days * 50),
       source: ranked([["direct"], ["instagram.com"], ["google.com"], ["jeffmufugi.xyz"], ["t.co"]], days * 18),
+      open: [{ item: "culture", n: days * 20 }, { item: "video", n: days * 7 }, { item: "story", n: days * 3 }, { item: "podcast", n: days }],
       device: [{ item: "phone", n: days * 29 }, { item: "computer", n: days * 13 }],
     },
     accounts: { total: 34, fresh: 9, active: 21, friendships: 12 },

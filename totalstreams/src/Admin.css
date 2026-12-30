@@ -359,6 +359,12 @@ html:has(.ad) body {
   border-top: 1px solid var(--rule);
 }
 
+@media (min-width: 761px) {
+  .ad-columns.is-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .ad-columns h2 {
   margin-bottom: 12px;
 }

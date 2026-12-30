@@ -344,6 +344,17 @@
   text-align: center;
 }
 
+.ap .site-name {
+  margin-bottom: 18px;
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  font-size: clamp(38px, 5.6vw, 104px);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
 /* Two track columns need room for the stream counts. */
 @media (max-width: 1250px) {
   .ap-tracks ol {

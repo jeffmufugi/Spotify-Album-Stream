@@ -3,16 +3,16 @@ import { findPhoto, readFeed } from "./_feeds.js";
 import {
   ALWAYS_SITES,
   ARTISTS,
-  ARTIST_ONLY_SITES,
   BLOCKED_WORDS,
   GENRES,
   MUSIC_WORDS,
   PER_ARTIST,
+  PORTRAIT_SITES,
   SERIOUS_WORDS,
   SITES,
-  SMALL_PHOTO_SITES,
   SPOTIFY,
 } from "../src/newsTopics.js";
+import similar from "../src/similar.json" with { type: "json" };
 import { matcher, simple } from "../src/words.js";
 
 // Vercel function behind /api/news: recent hip hop stories, from the publications' own feeds and from Currents.
@@ -85,6 +85,16 @@ const withoutSiteName = (title, source) => {
 };
 
 const findSerious = matcher(SERIOUS_WORDS);
+const findArtists = matcher(ARTISTS);
+
+// A clean picture of the first artist a headline names, for sites whose own can't be used.
+const portraits = new Map(Object.values(similar.artists).map(([name, image]) => [simple(name), `https://i.scdn.co/image/${image}`]));
+const findPortrait = (title) => {
+  const [first] = findArtists(title)
+    .filter((artist) => portraits.has(artist))
+    .sort((a, b) => simple(title).indexOf(a) - simple(title).indexOf(b));
+  return first ? portraits.get(first) : null;
+};
 
 // Some descriptions are the start of the article with its labels run together ("SummaryRich The…").
 const cleanDescription = (text) => (/^Summary\S/.test(text) ? "" : text);
@@ -97,7 +107,8 @@ const toStory = ({ id, title, description, excerpt, url, image, published }) => 
   const source = link.hostname.replace(/^www\./, "");
   if (!SITES[source]) return null;
   const isSerious = findSerious(title).length > 0;
-  const picture = isSerious || NO_PICTURES.includes(source) ? null : webUrl(image);
+  const usesPortrait = NO_PICTURES.includes(source) || PORTRAIT_SITES.includes(source);
+  const picture = isSerious ? null : webUrl(usesPortrait ? findPortrait(title) : image);
   return {
     id,
     title: withoutSiteName(title, source),
@@ -123,7 +134,6 @@ const withoutRepeats = (stories) => {
   });
 };
 
-const findArtists = matcher(ARTISTS);
 const findGenres = matcher([...GENRES, "rap"]);
 const findMusic = matcher(MUSIC_WORDS);
 const findBlocked = matcher(BLOCKED_WORDS);
@@ -141,7 +151,7 @@ const byRelevance = (stories) => {
       const music = findMusic(story.title).length > 0;
       const inTitle = findGenres(story.title).length > 0;
       const onTopic =
-        artists.length > 0 || (SITES[story.source].hipHop && music) || (!ARTIST_ONLY_SITES.includes(story.source) && (inTitle || (genres && music)));
+        artists.length > 0 || (SITES[story.source].hipHop && music) || inTitle || (genres && music);
       // Without a listed artist, the description has to be on topic too.
       const checked = artists.length > 0 ? story.title : `${story.title} ${story.description}`;
       if (!onTopic || findBlocked(checked).length > 0) return null;
@@ -197,7 +207,7 @@ const pickSpotify = (stories) =>
   );
 
 const MOST_HEADLINES = 10;
-const PHOTO_SPOTS = 7; // On the page: one big, two beside it and a row of four
+const PHOTO_SPOTS = 6; // Top stories on the page
 
 export default async function handler(req, res) {
   // Extra parameters would skip the saved answer and use up requests.
@@ -219,9 +229,9 @@ export default async function handler(req, res) {
     const recent = found.filter((story) => !isSpotify(story) && daysOld(story) < MAX_DAYS);
     const stories = withoutPileUps(byRelevance(recent));
 
-    // Photos first: the biggest story leads, and Spotify's close the row.
+    // Photos first, the biggest story at the top. Spotify's own only fill in when there are too few.
     const withPhoto = stories.filter(({ image }) => image);
-    const lead = withPhoto.find(({ source }) => !SMALL_PHOTO_SITES.includes(source)) ?? withPhoto[0];
+    const lead = withPhoto[0];
     const spotifyPhotos = spotify.filter(({ image }) => image);
     const shown = new Set(lead && findArtists(lead.title)); // One photo per artist
     const others = withPhoto.filter((story) => {
@@ -229,15 +239,15 @@ export default async function handler(req, res) {
       if (story === lead || artists.some((artist) => shown.has(artist))) return false;
       artists.forEach((artist) => shown.add(artist));
       return true;
-    }).slice(0, PHOTO_SPOTS - 1 - spotifyPhotos.length);
-    const photos = [lead, ...others, ...spotifyPhotos].filter(Boolean);
+    });
+    const photos = [lead, ...others, ...spotifyPhotos].filter(Boolean).slice(0, PHOTO_SPOTS);
     // The best of the rest are headlines, which only show their photo in the pop-up.
     const headlines = [...stories, ...spotify]
       .filter((story) => !photos.includes(story))
       .slice(0, MOST_HEADLINES)
       .map((story) => ({ ...story, image: null, photo: story.image }));
 
-    // Visitors share one answer for two hours: 4 Currents requests each time, 48 a day.
+    // Visitors share one answer for two hours: 3 Currents requests each time, 36 a day.
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=7200, stale-while-revalidate=7200");
     return res.status(200).json({ stories: [...photos, ...headlines] });
   } catch (error) {

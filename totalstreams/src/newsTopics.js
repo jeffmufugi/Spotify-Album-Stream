@@ -22,6 +22,9 @@ export const MUSIC_WORDS = [
 export const BLOCKED_WORDS = [
   "Masked Singer", "divorce", "wedding", "split", "baby mama", "dating", "girlfriend", "boyfriend", "outfit", "jacket", "Knicks", "net worth", "Broadway",
   "horoscope", "crossword", "football", "Drake Maye", "Bowl Week", "sex", "hot shots", "birthday", "quiz", "K-pop", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
+  // Gossip and court news, which make the page feel like a tabloid
+  "husband", "wife", "ex-wife", "ex-husband", "lawyer", "lawyers", "attorney", "arrest", "arrested", "mugshot", "bodycam", "body cam", "lawsuit", "sues", "sued", "suing",
+  "court", "courtroom", "judge", "prison", "jail", "custody", "indicted", "bail", "pretrial", "prosecutor", "prosecutors", "accuser", "polygraph", "cuts ties", "slams", "claps back",
 ];
 
 // The only sites stories come from. The ones with `feeds` offer them for free, without limits.
@@ -48,7 +51,6 @@ export const SITES = {
   "complex.com": { name: "Complex" },
   "forbes.com": { name: "Forbes" },
   "apnews.com": { name: "AP News" },
-  "tmz.com": { name: "TMZ" },
 };
 
 // Spotify also writes about its app, audiobooks and business. Only headlines with one of the
@@ -60,17 +62,14 @@ export const SPOTIFY = {
   not: ["audiobook", "audiobooks", "podcast", "podcasts", "device", "devices", "premium", "subscribers", "earnings", "investors", "app", "feature", "features"],
 };
 
-// Their photos are too small to lead the page.
-export const SMALL_PHOTO_SITES = ["theguardian.com"];
+// Their photos are small, or collages with stickers and circles on them. These stories show a portrait of the artist.
+export const PORTRAIT_SITES = ["theguardian.com", "xxlmag.com"];
 
 // Tragedies stay in the headlines, without their photo, which can be hard to look at.
 export const SERIOUS_WORDS = [
   "killed", "kills", "dead", "dies", "death", "deaths", "deadly", "murder", "murdered", "shot", "shooting", "stabbed", "stabbing", "stampede",
   "crash", "suicide", "overdose", "assault", "assaulted", "rape", "abuse", "trafficking",
 ];
-
-// From these, only stories that name one of the artists above.
-export const ARTIST_ONLY_SITES = ["tmz.com"];
 
 // Shown even when another site has the same story with a photo, as this one can't show its own.
 export const ALWAYS_SITES = ["rollingstone.com"];

@@ -3,7 +3,7 @@ import charts from "../src/charts.json" with { type: "json" };
 // Vercel function behind the pictures and words that messages and social apps show for a link. Those apps don't
 // run the site's code, so vercel.json sends only them here, and visitors get the site as usual.
 // It never uses RapidAPI: it knows the albums in charts.json, and Spotify's embeds have the rest.
-const NAME = "Total Stream Count";
+const NAME = "Euphonia";
 const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "spotify-album-stream.vercel.app"}`;
 const DEFAULT = { title: NAME, text: "See how many streams any album, song or artist has. Compare artists, hear previews and follow what's new.", image: `${SITE}/preview.jpg`, isWide: true };
 const DAY = 24 * 60 * 60; // Seconds

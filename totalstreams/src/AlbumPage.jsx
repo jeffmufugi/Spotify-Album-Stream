@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { countOpen } from "./count";
+import Footer from "./Footer";
 import MenuBar from "./Menu";
 import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
@@ -243,10 +244,9 @@ export default function AlbumPage() {
           onClose={stopListening}
         />
       )}
-      <footer className="ap-footer">
-        Thank you for visiting. <br />
-        © 2025 Mufugi LLC. All rights reserved.
-      </footer>
+      <Footer>
+        Thank you for visiting.
+      </Footer>
       <MenuBar />
     </div>
   );
