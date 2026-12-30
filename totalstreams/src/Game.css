@@ -1,0 +1,540 @@
+/* The streams game. Shares its type with AlbumPage.css and Home.css. */
+.gm main {
+  flex: 1;
+  padding-top: var(--gap);
+}
+
+.gm button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gm button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.gm-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+}
+
+.gm .gm-head .ap-title {
+  font-size: clamp(34px, 4.6vw, 76px);
+}
+
+.gm-modes {
+  display: flex;
+  gap: 20px;
+  padding-bottom: 6px;
+}
+
+.gm-modes button {
+  padding: 8px 0;
+}
+
+/* One mark for each matchup of the day. */
+.gm-steps {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 14px;
+}
+
+.gm-steps span {
+  flex: 1;
+  height: 4px;
+  background: var(--rule);
+  transition: background-color 0.4s ease;
+}
+
+.gm-steps .is-now {
+  background: var(--ink);
+}
+
+.gm-steps .is-right {
+  background: rgb(93 136 0);
+}
+
+.gm-steps .is-wrong {
+  background: #c0483a;
+}
+
+.gm-head + .gm-board,
+.gm-head ~ .gm-glow + .gm-board {
+  margin-top: 10px;
+}
+
+.gm-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: 58%;
+  height: 100dvh;
+  background:
+    radial-gradient(ellipse 100% 85% at 0 45%, var(--art-1), transparent 72%),
+    radial-gradient(ellipse 80% 60% at 40% 0, var(--art-2), transparent 70%);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: ap-glow 1.2s ease;
+}
+
+.gm-glow.is-right {
+  inset: 0 0 auto auto;
+  scale: -1 1;
+}
+
+/* Two covers side by side, to the edges of the screen, as tall as fits without scrolling. */
+.gm-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  height: clamp(300px, calc(100dvh - 300px), 76vw);
+  margin: 0 calc(-1 * var(--gap));
+}
+
+.gm-song {
+  position: relative;
+  overflow: hidden;
+  background: #222;
+  color: #fff;
+  animation: gm-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.gm-song:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+@keyframes gm-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.gm .gm-pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gm .gm-pick:disabled {
+  cursor: default;
+}
+
+.gm .gm-pick:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+
+.gm-pick img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.gm-pick::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 35%, rgb(0 0 0 / 78%));
+  content: "";
+  transition: background-color 0.5s ease;
+}
+
+@media (hover: hover) {
+  .gm-pick:not(:disabled):hover img {
+    scale: 1.04;
+  }
+}
+
+.is-winner .gm-pick img {
+  scale: 1.04;
+}
+
+.is-loser .gm-pick img {
+  filter: grayscale(1);
+}
+
+.gm-song:is(.is-winner, .is-loser) .gm-pick::after {
+  background-color: rgb(0 0 0 / 30%);
+}
+
+.gm-text {
+  position: absolute;
+  right: 84px;
+  bottom: 20px;
+  left: var(--gap);
+  pointer-events: none;
+}
+
+.gm-number {
+  min-height: 1em;
+  margin-bottom: 0.18em;
+  font-family: Inter, sans-serif;
+  font-size: clamp(22px, 5vw, 84px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.is-winner .gm-number {
+  color: rgb(168 220 62);
+}
+
+.is-loser .gm-number {
+  color: rgb(255 255 255 / 72%);
+}
+
+.gm-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: clamp(18px, 2.1vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gm-artist {
+  margin-top: 6px;
+  font-weight: 300;
+}
+
+.gm .gm-play {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #161616;
+  transition: scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gm .gm-play:hover {
+  scale: 1.08;
+}
+
+.gm-play svg {
+  width: 17px;
+  height: 17px;
+  fill: currentcolor;
+}
+
+/* Between the two: "or", then whether they had it. */
+.gm-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2f2f2;
+  font-family: Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.gm-badge svg {
+  width: 30px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gm-badge.is-right {
+  background: rgb(93 136 0);
+  animation: gm-pop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.gm-badge.is-wrong {
+  background: #c0483a;
+  animation: gm-shake 0.45s ease;
+}
+
+@keyframes gm-pop {
+  from {
+    scale: 0.5;
+  }
+}
+
+@keyframes gm-shake {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+.gm-foot {
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+}
+
+.gm .gm-next,
+.gm .ap-links button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+}
+
+/* Fills up until it moves on. */
+.gm .gm-next {
+  min-width: 130px;
+  justify-content: space-between;
+  background: linear-gradient(rgb(70 70 70 / 18%), rgb(70 70 70 / 18%)) no-repeat 0 0 / 0 100%;
+  animation: gm-fill var(--look) linear forwards;
+}
+
+@keyframes gm-fill {
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.gm .ap-links .is-main {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.gm-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--gap) calc(2 * var(--gap));
+  margin-top: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+
+.gm-score {
+  margin-left: -0.05em;
+  font-family: Inter, sans-serif;
+  font-size: clamp(130px, 23vw, 380px);
+  font-weight: 600;
+  letter-spacing: -0.08em;
+  line-height: 0.82;
+}
+
+.gm-score span {
+  color: #b4b4b4;
+}
+
+.gm-praise {
+  margin: 18px 0 24px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(24px, 2.6vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+.gm-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.gm-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 18px 50px -18px rgb(0 0 0 / 30%);
+}
+
+.gm-recap ol {
+  list-style: none;
+}
+
+.gm-recap li {
+  display: grid;
+  grid-template-columns: 24px repeat(2, minmax(0, 1fr));
+  gap: 8px calc(2 * var(--gap));
+  align-items: center;
+  padding: 10px 0;
+}
+
+.gm-recap li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.gm-recap h2 {
+  margin-bottom: 8px;
+}
+
+.gm-recap a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gm-recap .ap-name .ap-by {
+  display: block;
+}
+
+.gm-mark {
+  color: rgb(93 136 0);
+}
+
+.gm-mark.is-wrong {
+  color: #c0483a;
+}
+
+.gm-less {
+  color: #6b6b6b;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .gm-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .gm-board {
+    height: clamp(280px, calc(100dvh - 330px), 130vw);
+  }
+
+  .gm-text {
+    right: 10px;
+    bottom: 72px;
+    left: 14px;
+  }
+
+  .gm .gm-play {
+    right: auto;
+    bottom: 14px;
+    left: 14px;
+  }
+
+  .gm-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gm-recap li {
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .gm-recap a:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-song,
+  .gm .gm-badge,
+  .gm-glow {
+    animation: none;
+  }
+
+  .gm-pick img {
+    transition: none;
+  }
+}
+
+/* On Discover */
+.gm-teaser a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: calc(1.5 * var(--gap));
+  align-items: center;
+}
+
+.gm-duo {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  overflow: hidden;
+}
+
+.gm-duo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.gm-pitch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hp .gm-ask {
+  margin-left: -0.04em;
+  font-family: Inter, sans-serif;
+  font-size: clamp(32px, 4.4vw, 78px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+
+.gm-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 11px 20px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.gm-teaser a:hover .gm-go {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+@media (max-width: 760px) {
+  .gm-teaser a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+/* Phones: billions fit in half the screen, and "or" stays clear of them. */
+@media (max-width: 760px) {
+  .gm-number {
+    font-size: clamp(18px, 6vw, 44px);
+  }
+
+  .gm-board .gm-badge {
+    top: 34%;
+    width: 54px;
+    height: 54px;
+  }
+}

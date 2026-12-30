@@ -10,6 +10,7 @@ import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
 import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
 import CountUp from "./CountUp";
+import GameTeaser from "./GameTeaser";
 import AddButton from "./AddButton";
 import Mix from "./Mix";
 import UpNext from "./UpNext";
@@ -142,6 +143,7 @@ export default function HomePage() {
         </div>
 
         <AlbumRow title="New releases" albums={newReleases} />
+        <GameTeaser />
         <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
 

@@ -41,6 +41,7 @@ const pages = {
     return { title: `${first.title} vs ${second.title}`, text: "Who has more streams? See them side by side.", image: bigPhoto(first.image) };
   },
   match: () => ({ ...DEFAULT, title: "How well does our music match?", text: "Open this to compare your songs with mine." }),
+  game: () => ({ ...DEFAULT, title: "Which has more streams?", text: "Two songs, pick the bigger one. The same ten matchups for everyone, every day." }),
   friend: () => ({ ...DEFAULT, title: "Let's see how our music matches", text: "Accept the invite to compare the artists you follow." }),
 };
 

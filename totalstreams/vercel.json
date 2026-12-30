@@ -3,7 +3,7 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/:page(album|artistinfo|vs|match|friend)",
+      "source": "/:page(album|artistinfo|vs|match|friend|game)",
       "has": [
         {
           "type": "header",

@@ -99,6 +99,12 @@
   line-height: 0.86;
 }
 
+/* How many the visitor hasn't seen yet. */
+.np-top .np-fresh {
+  margin: 0 20px 0 auto;
+  text-transform: uppercase;
+}
+
 /* The top story, with two more stacked beside it. */
 .np-featured {
   display: grid;

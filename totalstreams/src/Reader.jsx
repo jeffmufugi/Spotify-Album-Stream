@@ -39,8 +39,9 @@ export const PopUpLink = ({ url, onOpen, children, ...props }) => (
   </a>
 );
 
-export const Byline = ({ story }) => (
+export const Byline = ({ story, isNew }) => (
   <span className="np-by">
+    {isNew && <><span className={story.isSerious ? undefined : "txtx1"}>New</span> · </>}
     <span>{story.site}</span> · {timeAgo(story.published)}
   </span>
 );
@@ -202,12 +203,14 @@ const Slide = ({ kind, item, isCurrent, onShow, onClose, ...props }) => {
 
 // Stories, videos, podcasts or releases side by side over the page, to swipe or scroll through. The arrow keys
 // work too. Escape, a close button or a click beside them closes it.
-export default function Reader({ kind, items: latest, first, onClose }) {
+export default function Reader({ kind, items: latest, first, onClose, onSee }) {
   const dialog = useRef(null);
   const strip = useRef(null);
   const [items] = useState(latest); // Kept as they were, so none move while someone reads
   const [current, setCurrent] = useState(() => items.indexOf(first));
   const [resting, setResting] = useState(current); // Where it last came to a stop
+  const latestSee = useRef(onSee);
+  useEffect(() => latestSee.current?.(items[resting]), [items, resting]);
   const target = useRef(current); // Where it's heading, so quick taps add up
   const settled = useRef(null);
 

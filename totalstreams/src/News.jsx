@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getJson } from "./api";
 import Arrow from "./Arrow";
 import browserStore from "./browserStore";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
+import { SMALL_PHOTO_SITES } from "./newsTopics";
+import { freshFirst, getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
 import "./AlbumPage.css";
 import "./Home.css";
@@ -130,15 +132,16 @@ const Ticker = ({ stories }) => (
   </div>
 );
 
-const SectionHeading = ({ title, count, children }) => (
+const SectionHeading = ({ title, count, fresh = 0, children }) => (
   <div className="np-top">
     <h2>{title}</h2>
     {children}
+    {fresh > 0 && <span className="np-fresh"><span className="txtx1 is-plain">{fresh} new</span></span>}
     <span>{String(count).padStart(2, "0")}</span>
   </div>
 );
 
-const StoryCard = ({ story, isLead, onRead, onFail }) => (
+const StoryCard = ({ story, isLead, isNew, onRead, onFail }) => (
   <li className={isLead ? "is-lead" : undefined}>
     <PopUpLink url={story.url} onOpen={() => onRead(story)}>
       <span className="np-picture">
@@ -151,7 +154,7 @@ const StoryCard = ({ story, isLead, onRead, onFail }) => (
           onError={onFail}
         />
       </span>
-      <Byline story={story} />
+      <Byline story={story} isNew={isNew} />
       <span className="np-title">{story.title}</span>
       {story.description && <span className="np-deck">{story.description}</span>}
       {isLead && <span className="np-more">read the story <Arrow /></span>}
@@ -211,11 +214,19 @@ export default function NewsPage() {
   const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
   const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });
   const [open, setOpen] = useState(null); // What the pop-up opened on: { kind, items, first }
+  // What's new to them comes first. The order holds while they're here, so nothing moves as they read.
+  const [before] = useState(startVisit);
+  const [openedBefore] = useState(getOpened);
+  const opened = useOpened();
+  const isFresh = (story) => isNew(story, before) && !opened.includes(story.url);
+  const stories = useMemo(() => freshFirst(news.data ?? [], before, openedBefore), [news.data, before, openedBefore]);
+  useEffect(() => {
+    if (news.data) rememberShown(news.data);
+  }, [news.data]);
   const [failed, setFailed] = useState([]); // Stories whose photo didn't load
 
   let content;
   let inOrder = []; // The stories as they appear on the page
-  const stories = news.data ?? [];
   const { videos, slides } = watch.data ?? { videos: [], slides: [] };
   const episodes = listen.data ?? [];
   const playVideo = (first) => setOpen({ kind: "videos", items: videos, first });
@@ -229,13 +240,17 @@ export default function NewsPage() {
   } else {
     const hasPhoto = ({ id, image }) => image && !failed.includes(id);
     // One big story with two beside it, then a row. Any that would leave gaps join the headlines.
-    const withPhoto = stories.filter(hasPhoto);
+    // The big one needs a sharp photo, and isn't sad news just because that's new.
+    const photographed = stories.filter(hasPhoto);
+    const canLead = ({ source, isSerious }) => !SMALL_PHOTO_SITES.includes(source) && !isSerious;
+    const lead = photographed.find(canLead) ?? photographed[0];
+    const withPhoto = [lead, ...photographed.filter((story) => story !== lead)].filter(Boolean);
     const featured = withPhoto.slice(0, withPhoto.length < FEATURED ? 1 : FEATURED);
     const rest = withPhoto.slice(FEATURED, FEATURED + ROW);
     const row = rest.length > 1 ? rest : [];
     const photos = [...featured, ...row];
     const storyCard = (story, isLead) => (
-      <StoryCard key={story.id} story={story} isLead={isLead} onRead={readStory} onFail={() => setFailed((ids) => [...ids, story.id])} />
+      <StoryCard key={story.id} story={story} isLead={isLead} isNew={isFresh(story)} onRead={readStory} onFail={() => setFailed((ids) => [...ids, story.id])} />
     );
     const headlines = stories.filter((story) => !photos.includes(story));
     inOrder = [...photos, ...headlines];
@@ -245,7 +260,7 @@ export default function NewsPage() {
         {stories.length > 0 && <Ticker stories={stories.filter(({ isSerious }) => !isSerious).slice(0, 8)} />}
         {photos.length > 0 && (
           <section className="np-section">
-            <SectionHeading title="Top stories" count={photos.length} />
+            <SectionHeading title="Top stories" count={photos.length} fresh={photos.filter(isFresh).length} />
             <ul className={`np-featured ${featured.length === 1 ? "is-alone" : ""}`}>
               {featured.map((story, index) => storyCard(story, index === 0))}
             </ul>
@@ -268,14 +283,14 @@ export default function NewsPage() {
         )}
         {headlines.length > 0 && (
           <section className="np-section">
-            <SectionHeading title="Headlines" count={headlines.length} />
+            <SectionHeading title="Headlines" count={headlines.length} fresh={headlines.filter(isFresh).length} />
             <ol className="np-headlines">
               {headlines.map((story, index) => (
                 <li key={story.id}>
                   <PopUpLink url={story.url} onOpen={() => readStory(story)}>
                     <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
                     <span className="np-title">{story.title}</span>
-                    <Byline story={story} />
+                    <Byline story={story} isNew={isFresh(story)} />
                     <Arrow />
                   </PopUpLink>
                 </li>
@@ -301,7 +316,7 @@ export default function NewsPage() {
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
       <MenuBar />
-      {open && <Reader {...open} onClose={() => setOpen(null)} />}
+      {open && <Reader {...open} onSee={open.kind === "stories" ? rememberOpened : undefined} onClose={() => setOpen(null)} />}
     </div>
   );
 }

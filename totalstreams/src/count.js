@@ -72,7 +72,7 @@ const countVisit = () => {
   count("source", from);
 };
 
-const PAGES = { "/": "discover", "/culture": "culture", "/you": "you", "/vs": "versus", "/search": "search", "/album": "album", "/artistinfo": "artist", "/playlists": "playlists", "/match": "match", "/friend": "friend", "/privacy": "privacy" };
+const PAGES = { "/": "discover", "/culture": "culture", "/you": "you", "/vs": "versus", "/search": "search", "/album": "album", "/artistinfo": "artist", "/playlists": "playlists", "/match": "match", "/game": "game", "/friend": "friend", "/privacy": "privacy" };
 export const countPage = (path) => {
   if (!Object.hasOwn(PAGES, path)) return;
   countVisit();

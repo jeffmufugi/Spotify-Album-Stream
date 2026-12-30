@@ -98,3 +98,43 @@ export default async function drawCard(canvas, { name, artists, level, total, so
   write(pen, "WHAT'S YOURS?", EDGE, HEIGHT - 48, { size: 24 });
   write(pen, window.location.host, WIDTH - EDGE, HEIGHT - 48, { size: 24, weight: 400, align: "right" });
 }
+
+// A game's score as a square picture: a cover from each matchup, grey where it was missed, then the score.
+export async function drawScore(canvas, { title, score, note, tiles }) {
+  const [images] = await Promise.all([
+    Promise.all(tiles.map(({ image }) => load(image))),
+    ...["600 100px Inter", "400 30px 'Roboto Mono'"].map((font) => document.fonts.load(font)),
+  ]);
+  const across = 5;
+  const size = WIDTH / across;
+  canvas.width = WIDTH;
+  canvas.height = WIDTH;
+  const pen = canvas.getContext("2d");
+  pen.fillStyle = "#f1f1f1";
+  pen.fillRect(0, 0, WIDTH, WIDTH);
+  for (let index = 0; index < across * 2; index += 1) {
+    const [x, y] = [(index % across) * size, Math.floor(index / across) * size];
+    pen.fillStyle = index % 2 ? "#dedede" : "#e6e6e6";
+    pen.fillRect(x, y, size, size);
+    if (!images[index]) continue;
+    fill(pen, images[index], x, y, size, size);
+    if (tiles[index].isRight) continue;
+    // Grey, on any browser
+    pen.globalCompositeOperation = "saturation";
+    pen.fillStyle = "#808080";
+    pen.fillRect(x, y, size, size);
+    pen.globalCompositeOperation = "source-over";
+    pen.fillStyle = "rgb(241 241 241 / 62%)";
+    pen.fillRect(x, y, size, size);
+  }
+  const top = size * 2;
+  write(pen, `WHICH HAS MORE STREAMS?  ${title.toUpperCase()}`, EDGE, top + 76, { size: 28, least: 20, width: WIDTH - 2 * EDGE });
+  write(pen, score, EDGE - 12, top + 350, { ...TITLE, size: 310, least: 180, width: WIDTH - 2 * EDGE });
+  write(pen, note, EDGE, top + 420, { size: 34, least: 24, width: WIDTH - 2 * EDGE, color: "#4c8a12" });
+  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
+  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
+  pen.fillStyle = line;
+  pen.fillRect(EDGE, WIDTH - 104, WIDTH - 2 * EDGE, 4);
+  write(pen, "CAN YOU BEAT IT?", EDGE, WIDTH - 48, { size: 26 });
+  write(pen, `${window.location.host}/game`, WIDTH - EDGE, WIDTH - 48, { size: 24, align: "right" });
+}
