@@ -3,7 +3,7 @@ import { plain, songKey } from "./appleMusic";
 import { fetchArtist } from "./artist";
 
 // A live or piano version isn't the original, so it only matches another one of its kind.
-const VERSIONS = ["live", "remix", "acoustic", "piano", "demo", "instrumental", "sped up", "slowed", "karaoke", "taylor.s version"];
+const VERSIONS = ["live", "remix", "acoustic", "unplugged", "piano", "demo", "instrumental", "sped up", "slowed", "karaoke", "taylor.s version"];
 const versionOf = (name) => VERSIONS.filter((word) => new RegExp(`[(\\[-].*\\b${word}\\b`, "i").test(name)).join();
 
 // Finds the page here for an album that came from Apple Music: { to, state }, or null when Spotify doesn't
