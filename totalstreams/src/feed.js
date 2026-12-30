@@ -98,10 +98,9 @@ export const findSongs = async (artists) => {
   });
 };
 
-// Every song on a release from findReleases, in the shape playlists keep them.
-export const findTracks = async ({ id, name: album, by, image }) => {
-  const results = await getResults("lookup", { id, entity: "song", limit: "200" });
-  return results
+// A release's songs out of Apple's answer, in the shape playlists keep them.
+const tracksOf = ({ name: album, by, image }, results) =>
+  results
     .filter(({ kind }) => kind === "song")
     .sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber)
     .map((song) => ({
@@ -116,6 +115,17 @@ export const findTracks = async ({ id, name: album, by, image }) => {
       preview: song.previewUrl,
       length: song.trackTimeMillis,
     }));
+
+// Every song on a release from findReleases.
+export const findTracks = async (release) => tracksOf(release, await getResults("lookup", { id: release.id, entity: "song", limit: "200" }));
+
+// The first song with a preview on each release, by the release's ID, with one lookup for all of them.
+export const findFirstSongs = async (releases) => {
+  if (releases.length === 0) return {};
+  const results = await getResults("lookup", { id: releases.map(({ id }) => id).join(","), entity: "song", limit: "5" });
+  return Object.fromEntries(
+    releases.map((release) => [release.id, tracksOf(release, results.filter(({ collectionId }) => String(collectionId) === release.id)).find(({ preview }) => preview)])
+  );
 };
 
 export const findVideos = async (artists) => {

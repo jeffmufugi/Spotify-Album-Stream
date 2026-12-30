@@ -4,6 +4,7 @@ import { getPlaylists, onPlaylists, replacePlaylists } from "./playlistStore";
 import { profile } from "./profile";
 import { clearRecentAlbums } from "./recentAlbums";
 import { recentPlays } from "./recentPlays";
+import { clearResting } from "./restingArtists";
 import { savedShows } from "./savedShows";
 import { followedArtists } from "./yourArtists";
 
@@ -97,6 +98,7 @@ const sync = async () => {
         profile.set({ name: "" });
         recentPlays.set([]);
         clearRecentAlbums();
+        clearResting();
       }
       check(await database.insert({ id: user.id, name: profile.get().name.trim(), data: readLibrary() }));
       setSynced(1);
@@ -182,6 +184,7 @@ export const signOut = async () => {
   profile.set({ name: "" });
   recentPlays.set([]);
   clearRecentAlbums();
+  clearResting();
 };
 
 // What they kept stays in this browser.

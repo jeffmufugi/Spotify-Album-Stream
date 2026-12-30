@@ -163,7 +163,14 @@ export default function HomePage() {
         30-second previews from Apple Music. <br />
         © 2025 Mufugi LLC. All rights reserved.
       </footer>
-      {isBarShown && <NowPlaying song={playing} preview={preview} onNext={() => playMix((mixAt + 1) % songs.length)} />}
+      {isBarShown && (
+        <NowPlaying
+          song={playing}
+          preview={preview}
+          onBack={() => playMix(isInMix ? (mixAt - 1 + songs.length) % songs.length : mixAt)}
+          onNext={() => playMix((mixAt + 1) % songs.length)}
+        />
+      )}
       <MenuBar />
     </div>
   );

@@ -39,5 +39,5 @@ export const findSimilar = async (followed, size) => {
     return counts.get(first) <= PER_ARTIST;
   };
   const spread = ranked.filter(isSpread);
-  return [...spread, ...ranked.filter((artist) => !spread.includes(artist))].slice(0, size).sort((a, b) => b.score - a.score);
+  return [...spread, ...ranked.filter((artist) => !spread.includes(artist))].slice(0, size);
 };

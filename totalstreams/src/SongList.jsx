@@ -26,6 +26,7 @@ export default function SongList({ title, hint, songs, preview, note, onAdd, isN
     const spot = tapSpot(event);
     if (spot) setListening({ song, spot });
   };
+  const player = preview.from?.(songs) ?? preview; // The page may play the rest of the list after it
   const shown = isOpen ? songs : songs.slice(0, FEW);
 
   return (
@@ -38,7 +39,7 @@ export default function SongList({ title, hint, songs, preview, note, onAdd, isN
           return (
             <li key={song.id} className="ap-track">
               {song.preview ? (
-                <PreviewButton number={number} name={song.name} url={song.preview} preview={preview} />
+                <PreviewButton number={number} name={song.name} url={song.preview} preview={player} />
               ) : (
                 <span className="ap-number">{number}</span>
               )}

@@ -1,0 +1,55 @@
+/* Over the card's link, so the rest of the cover still opens the release. */
+.yo .yo-pic .pr {
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: #f2f2f2;
+  box-shadow: 0 1px 10px rgb(0 0 0 / 22%);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A bigger area to tap than what shows. */
+.pr::after {
+  position: absolute;
+  inset: -12px;
+  content: "";
+}
+
+.pr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.pr circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.3s linear;
+}
+
+.pr.is-loading svg {
+  animation: pr-wait 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pr-wait {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr circle {
+    transition: none;
+  }
+
+  .pr.is-loading svg {
+    animation: none;
+  }
+}

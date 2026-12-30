@@ -860,6 +860,29 @@
   object-fit: cover;
 }
 
+.hp-note {
+  width: 16px;
+  fill: currentColor;
+}
+
+.hp-note path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+@media (max-width: 760px) {
+  .hp .hp-now {
+    gap: 0;
+    padding-right: 10px;
+  }
+
+  .hp .hp-now .hp-icon {
+    width: 34px;
+    height: 40px;
+  }
+}
+
 .hp-now p {
   flex: 1;
   min-width: 0;

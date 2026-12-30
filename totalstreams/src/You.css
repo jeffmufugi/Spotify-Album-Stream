@@ -170,7 +170,7 @@
   object-position: 50% 25%;
 }
 
-.yo-strip li::after {
+.yo-suggested::after {
   position: absolute;
   inset: 50% 0 0;
   background: linear-gradient(transparent, rgb(0 0 0 / 72%));
@@ -181,6 +181,47 @@
   position: absolute;
   z-index: 1;
   left: 16px;
+}
+
+.yo-suggested {
+  position: absolute;
+  inset: 0;
+  animation: yo-swap 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes yo-swap {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+.yo .yo-strip .yo-skip {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 14px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  filter: drop-shadow(0 0 5px rgb(0 0 0 / 70%));
+}
+
+.yo-skip svg {
+  display: block;
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  transition: rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yo-skip:hover svg {
+  rotate: 90deg;
 }
 
 .yo-follow {
@@ -221,7 +262,7 @@
 
 @media (hover: hover) and (min-width: 761px) {
   .yo-strip li:hover {
-    flex-grow: 3.2;
+    flex-grow: 2.6;
   }
 }
 
@@ -607,5 +648,30 @@
 
   .yo-facts p:last-child {
     text-align: left;
+  }
+}
+
+/* With a mouse the ✕ waits until its artist is pointed at, as that makes room for it. */
+@media (hover: hover) and (min-width: 761px) {
+  .yo-skip {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .yo-strip li:hover .yo-skip,
+  .yo-skip:focus-visible {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) and (min-width: 761px) and (max-width: 1100px) {
+  .yo .yo-taste .yo-follow {
+    top: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yo-suggested {
+    animation: none;
   }
 }

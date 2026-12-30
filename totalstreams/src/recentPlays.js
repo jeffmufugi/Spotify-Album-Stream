@@ -9,6 +9,7 @@ export const clearRecentPlays = () => recentPlays.set([]);
 // Players only know a preview's address, so lists of songs introduce theirs first.
 const known = new Map();
 export const introduce = (songs) => songs.forEach((song) => song?.preview && known.set(song.preview, song));
+export const introduced = (url) => known.get(url);
 
 export const rememberPlay = (url) => {
   const song = known.get(url);
