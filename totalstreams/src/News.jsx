@@ -8,13 +8,34 @@ import Footer from "./Footer";
 import MenuBar from "./Menu";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
 import { rotate, useTurn } from "./rotation";
-import { freshFirst, getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
+import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./News.css";
 
-const TOP = 6; // Top stories
+const TOP = 6; // Top stories at a time
+const FEWEST = 4; // Fewer than this would look empty
+const LEADERS = 3; // The biggest stories take turns on top
+
+// Splits the stories into sets to refresh through, each with one story per artist where possible.
+// What's left over goes to the headlines.
+const makeSets = (stories) => {
+  const left = [...stories];
+  const sets = [];
+  while (left.length > 0) {
+    const set = [];
+    const artists = new Set();
+    while (set.length < TOP && left.length > 0) {
+      const other = left.findIndex(({ about = [] }) => !about.some((artist) => artists.has(artist)));
+      const [story] = left.splice(Math.max(other, 0), 1);
+      story.about?.forEach((artist) => artists.add(artist));
+      set.push(story);
+    }
+    if (sets.length === 0 || set.length >= FEWEST) sets.push(set);
+  }
+  return sets;
+};
 
 const fetchNews = async () => (await getJson("/api/news")).stories;
 
@@ -125,6 +146,24 @@ const SectionHeading = ({ title, count, fresh = 0, children }) => (
   </div>
 );
 
+// Swaps the top stories for the next set.
+const Refresh = ({ index, count, onClick }) => {
+  const [turns, setTurns] = useState(0);
+  const click = () => {
+    setTurns(turns + 1);
+    onClick();
+  };
+  return (
+    <button type="button" className="np-refresh" aria-label="Show other stories" onClick={click}>
+      <span>refresh</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: `rotate(${turns * 360}deg)` }}>
+        <path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5" />
+      </svg>
+      <span className="np-set" role="status" aria-label={`Set ${index + 1} of ${count}`}>{index + 1}/{count}</span>
+    </button>
+  );
+};
+
 // The top stories: one picture, beside a list of headlines. It shows the story the mouse or keyboard is on.
 const TopStories = ({ stories, isFresh, onRead, onFail }) => {
   const [url, setUrl] = useState(null);
@@ -224,22 +263,50 @@ export default function NewsPage() {
   };
   useEffect(() => countOnce("culture"), []);
   const turn = useTurn();
-  // What's new to them comes first, and what they opened last. Within those, the order changes every turn.
+  // The server sorts the stories by who they're about and how new they are. The ones they opened go last.
   const [before] = useState(startVisit);
   const [openedBefore] = useState(getOpened);
   const opened = useOpened();
   const isFresh = (story) => isNew(story, before) && !opened.includes(story.url);
   const stories = news.data ?? [];
-  const inTurn = (list) => freshFirst(rotate(list, turn), before, openedBefore);
-  useEffect(() => {
-    if (news.data) rememberShown(news.data);
-  }, [news.data]);
+  const openedLast = (list) => list.toSorted((a, b) => openedBefore.includes(a.url) - openedBefore.includes(b.url));
   const [failed, setFailed] = useState([]); // Stories whose photo didn't load
+  // The set they refreshed to. The order holds still until they've seen them all, so nothing repeats.
+  const [refreshed, setRefreshed] = useState({ index: 0, turn: null });
+  const setTurn = refreshed.turn ?? turn;
+  const hasPhoto = ({ id, image }) => image && !failed.includes(id);
+  // Sad news stays in the headlines, without a picture.
+  const pictured = stories.filter((story) => hasPhoto(story) && !story.isSerious);
+  const sets = makeSets(openedLast(pictured));
+  if (sets[0]) sets[0] = [...rotate(sets[0].slice(0, LEADERS), setTurn), ...sets[0].slice(LEADERS)];
+  const setIndex = refreshed.index % Math.max(sets.length, 1);
+  const photos = sets[setIndex] ?? [];
+  const inSets = sets.flat();
+  const headlines = openedLast(stories.filter((story) => !inSets.includes(story)));
+  const refresh = () => {
+    const next = (setIndex + 1) % sets.length;
+    setRefreshed({ index: next, turn: next === 0 ? null : setTurn });
+  };
+
+  // Only what was on the page counts as seen, so the other sets can still be new next time.
+  const onPage = [...photos, ...headlines];
+  const shownKey = onPage.map(({ url }) => url).join(" ");
+  const nextPicture = sets[(setIndex + 1) % sets.length]?.[0].image;
+  useEffect(() => {
+    if (shownKey) rememberShown(onPage);
+  }, [shownKey]);
+  useEffect(() => {
+    if (!nextPicture) return;
+    const picture = new Image(); // Ready before they refresh
+    picture.referrerPolicy = "no-referrer";
+    picture.src = sharper(nextPicture);
+  }, [nextPicture]);
 
   let content;
   let inOrder = []; // The stories as they appear on the page
   const slides = watch.data?.slides ?? [];
-  const videos = rotate(watch.data?.videos ?? [], turn);
+  const watched = watch.data?.videos ?? [];
+  const videos = [...rotate(watched.slice(0, 5), turn), ...watched.slice(5)]; // The best stay in front
   const episodes = rotate(listen.data ?? [], turn);
   const playVideo = (first) => {
     countOnce("video");
@@ -259,18 +326,16 @@ export default function NewsPage() {
   } else if (stories.length === 0 && videos.length === 0) {
     content = <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>;
   } else {
-    const hasPhoto = ({ id, image }) => image && !failed.includes(id);
-    // Whichever is first changes every turn. Sad news stays in the headlines, without a picture.
-    const photos = inTurn(stories.filter((story) => hasPhoto(story) && !story.isSerious)).slice(0, TOP);
-    const headlines = inTurn(stories.filter((story) => !photos.includes(story)));
-    inOrder = [...photos, ...headlines];
+    inOrder = [...photos, ...inSets.filter((story) => !photos.includes(story)), ...headlines];
     content = (
       <>
         {slides.length > 0 && <Slideshow slides={slides} paused={open !== null} onPlay={playVideo} />}
         {photos.length > 0 && (
           <section className="np-section">
-            <SectionHeading title="Top stories" fresh={photos.filter(isFresh).length} />
-            <TopStories key={turn} stories={photos} isFresh={isFresh} onRead={readStory} onFail={({ id }) => setFailed((ids) => [...ids, id])} />
+            <SectionHeading title="Top stories" fresh={photos.filter(isFresh).length}>
+              {sets.length > 1 && <Refresh index={setIndex} count={sets.length} onClick={refresh} />}
+            </SectionHeading>
+            <TopStories key={`${setTurn} ${setIndex}`} stories={photos} isFresh={isFresh} onRead={readStory} onFail={({ id }) => setFailed((ids) => [...ids, id])} />
           </section>
         )}
         {videos.length > 0 && (

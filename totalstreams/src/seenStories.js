@@ -28,9 +28,3 @@ export const useOpened = opened.use;
 // Not shown before, and out since about then: an old story that only now made the page isn't news.
 export const isNew = ({ url, published }, before) =>
   before !== null && !before.urls.includes(url) && new Date(published).getTime() > before.at - 24 * HOUR;
-
-// New ones first, then the rest, then the ones they opened. Each keeps the order it came in.
-export const freshFirst = (stories, before, openedBefore) => {
-  const rank = (story) => (openedBefore.includes(story.url) ? 2 : isNew(story, before) ? 0 : 1);
-  return stories.toSorted((a, b) => rank(a) - rank(b));
-};

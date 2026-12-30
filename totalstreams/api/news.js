@@ -1,5 +1,6 @@
 import { getCache } from "@vercel/functions";
 import { findPhoto, readFeed } from "./_feeds.js";
+import { getPlays, interestIn } from "./_interest.js";
 import {
   ALWAYS_SITES,
   ARTISTS,
@@ -8,6 +9,7 @@ import {
   MUSIC_WORDS,
   PER_ARTIST,
   PORTRAIT_SITES,
+  RANKING,
   SERIOUS_WORDS,
   SITES,
   SPOTIFY,
@@ -139,7 +141,7 @@ const findMusic = matcher(MUSIC_WORDS);
 const findBlocked = matcher(BLOCKED_WORDS);
 
 // Puts the biggest stories first and drops the ones that aren't about this music.
-const byRelevance = (stories) => {
+const byRelevance = (stories, plays) => {
   const named = stories.map(({ title }) => findArtists(title));
   const mentions = {};
   named.flat().forEach((artist) => (mentions[artist] = (mentions[artist] ?? 0) + 1));
@@ -158,9 +160,9 @@ const byRelevance = (stories) => {
 
       // An artist in several headlines is big news today.
       const coverage = Math.min(3, Math.max(0, ...artists.map((artist) => mentions[artist] - 1)));
-      const days = daysOld(story);
-      const score =
-        (artists.length > 0 ? 4 : 0) + (music ? 2 : 0) + (genres ? 1 : 0) + (story.image ? 2 : 0) + coverage - days * 2;
+      const interest = interestIn(story.title, plays);
+      const relevance = interest * 0.75 + (music ? 0.1 : 0) + coverage * 0.05;
+      const score = relevance * RANKING.artist + (1 - daysOld(story) / MAX_DAYS) * RANKING.fresh;
       return { story, artists, score };
     })
     .filter(Boolean)
@@ -207,7 +209,7 @@ const pickSpotify = (stories) =>
   );
 
 const MOST_HEADLINES = 10;
-const PHOTO_SPOTS = 6; // Top stories on the page
+const PHOTO_SPOTS = 24; // Top stories: the page shows six at a time
 
 export default async function handler(req, res) {
   // Extra parameters would skip the saved answer and use up requests.
@@ -221,29 +223,23 @@ export default async function handler(req, res) {
 
   try {
     // Some of the answers are enough to show something, so only fail when all of them do.
-    const answers = await Promise.allSettled(Object.keys(SITES).map((site) => getSite(site, key)));
+    const [answers, plays] = await Promise.all([Promise.allSettled(Object.keys(SITES).map((site) => getSite(site, key))), getPlays()]);
     if (answers.every(({ status }) => status === "rejected")) throw answers[0].reason;
     const found = withoutRepeats(answers.flatMap(({ value }) => value ?? []).map(toStory).filter(Boolean));
     const isSpotify = ({ source }) => source === "newsroom.spotify.com";
     const spotify = await pickSpotify(found.filter(isSpotify));
     const recent = found.filter((story) => !isSpotify(story) && daysOld(story) < MAX_DAYS);
-    const stories = withoutPileUps(byRelevance(recent));
+    const stories = withoutPileUps(byRelevance(recent, plays));
 
     // Photos first, the biggest story at the top. Spotify's own only fill in when there are too few.
     const withPhoto = stories.filter(({ image }) => image);
-    const lead = withPhoto[0];
     const spotifyPhotos = spotify.filter(({ image }) => image);
-    const shown = new Set(lead && findArtists(lead.title)); // One photo per artist
-    const others = withPhoto.filter((story) => {
-      const artists = findArtists(story.title);
-      if (story === lead || artists.some((artist) => shown.has(artist))) return false;
-      artists.forEach((artist) => shown.add(artist));
-      return true;
-    });
-    const photos = [lead, ...others, ...spotifyPhotos].filter(Boolean).slice(0, PHOTO_SPOTS);
+    // `about` lets the page keep two stories about one artist apart.
+    const photos = [...withPhoto, ...spotifyPhotos].slice(0, PHOTO_SPOTS).map((story) => ({ ...story, about: findArtists(story.title) }));
+    const pictured = new Set(photos.map(({ url }) => url));
     // The best of the rest are headlines, which only show their photo in the pop-up.
     const headlines = [...stories, ...spotify]
-      .filter((story) => !photos.includes(story))
+      .filter(({ url }) => !pictured.has(url))
       .slice(0, MOST_HEADLINES)
       .map((story) => ({ ...story, image: null, photo: story.image }));
 

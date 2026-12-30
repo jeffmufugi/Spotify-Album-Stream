@@ -78,7 +78,7 @@ const PanelEnd = ({ url, label, position }) => (
 
 // A story's photo and summary. The publications don't allow their articles inside other sites, so
 // the full story is a link.
-const StoryPanel = ({ item: story, isNear, position }) => {
+const StoryPanel = ({ item: story, isNear, onNext, onClose }) => {
   const [failed, setFailed] = useState(false); // Its photo didn't load
   const photo = failed ? null : story.image ?? story.photo;
   // Some descriptions are only the start of the excerpt.
@@ -86,21 +86,32 @@ const StoryPanel = ({ item: story, isNear, position }) => {
   const isStart = excerpt[0]?.startsWith(description.slice(0, 40));
 
   return (
-    <>
+    <div className={`np-story ${photo ? "has-photo" : ""}`}>
       {photo && (
-        <div className={`np-story-photo ${photo.startsWith("https://i.scdn.co/") ? "is-portrait" : ""}`}>
+        <div className="np-story-photo">
           {isNear && <img src={sharper(photo)} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
         </div>
       )}
-      <p className="np-title">{story.title}</p>
-      {description && !isStart && <p className="np-summary">{description}</p>}
-      {excerpt.length > 0 && (
-        <blockquote className="np-excerpt" cite={story.url}>
-          {excerpt.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        </blockquote>
-      )}
-      <PanelEnd url={story.url} label={`full story on ${story.site}`} position={position} />
-    </>
+      <div className="np-story-words">
+        <div className="np-panel-top">
+          <Byline story={story} />
+          <button type="button" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <div className="np-story-text">
+          <p className="np-title">{story.title}</p>
+          {description && !isStart && <p className="np-summary">{description}</p>}
+          {excerpt.length > 0 && (
+            <blockquote className="np-excerpt" cite={story.url}>
+              {excerpt.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </blockquote>
+          )}
+        </div>
+        <div className="np-story-end">
+          <a href={story.url} target="_blank" rel="noreferrer"><span className="line">Read on {story.site}</span> <Arrow /></a>
+          {onNext && <button type="button" onClick={onNext}>Next story</button>}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -158,7 +169,7 @@ const VideoPanel = ({ item: video, isNear, isResting, position, onClose }) => {
 };
 
 const KINDS = {
-  stories: { Panel: StoryPanel, Heading: ({ item }) => <Byline story={item} /> },
+  stories: { Panel: StoryPanel },
   videos: { Panel: VideoPanel },
   releases: { Panel: ReleasePanel },
   podcasts: { Panel: PodcastPanel, Heading: ({ item }) => <VideoByline video={item} /> },
@@ -264,20 +275,20 @@ export default function Reader({ kind, items: latest, first, onClose, onSee }) {
     };
   }, [kind]);
 
+  const glow = ["videos", "releases"].includes(kind) ? items[resting].image.replace("1600x900", "320x180") : null;
   const close = () => dialog.current.close();
   const turn = (step) => show(target.current + step);
   return (
     <dialog ref={dialog} className={`np-reader is-${kind}`} aria-label={kind} onClose={onClose}>
       {/* The picture's colors, glowing softly around it. */}
-      {["videos", "releases"].includes(kind) && (
-        <img key={items[resting].id} className="np-ambient" src={items[resting].image.replace("1600x900", "320x180")} alt="" />
-      )}
+      {glow && <img key={items[resting].id} className="np-ambient" src={glow} alt="" />}
       <ul ref={strip} onScroll={scrolled} onClick={(event) => event.target === event.currentTarget && close()}>
         {items.map((item, index) => (
           <Slide
             key={item.id}
             kind={kind}
             item={item}
+            onNext={index < items.length - 1 ? () => turn(1) : undefined}
             position={<Position index={index} count={items.length} onTurn={turn} />}
             isCurrent={index === current}
             isNear={Math.abs(index - current) < 3}

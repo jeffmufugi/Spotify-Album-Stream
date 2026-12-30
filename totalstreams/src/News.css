@@ -47,16 +47,50 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding-bottom: clamp(18px, 2vw, 32px);
+  padding-bottom: clamp(14px, 1.3vw, 22px);
 }
 
 .np .np-top h2 {
   margin-left: -0.04em;
   font-family: Inter, sans-serif;
-  font-size: clamp(38px, 5.6vw, 104px);
+  font-size: clamp(26px, 2.9vw, 52px);
   font-weight: 600;
-  letter-spacing: -0.07em;
-  line-height: 0.86;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.np-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  order: 1; /* After the count of new ones */
+  margin: auto -10px auto 0;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.np-refresh svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.np-refresh .np-set {
+  color: #6b6b6b;
+  font-weight: 300;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-refresh svg {
+    transition: none;
+  }
 }
 
 /* A new order fades in. */
@@ -77,6 +111,10 @@
 }
 
 /* How many the visitor hasn't seen yet. */
+.np-refresh ~ .np-fresh {
+  align-self: center;
+}
+
 .np-top .np-fresh {
   margin: 0 20px 0 auto;
   text-transform: uppercase;
@@ -353,6 +391,11 @@
 }
 
 @media (max-width: 760px) {
+  /* The stories have their own tags, and there's no room for both. */
+  .np-refresh ~ .np-fresh {
+    display: none;
+  }
+
   /* The picture runs edge to edge over its own story, which is larger than the rest. */
   .np-cover-story {
     grid-template-columns: minmax(0, 1fr);

@@ -12,6 +12,12 @@ export const ARTISTS = [
   "Big Sean", "Wiz Khalifa", "Migos", "Quavo", "Rich The Kid", "Ken Carson", "Chance the Rapper", "Lil Yachty", "Denzel Curry", "MF DOOM",
 ];
 
+// Names the play counts list differently.
+export const OTHER_NAMES = { "Kanye West": "Ye", Tupac: "2Pac", "NBA YoungBoy": "YoungBoy Never Broke Again" };
+
+// How the top stories are sorted. Who a story is about counts slightly more than how new it is.
+export const RANKING = { artist: 0.55, fresh: 0.45 };
+
 // Words that make a story about the music itself.
 export const MUSIC_WORDS = [
   "music", "album", "albums", "single", "song", "songs", "track", "mixtape", "EP", "tour", "concert", "festival", "music video", "Billboard", "Hot 100",
@@ -78,17 +84,75 @@ export const ALWAYS_SITES = ["rollingstone.com"];
 // videos each may show. The id is in the channel page's source. A channel drops out while it has
 // nothing from the last month. The ones marked `artistsOnly` also cover other things, so they
 // only show videos that name an artist from ARTISTS or VIDEO_ARTISTS.
-// `allMusic` channels count as music whatever the title says.
 export const SHOWS = [
   { name: "Apple Music", channel: "UCBv7HEHuVlNAELGi5XJd85Q", count: 2, artistsOnly: true },
   { name: "Spotify", channel: "UCRMqQWxCWE0VMvtUElm-rEA", count: 1, artistsOnly: true },
   { name: "NPR Music", channel: "UC4eYXhJI4-7wSWc8UNRwD4A", count: 2, artistsOnly: true },
-  { name: "COLORS", channel: "UC2Qw1dzXDBAZPwS7zm37g8g", count: 2, allMusic: true },
+  { name: "Amazon Music", channel: "UCPqftlDSXpl3V4u044KT88w", count: 1, artistsOnly: true },
+  { name: "Hot Ones", channel: "UCPD_bxCRGpmmeQcbe2kpPaA", count: 1, artistsOnly: true },
+  { name: "COLORS", channel: "UC2Qw1dzXDBAZPwS7zm37g8g", count: 2 },
   { name: "Complex", channel: "UCE_--R1P5-kfBzHTca0dsnw", count: 1, artistsOnly: true },
   { name: "Billboard", channel: "UCsVcseUYbYjldc-XgcsiEbg", count: 1, artistsOnly: true },
   { name: "Genius", channel: "UCyFZMEnm1il5Wv3a6tPscbA", count: 1, artistsOnly: true },
   { name: "GRAMMYs", channel: "UCq4isO8ZYOZfmvGJ-_1UdIA", count: 1, artistsOnly: true },
 ];
+
+// Artists' own channels, where their new music videos come out first. Each shows its newest one.
+export const ARTIST_CHANNELS = [
+  { name: "Drake", channel: "UCByOQJjav0CUDwxCk-jVNRQ" },
+  { name: "Kendrick Lamar", channel: "UC3lBXcrKFnFAFkfVk5WuKcQ" },
+  { name: "Travis Scott", channel: "UCtxdfwb9wfkoGocVUAJ-Bmg" },
+  { name: "SZA", channel: "UCO5IQ70V7l-XpHW40HwaGsw" },
+  { name: "Doja Cat", channel: "UCzpl23pGTHVYqvKsgY0A-_w" },
+  { name: "Tyler, the Creator", channel: "UCsQBsZJltmLzlsJNG7HevBg" },
+  { name: "Playboi Carti", channel: "UC652oRUvX1onwrrZ8ADJRPw" },
+  { name: "Frank Ocean", channel: "UCqf-kTp9ERV5T1rPayno7LA" },
+  { name: "Eminem", channel: "UC20vb-R_px4CguHzzBPhoyQ" },
+  { name: "J. Cole", channel: "UCnc6db-y3IU7CkT_yeVXdVg" },
+  { name: "Don Toliver", channel: "UCgT01FILdWB9BsXBXKjpQ7A" },
+  { name: "A$AP Rocky", channel: "UC0KAFLxIiaR_FFNYDL3utGw" },
+  { name: "Lil Uzi Vert", channel: "UCqwxMqUcL-XC3D9-fTP93Mg" },
+  { name: "Lil Wayne", channel: "UCEOhcOACopL42xyOBIv1ekg" },
+  { name: "Lil Baby", channel: "UCVS88tG_NYgxF6Udnx2815Q" },
+  { name: "Metro Boomin", channel: "UCKC11MOR51CLg4JpYj8jb4g" },
+  { name: "21 Savage", channel: "UCOjEHmBKwdS7joWpW0VrXkg" },
+  { name: "Gunna", channel: "UCAkIMkEaa9sZmjcy7mfd5lQ" },
+  { name: "Young Thug", channel: "UCuwdplPbuTFZj_64d03tSBA" },
+  { name: "Nicki Minaj", channel: "UC3jOd7GUMhpgJRBhiLzuLsg" },
+  { name: "Cardi B", channel: "UCxMAbVFmxKUVGAll0WVGpFw" },
+  { name: "Megan Thee Stallion", channel: "UCKrdjiuS66yXOdEZ_cOD_TA" },
+  { name: "Doechii", channel: "UCksiqtuWYtN2YluvAQnV2dQ" },
+  { name: "Latto", channel: "UCRQ6wJbGwbF9Wmvp5HfT7Pg" },
+  { name: "Kanye West", channel: "UCs6eXM7s8Vl5WcECcRHc2qQ" },
+  { name: "Jeezy", channel: "UCOtQCJMkhhR5p71J4fkyRQg" },
+  { name: "2 Chainz", channel: "UCcZzRX_ZDV-Sg04Ir-upxPA" },
+  { name: "BigXthaPlug", channel: "UCEJdOGwm6CNtc_kIa_Qjy6A" },
+  { name: "Rod Wave", channel: "UCenjunBhBhvKjfDAESnoppw" },
+  { name: "The Weeknd", channel: "UC0WP5P-ufpRfjbNrmOWwLBQ" },
+  { name: "Beyoncé", channel: "UCuHzBCaKmtaLcRAOoazhCPA" },
+  { name: "Rihanna", channel: "UCcgqSM4YEo5vVQpqwN-MaNw" },
+  { name: "Bruno Mars", channel: "UCoUM-UJ7rirJYP8CQ0EIaHA" },
+  { name: "Billie Eilish", channel: "UCiGm_E4ZwYSHV3bcW1pnSeQ" },
+  { name: "Summer Walker", channel: "UCSpNS4dJ8wIScwMqatIdiQw" },
+  { name: "Kehlani", channel: "UCuE1A4MDBt8YkgUkRAKMtjw" },
+  { name: "Jhené Aiko", channel: "UCcHl3bzvpMh74okqhV5UPOw" },
+  { name: "Brent Faiyaz", channel: "UCtdVC7nSYNOpKroA5JicNig" },
+  { name: "Daniel Caesar", channel: "UCKJg5mkBn18dtRFWUy_v1mw" },
+  { name: "Steve Lacy", channel: "UCRt1A0W4iZfvsOhAH1yft2Q" },
+  { name: "Kali Uchis", channel: "UCQTuAezPu6MOpcIJ1Tz9dNA" },
+  { name: "Tems", channel: "UCWfi5ELXGAe-DCA6cOP3aNw" },
+  { name: "Wizkid", channel: "UCE0-Bxu88d4bsGCv34zvtbA" },
+  { name: "Rema", channel: "UCHGF6zfD2gwLuke95X3CKFQ" },
+  { name: "Bad Bunny", channel: "UCmBA_wu8xGg1OfOkfW13Q0Q" },
+  { name: "Post Malone", channel: "UCeLHszkByNZtPKcaVXOCOQQ" },
+  { name: "Taylor Swift", channel: "UCqECaJ8Gagnn7YCbPEzWH6g" },
+  { name: "Ariana Grande", channel: "UC9CoOnJkIBMdeijd9qYoT_g" },
+  { name: "Sabrina Carpenter", channel: "UCPKWE1H6xhxwPlqUlKgHb_w" },
+  { name: "Olivia Dean", channel: "UCT3cEUoL1X0_BxN6q7LVH1w" },
+];
+
+// How videos are sorted: who they're about, how much they're being watched, and how new they are.
+export const VIDEO_RANKING = { artist: 0.3, watched: 0.2, fresh: 0.5 };
 
 // The music videos on Discover: the countries whose Apple Music charts they come from, English
 // ones first, and the filters. Charts name genres in their own language. A video joins the first match.

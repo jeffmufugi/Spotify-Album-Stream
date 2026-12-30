@@ -5,7 +5,7 @@ export default function Footer({ children }) {
       <p className="site-name">Euphonia</p>
       {children}
       {children && <br />}
-      © 2025 Euphonia Mfg LLC. All rights reserved.
+      © 2025 jeffmufugi llc. All rights reserved.
     </footer>
   );
 }
