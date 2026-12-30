@@ -134,7 +134,7 @@
   }
 }
 
-/* Their artists as one picture, wider the more they saved. Pointing at one opens it up. */
+/* Artists close to theirs as one picture, wider the closer. Pointing at one opens it up. */
 .yo-taste .hp-heading {
   flex-wrap: wrap;
   gap: 14px;
@@ -177,17 +177,36 @@
   content: "";
 }
 
-.yo-place,
 .yo-who {
   position: absolute;
   z-index: 1;
   left: 16px;
 }
 
-.yo-place {
-  top: 14px;
-  font-size: 13px;
-  text-shadow: 0 0 12px rgb(0 0 0 / 60%);
+.yo-follow {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 14px;
+}
+
+.yo .yo-taste .yo-follow {
+  padding: 0;
+}
+
+.yo .yo-taste .yo-follow .fb {
+  border-color: rgb(255 255 255 / 70%);
+  padding: 7px 12px;
+  font-size: 12px;
+  background: rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  animation: none;
+}
+
+.yo-taste .yo-follow .fb::before,
+.yo-taste .yo-follow .fb .fb-label {
+  animation: none;
 }
 
 .yo-who {
@@ -198,15 +217,6 @@
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 0.98;
-}
-
-.yo-who small {
-  display: block;
-  margin-top: 8px;
-  font-family: "Roboto Mono", monospace;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
 }
 
 @media (hover: hover) and (min-width: 761px) {

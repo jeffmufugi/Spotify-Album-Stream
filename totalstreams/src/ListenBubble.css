@@ -82,12 +82,16 @@
     width 0.45s var(--smooth);
 }
 
-.lb a {
+.lb :is(a, .lb-options button) {
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
   padding: 0 13px 0 9px;
   border-radius: 13px;
   font-family: Inter, sans-serif;
@@ -99,11 +103,11 @@
   transition: scale 0.35s var(--smooth);
 }
 
-.lb a:active {
+.lb :is(a, .lb-options button):active {
   scale: 0.96;
 }
 
-.lb a:focus-visible {
+.lb :is(a, .lb-options button):focus-visible {
   outline-offset: -2px;
 }
 
@@ -120,14 +124,14 @@
 
 /* All three choices still fit on the smallest phones. */
 @media (max-width: 350px) {
-  .lb a {
+  .lb :is(a, .lb-options button) {
     gap: 6px;
     padding: 0 8px 0 6px;
     font-size: 12px;
   }
 }
 
-.lb a:hover img {
+.lb :is(a, .lb-options button):hover img {
   scale: 1.1;
 }
 

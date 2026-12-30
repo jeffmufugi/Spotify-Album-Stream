@@ -1,4 +1,4 @@
-// The last albums the visitor opened, kept in their browser, for the Discover page.
+// The last albums the visitor opened, kept in their browser, for their own page.
 const KEY = "recentAlbums";
 const MOST = 12;
 
@@ -19,3 +19,5 @@ export const rememberAlbum = (album) => {
     // Storage is full or off
   }
 };
+
+export const clearRecentAlbums = () => localStorage.removeItem(KEY);

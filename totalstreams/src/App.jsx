@@ -13,6 +13,7 @@ const VersusPage = lazy(() => import('./Versus'));
 const NewsPage = lazy(() => import('./News'));
 const YouPage = lazy(() => import('./You'));
 const MatchPage = lazy(() => import('./Match'));
+const FriendPage = lazy(() => import('./Friend'));
 const PrivacyPage = lazy(() => import('./Privacy'));
 const PlaylistsPage = lazy(() => import('./Playlists'));
 
@@ -53,6 +54,7 @@ function App() {
               <Route path="/culture" element={<NewsPage/>} />
               <Route path="/you" element={<YouPage/>} />
               <Route path="/match" element={<MatchPage/>} />
+              <Route path="/friend" element={<FriendPage/>} />
               <Route path="/playlists" element={<PlaylistsPage/>} />
               <Route path="/privacy" element={<PrivacyPage/>} />
               <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}

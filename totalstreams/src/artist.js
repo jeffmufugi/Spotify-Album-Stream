@@ -62,6 +62,7 @@ export const fetchArtist = async ({ queryKey: [, artistId] }) => {
       streams: Number(track.playcount) || 0,
     })).sort((a, b) => b.streams - a.streams), // Spotify orders them by recent popularity
     albums,
+    singles: toAlbums(artist.discography.singles, name), // The newest 10
     latest: toLatest(artist.discography.latest, albums, name),
     cities: (artist.stats.topCities?.items ?? []).slice(0, 5).map((place) => ({
       name: place.city,

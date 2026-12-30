@@ -5,7 +5,7 @@ import { addSong, hasSong, removeSong, usePlaylists } from "./playlistStore";
 export default function AddButton({ song, label, className, onAdd }) {
   const { playlists } = usePlaylists();
   const savedIn = playlists.find((playlist) => hasSong(playlist, song.id));
-  const { id, name, artist, artistId, albumId, image, streams, apple, preview } = song;
+  const { id, name, artist, artistId, albumId, album, image, streams, apple, preview } = song;
   return (
     <button
       type="button"
@@ -14,7 +14,7 @@ export default function AddButton({ song, label, className, onAdd }) {
       aria-label={`${savedIn ? "Remove" : "Add"} ${name} ${savedIn ? "from" : "to"} your playlist`}
       onClick={() => {
         if (savedIn) return removeSong(savedIn.id, id);
-        addSong({ id, name, artist, artistId, albumId, image, streams, apple, preview });
+        addSong({ id, name, artist, artistId, albumId, album, image, streams, apple, preview });
         onAdd?.(song);
       }}
     >

@@ -13,6 +13,7 @@ import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
+import { saveSimilar, similarOf } from "./similar.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
@@ -63,6 +64,7 @@ const get = async (path) => {
 };
 
 const tours = new Map(); // The shows of every artist fetched below, by artist ID
+const similar = new Map(); // And who their fans also like
 
 const fetchArtist = async (id) => {
   const artist = (await get(`artist_overview/?id=${id}`))?.artist;
@@ -74,6 +76,7 @@ const fetchArtist = async (id) => {
     checked: Date.now(),
     ...toTour(artist),
   });
+  similar.set(id, similarOf(artist));
   return artist;
 };
 
@@ -311,6 +314,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
+  await saveSimilar(similar);
   if (remaining) console.log(`RapidAPI requests left this month: ${remaining}`);
 };
 

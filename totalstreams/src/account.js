@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import mergeLibrary, { EMPTY, tidy } from "./mergeLibrary";
 import { getPlaylists, onPlaylists, replacePlaylists } from "./playlistStore";
 import { profile } from "./profile";
+import { clearRecentAlbums } from "./recentAlbums";
 import { recentPlays } from "./recentPlays";
 import { savedShows } from "./savedShows";
 import { followedArtists } from "./yourArtists";
@@ -51,6 +52,13 @@ const check = ({ data, error }) => {
   return data;
 };
 
+// Runs one of the database's own functions (see supabase/friends.sql).
+export const callDatabase = async (name, values) => {
+  if (!isConnected) throw new Error("Not connected");
+  await queue; // The row it needs may still be on its way
+  return check(await (await connect()).rpc(name, values));
+};
+
 const readLibrary = () => ({ ...getPlaylists(), artists: followedArtists.get(), shows: savedShows.get() });
 const writeLibrary = ({ playlists, currentId, artists, shows }) => {
   replacePlaylists({ playlists, currentId });
@@ -88,6 +96,7 @@ const sync = async () => {
         writeLibrary(EMPTY); // The last person's, whose sign-in ran out
         profile.set({ name: "" });
         recentPlays.set([]);
+        clearRecentAlbums();
       }
       check(await database.insert({ id: user.id, name: profile.get().name.trim(), data: readLibrary() }));
       setSynced(1);
@@ -172,6 +181,7 @@ export const signOut = async () => {
   writeLibrary(EMPTY);
   profile.set({ name: "" });
   recentPlays.set([]);
+  clearRecentAlbums();
 };
 
 // What they kept stays in this browser.

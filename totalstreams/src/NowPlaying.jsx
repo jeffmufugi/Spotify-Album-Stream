@@ -16,7 +16,7 @@ export default function NowPlaying({ song, preview, onNext }) {
       <button type="button" className="hp-icon" aria-label="Stop" onClick={() => preview.toggle(song.preview)}>
         <PlayMark isPlaying />
       </button>
-      <button type="button" className="hp-icon" aria-label="Next in your mix" onClick={onNext}>→</button>
+      <button type="button" className="hp-icon" aria-label="Next song" onClick={onNext}>→</button>
     </div>
   );
 }

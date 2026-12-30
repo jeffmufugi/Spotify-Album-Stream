@@ -11,18 +11,17 @@ import "./Home.css";
 import { updated, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
 import CountUp from "./CountUp";
 import AddButton from "./AddButton";
-import ForYou from "./ForYou";
 import Mix from "./Mix";
 import UpNext from "./UpNext";
-import { makeMix, songByPreview } from "./songPool";
+import { songByPreview } from "./songPool";
 import MusicVideos from "./MusicVideos";
 import NowPlaying from "./NowPlaying";
 import OnTour from "./OnTour";
 import PlayMark from "./PlayMark";
-import { usePlaylists } from "./playlistStore";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
+import useDiscoverMix from "./useDiscoverMix";
 import usePreview from "./usePreview";
 import useVisible from "./useVisible";
 
@@ -43,9 +42,8 @@ export default function HomePage() {
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
   const album = trending[current];
 
-  // Set once, so the songs don't reshuffle as they are saved.
-  const { playlists } = usePlaylists();
-  const [songs] = useState(() => makeMix(playlists));
+  const [isMixUsed, setMixUsed] = useState(false);
+  const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);
   const [mixAt, setMixAt] = useState(0);
   // These have the same buttons as the bar at the bottom, so it only shows when they're out of sight.
   const [mixRef, isMixVisible] = useVisible();
@@ -54,10 +52,11 @@ export default function HomePage() {
     if (url === songs[mixAt].preview) playMix((mixAt + 1) % songs.length); // The mix plays on by itself
   });
   const playMix = (index) => {
+    setMixUsed(true);
     setMixAt(index);
     preview.toggle(songs[index].preview);
   };
-  const playing = songByPreview.get(preview.url);
+  const playing = songByPreview.get(preview.url) ?? songs.find((song) => song.preview === preview.url);
   const heroSong = songByPreview.get(album.song?.apple?.preview);
   const isHeroPlaying = !!heroSong && playing === heroSong;
   const isInMix = preview.url === songs[mixAt].preview;
@@ -148,9 +147,8 @@ export default function HomePage() {
         </div>
 
         <AlbumRow title="New releases" albums={newReleases} />
-        <ForYou />
         <OnTour tours={tours} local={dcShows} />
-        <Mix songs={songs} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
+        <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} sectionRef={mixRef} />
 
         <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
         <MusicVideos onOpen={stopMusic} />

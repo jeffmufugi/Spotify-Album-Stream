@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import AlbumLink from "./AlbumLink";
 import appleIcon from "./assets/apple-music.png";
 import spotifyIcon from "./assets/spotify-icon.png";
 import SaveSong from "./SaveSong";
@@ -11,7 +11,8 @@ const FADE_OUT = 220; // matches the closing transition in the CSS
 
 // A small glass bubble asking where to listen. `spot` is what was tapped: a new one moves the
 // bubble there. The browser closes it on Escape or a tap elsewhere.
-// `album`, when given, adds a way to the album's page here: { to, state, cover }.
+// `album`, when given, adds a way to the album's page here: { to, state, cover }, or
+// { find, cover } when that has to be looked up first (see AlbumLink.jsx).
 // `label` says what it is for, when that isn't listening.
 // `song`, when given, can be added to a playlist (see playlistStore.js).
 export default function ListenBubble({ spot, name, album, song, label, spotify, apple, colors, onClose }) {
@@ -35,7 +36,7 @@ export default function ListenBubble({ spot, name, album, song, label, spotify, 
     const bubble = ref.current;
     bubble.showPopover();
     place();
-    bubble.querySelector("a").focus({ preventScroll: true });
+    bubble.querySelector("a, button").focus({ preventScroll: true });
 
     let timer;
     const close = () => bubble.matches(":popover-open") && bubble.hidePopover();
@@ -85,10 +86,14 @@ export default function ListenBubble({ spot, name, album, song, label, spotify, 
           style={light ? { width: light.width, translate: `${light.left}px` } : undefined}
         />
         {album && (
-          <Link to={album.to} state={album.state} {...shared}>
-            {album.cover && <img className="lb-cover" src={album.cover} alt="" width="24" height="24" />}
-            Album
-          </Link>
+          <AlbumLink to={album.to} state={album.state} find={album.find} {...shared}>
+            {(message) => (
+              <>
+                {album.cover && <img className="lb-cover" src={album.cover} alt="" width="24" height="24" />}
+                {message ?? "Album"}
+              </>
+            )}
+          </AlbumLink>
         )}
         {option("Spotify", spotifyIcon, spotify)}
         {option("Apple Music", appleIcon, apple)}

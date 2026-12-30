@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { tinyCover } from "./api";
 import { hasAccounts, useAccount } from "./account";
 import ArtistPicker from "./ArtistPicker";
 import FollowSaved from "./FollowSaved";
+import Friends from "./Friends";
+import JumpBackIn from "./JumpBackIn";
 import Library from "./Library";
 import { packTaste } from "./matchLink";
 import MenuBar from "./Menu";
@@ -60,6 +62,20 @@ export default function YouPage() {
     };
   }, [name, songs]);
 
+  // After saying yes to an invite. The sections above it are still loading, so it holds on for a moment.
+  const isToFriends = useLocation().state?.to === "friends";
+  useEffect(() => {
+    if (!isToFriends) return;
+    const go = () => document.querySelector(".fr")?.scrollIntoView({ block: "center" });
+    const timers = [100, 700, 1500, 2500].map((wait) => setTimeout(go, wait));
+    const stop = () => timers.forEach(clearTimeout);
+    for (const type of ["wheel", "touchstart", "keydown"]) window.addEventListener(type, stop, { passive: true, once: true });
+    return () => {
+      stop();
+      for (const type of ["wheel", "touchstart", "keydown"]) window.removeEventListener(type, stop);
+    };
+  }, [isToFriends]);
+
   const stats = [count(songs.length, "song"), count(playlists.length, "playlist"), count(shows.length, "show"), count(artists.length, "artist")].filter(Boolean);
 
   return (
@@ -109,12 +125,14 @@ export default function YouPage() {
             <NewForYou artists={artists} onOpen={() => preview.url && preview.toggle(preview.url)} />
             <ShowsForYou artists={followed} />
             <SongsForYou artists={artists} saved={songs} preview={preview} />
+            <JumpBackIn />
           </>
         )}
         {(!isPicking || songs.length + playlists.length + shows.length > 0) && (
           <Library songs={songs} playlists={playlists} showCount={shows.length} followCount={followed.length} preview={preview} />
         )}
-        {isEnough && !isPicking && <YourTaste name={name.trim()} artists={artists} songs={songs} level={level} total={total} link={link} />}
+        {isEnough && !isPicking && <YourTaste name={name.trim()} followed={followed} artists={artists} songs={songs} level={level} total={total} link={link} />}
+        {hasAccounts && !isPicking && <Friends name={name.trim()} followed={followed} />}
       </main>
       <footer className="ap-footer">
         {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."} <Link to="/privacy">Privacy</Link> <br />

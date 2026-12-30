@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 // The visitor's playlists, kept in their browser, so there's no account and no server.
-// A song is { id, name, artist, artistId, albumId, image, streams, apple, preview }.
+// A song is { id, name, artist, artistId, albumId, image, streams, apple, preview }. Ones from Apple Music
+// have `album`, its name, instead of `albumId`.
 const KEY = "playlists";
 const EMPTY = { playlists: [], currentId: null };
 const listeners = new Set();

@@ -2,9 +2,10 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import ArtistLinks from "./ArtistLinks";
 
-// Album covers in a sideways-scrolling row, or all at once with `grid`. Other cards can go first.
+// Album covers in a sideways-scrolling row, or all at once with `grid`. `isLarge` is
+// for the big headings on the visitor's page.
 // An artist's own page has no use for links to itself, so it turns `linkArtists` off.
-export default function AlbumRow({ title, albums, grid = false, linkArtists = true, children }) {
+export default function AlbumRow({ title, albums, grid = false, isLarge = false, linkArtists = true }) {
   const row = useRef(null);
   const scroll = (direction) =>
     row.current.scrollBy({ left: direction * row.current.clientWidth * 0.8, behavior: "smooth" });
@@ -13,7 +14,7 @@ export default function AlbumRow({ title, albums, grid = false, linkArtists = tr
   return (
     <section className="hp-section">
       <div className="hp-heading">
-        <h2>{title}:</h2>
+        {isLarge ? <h2 className="tour-title">{title}</h2> : <h2>{title}:</h2>}
         {!grid && (
           <div className="hp-arrows">
             <button type="button" aria-label={`Scroll ${title} back`} onClick={() => scroll(-1)}>←</button>
@@ -22,7 +23,6 @@ export default function AlbumRow({ title, albums, grid = false, linkArtists = tr
         )}
       </div>
       <div className={grid ? "hp-grid" : "hp-row"} ref={row}>
-        {children}
         {albums.map((album) => (
           <div key={album.albumId} className="hp-card">
             <img src={album.image} alt="" width="300" height="300" loading="lazy" decoding="async" />

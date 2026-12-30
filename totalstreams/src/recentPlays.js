@@ -13,8 +13,8 @@ export const introduce = (songs) => songs.forEach((song) => song?.preview && kno
 export const rememberPlay = (url) => {
   const song = known.get(url);
   if (!song) return;
-  const { id, name, artist, artistId, albumId, image, streams, apple, preview } = song;
+  const { id, name, artist, artistId, albumId, album, image, streams, apple, preview } = song;
   const before = recentPlays.get().find((play) => play.id === id);
-  const play = { id, name, artist, artistId, albumId, image, streams, apple, preview, plays: (before?.plays ?? 0) + 1, at: Date.now() };
+  const play = { id, name, artist, artistId, albumId, album, image, streams, apple, preview, plays: (before?.plays ?? 0) + 1, at: Date.now() };
   recentPlays.set([play, ...recentPlays.get().filter((other) => other.id !== id)].slice(0, MOST));
 };

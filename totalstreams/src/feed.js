@@ -91,10 +91,31 @@ export const findSongs = async (artists) => {
       image: song.artworkUrl100.replace(/[^/]+$/, "300x300bb.webp"),
       streams: 0, // Apple doesn't say
       year: song.releaseDate?.slice(0, 4),
+      album: song.collectionName,
       apple: song.trackViewUrl,
       preview: song.previewUrl,
     }];
   });
+};
+
+// Every song on a release from findReleases, in the shape playlists keep them.
+export const findTracks = async ({ id, name: album, by, image }) => {
+  const results = await getResults("lookup", { id, entity: "song", limit: "200" });
+  return results
+    .filter(({ kind }) => kind === "song")
+    .sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber)
+    .map((song) => ({
+      id: `apple-${song.trackId}`,
+      name: song.trackName,
+      artist: by.name,
+      artistId: by.id,
+      image: image.replace("640x640bb", "300x300bb"),
+      streams: 0, // Apple doesn't say
+      album,
+      apple: song.trackViewUrl,
+      preview: song.previewUrl,
+      length: song.trackTimeMillis,
+    }));
 };
 
 export const findVideos = async (artists) => {

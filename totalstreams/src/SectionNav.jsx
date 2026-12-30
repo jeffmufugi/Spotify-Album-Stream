@@ -7,7 +7,6 @@ import "./SectionNav.css";
 const NAMES = [
   // Discover
   ["new releases", "New"],
-  ["for you", "For you"],
   ["trending songs", "Trending"],
   ["popular albums", "Popular"],
   ["most streamed songs", "Top songs"],
@@ -40,7 +39,9 @@ const NAMES = [
   ["shows for you", "Shows"],
   ["songs for you", "Songs"],
   ["your taste", "Taste"],
+  ["jump back in", "Recent"],
   ["your library", "Library"],
+  ["friends", "Friends"],
   ["songs", "Songs"],
   ["add a song", "Add"],
   ["artists you both like", "Artists"],

@@ -1,19 +1,15 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import Arrow from "./Arrow";
+import CloseToYours from "./CloseToYours";
 import ShareButton from "./ShareButton";
 import TasteCard from "./TasteCard";
 
-const MOST = 6;
 const inWords = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
 
-// The visitor's artists side by side, wider the more of their songs they saved, then what those songs say
-// about them. The picture to share opens on its own, so it's seen before it's sent.
-export default function YourTaste({ name, artists, songs, level, total, link }) {
+// Artists close to the ones the visitor follows, then what the songs they saved say about them. The picture to share opens on its own, so it's seen before it's sent.
+export default function YourTaste({ name, followed, artists, songs, level, total, link }) {
   const dialog = useRef(null);
   const [isSharing, setSharing] = useState(false);
-  const top = artists.filter(({ image }) => image).slice(0, MOST);
-  const most = top[0]?.count || 1;
   const open = () => {
     setSharing(true);
     dialog.current.showModal();
@@ -28,18 +24,7 @@ export default function YourTaste({ name, artists, songs, level, total, link }) 
           {link && <ShareButton label="match with a friend" title={`${name || "My"} taste in music`} url={link} />}
         </div>
       </div>
-      <ul className="yo-strip">
-        {top.map((artist, index) => (
-          <li key={artist.name} style={{ "--wide": 1 + (1.4 * artist.count) / most }}>
-            <img src={artist.image} alt="" loading="lazy" decoding="async" />
-            <span className="yo-place">{String(index + 1).padStart(2, "0")}</span>
-            <span className="yo-who">
-              {artist.id ? <Link to={`/artistinfo?id=${artist.id}`} className="ap-open">{artist.name}</Link> : artist.name}
-              <small>{artist.count > 0 ? inWords(artist.count, "song") : "following"}</small>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <CloseToYours followed={followed} />
       {level && (
         <div className="yo-facts">
           <p>

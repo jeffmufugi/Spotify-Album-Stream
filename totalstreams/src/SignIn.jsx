@@ -137,7 +137,7 @@ const Manage = ({ email, onDone }) => {
   return (
     <div className="ac-form">
       <h2>Your account</h2>
-      <p>Signed in as <strong>{email}</strong>. Your name, songs, playlists, artists and shows are saved to your account.</p>
+      <p>Signed in as <strong>{email}</strong>. Your name, songs, playlists, artists and shows are saved to your account. Friends you add see your name and artists.</p>
       <p>Signing out takes them off this device. They&apos;re back when you sign in again.</p>
       <p className="ac-error" role="alert">{error}</p>
       <div className="ac-buttons">
@@ -150,8 +150,9 @@ const Manage = ({ email, onDone }) => {
   );
 };
 
-// The button on the visitor's page, and the pop-up it opens.
-export default function Account({ onEnter }) {
+// The button on the visitor's page, and the pop-up it opens. With `isSignInOnly` the button goes once they're
+// in, but the pop-up stays to ask for their name.
+export default function Account({ label = "sign in", isSignInOnly = false, onEnter = () => {} }) {
   const user = useAccount();
   const dialog = useRef(null);
   const [view, setView] = useState(null); // Stays the same until it closes, as signing in changes `user`
@@ -162,7 +163,7 @@ export default function Account({ onEnter }) {
   const close = () => dialog.current.close();
   return (
     <>
-      <button type="button" className="ac-open" onClick={open}>{user ? "account" : "sign in"}</button>
+      {!(user && isSignInOnly) && <button type="button" className="ac-open" onClick={open}>{user ? "account" : label}</button>}
       <dialog ref={dialog} className="ac" aria-label={view === "manage" ? "Your account" : "Sign in"} onClose={() => setView(null)} onClick={(event) => event.target === event.currentTarget && close()}>
         <button type="button" className="ac-close" aria-label="Close" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>

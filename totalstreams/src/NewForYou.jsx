@@ -1,12 +1,11 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { visitBefore } from "./lastVisit";
 import ArtistLinks from "./ArtistLinks";
 import { findReleases, findVideos } from "./feed";
 import feedRows, { emptyRows, rowsAtFirst, SHAPES } from "./feedRows";
-import ListenBubble from "./ListenBubble";
-import Reader, { PlayIcon, VideoLink } from "./Reader";
-import tapSpot from "./tapSpot";
+import Reader, { PlayIcon, PopUpLink, VideoLink } from "./Reader";
+import ReleaseSheet from "./ReleaseSheet";
 import { showDay } from "./tour";
 import useSize from "./useSize";
 
@@ -22,8 +21,7 @@ export default function NewForYou({ artists, onOpen }) {
   const [isLong, setLong] = useState(false);
   const before = visitBefore();
   const [playing, setPlaying] = useState(null);
-  const [listening, setListening] = useState(null);
-  const stopListening = useCallback(() => setListening(null), []);
+  const [opened, setOpened] = useState(null); // The release in the pop-up
 
   const known = artists.filter(({ id }) => id).slice(0, MOST_ARTISTS);
   const key = known.map(({ id }) => id).sort().join();
@@ -37,9 +35,9 @@ export default function NewForYou({ artists, onOpen }) {
   const isNew = ({ at }) => before && new Date(at) > before && new Date(at) < Date.now();
   const fresh = rows.flat().filter(isNew).length;
 
-  const listenTo = (item) => (event) => {
-    const spot = tapSpot(event);
-    if (spot) setListening({ item, spot });
+  const open = (release) => {
+    onOpen();
+    setOpened(release);
   };
   const play = (video) => {
     onOpen();
@@ -71,14 +69,14 @@ export default function NewForYou({ artists, onOpen }) {
                   <span className="yo-pic hp-video" style={{ aspectRatio: shapes[at] }}>
                     <img src={item.image} alt="" loading="lazy" decoding="async" />
                     <span className={`tour-near ${isNew(item) ? "is-new" : ""}`}>{isNew(item) ? `New ${tag.toLowerCase()}` : tag}</span>
-                    {item.kind === "video" && <PlayIcon />}
+                    <PlayIcon />
                   </span>
                   {item.kind === "video" ? (
                     <VideoLink video={item} onPlay={play} className="tour-name ap-open"><span className="line">{item.name}</span></VideoLink>
                   ) : (
-                    <a href={item.url} target="_blank" rel="noreferrer" className="tour-name ap-open" aria-haspopup="dialog" onClick={listenTo(item)}>
+                    <PopUpLink url={item.url} onOpen={() => open(item)} className="tour-name ap-open" aria-haspopup="dialog">
                       <span className="line">{item.name}</span>
-                    </a>
+                    </PopUpLink>
                   )}
                   <span className="hp-by">
                     <ArtistLinks name={item.by.name} id={item.by.id} /> · {new Date(item.at) > Date.now() ? "out " : ""}{showDay(item.at)}
@@ -93,16 +91,7 @@ export default function NewForYou({ artists, onOpen }) {
         <button type="button" className="yo-more" onClick={() => setLong(!isLong)}><span className="line">{isLong ? "show less" : "show more"}</span></button>
       )}
       {playing && <Reader kind="videos" items={rows.flat().filter(({ kind }) => kind === "video")} first={playing} onClose={() => setPlaying(null)} />}
-      {listening && (
-        <ListenBubble
-          spot={listening.spot}
-          name={listening.item.name}
-          album={listening.item.albumId && { to: `/album?id=${listening.item.albumId}`, cover: listening.item.image }}
-          spotify={`https://open.spotify.com/search/${encodeURIComponent(`${listening.item.name} ${listening.item.by.name}`)}`}
-          apple={listening.item.url}
-          onClose={stopListening}
-        />
-      )}
+      {opened && <ReleaseSheet item={opened} onClose={() => setOpened(null)} />}
     </section>
   );
 }

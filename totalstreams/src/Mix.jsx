@@ -1,13 +1,14 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { largeCover, tinyCover } from "./api";
-import { appleSearch } from "./appleMusic";
 import AddButton from "./AddButton";
 import ArtistLinks from "./ArtistLinks";
 import Arrow from "./Arrow";
+import FollowButton from "./FollowButton";
 import ListenBubble from "./ListenBubble";
 import { usePlaylists } from "./playlistStore";
 import PlayMark from "./PlayMark";
+import songLinks from "./songLinks";
 import tapSpot from "./tapSpot";
 import UpNext from "./UpNext";
 import useArtColors from "./useArtColors";
@@ -43,9 +44,11 @@ const pickFloating = (songs, first) => {
 
 const titleSize = (name) => (name.length > 40 ? "is-long" : name.length > 18 ? "is-medium" : "");
 
-// Songs picked for the visitor, one after another, to keep or skip. The covers floating by are the
+const bigCover = (url) => largeCover(url)?.replace("300x300bb", "640x640bb"); // From Spotify or Apple
+
+// Songs by artists who are new to the visitor (see useDiscoverMix.js), one after another, to keep or skip. The covers floating by are the
 // ones coming up, and tapping one plays it.
-export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
+export default function Mix({ songs, isPersonal, hasArtists, current, preview, onPlay, sectionRef }) {
   const { playlists } = usePlaylists();
   const song = songs[current];
   const isPlaying = preview.url === song.preview;
@@ -61,16 +64,16 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
   };
 
   return (
-    <section ref={sectionRef} className="ap-main hp-float" data-nav="Mix">
+    <section ref={sectionRef} className="ap-main hp-float" data-nav="In your lane">
       <div className="ap-info">
         <div>
-          <p className="ap-kind">Your mix</p>
+          <p className="ap-kind">{isPersonal ? "In your lane" : "Discover"}</p>
           <div key={song.id} className="hp-current">
             <h2 className={`ap-title ${titleSize(song.name)}`}>
-              <Link to={`/album?id=${song.albumId}`} onClick={listenTo} className="line" aria-haspopup="dialog">{song.name}</Link>
+              <Link to={songLinks(song).href} onClick={listenTo} className="line" aria-haspopup="dialog">{song.name}</Link>
             </h2>
             <p className="ap-kind"><ArtistLinks name={song.artist} id={song.artistId} /></p>
-            <p className="ap-streams hp-mix-count">{song.streams.toLocaleString("en-US")} streams</p>
+            <p className={`${song.streams ? "ap-streams" : ""} hp-mix-count`}>{song.streams ? `${song.streams.toLocaleString("en-US")} streams` : song.year}</p>
             <p className="hp-reason">{song.reason}</p>
           </div>
         </div>
@@ -95,9 +98,12 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
             <button type="button" onClick={() => onPlay((current + 1) % songs.length)}>
               <span>next →</span>
             </button>
+            {song.by && <FollowButton key={song.by.id} artist={song.by} />}
           </div>
           <p className="hp-mix-hint">
-            {playlists.some((playlist) => playlist.songs.length > 0) ? (
+            {!hasArtists ? (
+              <Link to="/you"><span className="line">pick artists you like to find more like them</span> <Arrow /></Link>
+            ) : playlists.some((playlist) => playlist.songs.length > 0) ? (
               <Link to="/playlists"><span className="line">open your playlist</span> <Arrow /></Link>
             ) : (
               "Add the ones you like to build a playlist."
@@ -131,7 +137,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
           </div>
           {isPlaying && (
             <button key={song.id} type="button" tabIndex={-1} className="hp-mix-cover" onClick={() => onPlay(current)}>
-              <img src={largeCover(song.image)} alt="" />
+              <img src={bigCover(song.image)} alt="" />
             </button>
           )}
         </div>
@@ -140,9 +146,7 @@ export default function Mix({ songs, current, preview, onPlay, sectionRef }) {
         <ListenBubble
           spot={listening.spot}
           name={heard.name}
-          album={{ to: `/album?id=${heard.albumId}`, cover: tinyCover(heard.image) }}
-          spotify={`https://open.spotify.com/track/${heard.id}`}
-          apple={heard.apple ?? appleSearch(heard.name, heard.artist)}
+          {...songLinks(heard).bubble}
           song={heard}
           colors={colors}
           onClose={stopListening}
