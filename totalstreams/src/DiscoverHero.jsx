@@ -5,9 +5,11 @@ import { fetchAlbum, heroCover } from "./api";
 import Arrow from "./Arrow";
 import { trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
+import PastDay from "./PastDay";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import { songByPreview } from "./songPool";
+import useDaily from "./useDaily";
 import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
 
@@ -42,6 +44,7 @@ export default function DiscoverHero({ preview }) {
   const isPaused = isPlaying || isHeld;
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", album.albumId], queryFn: fetchAlbum });
+  const daily = useDaily()[album.albumId];
 
   // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
   useEffect(() => {
@@ -79,7 +82,7 @@ export default function DiscoverHero({ preview }) {
           <div className="dh-count">
             <h2>Total streams:</h2>
             <CountUp value={counted?.total || album.streams} />
-            <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}</p>
+            <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
           </div>
           <div className="dh-links">
             {song && (

@@ -931,3 +931,19 @@
 .hp-grid .hp-card {
   width: auto;
 }
+
+/* The latest day's streams, smaller than the total they're with. */
+.past-day {
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ap-streams .past-day {
+  display: block;
+  color: #6b6b6b;
+}
+
+.ap-streams:has(.past-day) {
+  text-align: right;
+}

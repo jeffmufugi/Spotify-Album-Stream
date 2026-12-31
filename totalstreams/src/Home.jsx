@@ -19,6 +19,7 @@ import TopVideos from "./TopVideos";
 import { rotate, useTurn } from "./rotation";
 import VibeTeaser from "./VibeTeaser";
 import useDiscoverMix from "./useDiscoverMix";
+import useDaily from "./useDaily";
 import usePreview from "./usePreview";
 
 const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
@@ -30,6 +31,7 @@ export default function HomePage() {
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);
   const [mixAt, setMixAt] = useState(0);
   const preview = usePreview();
+  const daily = useDaily();
   const playMix = (index) => {
     setMixUsed(true);
     setMixAt(index);
@@ -52,7 +54,7 @@ export default function HomePage() {
         <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
 
-        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} />
+        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} daily={daily} />
         <MusicVideos />
         <TopVideos />
 
@@ -62,7 +64,7 @@ export default function HomePage() {
       </main>
 
       <Footer>
-        30-second previews from Apple Music.
+        30-second previews from Apple Music. Past-day streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>.
       </Footer>
       <MenuBar />
     </div>

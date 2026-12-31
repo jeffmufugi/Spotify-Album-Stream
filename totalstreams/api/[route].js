@@ -1,4 +1,5 @@
 import { getCache } from "@vercel/functions";
+import daily from "./_daily.js";
 
 // Vercel function behind /api/*. It keeps the RapidAPI key on the server:
 // set RAPIDAPI_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
@@ -44,6 +45,7 @@ const albumKey = (id) => `album-${id}`;
 
 export default async function handler(req, res) {
   const { route, ...query } = req.query;
+  if (route === "daily" && Object.keys(query).length === 0) return daily(res); // Free, and not from RapidAPI
   if (!Object.hasOwn(routes, route)) {
     return res.status(404).json({ error: "Not found" });
   }
