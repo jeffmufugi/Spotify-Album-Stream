@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import browserStore from "./browserStore";
 import "./SectionNav.css";
 
 // What the bubble calls each section, by the start of its heading. Headings not listed here, such as
@@ -74,7 +75,9 @@ function findSections() {
 const lowest = () => document.documentElement.scrollHeight - window.innerHeight;
 const topOf = (element) => (element ? element.getBoundingClientRect().top + window.scrollY - GAP : 0);
 
-let hasIntroduced = false;
+// Whether this browser has shown the names by itself, which happens once ever. Phones never do: it would cover the headline.
+const introduced = browserStore("sectionsIntroduced", false, (saved) => typeof saved === "boolean");
+const isPhone = () => matchMedia("(hover: none), (max-width: 760px)").matches;
 
 // A slim glass strip in the left margin with a tick for each of the page's sections. It opens to
 // show their names, and picking one glides to it.
@@ -135,13 +138,13 @@ export default function SectionNav() {
 
   useEffect(() => () => jump.current?.(), []);
 
-  // Shows the names for a moment on the first page of a visit, so people know what it is.
+  // Shows the names for a moment on the first visit, so people know what it is.
   const isEmpty = sections.length < 2;
   useEffect(() => {
-    if (isEmpty || hasIntroduced) return;
+    if (isEmpty || introduced.get() || isPhone()) return;
     const open = setTimeout(() => setOpen(true), 700);
     const close = setTimeout(() => {
-      hasIntroduced = true;
+      introduced.set(true);
       setOpen(false);
     }, 3000);
     return () => {
