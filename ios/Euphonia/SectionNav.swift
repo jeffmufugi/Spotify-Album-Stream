@@ -8,6 +8,7 @@ final class PageSections: Identifiable {
     private(set) var current = top
     private(set) var target: Target? // Where the page should glide to
     var isOpen = false
+    private var folds: [String: () -> Void] = [:] // Sections with a long list open, and what closes it
     struct Target: Equatable { var name: String; var turn: Int }
 
     @ObservationIgnored private var tops: [String: CGFloat] = [:] // On the screen
@@ -45,6 +46,19 @@ final class PageSections: Identifiable {
         target = Target(name: name, turn: (target?.turn ?? 0) + 1)
     }
 
+    var canFold: Bool { folds[current] != nil }
+    func setFold(_ name: String, _ close: (() -> Void)?) { folds[name] = close }
+    // Back to where the section starts first, so the list closes below what's on the screen.
+    func fold() {
+        guard let close = folds[current] else { return }
+        go(to: current)
+        folds[current] = nil
+        Task {
+            try? await Task.sleep(for: .seconds(0.55))
+            close()
+        }
+    }
+
     private func read() {
         if isHeld, items.contains(current) { return }
         let line = height * 0.35
@@ -72,6 +86,18 @@ private struct SectionMark: ViewModifier {
     }
 }
 
+private struct LongList: ViewModifier {
+    let name: String
+    @Binding var isOpen: Bool
+    @Environment(PageSections.self) private var sections: PageSections?
+
+    func body(content: Content) -> some View {
+        content.onChange(of: isOpen, initial: true) {
+            sections?.setFold(name, isOpen ? { withAnimation(.easeOut(duration: 0.3)) { isOpen = false } } : nil)
+        }
+    }
+}
+
 extension EnvironmentValues {
     @Entry var sectionGap: CGFloat = 0
 }
@@ -79,6 +105,8 @@ extension EnvironmentValues {
 extension View {
     // Lists this part of the page in the section menu. A page's own start has the ID "top".
     func section(_ name: String) -> some View { modifier(SectionMark(name: name)) }
+    // While a section's long list is open, a small bubble next to the section menu closes it from anywhere in the list.
+    func longList(in name: String, isOpen: Binding<Bool>) -> some View { modifier(LongList(name: name, isOpen: isOpen)) }
     func hasSections(gap: CGFloat, isHidden: Bool) -> some View { modifier(SectionPage(gap: gap, isHidden: isHidden)) }
 }
 
@@ -129,6 +157,28 @@ struct SectionNav: View {
     @Namespace private var line
 
     var body: some View {
+        HStack(spacing: 8) {
+            menu
+            if sections.canFold, !sections.isOpen { fold.transition(.scale(scale: 0.6).combined(with: .opacity)) }
+        }
+        .animation(.spring(duration: 0.4, bounce: 0.1), value: sections.canFold)
+        .animation(.spring(duration: 0.45, bounce: 0.1), value: sections.isOpen)
+    }
+
+    private var fold: some View {
+        Button { sections.fold() } label: {
+            IconView(.up, size: 13).foregroundStyle(.onGlass).frame(width: 32, height: 32)
+                .background { Circle().fill(.white.opacity(0.66)) }
+                .glassEffect(.regular, in: .circle)
+                .shadow(color: .black.opacity(0.1), radius: 10, y: 5)
+                .padding(6).contentShape(.circle) // Easier to tap than it looks
+        }
+        .buttonStyle(Pressed())
+        .padding(-6)
+        .accessibilityLabel("Close the list in \(sections.current)")
+    }
+
+    private var menu: some View {
         ZStack {
             if sections.isOpen { strip.transition(.opacity) } else { title.transition(.opacity) }
         }
@@ -154,8 +204,8 @@ struct SectionNav: View {
             sections.isOpen = true
         } label: {
             HStack(spacing: 10) {
-                Text(sections.current.uppercased()).font(.mono(12)).foregroundStyle(.onGlass).id(sections.current).transition(.opacity)
-                Text("\(sections.place + 1)/\(sections.items.count)").font(.mono(11)).monospacedDigit().foregroundStyle(.onGlass.opacity(0.75))
+                Text(sections.current.uppercased()).font(.mono(14)).foregroundStyle(.onGlass).id(sections.current).transition(.opacity)
+                Text("\(sections.place + 1)/\(sections.items.count)").font(.mono(13)).monospacedDigit().foregroundStyle(.onGlass.opacity(0.75))
             }
             .lineLimit(1).fixedSize().padding(.horizontal, 16).frame(height: 32).contentShape(.capsule)
         }
@@ -184,7 +234,7 @@ struct SectionNav: View {
             ForEach(sections.items, id: \.self) { name in
                 let isCurrent = name == sections.current
                 Button { pick(name) } label: {
-                    Text(name.uppercased()).font(.mono(12)).lineLimit(1).fixedSize()
+                    Text(name.uppercased()).font(.mono(14)).lineLimit(1).fixedSize()
                         .foregroundStyle(.onGlass)
                         .padding(.vertical, 7)
                         .overlay(alignment: .bottom) { if isCurrent { Rainbow.line.frame(height: 2).matchedGeometryEffect(id: "line", in: line) } }

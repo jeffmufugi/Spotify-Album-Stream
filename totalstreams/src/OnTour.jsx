@@ -10,8 +10,6 @@ import useArea, { HOME } from "./useArea";
 import useShowPopUp from "./useShowPopUp";
 
 const POSTERS = 5; // The biggest names, with their photo
-const SIZE = 10; // The list under them
-const MOST_NEAR = 6; // Of those, which leaves room for the biggest tours elsewhere
 // The genres scripts/genres.mjs files artists under, in this order.
 const GENRES = ["Hip-hop", "R&B", "Pop", "Latin", "Rock & indie", "Country", "Electronic"];
 const FEWEST = 2; // A genre with less than this isn't worth a filter
@@ -71,8 +69,7 @@ export default function OnTour({ tours, local }) {
   const nearLeft = near.filter(isLeft);
   const restLeft = rest.filter(isLeft).sort(bySoonest);
   const count = nearLeft.length + restLeft.length;
-  const nearest = isLong ? nearLeft : nearLeft.slice(0, venue ? SIZE : Math.max(MOST_NEAR, SIZE - restLeft.length));
-  const artists = [...nearest.sort(bySoonest), ...restLeft].slice(0, isLong ? count : SIZE);
+  const artists = isLong ? [...nearLeft.sort(bySoonest), ...restLeft] : []; // The list under the posters, once asked for
 
   const { open, popUp } = useShowPopUp([...posters, ...artists].map(showOf));
   if (everyone.filter(({ next }) => next).length < 4) return null;
@@ -152,10 +149,10 @@ export default function OnTour({ tours, local }) {
           );
         })}
       </ol>}
-      {!isLong && count > artists.length && (
-        <button type="button" className="tour-all" onClick={() => setLong(true)}><span className="line">show all {count + posters.length}</span></button>
+      {count > 0 && (
+        <button type="button" className="tour-all" data-fold aria-expanded={isLong} onClick={() => setLong(!isLong)}><span className="line">show {isLong ? "less" : `all ${count + posters.length}`}</span></button>
       )}
-      {area === HOME && !venue && (
+      {isLong && area === HOME && !venue && (
         <p className="tour-none tour-elsewhere">
           Not listed here:{" "}
           {ELSEWHERE.map(([name, url], index) => (

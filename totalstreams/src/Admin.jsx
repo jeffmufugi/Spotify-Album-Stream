@@ -148,6 +148,22 @@ const CultureUse = ({ list = [] }) => {
   );
 };
 
+// How many of the visits that saw each part of Discover used it, to see whether each earns its place.
+const PARTS = { top: "Top of the page", artists: "Your artists", game: "Daily game", lane: "In your lane", race: "Race to a billion", tour: "On tour", new: "New releases", charts: "Charts" };
+const DiscoverUse = ({ seen = [], used = [] }) => {
+  const total = (list, name) => list.find(({ item }) => item === name)?.n ?? 0;
+  return (
+    <section>
+      <h2 data-nav="Discover">Discover</h2>
+      <dl>
+        {Object.entries(PARTS).map(([item, name]) => (
+          <div key={item}><dt>{name}</dt><dd>{full(total(used, item))} of {full(total(seen, item))}{total(seen, item) > 0 && ` · ${Math.round((total(used, item) / total(seen, item)) * 100)}%`}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+};
+
 const showDate = (time) => (time ? new Date(time).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "–");
 const SAVED = ["artists", "songs", "playlists", "shows", "friends"];
 
@@ -221,6 +237,7 @@ const Stats = ({ data, days }) => {
         <Ranked title="Where they came from" list={top.source} show={({ item }) => (item === "direct" ? "Typed in, or an app" : item)} />
         <Ranked title="Phone or computer" list={top.device} show={({ item }) => DEVICES[item]} />
       </div>
+      <div className="ad-columns"><DiscoverUse seen={top.seen} used={top.used} /></div>
       <div className="ad-columns is-four">
         <section>
           <h2 data-nav="Accounts">Accounts</h2>

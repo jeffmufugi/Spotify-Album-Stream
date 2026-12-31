@@ -30,7 +30,7 @@ private struct MenuBar: View {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Button { app.choose(tab) } label: {
                     Text(tab.title.uppercased())
-                        .font(.mono(11.5))
+                        .font(.mono(12.5))
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("menu")) } action: { words[tab] = $0 }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(.rect)

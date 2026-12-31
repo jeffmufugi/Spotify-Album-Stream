@@ -6,6 +6,7 @@ import browserStore from "./browserStore";
 import { countCulture } from "./count";
 import Footer from "./Footer";
 import MenuBar from "./Menu";
+import MusicVideos from "./MusicVideos";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
 import SaveButton from "./SaveButton";
 import { rotate, useTurn } from "./rotation";
@@ -355,6 +356,7 @@ export default function NewsPage() {
             {videos.map((video) => <VideoCard key={video.id} video={video} onPlay={playVideo} />)}
           </Row>
         )}
+        <MusicVideos />
         {episodes.length > 0 && (
           <Row title="Listen" className="np-podcasts" count={episodes.length}>
             {episodes.map((episode) => <PodcastCard key={episode.id} episode={episode} onPlay={playEpisode} />)}

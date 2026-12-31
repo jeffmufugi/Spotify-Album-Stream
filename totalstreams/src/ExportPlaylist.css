@@ -17,7 +17,7 @@
   border-radius: 13px;
   background: rgb(255 255 255 / 60%);
   color: #2e2e2e;
-  font: 600 13px/1.2 Inter, sans-serif;
+  font: 600 var(--text-note)/1.2 Inter, sans-serif;
   letter-spacing: -0.02em;
   text-transform: none;
   white-space: nowrap;
@@ -48,7 +48,7 @@
   border-radius: 10px;
   background: rgb(255 255 255 / 65%);
   color: inherit;
-  font: 12px/1.4 "Roboto Mono", monospace;
+  font: var(--text-small)/1.4 "Roboto Mono", monospace;
   resize: none;
 }
 

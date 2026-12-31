@@ -191,7 +191,7 @@ private struct Matchup: View {
             ForEach(pair, id: \.ref) { artist in
                 Part(title: "\(artist.name)'s top songs") { SongList(songs: Array(artist.songs.prefix(5)), isOnArtist: true) }.section(artist.name).padding(.bottom, 26)
             }
-            Text("Numbers from Spotify · 30-second previews from Apple Music").font(.mono(12, light: true)).foregroundStyle(.soft).padding(.horizontal, 16)
+            Text("Numbers from Spotify · 30-second previews from Apple Music").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.horizontal, 16)
             if pair.allSatisfy({ !$0.cities.isEmpty }) {
                 VStack(spacing: 26) { ForEach(pair, id: \.ref) { artist in Part(title: "\(artist.name), most listeners in") { Cities(cities: artist.cities) } } }.padding(.top, 26).section("Cities")
             }
@@ -208,7 +208,7 @@ private struct Matchup: View {
     private func side(_ artist: Artist, change: Route, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             NavigationLink(value: Route.artist(ArtistRef(id: artist.ref.id, name: artist.name))) { Picture(url: artist.image).aspectRatio(1, contentMode: .fit) }.accessibilityLabel(artist.name)
-            NavigationLink(value: change) { Text("change artist").font(.mono(13)).underline().padding(.vertical, 12).contentShape(.rect) }.padding(.horizontal, 16).accessibilityLabel("Change \(artist.name)")
+            NavigationLink(value: change) { Text("change artist").font(.mono(15)).underline().padding(.vertical, 12).contentShape(.rect) }.padding(.horizontal, 16).accessibilityLabel("Change \(artist.name)")
         }
         .buttonStyle(Pressed())
     }
@@ -216,14 +216,14 @@ private struct Matchup: View {
     private func row(_ stat: Stat, _ pair: [Artist], isShown: Bool) -> some View {
         let scores = pair.map(stat.score)
         return VStack(spacing: 6) {
-            Text(stat.id.uppercased()).font(.mono(11)).foregroundStyle(.soft)
+            Text(stat.id.uppercased()).font(.mono(13)).foregroundStyle(.soft)
             HStack(alignment: .top, spacing: 12) {
                 ForEach(0..<2, id: \.self) { side in
                     VStack(alignment: side == 0 ? .leading : .trailing, spacing: 3) {
                         Text(stat.isRank ? "#\(-scores[side])" : (isShown ? scores[side] : 0).full).font(.inter(23).monospacedDigit()).tracking(-0.9)
                             .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
                             .foregroundStyle(scores[side] > scores[1 - side] ? .streams : .ink)
-                        if let note = stat.note { Text(note(pair[side])).font(.mono(12, light: true)).foregroundStyle(.soft).lineLimit(2).multilineTextAlignment(side == 0 ? .leading : .trailing) }
+                        if let note = stat.note { Text(note(pair[side])).font(.mono(14, light: true)).foregroundStyle(.soft).lineLimit(2).multilineTextAlignment(side == 0 ? .leading : .trailing) }
                     }
                     .frame(maxWidth: .infinity, alignment: side == 0 ? .leading : .trailing)
                 }

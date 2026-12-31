@@ -1,0 +1,69 @@
+/* The latest albums on Discover. Shares its cards with Home.css. */
+.nr ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+  list-style: none;
+}
+
+.nr .hp-card {
+  width: auto;
+}
+
+.nr-cover {
+  position: relative;
+  display: block;
+  margin-bottom: 10px;
+  background: #ddd;
+}
+
+.nr-cover img {
+  display: block;
+}
+
+/* Over the card's link, so the rest of the cover still opens the album. */
+.nr .nr-cover .pr {
+  top: auto;
+  right: 10px;
+  bottom: 10px;
+  left: auto;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: #f2f2f2;
+  box-shadow: 0 1px 10px rgb(0 0 0 / 22%);
+  color: var(--ink);
+}
+
+.nr-rate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 0;
+  font-size: var(--text-small);
+}
+
+.nr-rate .st {
+  flex: none;
+  width: 76px;
+}
+
+/* Smaller screens: a row to swipe, cut off at the edge to show there is more. */
+@media (max-width: 900px) {
+  .nr ul {
+    display: flex;
+    margin-right: calc(-1 * var(--gap));
+    padding-right: var(--gap);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nr .hp-card {
+    width: clamp(180px, 46vw, 240px);
+  }
+}

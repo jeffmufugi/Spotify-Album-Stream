@@ -53,7 +53,7 @@ struct ReaderView: View {
             .scrollPosition(id: $current)
             .onScrollPhaseChange { _, phase in if phase == .idle, let current { resting = current } }
         }
-        .font(.mono(14)).foregroundStyle(.ink).background(Color.paper)
+        .font(.mono(16)).foregroundStyle(.ink).background(Color.paper)
         .presentationBackground(Color.paper).presentationCornerRadius(0).presentationDragIndicator(.hidden)
         .onChange(of: resting, initial: true) {
             if case .story(let story) = reading.items.first(where: { $0.id == resting }) { app.culture.open(story) } else { app.player.makeWay() }
@@ -110,7 +110,7 @@ private struct ClipPage: View {
                 Group { if isResting { Embed(url: clip.listen) } else { Color.clear } }.frame(height: 175).padding(.top, 12).padding(.horizontal, 16)
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text(film?.isOther == true ? [clip.show, film?.published?.ago].compactMap { $0 }.joined(separator: " · ") : clip.byline).font(.mono(13, light: true)).foregroundStyle(.soft)
+                Text(film?.isOther == true ? [clip.show, film?.published?.ago].compactMap { $0 }.joined(separator: " · ") : clip.byline).font(.mono(15, light: true)).foregroundStyle(.soft)
                 Text(((film?.isOther == true ? film?.title : nil) ?? clip.title).uppercased()).headline(clip.title.count > 60 ? 26 : 32)
                 if clip.isPodcast, let other = clip.film { change(other) }
                 Flow {
@@ -128,7 +128,7 @@ private struct ClipPage: View {
                         Picture(url: other.image).frame(width: other.isPodcast ? 60 : 107, height: 60)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(other.title).lineLimit(2)
-                            Text(other.show).font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(1)
+                            Text(other.show).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1)
                         }
                         .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
@@ -285,7 +285,7 @@ private struct StoryPage: View {
             .disabled(music.songs.isEmpty).accessibilityLabel("\(isOn && player.isPlaying ? "Pause" : "Play") \(music.name)")
             VStack(alignment: .leading, spacing: 2) {
                 Text(music.name).lineLimit(1)
-                Text(music.kind + (music.artist.map { " · \($0)" } ?? "")).font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(1)
+                Text(music.kind + (music.artist.map { " · \($0)" } ?? "")).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1)
             }
             Spacer(minLength: 0)
             Button { dismiss(); app.show(music.route) } label: { HStack(spacing: 8) { Text("open"); IconView(.arrow, size: 10, weight: 1.2) }.padding(.vertical, 12).contentShape(.rect) }
@@ -307,7 +307,7 @@ private struct SourceRow: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).lineLimit(3)
-                    Text(note).font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(1)
+                    Text(note).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

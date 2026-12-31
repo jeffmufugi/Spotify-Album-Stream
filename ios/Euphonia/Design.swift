@@ -68,9 +68,9 @@ struct Part<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Rule().padding(.horizontal, 16)
             VStack(alignment: .leading, spacing: 5) {
-                if let title { Text("\(title):".uppercased()).font(.mono(14)) }
+                if let title { Text("\(title):".uppercased()).font(.mono(16)) }
                 if let big { Text(big.uppercased()).headline(32) }
-                if let note { Text(note).font(.mono(12, light: true)).foregroundStyle(.soft) }
+                if let note { Text(note).font(.mono(14, light: true)).foregroundStyle(.soft) }
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
@@ -167,7 +167,7 @@ struct Pill: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.mono(14)).lineLimit(1)
+            .font(.mono(16)).lineLimit(1).minimumScaleFactor(0.85) // Shrinks a little before it would be cut off
             .padding(.horizontal, isQuiet ? 16 : 20)
             .frame(minHeight: isQuiet ? 38 : 42)
             .foregroundStyle(isOn ? .paper : .ink)
@@ -215,7 +215,7 @@ struct WordTabs<Value: Hashable>: View {
         HStack(spacing: 18) {
             ForEach(choices, id: \.0) { value, name in
                 Button { withAnimation(.easeOut(duration: 0.3)) { choice = value } } label: {
-                    Text(name).font(.mono(13))
+                    Text(name).font(.mono(15))
                         .overlay(alignment: .bottomLeading) { Rectangle().frame(height: 1).scaleEffect(x: choice == value ? 1 : 0, anchor: .leading).offset(y: 1) }
                         .opacity(choice == value ? 1 : 0.75)
                         .padding(.vertical, 10).contentShape(.rect)
@@ -299,14 +299,14 @@ private struct Page: ViewModifier {
             .scrollEdgeEffectHidden(true, for: .all)
             .background(Color.paper)
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .font(.mono(14))
+            .font(.mono(16))
             .foregroundStyle(.ink)
     }
 }
 
 struct Waiting: View {
     var text = "Loading…"
-    var body: some View { Text(text).font(.mono(14, light: true)).foregroundStyle(.soft).padding(16) }
+    var body: some View { Text(text).font(.mono(16, light: true)).foregroundStyle(.soft).padding(16) }
 }
 
 struct Problem: View {
@@ -316,7 +316,7 @@ struct Problem: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(text.uppercased()).headline(32)
-            Text("Check your connection, then try again.").font(.mono(14))
+            Text("Check your connection, then try again.").font(.mono(16))
             Button("try again", action: retry).buttonStyle(Pill())
         }
         .foregroundStyle(.ink)

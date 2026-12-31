@@ -95,7 +95,7 @@
   padding: 0 13px 0 9px;
   border-radius: 13px;
   font-family: Inter, sans-serif;
-  font-size: 13px;
+  font-size: var(--text-note);
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -132,7 +132,7 @@
   .lb :is(a, .lb-options button) {
     gap: 6px;
     padding: 0 8px 0 6px;
-    font-size: 12px;
+    font-size: var(--text-small);
   }
 }
 

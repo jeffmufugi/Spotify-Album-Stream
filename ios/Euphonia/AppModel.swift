@@ -32,6 +32,7 @@ final class AppModel {
     let account: Account
     let library: Library
     let culture = Culture()
+    let game = StreamGame()
     var isSigningIn = false
     @ObservationIgnored private var adopted: WebPage? // Only for taking over what the app's first version kept
     @ObservationIgnored private var pushed: [Weak] = [] // The web pages that are open
@@ -43,6 +44,7 @@ final class AppModel {
         library = Library(account: account)
         player.played = { [library] in library.remember($0) }
         library.changed = { [weak self] in self?.updatePages() }
+        game.changed = { [weak self] in self?.updatePages() }
         var last = account.user
         account.changed = { [weak self] in
             guard let self else { return }
@@ -66,18 +68,20 @@ final class AppModel {
 
     // What they start with, as JavaScript.
     var forWeb: String {
-        let values: Entry = ["isNew": !library.isAdopted, "account": account.forWeb ?? NSNull(), "library": library.forWeb]
+        let values: Entry = ["isNew": !library.isAdopted, "account": account.forWeb ?? NSNull(), "library": library.forWeb.merging(game.entries) { $1 }]
         guard let data = try? JSONSerialization.data(withJSONObject: values) else { return "{ isNew: true }" }
         return String(decoding: data, as: UTF8.self)
     }
 
     func heard(_ key: String, _ value: Any, from page: WebPage) {
+        game.hear(key, value)
         library.hear(key, value)
         updatePages(except: page)
     }
 
     func adopt(_ values: JSON) {
         guard !library.isAdopted else { return updatePages() }
+        for key in StreamGame.keys { if let value = values[key].value { game.hear(key, value) } }
         Task {
             await library.adopt(values)
             updatePages()

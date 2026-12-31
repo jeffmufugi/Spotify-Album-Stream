@@ -69,7 +69,7 @@
 
 .sp-tap {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 /* Keeps the three filters on one line. */

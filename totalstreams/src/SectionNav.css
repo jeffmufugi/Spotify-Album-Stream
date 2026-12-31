@@ -1,25 +1,77 @@
 /* Right above the menu, where a thumb already is. Folded, it's only as wide as the current name. */
-.sn {
+.sn-dock {
   --smooth: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   z-index: 4; /* Open, it can touch the player */
   bottom: calc(76px + env(safe-area-inset-bottom));
   left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
   max-width: calc(100vw - 24px);
+  translate: -50% 0;
+}
+
+/* While a long list is open, such as all the tours, this closes it from anywhere in it. */
+.sn-dock .sn-fold {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(rgb(255 255 255 / 90%), rgb(248 248 248 / 82%));
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 6px 18px -2px rgb(0 0 0 / 14%);
+  color: #0e0e0e;
+  cursor: pointer;
+  animation: sn-in 0.4s var(--smooth);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Easier to tap than it looks */
+.sn-fold::after {
+  position: absolute;
+  inset: -8px;
+  content: "";
+}
+
+.sn-fold svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.3s var(--smooth);
+}
+
+.sn-fold:focus-visible {
+  outline: 2px solid #464646;
+  outline-offset: 2px;
+}
+
+.sn {
+  min-width: 0;
   overflow: hidden;
   border-radius: 99px;
   background: linear-gradient(rgb(255 255 255 / 90%), rgb(248 248 248 / 82%));
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
   backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 6px 18px -2px rgb(0 0 0 / 14%);
-  translate: -50% 0;
   animation: sn-in 0.5s var(--smooth);
 }
 
 @keyframes sn-in {
   from {
     opacity: 0;
-    translate: -50% 10px;
+    translate: 0 10px;
   }
 }
 
@@ -55,7 +107,7 @@
   background: none;
   color: #2e2e2e;
   font-family: "Roboto Mono", monospace; /* Like the menu */
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 400;
   line-height: 1;
   text-transform: uppercase;
@@ -103,7 +155,7 @@
   overflow: hidden;
   color: #4a4a4a;
   font-family: "Roboto Mono", monospace;
-  font-size: 11px;
+  font-size: var(--text-tiny);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -117,6 +169,10 @@
 }
 
 @media (hover: hover) {
+  .sn-fold:hover svg {
+    translate: 0 -1.5px;
+  }
+
   .sn.sn button:hover {
     color: #0e0e0e;
   }
@@ -129,6 +185,11 @@
 }
 
 @media (pointer: coarse) {
+  .sn-dock .sn-fold {
+    width: 28px;
+    height: 28px;
+  }
+
   .sn.sn.is-open button {
     height: 42px;
   }
@@ -148,20 +209,22 @@ html:has(.sn) .now-dock.now-dock {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .sn {
+  .sn,
+  .sn-dock .sn-fold {
     background: #f2f2f2;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sn,
-  .sn * {
+  .sn *,
+  .sn-fold {
     animation: none !important;
     transition-duration: 0s !important;
   }
 }
 
 /* While someone picks artists, that button has this spot. */
-html:has(.yo-done) .sn {
+html:has(.yo-done) .sn-dock {
   display: none;
 }

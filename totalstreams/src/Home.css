@@ -292,7 +292,7 @@
   flex-wrap: wrap;
   gap: 0 10px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 /* Music videos: wider cards, with a play button and genres to pick from. */
@@ -394,14 +394,6 @@
   font-weight: 400;
 }
 
-/* Too long to sit beside the title on phones. */
-@media (max-width: 760px) {
-  .hp-songs .ap-hint {
-    position: static;
-    margin: -4px 0 8px;
-  }
-}
-
 /* The next section brings its own line. */
 .hp-section.ap-tracks {
   padding-bottom: 0;
@@ -486,7 +478,7 @@
   border-radius: 99px;
   background: rgb(255 255 255 / 88%);
   color: #161616;
-  font-size: 12px;
+  font-size: var(--text-small);
   line-height: 1.2;
 }
 
@@ -794,10 +786,13 @@
 .hp-reason,
 .hp-mix-hint {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .hp-mix-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
   margin-top: 14px;
 }
 
@@ -918,6 +913,10 @@
   .hp-covers {
     aspect-ratio: 1;
   }
+
+  .hp-float .hp-next li:nth-child(n + 4) {
+    display: none;
+  }
 }
 
 /* Every cover at once (search and artist pages) */
@@ -934,9 +933,17 @@
 
 /* The latest day's streams, smaller than the total they're with. */
 .past-day {
-  font-size: 11px;
+  font-size: var(--text-tiny);
   font-weight: 400;
   white-space: nowrap;
+}
+
+/* It stays on one line with what's before it. */
+@media (max-width: 760px) {
+  .ap .ap-from:has(.past-day),
+  .ap-from .past-day {
+    font-size: clamp(12px, 3.25vw, var(--text-tiny));
+  }
 }
 
 .ap-streams .past-day {
@@ -951,7 +958,7 @@
 /* How far something moved on a chart, after its place or name. */
 .chart-move {
   color: #6b6b6b;
-  font-size: 11px;
+  font-size: var(--text-tiny);
   font-weight: 400;
   white-space: nowrap;
 }

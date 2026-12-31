@@ -15,7 +15,7 @@ import useArtColors from "./useArtColors";
 // A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
 // `daily` adds each song's latest day, by its ID, and `moves` how far it moved on the chart.
-export default function TopSongs({ title, songs, knownAlbums, preview, daily, moves }) {
+export default function TopSongs({ songs, knownAlbums, preview, daily, moves }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const song = listening?.song;
@@ -28,8 +28,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
   };
 
   return (
-    <section className="hp-section ap-tracks hp-songs">
-      <h2>{title}</h2>
+    <>
       <p className="ap-hint">Spotify streams · 30-second previews provided courtesy of iTunes</p>
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
         {songs.map((song, index) => {
@@ -75,6 +74,6 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
           onClose={stopListening}
         />
       )}
-    </section>
+    </>
   );
 }

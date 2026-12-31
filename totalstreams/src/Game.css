@@ -464,27 +464,40 @@
 }
 
 /* On Discover */
-.gm-teaser a {
+.gm-here {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: calc(1.5 * var(--gap));
   align-items: center;
 }
 
-.gm-duo {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  overflow: hidden;
+.gm-here .gm-board {
+  height: auto;
+  margin: 0;
 }
 
-.gm-duo img {
-  display: block;
-  width: 100%;
-  height: auto;
+.gm-here .gm-song {
   aspect-ratio: 1;
-  object-fit: cover;
+}
+
+.gm-here .gm-text {
+  right: 72px;
+  bottom: 16px;
+  left: 16px;
+}
+
+.gm-here .gm-play {
+  right: 14px;
+  bottom: 14px;
+}
+
+.gm-here .gm-number {
+  font-size: clamp(18px, 2.7vw, 46px);
+}
+
+.gm-here .gm-steps {
+  width: 100%;
+  margin: 4px 0;
 }
 
 .gm-pitch {
@@ -503,7 +516,8 @@
   line-height: 0.95;
 }
 
-.gm-go {
+.gm-go,
+.gm button.gm-go {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -514,15 +528,38 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.gm-teaser a:hover .gm-go {
+.gm-teaser a:hover .gm-go,
+.gm button.gm-go {
   background: var(--ink);
   color: #f2f2f2;
 }
 
 @media (max-width: 760px) {
-  .gm-teaser a {
+  .gm-here {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .gm-here .gm-board {
+    margin: 0 calc(-1 * var(--gap));
+  }
+
+  .gm-here .gm-song {
+    aspect-ratio: 4 / 5;
+  }
+
+  .gm-here .gm-text {
+    right: 10px;
+    bottom: 68px;
+  }
+
+  .gm-here .gm-play {
+    right: auto;
+    left: 14px;
+  }
+
+  .gm-here .gm-number {
+    font-size: clamp(18px, 6vw, 44px);
   }
 }
 

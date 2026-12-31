@@ -1,31 +1,27 @@
+import { Fragment, useEffect, useState } from "react";
+import Charts from "./Charts";
+// Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
+import { dcShows, tours } from "./charts.json";
+import DiscoverHero from "./DiscoverHero";
 import Footer from "./Footer";
+import GameHere from "./GameHere";
 import { SOURCES } from "./inScale";
+import { rememberHeard } from "./laneHeard";
 import MenuBar from "./Menu";
-import { Fragment, useState, useEffect } from "react";
-import AlbumRow from "./AlbumRow";
+import Mix from "./Mix";
+import NewReleases from "./NewReleases";
+import OnTour from "./OnTour";
+import Part from "./Part";
+import Race from "./Race";
+import Today from "./Today";
+import useDaily from "./useDaily";
+import useDiscoverMix from "./useDiscoverMix";
 import usePageTitle from "./usePageTitle";
+import usePreview from "./usePreview";
 import "./AlbumPage.css";
 import "./Home.css";
-// Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { before, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
-import { movesOf } from "./chartMoves";
-import DiscoverHero from "./DiscoverHero";
-import GameTeaser from "./GameTeaser";
-import Mix from "./Mix";
-import MusicVideos from "./MusicVideos";
-import OnTour from "./OnTour";
-import Today from "./Today";
-import TopAlbums from "./TopAlbums";
-import TopSongs from "./TopSongs";
-import TopVideos from "./TopVideos";
-import VibeTeaser from "./VibeTeaser";
-import useDiscoverMix from "./useDiscoverMix";
-import useDaily from "./useDaily";
-import usePreview from "./usePreview";
 
-const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
-const songMoves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
-
+// Each part gives the visitor something to do, and none repeats another. The names are what the admin page counts.
 export default function HomePage() {
   usePageTitle("Discover");
   const [isMixUsed, setMixUsed] = useState(false);
@@ -35,6 +31,7 @@ export default function HomePage() {
   const daily = useDaily();
   const playMix = (index) => {
     setMixUsed(true);
+    rememberHeard(songs[mixAt]); // Also the one they skip from
     setMixAt(index);
     preview.from(songs).toggle(songs[index].preview);
   };
@@ -43,25 +40,20 @@ export default function HomePage() {
   useEffect(() => {
     if (playingAt >= 0) setMixAt(playingAt);
   }, [playingAt]);
+  useEffect(() => {
+    if (isMixUsed) rememberHeard(songs[mixAt]);
+  }, [isMixUsed, songs, mixAt]);
   return (
     <div className="ap hp is-discover">
       <main>
-        <DiscoverHero preview={preview} />
-        <Today />
-
-        <AlbumRow title="New releases" albums={newReleases} />
-        <GameTeaser />
-        <VibeTeaser />
-        <OnTour tours={tours} local={dcShows} />
-        <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
-
-        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={songMoves} />
-        <MusicVideos />
-        <TopVideos />
-
-        <AlbumRow title="Popular albums" albums={topAlbums} />
-        <TopSongs title="Most streamed songs:" songs={topSongs} knownAlbums={knownAlbums} preview={preview} />
-        <TopAlbums albums={streamedAlbums.slice(0, 20)} />
+        <Part name="top"><DiscoverHero preview={preview} /></Part>
+        <Part name="artists"><Today /></Part>
+        <Part name="game"><GameHere preview={preview} /></Part>
+        <Part name="lane"><Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} /></Part>
+        <Part name="race"><Race daily={daily} preview={preview} /></Part>
+        <Part name="tour"><OnTour tours={tours} local={dcShows} /></Part>
+        <Part name="new"><NewReleases preview={preview} /></Part>
+        <Part name="charts"><Charts daily={daily} preview={preview} /></Part>
       </main>
 
       <Footer>

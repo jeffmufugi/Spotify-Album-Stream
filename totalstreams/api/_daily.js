@@ -1,5 +1,6 @@
 import { getCache } from "@vercel/functions";
 import charts from "../src/charts.json" with { type: "json" };
+import { isClose } from "../src/milestones.js";
 import ownDaily from "./_ownDaily.js";
 
 // How many streams each trending album and song got on its latest day, from Kworb's lists of artists' Spotify
@@ -43,9 +44,11 @@ const fetchList = async (path, signal) => {
 };
 
 export default async function daily(res) {
+  // The trending songs, and older ones about to pass a big number, for Discover's countdown.
+  const songs = [...new Map([...charts.trendingSongs, ...[...charts.mix, ...charts.topSongs].filter(isClose)].map((song) => [song.id, song])).values()];
   const wanted = [
     ...charts.trending.map(({ albumId, name, streams, artistId }) => ({ path: `${artistId}_albums`, id: albumId, name, streams, artistId })),
-    ...charts.trendingSongs.map(({ id, name, streams, artistId }) => ({ path: `${artistId}_songs`, id, name, streams, artistId })),
+    ...songs.map(({ id, name, streams, artistId }) => ({ path: `${artistId}_songs`, id, name, streams, artistId })),
   ].filter(({ artistId }) => artistId);
   const paths = [...new Set(wanted.map(({ path }) => path))];
   const signal = AbortSignal.timeout(DEADLINE);

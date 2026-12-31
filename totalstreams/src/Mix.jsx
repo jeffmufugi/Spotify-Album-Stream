@@ -78,6 +78,7 @@ export default function Mix({ songs, isPersonal, hasArtists, current, preview, o
             ) : (
               "Add the ones you like to build a playlist."
             )}
+            <Link to="/vibe"><span className="line">read someone&apos;s vibe from three artists</span> <Arrow /></Link>
           </p>
         </div>
       </div>

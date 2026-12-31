@@ -52,7 +52,7 @@
   right: 0;
   display: flex;
   gap: 16px;
-  font-size: clamp(12px, 0.94vw, 15px);
+  font-size: clamp(var(--text-small), 0.94vw, 15px);
 }
 
 .dh .dh-lists button {
@@ -71,7 +71,7 @@
 
 .dh-all {
   color: #6b6b6b;
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 300;
 }
 
@@ -106,7 +106,7 @@
   max-width: 58ch;
   min-height: 3em;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--text-note);
   line-height: 1.5;
 }
 
@@ -176,7 +176,7 @@
 .dh-next li {
   position: relative;
   min-width: 0;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .dh-next img {
@@ -263,7 +263,8 @@
   }
 
   .dh .dh-links > * {
-    padding: 0 16px;
+    padding: 0 14px;
+    font-size: clamp(14px, 4vw, 16px); /* All three fit side by side */
   }
 
   .dh .dh-links .dh-see {
@@ -283,6 +284,13 @@
   .dh-next li {
     flex: none;
     width: 104px;
+  }
+}
+
+/* The smallest phones only have room for its icon. */
+@media (max-width: 350px) {
+  .dh .dh-short {
+    display: none;
   }
 }
 
@@ -322,10 +330,10 @@
   }
 }
 
-/* What's there for the visitor today: the game, and their artists. */
+/* What's there for the visitor today: their artists. */
 .td {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(var(--side) - var(--gap)); /* In line with the cover */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .td a {
@@ -334,15 +342,6 @@
   gap: 14px;
   min-width: 0;
   padding: 14px 0;
-}
-
-.td a + a {
-  padding-left: var(--gap);
-  border-left: 1px solid var(--rule);
-}
-
-.td a:first-child {
-  padding-right: var(--gap);
 }
 
 .td-pics {
@@ -370,7 +369,7 @@
 }
 
 .td-kind {
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .td-ask {
@@ -391,18 +390,11 @@
 
 @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .td {
-    grid-template-columns: minmax(0, 1fr);
     margin-top: 22px;
     border-top: 1px solid var(--rule);
   }
 
-  .td a:first-child,
-  .td a + a {
+  .td a {
     padding: 11px 0;
-  }
-
-  .td a + a {
-    border-top: 1px solid var(--rule);
-    border-left: 0;
   }
 }

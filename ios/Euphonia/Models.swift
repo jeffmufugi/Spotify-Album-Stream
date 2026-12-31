@@ -88,13 +88,20 @@ struct Charts {
 
     func shows(of artist: String) -> [Show] { tours.filter { $0.artistID == artist } }
     // One show for each artist, near DC first.
-    var posters: [Show] {
+    var nextShows: [Show] {
         var seen = Set<String>()
-        let firsts = tours.sorted { ($0.isNear ? 0 : 1, $0.at) < ($1.isNear ? 0 : 1, $1.at) }.filter { seen.insert($0.artist).inserted }
-        return Array(firsts.prefix(14))
+        return tours.sorted { ($0.isNear ? 0 : 1, $0.at) < ($1.isNear ? 0 : 1, $1.at) }.filter { seen.insert($0.artist).inserted }
     }
 
     var songs: [Song] { trendingSongs + topSongs + mix }
+    // Each song once, in the site's order, as the daily game counts on it (songPool.js). The last copy is the one that counts.
+    private static func once(_ songs: [Song]) -> [Song] {
+        var places: [String: Int] = [:], found: [Song] = []
+        for song in songs { if let place = places[song.id] { found[place] = song } else { places[song.id] = found.count; found.append(song) } }
+        return found
+    }
+    var pool: [Song] { Self.once(mix + topSongs + trendingSongs + trending.compactMap(\.song)).filter { $0.preview != nil } }
+    var everySong: [Song] { Self.once(mix + topSongs + trending.compactMap(\.song) + trendingSongs) }
     var albums: [Album] { trending + newReleases + topAlbums + streamedAlbums }
 }
 
