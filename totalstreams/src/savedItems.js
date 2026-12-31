@@ -5,7 +5,7 @@ import browserStore from "./browserStore";
 const FIELDS = {
   video: ["id", "source", "url", "title", "image", "show", "published", "views"],
   story: ["id", "url", "title", "description", "image", "photo", "site", "published"],
-  podcast: ["id", "source", "url", "title", "image", "show", "published", "minutes"],
+  podcast: ["id", "source", "url", "title", "image", "show", "published", "minutes", "video"],
   album: ["albumId", "name", "image", "type", "date", "precision", "year", "artist", "artistId"],
 };
 const MOST = 300;

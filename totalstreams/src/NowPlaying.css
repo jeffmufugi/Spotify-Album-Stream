@@ -285,13 +285,35 @@
   animation: now-swap 0.3s ease;
 }
 
+.now-dock .now-more button {
+  flex: 0 1 36px;
+  min-width: 0;
+}
+
+/* Songs here are previews, so this leads to the whole one. */
+.now-dock .now-more .now-full {
+  flex: none;
+  width: auto;
+  padding: 0 4px 0 0;
+  background: none;
+  font: 500 12px Inter, sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.now-dock .now-full:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .now-volume {
   display: flex;
   align-items: center;
 }
 
 .now-volume input {
-  width: 56px;
+  width: 48px;
   height: 24px;
 }
 

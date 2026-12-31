@@ -1,6 +1,7 @@
 import { getCache } from "@vercel/functions";
 import { findPhoto, readFeed } from "./_feeds.js";
 import { getPlays, interestIn } from "./_interest.js";
+import { withMedia } from "./_media.js";
 import {
   ALWAYS_SITES,
   ARTISTS,
@@ -243,9 +244,11 @@ export default async function handler(req, res) {
       .slice(0, MOST_HEADLINES)
       .map((story) => ({ ...story, image: null, photo: story.image }));
 
+    const all = await withMedia([...photos, ...headlines], ({ title }) => findArtists(title));
+
     // Visitors share one answer for two hours: 3 Currents requests each time, 36 a day.
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=7200, stale-while-revalidate=7200");
-    return res.status(200).json({ stories: [...photos, ...headlines] });
+    return res.status(200).json({ stories: all });
   } catch (error) {
     console.error(`news: ${error.message}`);
     return res.status(502).json({ error: "Failed to fetch news" });

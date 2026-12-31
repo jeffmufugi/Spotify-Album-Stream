@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <h2>Match links</h2>
         <p>If you send a friend a match link, the link itself holds your name and up to 24 of your songs. Anyone with the link can see them.</p>
         <h2>Other sites</h2>
-        <p>Pictures, videos and song previews come from Spotify, Apple and YouTube, which can see that your browser asked for them.</p>
+        <p>Pictures, videos and song previews come from Spotify, Apple and YouTube, which can see that your browser asked for them. Posts from X and Instagram only load if you open one from a story.</p>
         <h2>Leaving</h2>
         <p>Open Your page, then Account, then Delete account. Your email and everything saved with it{hasReviews && ", your ratings and reviews too,"} is deleted from our database right away. What&apos;s saved in your browser stays there.</p>
       </main>

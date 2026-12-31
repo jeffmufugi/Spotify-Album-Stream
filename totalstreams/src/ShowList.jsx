@@ -1,12 +1,15 @@
-import { Link } from "react-router-dom";
 import { tinyPhoto } from "./api";
 import Arrow from "./Arrow";
+import { PopUpLink } from "./Reader";
 import SaveShow from "./SaveShow";
 import { countdown, showDay } from "./tour";
+import useShowPopUp from "./useShowPopUp";
 
-// Concerts line by line, counting down to each.
+// Concerts line by line, counting down to each. They open in the pop-up.
 export default function ShowList({ shows }) {
+  const { open, popUp } = useShowPopUp(shows);
   return (
+    <>
     <ol style={{ "--rows": Math.ceil(shows.length / 2) }} className={shows.length > 1 ? undefined : "is-single"}>
       {shows.map((show) => (
         <li key={show.id} className="ap-track">
@@ -14,19 +17,21 @@ export default function ShowList({ shows }) {
           <div className="ap-row">
             <img src={tinyPhoto(show.image)} alt="" width="40" height="40" loading="lazy" decoding="async" />
             <span className="ap-name">
-              <Link to={`/artistinfo?id=${show.artistId}`} className="ap-open line">{show.artist}</Link>
+              <PopUpLink url={`/artistinfo?id=${show.artistId}`} onOpen={() => open(show)} className="ap-open line">{show.artist}</PopUpLink>
               <span className="ap-by">{show.city}, {show.venue}</span>
             </span>
             <span className="tour-count">
               <span className="ap-streams">{countdown(show.at)}</span>
-              <a className="tour-tickets" href={show.url} target="_blank" rel="noreferrer" aria-label={`Tickets for ${show.artist} at ${show.venue}`}>
+              <PopUpLink className="tour-tickets" url={show.url} onOpen={() => open(show)} aria-label={`Tickets for ${show.artist} at ${show.venue}`}>
                 tickets <Arrow />
-              </a>
+              </PopUpLink>
             </span>
           </div>
           <SaveShow show={show} />
         </li>
       ))}
     </ol>
+    {popUp}
+    </>
   );
 }

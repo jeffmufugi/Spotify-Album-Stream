@@ -2,11 +2,13 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import Arrow from "./Arrow";
 import { findShows } from "./feed";
+import { PopUpLink } from "./Reader";
 import SaveShow from "./SaveShow";
 import { toShow } from "./savedShows";
 import ShowList from "./ShowList";
 import { showDay } from "./tour";
 import useArea from "./useArea";
+import useShowPopUp from "./useShowPopUp";
 
 const POSTERS = 5;
 const MORE = 10;
@@ -21,6 +23,7 @@ export default function ShowsForYou({ artists }) {
     const posters = firsts.slice(0, POSTERS);
     return { posters, more: all.filter((show) => !posters.includes(show)).slice(0, MORE) };
   }, [artists, area]);
+  const { open, popUp } = useShowPopUp(posters);
 
   return (
     <section className="hp-section tour yo-shows">
@@ -41,11 +44,11 @@ export default function ShowsForYou({ artists }) {
               </span>
               <span className="tour-bill">
                 <span>
-                  <Link to={`/artistinfo?id=${show.artistId}`} className="tour-name ap-open"><span className="line">{show.artist}</span></Link>
+                  <PopUpLink url={`/artistinfo?id=${show.artistId}`} onOpen={() => open(show)} className="tour-name ap-open"><span className="line">{show.artist}</span></PopUpLink>
                   <span className="hp-by">{show.venue}, {show.city}</span>
-                  <a className="tour-tickets" href={show.url} target="_blank" rel="noreferrer" aria-label={`Tickets for ${show.artist} at ${show.venue}`}>
+                  <PopUpLink className="tour-tickets" url={show.url} onOpen={() => open(show)} aria-label={`Tickets for ${show.artist} at ${show.venue}`}>
                     tickets <Arrow />
-                  </a>
+                  </PopUpLink>
                 </span>
                 <SaveShow show={show} />
               </span>
@@ -54,6 +57,7 @@ export default function ShowsForYou({ artists }) {
         </ul>
       )}
       {more.length > 0 && <div className="ap-tracks hp-songs"><ShowList shows={more} /></div>}
+      {popUp}
     </section>
   );
 }
