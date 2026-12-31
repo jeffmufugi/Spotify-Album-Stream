@@ -30,6 +30,9 @@ export const findByKey = async (property, keys) => {
   return Object.fromEntries(rows.map(({ key, id, name }) => [key, { id, name }]));
 };
 
+// The other way around: an artist's IDs at Apple, by the one at Spotify.
+export const findApple = async (id) => (await ask(`SELECT ?key WHERE { ?artist wdt:P1902 ${quote(id)}; wdt:P2850 ?key. }`)).map(({ key }) => key);
+
 // "KATSEYE" is listed as "Katseye", and "NCT DREAM" as "NCT Dream".
 const withoutCaps = (name) => name.replace(/\p{Lu}{4,}/gu, (word) => word[0] + word.slice(1).toLowerCase());
 

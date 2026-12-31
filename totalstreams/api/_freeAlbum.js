@@ -5,15 +5,15 @@ import { decode, readList } from "./_daily.js";
 // Kworb's list of the artist's songs. Used when the month's lookups have run out, and to update the trending albums.
 const CLOSE = 0.02;
 
-const ask = async (url, signal) => {
+export const ask = async (url, signal) => {
   const response = await fetch(url, { headers: { "User-Agent": "music-stats-site/1.0" }, signal });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response;
 };
 const exact = (name) => name.normalize("NFKC").replace(/[’‘]/g, "'").trim().toLowerCase();
-// Without accents, punctuation and guests, so "(Revisited)" is the same as "- Revisited"
-const loose = (name) =>
-  name.replace(/\s*[([](?:feat|ft|with)\.? .*?[)\]]/gi, "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}<=+]/gu, "") || exact(name);
+// Without accents, punctuation, guests and the movie it's from, so "(Revisited)" is the same as "- Revisited"
+export const loose = (name) =>
+  name.replace(/\s*[([](?:feat|ft|with)\.? .*?[)\]]/gi, "").replace(/(\S)\s+(?:feat|ft)\. .*$/i, "$1").replace(/(\S)\s*[-([]\s*from .*$/i, "$1").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}<=+]/gu, "") || exact(name);
 
 // Each song with its row on the list. A name can have more than one row, for other versions of the song. The very same
 // name comes first, then the one with the most streams.

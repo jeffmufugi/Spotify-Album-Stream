@@ -37,13 +37,14 @@ export default function useSearch(search) {
             year: item.data.date?.year,
             image: item.data.coverArt?.sources?.[0]?.url,
           })),
-          // These come without their streams.
+          // Spotify's come without their streams. Others can come without an album (see api/_freeArtist.js).
           songs: (data.tracks?.items ?? []).map(({ data: track }) => ({
             id: track.id,
             name: track.name,
             artist: track.artists?.items?.[0]?.profile.name,
             artistId: track.artists?.items?.[0]?.uri?.split(":").pop(),
             albumId: track.albumOfTrack.id,
+            streams: Number(track.playcount) || undefined,
             image: track.albumOfTrack.coverArt?.sources?.[0]?.url,
           })),
         });
