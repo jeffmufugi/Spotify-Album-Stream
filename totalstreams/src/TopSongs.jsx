@@ -5,6 +5,7 @@ import ArtistLinks from "./ArtistLinks";
 import AddButton from "./AddButton";
 import { appleSearch } from "./appleMusic";
 import ListenBubble from "./ListenBubble";
+import PastDay from "./PastDay";
 import { toSong } from "./songPool"; // Also introduces these songs to recentPlays.js
 import PreviewButton from "./PreviewButton";
 import tapSpot from "./tapSpot";
@@ -12,7 +13,8 @@ import useArtColors from "./useArtColors";
 
 // A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
-export default function TopSongs({ title, songs, knownAlbums, preview }) {
+// `daily` adds each song's latest day, by its ID.
+export default function TopSongs({ title, songs, knownAlbums, preview, daily }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const song = listening?.song;
@@ -52,7 +54,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview }) {
                   </Link>
                   <ArtistLinks artists={song.artists?.slice(0, 3)} name={song.artist} id={song.artistId} />
                 </span>
-                <span className="ap-streams">{song.streams.toLocaleString("en-US")}</span>
+                <span className="ap-streams">{song.streams.toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
               </div>
               <AddButton song={toSong(song)} className="hp-icon" />
             </li>

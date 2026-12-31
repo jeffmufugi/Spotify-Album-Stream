@@ -16,7 +16,7 @@ import videos from './api/videos.js';
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
 const HOUR = 60 * 60 * 1000;
-const KEEP = { '/area': 0, '/usage': 0, '/news': 6 * HOUR, '/podcasts': HOUR, '/videos': HOUR, '/musicvideos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
+const KEEP = { '/area': 0, '/usage': 0, '/news': 6 * HOUR, '/podcasts': HOUR, '/daily': 6 * HOUR, '/videos': HOUR, '/musicvideos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
 
 // Stands in for the news until CURRENTS_API_KEY is set. Never part of the live site.
 const sampleNews = async () => {
