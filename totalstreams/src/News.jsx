@@ -5,11 +5,11 @@ import Arrow from "./Arrow";
 import { countCulture } from "./count";
 import Footer from "./Footer";
 import MenuBar from "./Menu";
+import { namesArtist } from "./namesArtist";
 import Part from "./Part";
 import PlayMark from "./PlayMark";
-import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
+import Reader, { Byline, PopUpLink, sharper } from "./Reader";
 import { introduce } from "./recentPlays";
-import SaveButton from "./SaveButton";
 import SongStory from "./SongStory";
 import { rotate, useTurn } from "./rotation";
 import { PictureMedia } from "./StoryMedia";
@@ -17,7 +17,7 @@ import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened 
 import usePageTitle from "./usePageTitle";
 import usePreview from "./usePreview";
 import useStoryMusic from "./useStoryMusic";
-import Watch from "./Watch";
+import WorthWatch from "./WorthWatch";
 import { useFollowed } from "./yourArtists";
 import "./AlbumPage.css";
 import "./Home.css";
@@ -28,13 +28,6 @@ const FEWEST = 4; // Fewer than this would look empty
 const LEADERS = 3; // The biggest stories take turns on top
 const FIRST_HEADLINES = 5;
 const STAY = 500; // How long a story has to stay on top before its song is looked up
-
-// Whether a headline names an artist, written the same way, so "Future" isn't "the future".
-const letter = /[\p{L}\p{N}]/u;
-const namesArtist = (title, name) => {
-  const at = title.indexOf(name);
-  return at >= 0 && !letter.test(title[at - 1] ?? "") && !letter.test(title[at + name.length] ?? "");
-};
 
 // Splits the stories into sets to refresh through, each with one story per artist where possible.
 // What's left over goes to the headlines.
@@ -56,7 +49,6 @@ const makeSets = (stories) => {
 };
 
 const fetchNews = async () => (await getJson("/api/news")).stories;
-const fetchPodcasts = async () => (await getJson("/api/podcasts")).episodes;
 
 const SectionHeading = ({ title, name, count, fresh = 0, children }) => (
   <div className="np-top">
@@ -156,44 +148,9 @@ const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
   );
 };
 
-const PodcastCard = ({ episode, onPlay }) => (
-  <li>
-    <VideoLink video={episode} onPlay={onPlay}>
-      <span className="np-picture">
-        <img src={episode.image} alt="" loading="lazy" />
-        <PlayIcon />
-      </span>
-      <VideoByline video={episode} />
-      <span className="np-title">{episode.title}</span>
-    </VideoLink>
-    <SaveButton kind="podcast" item={episode} look="glass" />
-  </li>
-);
-
-// A row of cards to scroll sideways.
-const Row = ({ title, name, className, count, children }) => {
-  const row = useRef(null);
-  const scroll = (direction) =>
-    row.current.scrollBy({ left: direction * row.current.clientWidth * 0.75, behavior: "smooth" });
-  return (
-    <section className="np-section">
-      <SectionHeading title={title} name={name} count={count}>
-        <div className="hp-arrows">
-          <button type="button" aria-label={`Scroll ${title} back`} onClick={() => scroll(-1)}>←</button>
-          <button type="button" aria-label={`Scroll ${title} forward`} onClick={() => scroll(1)}>→</button>
-        </div>
-      </SectionHeading>
-      <ul className={`np-grid np-row ${className}`} ref={row}>
-        {children}
-      </ul>
-    </section>
-  );
-};
-
 export default function NewsPage() {
   usePageTitle("Culture");
   const news = useQuery({ queryKey: ["news"], queryFn: fetchNews, staleTime: 10 * 60 * 1000 });
-  const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });
   const [open, setOpen] = useState(null); // What the pop-up opened on: { kind, items, first }
   const counted = useRef(new Set()); // Each kind counts once per look at the page
   const countOnce = (item) => {
@@ -249,11 +206,6 @@ export default function NewsPage() {
 
   let content;
   let inOrder = []; // The stories as they appear on the page
-  const episodes = rotate(listen.data ?? [], turn);
-  const playEpisode = (first) => {
-    countOnce("podcast");
-    setOpen({ kind: "podcasts", items: episodes, first });
-  };
   const readStory = (first) => {
     countOnce("story");
     setOpen({ kind: "stories", items: inOrder, first });
@@ -276,14 +228,7 @@ export default function NewsPage() {
         )}
         {stories.length === 0 && <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>}
         <Part name="song"><SongStory preview={preview} /></Part>
-        <Part name="watch"><Watch onPlay={() => countOnce("video")} /></Part>
-        {episodes.length > 0 && (
-          <Part name="listen">
-            <Row title="The stories behind the music" name="Listen" className="np-podcasts" count={episodes.length}>
-              {episodes.map((episode) => <PodcastCard key={episode.id} episode={episode} onPlay={playEpisode} />)}
-            </Row>
-          </Part>
-        )}
+        <Part name="watch"><WorthWatch onPlay={() => countOnce("video")} /></Part>
         {headlines.length > 0 && (
           <Part name="headlines">
             <section className="np-section">

@@ -19,10 +19,11 @@ test("the days before come after it, also around the start", () => {
 
 test("every story has what the page needs, once", () => {
   assert.equal(new Set(stories.map(({ apple }) => apple)).size, stories.length);
-  for (const { name, artist, year, theme, story, apple, source } of stories) {
+  for (const { name, artist, year, theme, story, apple, source, hear } of stories) {
     assert.ok(name && artist && /^For /.test(theme), name);
     assert.ok(year > 1900 && /^\d+$/.test(apple), name);
     assert.ok(story.length > 100 && story.length < 480, `${name}: ${story.length}`);
+    if (hear) assert.ok(hear.title && hear.show && /^https:\/\/podcasts\.apple\.com\/.*\?i=\d+/.test(hear.url), name);
     assert.match(source, /^https:\/\/en\.wikipedia\.org\/wiki\/./, name);
   }
 });

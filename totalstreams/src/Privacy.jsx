@@ -33,7 +33,7 @@ export default function PrivacyPage() {
           </>
         )}
         <h2>Counting visits</h2>
-        <p>We count how many people visit, the pages, albums and artists they open, which parts of Discover and Culture they see and use, whether they open a story, video or podcast on Culture, the songs they play, the site they came from, and whether they&apos;re on a phone or a computer. These are only totals for each day. There are no tracking cookies, and nothing in them says who you are.</p>
+        <p>We count how many people visit, the pages, albums and artists they open, which parts of Discover and Culture they see and use, whether they open a story, video or podcast on Culture, the songs they play, the site they came from, and whether they&apos;re on a phone or a computer. These are only totals for each day. Calling a video “worth it” or “skip it” adds one to that video&apos;s total. There are no tracking cookies, and nothing in them says who you are.</p>
         <p>We don&apos;t track you across other sites, so the site works the same with Do Not Track or Global Privacy Control on.</p>
         <p>We also count accounts, and which artists are followed the most.</p>
         <p>So nobody can overload the site, we count how many new searches, albums and artists each connection looks up. We keep a scrambled copy of its address for about an hour to do that.</p>

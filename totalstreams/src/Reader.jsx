@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Arrow from "./Arrow";
+import StoryEpisode from "./Episode";
 import { pause } from "./player";
 import PlayMark from "./PlayMark";
 import ReleasePanel from "./ReleasePanel";
@@ -102,6 +103,7 @@ const StoryPanel = ({ item: story, isNear, isResting, onNext, onClose }) => {
           )}
         </div>
         <StorySource {...media} />
+        {story.episode && <StoryEpisode episode={story.episode} isResting={isResting} />}
         <StoryMusic story={story} isResting={isResting} />
         <div className="np-story-end">
           <a href={story.url} target="_blank" rel="noreferrer"><span className="line">Read on {story.site}</span> <Arrow /></a>
@@ -127,7 +129,7 @@ const Player = ({ video, onLoad }) => (
 
 // The episode to watch when it's on video, or else to listen to, with the show's last one on video a tap away.
 const PodcastPanel = ({ item: episode, isNear, isResting, position, onClose }) => {
-  const { video } = episode; // See api/_episodes.js
+  const { video } = episode; // Saved ones from before may have it
   const [isWatching, setWatching] = useState(Boolean(video) && !video.isOther);
   const [isPlaying, setPlaying] = useState(false);
   useEffect(() => {

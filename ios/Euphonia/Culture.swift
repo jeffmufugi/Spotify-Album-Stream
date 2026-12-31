@@ -1,6 +1,6 @@
 import Foundation
 
-// What Culture shows: music news, videos and podcasts, picked by the site's server.
+// What Culture shows: music news and videos, picked by the site's server.
 struct Story: Identifiable, Hashable {
     struct Post: Hashable {
         var site: String; var url: URL; var by: String?; var text: String?
@@ -9,6 +9,15 @@ struct Story: Identifiable, Hashable {
         var embed: URL? { site == "Instagram" ? url.appending(path: "embed/") : URL(string: "https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=light&id=\(url.lastPathComponent)") }
     }
     struct Page: Hashable { var site: String; var url: URL; var label: String? }
+    // A podcast's, about the same artist or song
+    struct Episode: Hashable {
+        var title: String; var show: String; var minutes: Int?; var url: URL
+        var player: URL { Clip.applePlayer(url) }
+        init?(_ json: JSON) {
+            guard let title = json.title.text, let show = json.show.text, let url = json.url.asURL else { return nil }
+            (self.title, self.show, minutes, self.url) = (title, show, json.minutes.number, url)
+        }
+    }
     var id: String
     var url: URL
     var title: String
@@ -23,11 +32,12 @@ struct Story: Identifiable, Hashable {
     var film: Clip.Film?
     var post: Post?
     var page: Page?
+    var episode: Episode?
 }
 
 // A video, or an episode of a podcast.
-struct Clip: Identifiable, Hashable {
-    struct Film: Hashable {
+struct Clip: Identifiable, Hashable, Codable {
+    struct Film: Hashable, Codable {
         var site: String
         var id: String
         var title: String?
@@ -50,7 +60,8 @@ struct Clip: Identifiable, Hashable {
 
     var film16x9: Film? { isPodcast ? film.flatMap { $0.isOther ? nil : $0 } : Film(site: "YouTube", id: id, title: title) }
     // Apple's own player, for listening
-    var listen: URL { URL(string: url.absoluteString.replacingOccurrences(of: "//podcasts.", with: "//embed.podcasts.") + (url.query() == nil ? "?" : "&") + "theme=light") ?? url }
+    var listen: URL { Self.applePlayer(url) }
+    static func applePlayer(_ url: URL) -> URL { URL(string: url.absoluteString.replacingOccurrences(of: "//podcasts.", with: "//embed.podcasts.") + (url.query() == nil ? "?" : "&") + "theme=light") ?? url }
     var byline: String {
         [show, published.ago, views.map { "\($0.short) views" }, minutes.map { "\($0) min" }, isPodcast && film?.isOther == false ? "on video" : nil].compactMap { $0 }.joined(separator: " · ")
     }
@@ -81,7 +92,8 @@ extension Site {
                 isSerious: json.isSerious.value as? Bool ?? false, image: json.image.text.flatMap(sharper), photo: json.photo.text.flatMap(sharper), published: published,
                 about: json.about.list.compactMap(\.text), film: media.video.id.text.map { Clip.Film(site: "YouTube", id: $0, title: media.video.title.text?.trimmingCharacters(in: .whitespaces)) },
                 post: media.post.url.asURL.map { Story.Post(site: media.post.site.text ?? "", url: $0, by: media.post.by.text, text: media.post["text"].text) },
-                page: media.page.url.asURL.map { Story.Page(site: media.page.site.text ?? "", url: $0, label: media.page.label.text) }
+                page: media.page.url.asURL.map { Story.Page(site: media.page.site.text ?? "", url: $0, label: media.page.label.text) },
+                episode: Story.Episode(json.episode)
             )
         }
     }
@@ -92,20 +104,10 @@ extension Site {
     }
 
     static func fetchClips() async throws -> [Clip] {
-        try await fetch(address("/api/videos")).videos.list.compactMap { clip($0, isPodcast: false) }
-    }
-
-    static func fetchEpisodes() async throws -> [Clip] {
-        try await fetch(address("/api/podcasts")).episodes.list.compactMap { clip($0, isPodcast: true) }
-    }
-
-    private static func clip(_ json: JSON, isPodcast: Bool) -> Clip? {
-        guard let id = json.id.text, let title = json.title.text, let published = json.published.asDate,
-              let url = isPodcast ? json.url.asURL : URL(string: "https://www.youtube.com/watch?v=\(id)") else { return nil }
-        let film = json.video
-        return Clip(id: id, isPodcast: isPodcast, url: url, title: title, show: json.show.text ?? "", published: published, views: json.views.number, minutes: json.minutes.number,
-                    image: isPodcast ? json.image.asURL : YouTube.still(id),
-                    film: film.id.text.map { Clip.Film(site: film.site.text ?? "YouTube", id: $0, title: film.title.text, published: film.published.asDate, isOther: film.isOther.value as? Bool ?? false) })
+        try await fetch(address("/api/videos")).videos.list.compactMap { json in
+            guard let id = json.id.text, let title = json.title.text, let published = json.published.asDate, let url = URL(string: "https://www.youtube.com/watch?v=\(id)") else { return nil }
+            return Clip(id: id, isPodcast: false, url: url, title: title, show: json.show.text ?? "", published: published, views: json.views.number, image: YouTube.still(id))
+        }
     }
 }
 
@@ -160,7 +162,6 @@ enum SeenStories {
 final class Culture {
     private(set) var stories: [Story] = []
     private(set) var videos: [Clip] = []
-    private(set) var episodes: [Clip] = []
     private(set) var before: SeenStories.Visit?
     private(set) var opened: Set<String> = []
     private(set) var set = 0 // Which of the sets of top stories
@@ -187,14 +188,10 @@ final class Culture {
         isLoading = true
         async let news = try? Site.fetchStories()
         async let clips = try? Site.fetchClips()
-        async let podcasts = try? Site.fetchEpisodes()
-        let (foundNews, foundClips, foundPodcasts) = await (news, clips, podcasts)
+        let (foundNews, foundClips) = await (news, clips)
         let turn = Turn.now
         if let foundNews, !foundNews.isEmpty { await arrange(foundNews, turn) }
-        if let foundClips {
-            videos = Turn.rotate(Array(foundClips.prefix(5)), turn) + foundClips.dropFirst(5) // The best stay in front
-        }
-        if let foundPodcasts { episodes = Turn.rotate(foundPodcasts, turn) }
+        if let foundClips { videos = foundClips }
         if foundNews != nil || foundClips != nil { checked = .now }
         hasLoaded = true
         isLoading = false

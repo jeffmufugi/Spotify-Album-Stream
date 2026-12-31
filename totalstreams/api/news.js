@@ -2,6 +2,7 @@ import { getCache } from "@vercel/functions";
 import { findPhoto, readFeed } from "./_feeds.js";
 import { findAnyArtist as findArtists, getPlays, interestIn } from "./_interest.js";
 import { withMedia } from "./_media.js";
+import { getEpisodes, withEpisode } from "./_podcasts.js";
 import {
   ALWAYS_SITES,
   BLOCKED_WORDS,
@@ -243,7 +244,9 @@ export default async function handler(req, res) {
       .slice(0, MOST_HEADLINES)
       .map((story) => ({ ...story, image: null, photo: story.image }));
 
-    const all = await withMedia([...photos, ...headlines], ({ title }) => findArtists(title));
+    const artistsOf = ({ title }) => findArtists(title);
+    const [withPosts, episodes] = await Promise.all([withMedia([...photos, ...headlines], artistsOf), getEpisodes()]);
+    const all = withPosts.map((story) => withEpisode(story, episodes, artistsOf(story)));
 
     // Visitors share one answer for two hours: 3 Currents requests each time, 36 a day.
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=7200, stale-while-revalidate=7200");

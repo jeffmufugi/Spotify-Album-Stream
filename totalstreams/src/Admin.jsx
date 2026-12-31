@@ -133,7 +133,7 @@ const Ranked = ({ title, nav, list = [], to, show = ({ label, item }) => label |
 // How many of the visits that saw each part of a page used it, to see whether each earns its place.
 const PARTS = {
   Discover: { top: "Top of the page", artists: "Your artists", game: "Daily game", lane: "In your lane", race: "Race to a billion", tour: "On tour", new: "New releases", charts: "Charts" },
-  Culture: { talk: "Top stories", song: "Why this song exists", watch: "Watch", listen: "Podcasts", headlines: "Headlines" },
+  Culture: { talk: "Top stories", song: "Why this song exists", watch: "Worth the watch?", headlines: "Headlines" },
 };
 const OPENED = { story: "Opened a story", video: "Played a video", podcast: "Played a podcast" };
 const totalOf = (list, name) => list.find(({ item }) => item === name)?.n ?? 0;

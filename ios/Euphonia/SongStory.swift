@@ -8,6 +8,7 @@ struct SongStory: Identifiable {
     var theme: String
     var story: String
     var source: URL?
+    var hear: Story.Episode? // A podcast's, all about this song
     var id: String { song.id }
 
     private static let shown = 5 // Today's and the days before
@@ -32,7 +33,7 @@ struct SongStory: Identifiable {
                   let found = results.first(where: { $0.trackId.number.map(String.init) == id }), let preview = found.previewUrl.asURL, let art = found.artworkUrl100.text else { return nil }
             func image(_ size: Int) -> URL? { URL(string: art.replacingOccurrences(of: "100x100bb", with: "\(size)x\(size)bb")) }
             let song = Song(id: "apple-\(id)", name: name, artist: artist, image: image(300), preview: preview, apple: found.trackViewUrl.asURL, albumName: found.collectionName.text)
-            return SongStory(song: song, cover: image(1000), year: json.year.number ?? 0, theme: theme, story: story, source: json.source.asURL)
+            return SongStory(song: song, cover: image(1000), year: json.year.number ?? 0, theme: theme, story: story, source: json.source.asURL, hear: Story.Episode(json.hear))
         }
     }
 }
@@ -42,6 +43,7 @@ struct SongStoryPart: View {
     let stories: [SongStory]
     let show: () -> Void // Goes back up to the story
     @State private var chosen: String?
+    @State private var isHearing = false // The podcast
     @Environment(Player.self) private var player
 
     var body: some View {
@@ -57,11 +59,19 @@ struct SongStoryPart: View {
                 Text(lead.story).font(.inter(18)).tracking(-0.3).lineSpacing(5).padding(.top, 14).fixedSize(horizontal: false, vertical: true)
             }
             .id(lead.id).transition(.opacity)
-            HStack(spacing: 8) {
+            Flow {
                 Button { if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play([lead.song]) } } label: { PillLabel(isPlaying ? "pause" : "play it", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
                 if let source = lead.source { Button { Links.open(source) } label: { PillLabel("read more", .arrow) }.buttonStyle(Pill()) }
+                if lead.hear != nil {
+                    Button(isHearing ? "close" : "hear the full story") {
+                        if !isHearing { player.makeWay() }
+                        isHearing.toggle()
+                    }
+                    .buttonStyle(Pill())
+                }
             }
             .padding(.top, 16).padding(.bottom, 14)
+            if isHearing, let episode = lead.hear { Embed(url: episode.player).frame(height: 175).padding(.bottom, 14) }
             ForEach(Array(stories.enumerated()), id: \.element.id) { days, story in
                 if story.id != lead.id {
                     Rule()
@@ -73,6 +83,8 @@ struct SongStoryPart: View {
             }
         }
         .padding(.horizontal, 16)
+        .onChange(of: lead.id) { isHearing = false }
+        .onChange(of: player.isPlaying) { if player.isPlaying { isHearing = false } } // Not two sounds at once
     }
 
     private func row(_ story: SongStory, _ days: Int) -> some View {

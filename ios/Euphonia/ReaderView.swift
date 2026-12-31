@@ -150,7 +150,7 @@ private struct ClipPage: View {
 }
 
 // A video's still until its player is there.
-private struct Screen: View {
+struct Screen: View {
     let url: URL
     let still: URL?
     let isOn: Bool
@@ -292,6 +292,7 @@ private struct StoryPage: View {
                         .padding(.leading, 16).overlay(alignment: .leading) { Color.ink.frame(width: 1) }
                 }
                 source
+                if let episode = story.episode { EpisodeRow(episode: episode, isResting: isResting) }
                 if let music { row(music).transition(.opacity) }
                 Flow {
                     Button { Links.open(story.url) } label: { PillLabel("read on \(story.site)", .arrow) }.buttonStyle(Pill(isOn: true))
@@ -355,6 +356,26 @@ private struct StoryPage: View {
         .buttonStyle(Pressed())
         .padding(.vertical, 10)
         .overlay(alignment: .top) { Rule() }.overlay(alignment: .bottom) { Rule() }
+    }
+}
+
+// An episode about the same artist, to hear right there. It closes when a song starts.
+private struct EpisodeRow: View {
+    let episode: Story.Episode
+    let isResting: Bool
+    @State private var isOpen = false
+    @Environment(Player.self) private var player
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SourceRow(title: episode.title, note: [episode.show, episode.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " · "), end: isOpen ? "close" : "listen") {
+                if !isOpen { player.makeWay() }
+                isOpen.toggle()
+            }
+            if isOpen { Embed(url: episode.player).frame(height: 175) }
+        }
+        .onChange(of: isResting) { if !isResting { isOpen = false } }
+        .onChange(of: player.isPlaying) { if player.isPlaying { isOpen = false } }
     }
 }
 

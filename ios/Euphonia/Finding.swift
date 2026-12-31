@@ -66,18 +66,6 @@ extension Site {
         }
     }
 
-    struct MusicVideo: Identifiable { var id: String; var name: String; var artist: String; var image: URL?; var url: URL }
-    // By genre, from Apple Music.
-    static func fetchMusicVideos() async throws -> [(name: String, videos: [MusicVideo])] {
-        try await fetch(address("/api/musicvideos")).genres.list.compactMap { genre in
-            guard let name = genre.name.text else { return nil }
-            return (name, genre.videos.list.compactMap { json in
-                guard let id = json.id.text, let url = json.url.asURL else { return nil }
-                return MusicVideo(id: id, name: json.name.text ?? "", artist: json.artist.text ?? "", image: json.image.asURL, url: url)
-            })
-        }
-    }
-
     // The last four months' videos, a few of each artist's.
     static func fetchVideos(_ artists: [Artist.Face]) async -> [Video] {
         await withTaskGroup(of: [Video].self) { group in

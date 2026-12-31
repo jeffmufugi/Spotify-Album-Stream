@@ -6,6 +6,7 @@ import { getResults } from "./appleMusic";
 import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
 import PlayMark from "./PlayMark";
+import { EpisodePlayer, useEpisode } from "./Episode";
 import { introduce } from "./recentPlays";
 import { pickSongs } from "./songOfDay";
 import useNear from "./useNear";
@@ -35,6 +36,20 @@ const fetchSongs = async () => {
   });
 };
 
+// A podcast's whole episode about the song, for the ones that have one. Its player opens under the buttons.
+const FullStory = ({ episode, children }) => {
+  const { isOpen, toggle } = useEpisode();
+  return (
+    <>
+      <div className="ap-links">
+        {children}
+        {episode && <button type="button" aria-expanded={isOpen} onClick={toggle}><span>{isOpen ? "close" : "hear the full story"}</span></button>}
+      </div>
+      {isOpen && <EpisodePlayer episode={episode} />}
+    </>
+  );
+};
+
 // One song a day and what was going on in someone's life when it was made, to read while it plays. The days before
 // are beside it, and open in its place.
 export default function SongStory({ preview }) {
@@ -58,13 +73,13 @@ export default function SongStory({ preview }) {
             <h3 className="ms-name">{song.name}</h3>
             <p><ArtistLinks name={song.artist} /> · {song.year}</p>
             <p className="ss-story">{song.story}</p>
-            <div className="ap-links">
+            <FullStory episode={song.hear}>
               <button type="button" className="is-main" onClick={() => preview.toggle(song.preview)}>
                 <PlayMark isPlaying={isPlaying} /> <span>{isPlaying ? "pause" : "play it"}</span>
               </button>
               <AddButton song={song} label />
               <a href={song.source} target="_blank" rel="noreferrer"><span>read more</span> <Arrow /></a>
-            </div>
+            </FullStory>
           </div>
         </div>
         <ol className="is-single" aria-label="From the last few days">

@@ -7,12 +7,11 @@ import { getPlays, interestIn } from "./_interest.js";
 import { fetchVideos, latestOf } from "./_youtube.js";
 
 // Vercel function behind /api/videos: the newest and biggest videos from the shows and artists in
-// src/newsTopics.js. It needs no key. The charts' music videos are on Discover, from api/musicvideos.js.
+// src/newsTopics.js. It needs no key. Culture asks people about five of them a day.
 const MAX_DAYS = 14;
 const OLDEST = 30; // Only when there aren't enough newer ones
 const FEWEST = 12;
 const MOST = 18;
-const SLIDES = 7;
 const DAY = 86400000;
 const findBlocked = matcher(BLOCKED_WORDS);
 const findArtist = matcher([...ARTISTS, ...VIDEO_ARTISTS]);
@@ -124,14 +123,9 @@ export default async function handler(req, res) {
     .map(({ id, title, published, views, show }) => ({ id, source: "youtube", title, published, views, show }));
   if (videos.length === 0) return res.status(502).json({ error: "Failed to fetch videos" });
 
-  // The slideshow has the biggest, with each channel and artist once.
-  const slides = videos.filter(
-    (video, index) => videos.findIndex((other) => other.show === video.show || isSameArtist(other, video)) === index
-  );
-
   // Ask again sooner when a channel's list is an old one, or some artists are still waiting.
   const isFresh = shows.every(({ fresh }) => fresh);
   const seconds = !artists.isComplete ? 120 : isFresh ? 3600 : 1800;
   res.setHeader("Cache-Control", `public, max-age=600, s-maxage=${seconds}, stale-while-revalidate=3600`);
-  return res.status(200).json({ slides: slides.slice(0, SLIDES).map(({ id }) => id), videos });
+  return res.status(200).json({ videos });
 }

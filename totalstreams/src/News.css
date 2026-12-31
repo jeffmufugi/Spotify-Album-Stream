@@ -203,20 +203,6 @@
   aspect-ratio: 1;
 }
 
-/* The one row of videos, under a heading like the others here. */
-.np-watching-now .hp-section {
-  padding-top: clamp(48px, 6vw, 104px);
-}
-
-.np .np-watching-now .hp-heading h2 {
-  margin-left: -0.04em;
-  font-family: Inter, sans-serif;
-  font-size: clamp(26px, 2.9vw, 52px);
-  font-weight: 600;
-  letter-spacing: -0.055em;
-  line-height: 0.95;
-}
-
 .np-stage {
   position: relative;
   display: block;
@@ -298,148 +284,8 @@
   }
 }
 
-/* Matching cards across, divided by hairlines. */
-.np-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));
-  row-gap: 56px;
-  border-top: 1px solid var(--ink);
-  list-style: none;
-}
-
-.np-grid li {
-  padding: 14px 18px 0;
-  border-left: 1px solid var(--rule);
-}
-
-.np-grid li:nth-child(4n + 1) {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.np-grid li:nth-child(4n),
-.np-grid li:last-child {
-  padding-right: 0;
-}
-
-.np-grid a {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.np-picture {
-  display: block;
-  aspect-ratio: 1.91; /* The shape news sites cut their photos to, so nothing is cropped */
-  overflow: hidden;
-  background: #ddd;
-}
-
-.np-picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 25%;
-  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.np-grid .np-title {
-  display: -webkit-box;
-  margin: 18px 0 20px;
-  overflow: hidden;
-  font-size: clamp(19px, 1.65vw, 30px);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
-.np-picture + .np-by {
-  margin-top: 14px;
-}
-
-.np-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.np-more .ap-arrow {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.np-grid a:hover .np-more .ap-arrow {
-  transform: translate(4px, -4px);
-}
-
-/* One row to scroll, cut off at the edge to show there is more. */
-.np-grid.np-row {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--card);
-  margin-right: calc(-1 * var(--gap));
-  padding-right: var(--gap);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.np-grid.np-row li {
-  padding: 14px 18px 0;
-  border-left: 1px solid var(--rule);
-  scroll-snap-align: start;
-}
-
-.np-grid.np-row li:first-child {
-  padding-right: 36px; /* Keeps its picture the same size as the others */
-  padding-left: 0;
-  border-left: 0;
-}
-
 .np-top .hp-arrows {
   margin: auto 24px 0 auto;
-}
-
-.np-row .np-picture {
-  position: relative;
-}
-
-.np-podcasts {
-  --card: 21vw;
-}
-
-.np-podcasts .np-picture {
-  aspect-ratio: 1;
-  margin: 0 0 14px;
-}
-
-.np-podcasts .np-play {
-  top: auto;
-  right: 12px;
-  bottom: 12px;
-  left: auto;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
-}
-
-.np-podcasts .np-title {
-  margin: 8px 0 0;
-  font-size: clamp(17px, 1.35vw, 24px);
-  -webkit-line-clamp: 3;
-}
-
-.np-row a:hover .np-play {
-  transform: scale(1.12);
-}
-
-@media (hover: hover) {
-  /* Covers have words in every corner, so their button waits for the mouse. */
-  .np-podcasts a:not(:hover, :focus-visible) .np-play {
-    opacity: 0;
-  }
-
-  .np-grid a:hover .np-picture img {
-    transform: scale(1.03);
-  }
 }
 
 /* Stories without a photo: a numbered list of big headlines. */
@@ -528,48 +374,8 @@
 
 /* Tablets and phones: one row to swipe, cut off at the edge to show there is more. */
 @media (max-width: 1000px) {
-  .np-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(72vw, 320px);
-    margin-right: calc(-1 * var(--gap));
-    padding-right: var(--gap);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .np-grid.np-row {
-    grid-auto-columns: var(--card);
-  }
-
-  .np-podcasts {
-    --card: min(52vw, 260px);
-  }
 
   .np-top .hp-arrows {
     display: none;
-  }
-
-  .np-grid li,
-  .np-grid.np-row li,
-  .np-grid li:nth-child(4n) {
-    padding: 14px 14px 0;
-    scroll-snap-align: start;
-  }
-
-  .np-grid li:nth-child(4n + 1) {
-    padding-left: 14px;
-    border-left: 1px solid var(--rule);
-  }
-
-  .np-grid li:first-child,
-  .np-grid.np-row li:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .np-grid.np-row li:first-child {
-    padding-right: 28px;
   }
 }

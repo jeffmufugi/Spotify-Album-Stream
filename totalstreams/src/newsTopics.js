@@ -161,19 +161,7 @@ export const ARTIST_CHANNELS = [
 // How videos are sorted: who they're about, how much they're being watched, and how new they are.
 export const VIDEO_RANKING = { artist: 0.3, watched: 0.2, fresh: 0.5 };
 
-// The music videos on Culture: the countries whose Apple Music charts they come from, English
-// ones first, and the filters. Charts name genres in their own language. A video joins the first match.
-export const MUSIC_VIDEO_COUNTRIES = ["us", "gb", "ca", "au", "ng", "za", "de", "fr", "nl", "mx", "es", "br", "kr", "jp"];
-export const MUSIC_VIDEO_GENRES = [
-  { name: "K-pop", match: /k-pop|한국/i },
-  { name: "Latin", match: /latin|español|mexicana|urbano|salsa|sertanejo|brasileira|baile funk|mpb|pagode/i },
-  { name: "Afrobeats", match: /afro|african|amapiano|dancehall/i },
-  { name: "Hip-hop", match: /hip.?hop|\brap\b|힙합/i },
-  { name: "R&B", match: /r&b|\bsoul\b/i },
-  { name: "Pop", match: /^(indie )?pop$|^pop \/|^dance$|^(팝|댄스)$/i },
-];
-
-// Podcasts under "The stories behind the music", by the number in their Apple Podcasts link. Newest fitting episode each.
+// Podcasts whose episodes show up under stories about the same artist, by the number in their Apple Podcasts link.
 export const PODCASTS = [
   120315823, // Popcast (The New York Times)
   788236947, // Song Exploder
@@ -187,21 +175,6 @@ export const PODCASTS = [
   1311004083, // Broken Record with Rick Rubin
   934552872, // Switched on Pop
 ];
-
-// The ones that are always about music. The others only count when the title names an artist.
-export const MUSIC_PODCASTS = [120315823, 788236947, 1143845868, 1311004083, 934552872];
-
-// Where those have full episodes on video: their own YouTube channel, or their show on Spotify when it has
-// video there. The others only make audio, or only put clips on YouTube.
-export const PODCAST_VIDEOS = {
-  120315823: { youtube: "UCuvi5FAcFurbj0U_7rP95MA" }, // Popcast
-  1485250501: { youtube: "UCvSjMQpSM8QvvYj8rCe_l7A" }, // The Questlove Show
-  1143845868: { spotify: "2b025hq3gJ17tQdxS3aV43" }, // Dissect
-  1096830182: { youtube: "UCUseCJIxUbK_WIn0sUvBZVg" }, // Drink Champs
-  1535809341: { youtube: "UC23_r1bpkTWaBltbXsQxysA" }, // The Joe Budden Podcast
-  1232428553: { youtube: "UChi08h4577eFsNXGd3sxYhw" }, // The Breakfast Club
-  1311004083: { youtube: "UCZ8_-dTIxnLOLt3jfH5XHJw" }, // Broken Record
-};
 
 // More artists, for the news and the `artistsOnly` channels.
 export const VIDEO_ARTISTS = [
