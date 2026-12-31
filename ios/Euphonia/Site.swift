@@ -9,7 +9,7 @@ final class Site: NSObject {
     private(set) var state = State.loading
 
     // To try a version that isn't live, add SITE to the scheme's environment variables, such as http://localhost:5199
-    private static let home = ProcessInfo.processInfo.environment["SITE"].flatMap { URL(string: $0) } ?? URL(string: "https://spotify-album-stream.vercel.app")!
+    private static let home = ProcessInfo.processInfo.environment["SITE"].flatMap { URL(string: $0) } ?? URL(string: "https://euphoniamusic.com")!
 
     @ObservationIgnored private(set) lazy var page: WKWebView = {
         let setup = WKWebViewConfiguration()
