@@ -9,6 +9,23 @@ const EDGE = 12; // kept free on each side of the screen
 const MENU = 64; // the bar at the bottom
 const FADE_OUT = 220; // matches the closing transition in the CSS
 
+// A tap elsewhere closes the bubble, but the browser still clicks what's under the finger. This drops that click.
+// Not for the mouse, which can go straight from one song's bubble to the next.
+const dropClick = () => {
+  const drop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    stop();
+  };
+  // A swipe or a long press makes no click, so the next touch or key ends the wait.
+  const stop = () => {
+    document.removeEventListener("click", drop, true);
+    for (const type of ["pointerdown", "pointercancel", "keydown"]) document.removeEventListener(type, stop, true);
+  };
+  document.addEventListener("click", drop, true);
+  for (const type of ["pointerdown", "pointercancel", "keydown"]) document.addEventListener(type, stop, true);
+};
+
 // A small glass bubble asking where to listen. `spot` is what was tapped: a new one moves the
 // bubble there. The browser closes it on Escape or a tap elsewhere.
 // `album`, when given, adds a way to the album's page here: { to, state, cover }, or
@@ -40,15 +57,20 @@ export default function ListenBubble({ spot, name, album, song, label, spotify, 
 
     let timer;
     const close = () => bubble.matches(":popover-open") && bubble.hidePopover();
+    const touched = ({ pointerType, target }) => {
+      if (pointerType !== "mouse" && bubble.matches(":popover-open") && !bubble.contains(target)) dropClick();
+    };
     const toggled = (event) => {
       if (event.newState === "closed") timer = setTimeout(onClose, FADE_OUT);
     };
     bubble.addEventListener("beforetoggle", toggled);
+    document.addEventListener("pointerdown", touched);
     window.addEventListener("scroll", close, { passive: true });
     window.addEventListener("resize", close);
     return () => {
       clearTimeout(timer);
       bubble.removeEventListener("beforetoggle", toggled);
+      document.removeEventListener("pointerdown", touched);
       window.removeEventListener("scroll", close);
       window.removeEventListener("resize", close);
       close();
