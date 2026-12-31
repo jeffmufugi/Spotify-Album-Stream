@@ -1,4 +1,5 @@
 import daily from "./_daily.js";
+import places from "./_places.js";
 import { KEPT, albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
 
 // Vercel function behind /api/*. It keeps the RapidAPI key on the server:
@@ -31,6 +32,7 @@ const routes = {
 export default async function handler(req, res) {
   const { route, ...query } = req.query;
   if (route === "daily" && Object.keys(query).length === 0) return daily(res);
+  if (route === "places" && Object.keys(query).length === 0) return places(res);
   if (!Object.hasOwn(routes, route)) {
     return res.status(404).json({ error: "Not found" });
   }
