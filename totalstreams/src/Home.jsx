@@ -1,7 +1,7 @@
 import Footer from "./Footer";
-import { SOURCE } from "./inScale";
+import { SOURCES } from "./inScale";
 import MenuBar from "./Menu";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import AlbumRow from "./AlbumRow";
 import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
@@ -65,7 +65,9 @@ export default function HomePage() {
       </main>
 
       <Footer>
-        30-second previews from Apple Music. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>. Comparisons from the 2025 report by <a href={SOURCE} target="_blank" rel="noreferrer">Luminate</a>.
+        30-second previews from Apple Music. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>. Music industry facts from the 2025 reports by {SOURCES.map(([name, url], index) => (
+          <Fragment key={name}>{index > 0 && (index < SOURCES.length - 1 ? ", " : " and ")}<a href={url} target="_blank" rel="noreferrer">{name}</a></Fragment>
+        ))}.
       </Footer>
       <MenuBar />
     </div>

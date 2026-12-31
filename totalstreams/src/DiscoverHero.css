@@ -101,7 +101,7 @@
   line-height: 1.05;
 }
 
-/* How the number compares. Keeps its lines of room, so nothing below moves when it comes in. */
+/* A fact about the music business. Always takes the same room, so nothing below moves between slides. */
 .dh-scale {
   max-width: 58ch;
   min-height: 3em;

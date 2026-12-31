@@ -1,87 +1,70 @@
-// How a trending number compares with what songs normally get: one line a slide, each about something else.
-// The facts are from Luminate's 2025 year-end report, pages 11, 15 and 16. It counts all streaming services:
-// 5.1 trillion streams of 253 million songs, and how many songs got at least so many that year.
-export const SOURCE = "https://luminatedata.com/wp-content/uploads/2026/01/2025-Year-End-Music-Report-1.2026.pdf";
-const AVERAGE = 20_000;
-const TIERS = [
-  [1e9, "a billion", "Only 29 songs"],
-  [1e8, "100 million", "Only about 5,000 of 253 million songs"],
-  [1e7, "10 million", "Only about 70,000 of 253 million songs"],
-  [1e6, "a million", "About 1 in 460 songs"],
-  [1e5, "100,000", "About 1 in 90 songs"],
+// What a trending number means in the music business: ten facts a list, one a slide, none of them twice.
+// They're about 2025 and the whole world, unless they say otherwise. All are from these reports, Spotify's by default.
+export const SOURCES = [
+  ["Spotify", "https://loudandclear.byspotify.com/"],
+  ["Luminate", "https://luminatedata.com/wp-content/uploads/2026/01/2025-Year-End-Music-Report-1.2026.pdf"],
+  ["IFPI", "https://www.ifpi.org/global-music-report-2026-global-recorded-music-revenues-grow-6-4-as-record-companies-drive-innovation/"],
+  ["RIAA", "https://www.riaa.com/wp-content/uploads/2026/03/RIAA-Year-End-Revenue-2025.pdf"],
 ];
 
-const number = (value) => Math.round(value).toLocaleString("en-US");
+const PER_STREAM = [0.003, 0.005]; // The album pages' range (see AlbumStats.jsx)
 const rough = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 2 });
-const long = new Intl.NumberFormat("en-US", { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 2 });
-const about = (value) => (value < 1e6 ? rough : long).format(value); // "70,000", "84 million"
-const UNITS = [["seconds", 1 / 86400, 120], ["minutes", 1 / 1440, 120], ["hours", 1 / 24, 48], ["days", 1, 100], ["months", 30.44, 24], ["years", 365.25, Infinity]];
+const UNITS = [["hours", 1 / 24, 48], ["days", 1, 100], ["months", 30.44, 24], ["years", 365.25, Infinity]];
 const span = (days) => {
   const [unit, size] = UNITS.find(([, length, most]) => days / length < most);
   return `${Math.max(2, Math.round(days / size))} ${unit}`;
 };
 
-// From the streams in one day, which are always 100,000 or more here.
-const BY_DAY = [
-  (day) => `The average song got about 20,000 streams in all of 2025. This gets that every ${span(AVERAGE / day)}.`,
-  (day) => `At this pace it gets 50 million in ${span(5e7 / day)}. Only about 12,000 of 253 million songs got that in all of 2025.`,
-  (day) => `${day >= 1e6 ? "99.7" : day >= 5e5 ? "99.6" : "98.8"}% of all songs got less in the whole of 2025 than this gets in one day.`,
-  (day) => `That's 1,000 streams every ${span(1000 / day)}. 88% of all songs got 1,000 or fewer in all of 2025.`,
-  (day) => `The average song gets about 55 streams a day. This got as many as ${about(day / (AVERAGE / 365))} of them put together.`,
-  (day, hundredth) => (hundredth ? `The number 100 song that day got ${number(hundredth)}. This got ${(day / hundredth).toFixed(1)} times as many.` : null),
-  (day) => `It passes a million every ${span(1e6 / day)}. About 1 in 460 songs got a million in all of 2025.`,
-  (day) => `Nearly half of all songs got 10 streams or fewer in all of 2025. This gets ${number(day / 86400)} every second.`,
-  (day) => `At this pace a billion takes ${span(1e9 / day)}. Only 29 songs got a billion in all of 2025.`,
-  (day) => `It gets 10 million in ${span(1e7 / day)}. Only about 70,000 of 253 million songs got that in all of 2025.`,
-];
-// For when there's no number 100 to compare with.
-const SPARE = (day) => `At this pace it gets 100 million in ${span(1e8 / day)}. Only about 5,000 of 253 million songs got that in all of 2025.`;
-
-const sum = (tracks) => tracks.reduce((total, { streams }) => total + streams, 0);
-// From an album's songs, for the ones without a daily number.
-const BY_SONGS = [
-  (tracks) => {
-    const least = Math.min(...tracks.map(({ streams }) => streams));
-    return least >= 2000 ? `Even its least played song has ${number(least)}. 88% of all songs got 1,000 or fewer in all of 2025.` : null;
-  },
-  (tracks) => {
-    const each = sum(tracks) / tracks.length;
-    return each >= AVERAGE * 2 ? `Its songs have ${about(each)} streams each on average. The average song got about 20,000 in all of 2025.` : null;
-  },
-  (tracks) => {
-    const tier = TIERS.find(([least]) => tracks.filter(({ streams }) => streams >= least).length * 2 >= tracks.length);
-    if (!tier) return null;
-    const [least, name, got] = tier;
-    const count = tracks.filter(({ streams }) => streams >= least).length;
-    return `${count === tracks.length ? `All ${count} of its songs` : `${count} of its ${tracks.length} songs`} have over ${name}. ${got} got that in all of 2025.`;
-  },
-  (tracks) => `It would take about ${about(sum(tracks) / AVERAGE)} average songs a whole year to get this many streams.`,
-  (tracks) => {
-    const top = tracks.reduce((a, b) => (b.streams > a.streams ? b : a));
-    const tier = TIERS.find(([least]) => top.streams >= least);
-    return tier ? `Its biggest song has ${number(top.streams)}. ${tier[2]} got ${tier[1]} in all of 2025.` : null;
-  },
+// `day` is the song's streams on the latest day.
+export const GLOBAL_FACTS = [
+  // Always under the day's number one. Luminate, page 14.
+  () => "About 106,000 new songs reach streaming every day. This one beat them all, and every older song too.",
+  // Luminate, pages 15 and 16: 549,000 of 253 million songs got a million. The ones from 1 to 50 million have 49.4% of
+  // all streams, and the ones above have at least another 19%, counting each at the bottom of its tier.
+  (day) => `Just 0.2% of songs get over two thirds of all streams. The bar is a million a year. This gets that in ${span(1e6 / day)}.`,
+  (day) => `One day like this pays roughly $${PER_STREAM.map((rate) => rough.format(day * rate)).join(" to $")}, split between label, artist and writers.`,
+  () => "More than 80% of the artists who made $1 million on Spotify in 2025 did it without a top 50 hit.",
+  // Luminate, page 15
+  (day) => `Only 29 songs got a billion streams in 2025. At this pace, this one would take ${span(1e9 / day)}.`,
+  () => "Two years after their debut, artists make over half their Spotify money outside their own country, on average.",
+  // IFPI, for what it is now
+  () => "Piracy cut the music business from $24 billion in 1999 to $13 billion in 2014. It's now at $31.7 billion.",
+  () => "In the CD days, the top 50 artists made 25% of US sales. On Spotify today, they get just 12% of streams.",
+  () => "Songs in 16 languages reached Spotify's global top 50 in 2025, more than double the number in 2020.",
+  () => "About 13 million people have put a song on Spotify. Around 13,800 artists made $100,000 there in 2025.",
 ];
 
-const LEAST_A_DAY = 100_000;
-// Albums have no number 100 either.
-const ALBUM_BY_DAY = [...BY_DAY.filter((kind) => kind(1e6)), SPARE];
-const byDay = (turn, day, hundredth) => BY_DAY[turn % BY_DAY.length](day, hundredth) ?? SPARE(day);
-const bySongs = (turn, tracks) => {
-  for (let step = 0; step < BY_SONGS.length; step += 1) {
-    const line = BY_SONGS[(turn + step) % BY_SONGS.length](tracks);
-    if (line) return line;
-  }
-  return null;
-};
+export const US_FACTS = [
+  // RIAA: https://www.riaa.com/gold-platinum/about-awards/
+  (day) => `Platinum means a million sales, and 150 US streams count as one. At this pace, this takes ${span(1.5e8 / day)}.`,
+  // Luminate, pages 11 and 24: newer ones got 334 billion of 1.4 trillion.
+  () => "About 3 in 4 US streams go to songs more than 18 months old. New music fights over the rest.",
+  () => "Ten years ago, only one artist made $10 million a year on Spotify. Now more than 80 do.",
+  // RIAA
+  () => "Of every dollar US recorded music makes, 82 cents comes from streaming. Paid plans alone bring in 55.",
+  () => "Getting 1% of the plays from 1% of Spotify's listeners is enough to make $1 million a year.",
+  // Luminate, page 19
+  () => "1 in 4 US streams is R&B or hip-hop, more than any other genre. Rock comes second.",
+  // RIAA
+  () => "US vinyl passed $1 billion in 2025 after 19 years of growth. That's nearly half of all vinyl money worldwide.",
+  (day) => `Diamond, the top US award, takes 10 million sales or 1.5 billion streams. At this pace, that's ${span(1.5e9 / day)}.`,
+  () => "The 10,000th biggest artist on Spotify made $147,000 there in 2025. In 2017, that spot made $34,000.",
+  // RIAA
+  () => "The US has 106.5 million paid music subscriptions. That's about one for every three people.",
+];
 
-// `from` starts one list further along than another, so the same song doesn't get the same line in both.
-export const songInScale = (day, index, { hundredth, from = 0 } = {}) => (day >= LEAST_A_DAY ? byDay(index + from, day, hundredth) : null);
-
-// `days` has every album's streams a day, in order, or nothing where it isn't known. `tracks` are this one's.
-export const albumInScale = (tracks, index, days) => {
-  const hasDay = (day) => day >= LEAST_A_DAY;
-  const turn = days.slice(0, index).filter((day) => hasDay(day) === hasDay(days[index])).length;
-  if (hasDay(days[index])) return ALBUM_BY_DAY[turn % ALBUM_BY_DAY.length](days[index]);
-  return tracks?.length > 1 && sum(tracks) >= AVERAGE * 2 ? bySongs(turn, tracks) : null;
-};
+export const ALBUM_FACTS = [
+  // Billboard's rule since January 2026. For 2027 it only changes how much free streams count.
+  () => "On Billboard's album chart, 1,000 paid US streams count as one album sold. Free streams count for less.",
+  // Luminate, page 14
+  () => "Major labels put out under 4% of the new songs that reach streaming. Independents put out the rest.",
+  () => "The 100,000th biggest artist on Spotify made $7,300 there in 2025. In 2015, that spot made about $350.",
+  () => "There's no set price per stream. Artists get a share: one in every million streams made $11,000 in 2025.",
+  () => "Spotify paid out more than $11 billion in 2025. About half went to independent artists and labels.",
+  () => "Writers get paid separately from singers. Spotify paid the writing side about $5 billion in two years.",
+  // Luminate, page 4
+  () => "Taylor Swift set the US first week record in 2025: over 4 million album units for The Life of a Showgirl.",
+  () => "About two thirds of what Spotify makes from music gets paid out. What an artist sees depends on their deal.",
+  () => "Of artists who debuted in the last ten years, those who began without a label make over half the royalties.",
+  () => "8 in 10 artists who passed $100,000 a year on Spotify in 2022 have stayed above it every year since.",
+];
