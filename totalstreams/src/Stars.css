@@ -24,6 +24,18 @@
   width: min(100%, 236px);
 }
 
+/* Outlined until they're picked. */
+.st.is-picker .st-empty {
+  fill: rgb(255 255 255 / 45%);
+  stroke: currentcolor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.st.is-picker svg {
+  overflow: visible;
+}
+
 .st.is-picker > div {
   position: absolute;
   inset: -8px 0;

@@ -26,7 +26,7 @@ export default async function findAlbumPage(client, { album, song, artist, artis
   const answer = await client.fetchQuery({ queryKey: ["albumSearch", query], queryFn: () => getJson(`/api/search?q=${encodeURIComponent(query)}`) });
   const isTheirs = ({ artists }) => (artists?.items ?? []).some(({ uri, profile }) => uri?.endsWith(`:${artistId}`) || plain(profile.name) === plain(artist));
   const albums = (answer.albums?.items ?? []).map(({ data }) => data).filter((item) => item && isTheirs(item));
-  const tracks = (answer.tracks?.items ?? []).map(({ data }) => data).filter((item) => item && isTheirs(item));
+  const tracks = (answer.tracks?.items ?? []).map(({ data }) => data).filter((item) => item?.albumOfTrack?.id && isTheirs(item));
   const found = best(albums, album ?? song);
   if (found) return { to: `/album?id=${found.uri.split(":").pop()}` };
   const track = best(tracks, song ?? album);

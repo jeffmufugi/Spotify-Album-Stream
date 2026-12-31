@@ -4,6 +4,7 @@ import { getCache } from "@vercel/functions";
 // Keeps a script from using up the month's Spotify lookups. Only new lookups count, not saved answers.
 const HOUR = 60 * 60; // Seconds
 const PER_VISITOR = 40; // An hour
+const FREE_PER_VISITOR = 120; // An hour. Answers from the free lists, which would turn the site away if it asked too much
 const SHARE = 10; // A day can use a tenth of the month's lookups
 const FEWEST = 20; // A day, however small the plan is
 const UNKNOWN = 50; // A day, until RapidAPI has said how big the plan is
@@ -35,5 +36,16 @@ export const takeLookup = async (headers, now = Date.now()) => {
   if (today >= (lookups?.limit ? Math.max(FEWEST, Math.ceil(lookups.limit / SHARE)) : UNKNOWN)) return false;
   if (lookups && lookups.left <= SPARE && !(lookups.resets < now)) return false;
   await Promise.all([visitor && addOne(visitor, mine, HOUR), addOne(day, today, 25 * HOUR)]);
+  return true;
+};
+
+// The same for an answer from the free lists, for when there's no lookup to use.
+export const takeFree = async (headers, now = Date.now()) => {
+  const visitor = visitorKey(headers, Math.floor(now / (HOUR * 1000)));
+  if (!visitor) return true;
+  const key = `free-${visitor}`;
+  const mine = await readCount(key);
+  if (mine >= FREE_PER_VISITOR) return false;
+  await addOne(key, mine, HOUR);
   return true;
 };

@@ -17,7 +17,7 @@ import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
 import ArtistVideos from "./ArtistVideos";
 import MoreAlbums from "./MoreAlbums";
-import Reviews, { ScoreLine } from "./Reviews";
+import Reviews, { RateBar } from "./Reviews";
 import { hasReviews } from "./reviewStore";
 import useArtColors from "./useArtColors";
 import { appleSearch, fetchAppleLinks } from "./appleMusic";
@@ -56,6 +56,8 @@ export default function AlbumPage() {
 
   const [listening, setListening] = useState(null); // what the Spotify or Apple Music bubble is for
   const stopListening = useCallback(() => setListening(null), []);
+
+  const [writing, setWriting] = useState(null); // The album they're writing a review of
 
   const preview = usePreview();
 
@@ -168,7 +170,7 @@ export default function AlbumPage() {
             )}
             {meta.year && <span> · {releaseLabel(meta)}</span>}
           </p>
-          {rated && <ScoreLine album={rated} />}
+          {hasReviews && (rated || !tracks) && <RateBar key={`rate-${albumId}`} album={rated} onWrite={() => setWriting(albumId)} />}
 
           <section className="ap-total">
             <div>
@@ -233,7 +235,7 @@ export default function AlbumPage() {
           <img src={largeCover(meta.image)} alt={`${meta.name} cover`} width="640" height="640" />
         </div>
       </main>
-      {rated && <Reviews key={`reviews-${albumId}`} album={rated} />}
+      {rated && <Reviews key={`reviews-${albumId}`} album={rated} isWriting={writing === albumId} setWriting={(isOn) => setWriting(isOn ? albumId : null)} />}
       {tracks && artist && (
         <ArtistVideos
           key={`videos-${albumId}`}

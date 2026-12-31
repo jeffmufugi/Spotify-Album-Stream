@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { getCache } from "@vercel/functions";
 import handler from "../api/[route].js";
-import { takeLookup } from "../api/_limits.js";
+import { takeFree, takeLookup } from "../api/_limits.js";
 
 const DAY = 86400000;
 let now = Date.parse("2027-01-10T12:00:00Z");
@@ -40,9 +40,22 @@ test("leaves some for the weekly chart until the month starts over", async () =>
   assert.equal(await takeLookup(from("5.5.5.5"), now), true);
 });
 
-test("past the limit it still gives saved answers, and says no to new ones without asking RapidAPI", async (t) => {
+test("free answers have a limit of their own", async () => {
+  let taken = 0;
+  for (let i = 0; i < 150; i += 1) taken += await takeFree(from("7.7.7.7"), now);
+  assert.equal(taken, 120);
+  assert.equal(await takeFree(from("8.8.8.8"), now), true);
+  assert.equal(await takeLookup(from("7.7.7.7"), now), true);
+});
+
+test("past the limit it still gives saved answers, and tries the free lists for new ones without asking RapidAPI", async (t) => {
   let asked = 0;
-  t.mock.method(globalThis, "fetch", async () => {
+  let free = 0;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (!String(url).includes("rapidapi.com")) {
+      free += 1;
+      return new Response("", { status: 503 });
+    }
     asked += 1;
     return new Response(JSON.stringify({ data: {} }), { headers: { "x-ratelimit-requests-limit": "10000", "x-ratelimit-requests-remaining": "9000" } });
   });
@@ -53,8 +66,13 @@ test("past the limit it still gives saved answers, and says no to new ones witho
   };
   for (let i = 0; i < 40; i += 1) assert.equal((await ask(`search ${i}`)).code, 200);
   const refused = await ask("one more");
-  assert.equal(refused.code, 429);
-  assert.equal(refused.headers["Cache-Control"], "no-store");
+  assert.equal(refused.code, 502);
+  assert.equal(refused.headers["Cache-Control"], undefined);
+  assert.ok(free > 0);
+  for (let i = 0; i < 119; i += 1) await takeFree(from("6.6.6.6"));
+  const stopped = await ask("and another");
+  assert.equal(stopped.code, 429);
+  assert.equal(stopped.headers["Cache-Control"], "no-store");
   assert.equal((await ask("search 3")).code, 200);
   assert.equal(asked, 40);
 });

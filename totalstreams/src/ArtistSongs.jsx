@@ -40,7 +40,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
     onListen({
       spot,
       name: track.name,
-      album: { to: `/album?id=${track.albumId}`, state: knownAlbums?.get(track.albumId), cover: tinyCover(track.cover) },
+      album: track.albumId && { to: `/album?id=${track.albumId}`, state: knownAlbums?.get(track.albumId), cover: tinyCover(track.cover) },
       spotify: `https://open.spotify.com/track/${track.id}`,
       apple: song?.url ?? appleSearch(track.name, artist),
       song: toSong(track, song),
@@ -66,7 +66,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
                 <span className="ap-number">{number}</span>
               )}
               <Link
-                to={`/album?id=${track.albumId}`}
+                to={track.albumId ? `/album?id=${track.albumId}` : `/artistinfo?id=${artistId}`}
                 state={knownAlbums?.get(track.albumId)}
                 onClick={listenTo(track, song)}
                 aria-haspopup="dialog"

@@ -1,6 +1,6 @@
 import daily from "./_daily.js";
-import { freeAnswer } from "./_freeAlbum.js";
-import { takeLookup } from "./_limits.js";
+import { freeAnswer } from "./_freeArtist.js";
+import { takeFree, takeLookup } from "./_limits.js";
 import places from "./_places.js";
 import { KEPT, albumParams, askSpotify, keepAnswer, keptAnswer } from "./_spotify.js";
 
@@ -74,9 +74,11 @@ export default async function handler(req, res) {
       console.error(`${endpoint}: ${error.message}`);
     }
   }
-  const free = await freeAnswer(route, query.id).catch((reason) => console.error(reason.message));
-  if (free) return answer(free, KEPT - FREE);
-  if (isAllowed) return res.status(502).json({ error: "Failed to fetch data" });
+  if (await takeFree(req.headers)) {
+    const free = await freeAnswer(route, value).catch((reason) => console.error(reason.message));
+    if (free) return answer(free, KEPT - FREE);
+    return res.status(502).json({ error: "Failed to fetch data" });
+  }
   res.setHeader("Cache-Control", "no-store"); // Or everyone would get one visitor's refusal
   return res.status(429).json({ error: "Too many lookups. Try again later." });
 }
