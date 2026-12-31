@@ -7,7 +7,7 @@ export const inWords = (stars) => `${stars / 2} ${stars === 2 ? "star" : "stars"
 const Row = ({ stars }) => (
   <svg viewBox="0 0 126 24" aria-hidden="true">
     {[0, 1, 2, 3, 4].map((at) => (
-      <g key={at} transform={`translate(${at * 25.5} 0)`}>
+      <g key={at} style={{ "--at": at }} transform={`translate(${at * 25.5} 0)`}>
         <path className="st-empty" d={STAR} />
         <path className="st-full" d={STAR} style={{ clipPath: `inset(0 ${100 - Math.min(2, Math.max(0, stars - at * 2)) * 50}% 0 0)` }} />
       </g>
@@ -21,8 +21,17 @@ export default function Stars({ stars }) {
 }
 
 // Ten choices, one for each half of a star. They work with the arrow keys too.
-export function PickStars({ stars, onPick, isBusy }) {
-  const [over, setOver] = useState(null);
+// A finger gets whole stars, as halves are too small to hit. Tapping the same star again makes it a half.
+export function PickStars({ stars, onPick, onOver = () => {}, isBusy }) {
+  const [over, setShown] = useState(null);
+  const setOver = (value) => {
+    setShown(value);
+    onOver(value);
+  };
+  const pick = (value, isTouch) => {
+    const whole = Math.ceil(value / 2) * 2;
+    onPick(!isTouch ? value : stars === whole ? whole - 1 : whole);
+  };
   return (
     <div className={`st is-picker ${isBusy ? "is-busy" : ""}`} role="radiogroup" aria-label="Your rating" onPointerLeave={() => setOver(null)}>
       <Row stars={over ?? stars ?? 0} />
@@ -37,9 +46,11 @@ export function PickStars({ stars, onPick, isBusy }) {
             tabIndex={value === (stars ?? 1) ? 0 : -1}
             disabled={isBusy}
             onPointerEnter={(event) => event.pointerType === "mouse" && setOver(value)}
-            onClick={() => {
+            onFocus={(event) => event.target.matches(":focus-visible") && setOver(value)}
+            onBlur={() => setOver(null)}
+            onClick={(event) => {
               setOver(null);
-              onPick(value);
+              pick(value, event.nativeEvent.pointerType === "touch");
             }}
             onKeyDown={(event) => {
               const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
