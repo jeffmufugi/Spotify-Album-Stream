@@ -841,7 +841,7 @@
 }
 
 .hp .hp-icon[aria-pressed="true"] {
-  color: rgb(93, 136, 0);
+  color: rgb(80, 118, 0);
 }
 
 /* A playlist's card: four covers in one square. */

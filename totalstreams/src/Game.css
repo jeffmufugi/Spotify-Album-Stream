@@ -57,7 +57,7 @@
 }
 
 .gm-steps .is-right {
-  background: rgb(93 136 0);
+  background: rgb(80 118 0);
 }
 
 .gm-steps .is-wrong {
@@ -264,7 +264,7 @@
 }
 
 .gm-badge.is-right {
-  background: rgb(93 136 0);
+  background: rgb(80 118 0);
   animation: gm-pop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
@@ -402,7 +402,7 @@
 }
 
 .gm-mark {
-  color: rgb(93 136 0);
+  color: rgb(80 118 0);
 }
 
 .gm-mark.is-wrong {
