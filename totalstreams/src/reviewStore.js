@@ -8,7 +8,6 @@ export const isSample = import.meta.env.DEV && !IS_READY;
 export const hasReviews = IS_READY || isSample;
 
 export const LONGEST_REVIEW = 600;
-export const FEWEST_FOR_SCORE = 5;
 export const HANDLE = /^[a-z0-9_]{3,20}$/;
 export const REASONS = { hate: "Hateful", spam: "Spam", other: "Something else" };
 

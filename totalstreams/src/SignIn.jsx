@@ -13,7 +13,7 @@ const explain = (error, step) => {
 };
 
 // An email, the code sent to it, then a name if they don't have one yet.
-const SignInForm = ({ onEnter, onDone }) => {
+const SignInForm = ({ title = "Sign in", why = "Your artists, songs and playlists stay with you on every device. New here or coming back, we just email you a code. No password.", onEnter = () => {}, onDone }) => {
   const { name } = useProfile();
   const [step, setStep] = useState("email");
   const [email, setEmail] = useState("");
@@ -68,8 +68,8 @@ const SignInForm = ({ onEnter, onDone }) => {
     <form className="ac-form" onSubmit={submit}>
       {step === "email" && (
         <>
-          <h2>Sign in</h2>
-          <p>Your artists, songs and playlists stay with you on every device. New here or coming back, we just email you a code. No password.</p>
+          <h2>{title}</h2>
+          <p>{why}</p>
           <input key="email" type="email" name="email" autoComplete="email" aria-label="Your email" placeholder="you@email.com" required autoFocus value={email} onChange={(event) => setEmail(event.target.value)} />
         </>
       )}
@@ -188,6 +188,26 @@ const Manage = ({ email, onDone }) => {
     </div>
   );
 };
+
+// A pop-up that's open for as long as it's on the page.
+export function PopUp({ label, onClose, children }) {
+  const dialog = useRef(null);
+  useEffect(() => dialog.current.showModal(), []);
+  const close = () => dialog.current?.close();
+  return (
+    <dialog ref={dialog} className="ac" aria-label={label} onClose={onClose} onClick={(event) => event.target === event.currentTarget && close()}>
+      <button type="button" className="ac-close" aria-label="Close" onClick={close}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+      </button>
+      {children(close)}
+    </dialog>
+  );
+}
+
+// Asks them to sign in for something they just did.
+export const SignInFor = ({ title, why, onClose }) => (
+  <PopUp label={title} onClose={onClose}>{(close) => <SignInForm title={title} why={why} onDone={close} />}</PopUp>
+);
 
 // The button on the visitor's page, and the pop-up it opens. With `isSignInOnly` the button goes once they're
 // in, but the pop-up stays to ask for their name.
