@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { heroCover } from "./api";
+import { fetchAlbum, heroCover } from "./api";
 import Arrow from "./Arrow";
 import { trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
@@ -36,6 +37,8 @@ export default function DiscoverHero({ preview }) {
   const album = trending[current];
   const song = songOf(album);
   const isPlaying = !!song && preview.url === song.preview;
+  // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
+  const { data: counted } = useQuery({ queryKey: ["album", album.albumId], queryFn: fetchAlbum });
 
   // Shows each album for 10 seconds, or as long as its song plays, and fetches the next cover halfway through.
   useEffect(() => {
@@ -72,8 +75,8 @@ export default function DiscoverHero({ preview }) {
           </p>
           <div className="dh-count">
             <h2>Total streams:</h2>
-            <CountUp value={album.streams} />
-            <p className="ap-from">Spotify streams · updated {updatedLabel}</p>
+            <CountUp value={counted?.total || album.streams} />
+            <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}</p>
           </div>
           <div className="dh-links">
             {song && (

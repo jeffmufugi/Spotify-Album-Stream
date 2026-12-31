@@ -37,6 +37,11 @@ const keepLookups = async ({ headers }) => {
   await getCache().set("lookups", lookups, { ttl: 40 * 24 * 60 * 60 }).catch(() => {});
 };
 
+// Vercel's own saved answers start over with every upload of the site. Albums are asked for the most, by the album
+// pages and Discover, so theirs are kept here too, and each album uses one lookup a week at most.
+const KEPT = 7 * 24 * 60 * 60; // Seconds
+const albumKey = (id) => `album-${id}`;
+
 export default async function handler(req, res) {
   const { route, ...query } = req.query;
   if (!Object.hasOwn(routes, route)) {
@@ -56,6 +61,17 @@ export default async function handler(req, res) {
   }
 
   const [endpoint, params] = target;
+  const isAlbum = route === "album";
+  // Vercel reuses each answer for a week, so visitors share RapidAPI calls, and each
+  // visitor's browser keeps its own copy for a day.
+  const answer = (data, age = 0) => {
+    const left = Math.max(KEPT - age, 60);
+    res.setHeader("Cache-Control", `public, max-age=${Math.min(86400, left)}, s-maxage=${left}, stale-while-revalidate=86400`);
+    return res.status(200).json(data);
+  };
+  const kept = isAlbum && (await getCache().get(albumKey(query.id)).catch(() => null));
+  if (kept?.data) return answer(kept.data, Math.floor((Date.now() - kept.at) / 1000));
+
   try {
     const upstream = await fetch(`https://${HOST}/${endpoint}/?${new URLSearchParams(params)}`, {
       headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
@@ -64,11 +80,10 @@ export default async function handler(req, res) {
     await keepLookups(upstream);
     if (!upstream.ok) throw new Error(`RapidAPI answered ${upstream.status}`);
     const data = await upstream.json();
-
-    // Vercel reuses each answer for a week, so visitors share RapidAPI calls, and each
-    // visitor's browser keeps its own copy for a day.
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400");
-    return res.status(200).json(data);
+    if (isAlbum && data.data?.album?.tracks) {
+      await getCache().set(albumKey(query.id), { data, at: Date.now() }, { ttl: KEPT }).catch(() => {});
+    }
+    return answer(data);
   } catch (error) {
     console.error(`${endpoint}: ${error.message}`);
     return res.status(502).json({ error: "Failed to fetch data" });
