@@ -8,7 +8,8 @@ import Arrow from "./Arrow";
 import { inWords, movesOf } from "./chartMoves";
 import { before, trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
-import PastDay from "./PastDay";
+import { albumInScale, songInScale } from "./inScale";
+import PastDay, { isFresh } from "./PastDay";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
@@ -77,6 +78,7 @@ export default function DiscoverHero({ preview }) {
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart });
   const daily = useDaily()[item.id];
+  const scale = chart ? songInScale(item.day, current) : albumInScale(counted?.tracks, isFresh(daily) ? daily.streams : undefined, current);
 
   // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
   useEffect(() => {
@@ -132,6 +134,7 @@ export default function DiscoverHero({ preview }) {
             ) : (
               <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
             )}
+            <p className="dh-scale">{scale}</p>
           </div>
           <div className="dh-links">
             {song && (

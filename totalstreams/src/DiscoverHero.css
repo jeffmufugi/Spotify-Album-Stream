@@ -36,7 +36,7 @@
   flex-direction: column;
   justify-content: space-between;
   grid-area: 1 / 1;
-  gap: 18px;
+  gap: 10px;
   padding-top: var(--gap);
 }
 
@@ -99,6 +99,15 @@
 .dh .hp-number {
   font-size: clamp(34px, min(9.5cqw, 8dvh), 76px);
   line-height: 1.05;
+}
+
+/* How the number compares. Keeps its lines of room, so nothing below moves when it comes in. */
+.dh-scale {
+  max-width: 58ch;
+  min-height: 3em;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .dh-links {
@@ -233,7 +242,7 @@
   /* Every title takes the same room, so the page below stays still. */
   .dh .ap-title {
     --tall: 76px;
-    --biggest: 78px;
+    --biggest: 70px;
     display: flex;
     align-items: center;
     min-height: 76px;
@@ -242,6 +251,10 @@
   .dh-count {
     margin-top: 12px;
     padding-top: 12px;
+  }
+
+  .dh-scale {
+    min-height: 4.5em;
   }
 
   .dh-links {

@@ -1,4 +1,5 @@
 import Footer from "./Footer";
+import { SOURCE } from "./inScale";
 import MenuBar from "./Menu";
 import { useState, useEffect } from "react";
 import AlbumRow from "./AlbumRow";
@@ -64,7 +65,7 @@ export default function HomePage() {
       </main>
 
       <Footer>
-        30-second previews from Apple Music. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>.
+        30-second previews from Apple Music. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>. Comparisons from the 2025 report by <a href={SOURCE} target="_blank" rel="noreferrer">Luminate</a>.
       </Footer>
       <MenuBar />
     </div>
