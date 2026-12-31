@@ -115,6 +115,26 @@
   }
 }
 
+/* The slideshow's pause button, across from "Up next". Taller than it looks, for fingers. */
+.hp-upnext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hp .hp-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: -12px 0;
+  padding: 12px 0 12px 20px;
+}
+
+.hp .hp-pause:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hp-next ol {
   margin-top: 6px;
   list-style: none;
