@@ -2,6 +2,7 @@ import Footer from "./Footer";
 import MenuBar from "./Menu";
 import { useState, useEffect } from "react";
 import AlbumRow from "./AlbumRow";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
@@ -23,6 +24,7 @@ import usePreview from "./usePreview";
 const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
 
 export default function HomePage() {
+  usePageTitle("Discover");
   const turn = useTurn();
   const [isMixUsed, setMixUsed] = useState(false);
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);

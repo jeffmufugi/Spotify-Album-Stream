@@ -12,6 +12,7 @@ import { pool } from "./songPool";
 import { ROUNDS, finishEndless, gameNumber, isRight, makeNext, openDaily, pickDaily, resultsOf, streakOf, today, useDaily, useRecord } from "./streamGame";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -276,6 +277,7 @@ const Endless = ({ heading }) => {
 };
 
 export default function GamePage() {
+  usePageTitle("Game");
   const [mode, setMode] = useState("daily");
   const change = (name) => {
     setMode(name);

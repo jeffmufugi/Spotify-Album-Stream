@@ -18,6 +18,7 @@ import songLinks from "./songLinks";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -42,6 +43,7 @@ export default function PlaylistsPage() {
   const { playlists, currentId } = usePlaylists();
   const playlist = playlists.find(({ id }) => id === currentId) ?? playlists.at(-1);
   const songs = playlist?.songs ?? [];
+  usePageTitle(playlist?.name || "Playlists");
   const total = songs.reduce((sum, song) => sum + song.streams, 0);
   const billions = songs.filter(({ streams }) => streams >= BILLION).length;
   const biggest = songs.reduce((best, song) => (song.streams > (best?.streams ?? -1) ? song : best), null);

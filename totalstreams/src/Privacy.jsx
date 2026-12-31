@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import MenuBar from "./Menu";
 import { hasReviews } from "./reviewStore";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Privacy.css";
 
 export default function PrivacyPage() {
+  usePageTitle("Privacy");
   return (
     <div className="ap hp">
       <main className="pv">

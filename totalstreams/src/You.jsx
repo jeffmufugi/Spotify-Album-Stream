@@ -25,6 +25,7 @@ import { levelOf, savedSongs } from "./taste";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
 import { savedArtists, useFollowed, withCounts } from "./yourArtists";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -37,6 +38,7 @@ const count = (number, word) => number > 0 && `${number} ${word}${number === 1 ?
 // The visitor's own page. What's "for you" comes only from the artists they follow, and what's "your" is
 // only what they kept. It's all saved in their browser. Someone who follows nobody picks artists first.
 export default function YouPage() {
+  usePageTitle("You");
   const { playlists } = usePlaylists();
   const { name } = useProfile();
   const user = useAccount();

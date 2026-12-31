@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { BILLION, fetchArtist } from "./artist";
@@ -13,6 +13,7 @@ import MenuBar from "./Menu";
 import ShareButton from "./ShareButton";
 import usePreview from "./usePreview";
 import VersusPicker from "./VersusPicker";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Search.css";
@@ -75,13 +76,6 @@ const Matchup = ({ a, b, artistA, artistB }) => {
   const preview = usePreview();
   const [listening, setListening] = useState(null); // what the bubble is for
   const stopListening = useCallback(() => setListening(null), []);
-  useEffect(() => {
-    const before = document.title;
-    document.title = title;
-    return () => {
-      document.title = before;
-    };
-  }, [title]);
 
   const rows = STATS.filter(({ score, canBeZero }) => [artistA, artistB].every((x) => canBeZero || score(x))).map((stat) => ({
     stat,
@@ -157,6 +151,7 @@ export default function VersusPage() {
   const b = params.get("b") === a ? null : params.get("b");
   const first = useArtist(a);
   const second = useArtist(b);
+  usePageTitle(first.data && second.data ? `${first.data.name} vs ${second.data.name}` : "Versus");
 
   let content;
   if (!a || !b) {

@@ -5,6 +5,7 @@ import { useAccount } from "./account";
 import { acceptInvite, findInviter, isInvite } from "./friendList";
 import MenuBar from "./Menu";
 import Account from "./SignIn";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./You.css";
@@ -18,6 +19,7 @@ const PROBLEMS = {
 
 // Opened from a friend's invite link. The code is after the #, which browsers don't send with the page.
 export default function FriendPage() {
+  usePageTitle("Friend invite");
   const code = useLocation().hash.slice(1);
   const user = useAccount();
   const navigate = useNavigate();
