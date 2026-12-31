@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { songKey } from "./appleMusic";
 import { mix, topSongs, trendingSongs } from "./charts.json";
-import { findSongs } from "./feed";
+import { findSongs, findYears } from "./feed";
 import ShuffleButton from "./ShuffleButton";
 import SongList from "./SongList";
 import { toSong } from "./songPool";
@@ -11,6 +11,18 @@ const SIZE = 10;
 const MOST_ARTISTS = 12;
 const popular = [...new Map([...topSongs, ...trendingSongs, ...mix].map((song) => [song.id, song])).values()];
 const titleOf = ({ name, artist }) => `${songKey(name)} ${artist}`; // Some songs are out more than once
+
+// "3B+" or "850M+", rounded down so the plus is always true.
+const inShort = (streams) => {
+  const [size, unit] = [[1e9, "B"], [1e6, "M"], [1e3, "K"]].find(([size]) => streams >= size) ?? [1, ""];
+  return `${Math.floor(streams / size)}${unit}+`;
+};
+const Note = ({ streams, year }) => (
+  <>
+    {streams > 0 && `${inShort(streams)} `}
+    {year && <span className="yo-year">{year}</span>}
+  </>
+);
 
 const shuffled = (items) => {
   const list = [...items];
@@ -50,7 +62,7 @@ const Songs = ({ songs, preview }) => {
         {songs.length > SIZE && <ShuffleButton onClick={shuffle} />}
       </div>
       <div key={turns} className={turns > 0 ? "yo-dealt" : undefined}>
-        <SongList songs={hand.shown} preview={preview} note={({ streams, year }) => (streams ? streams.toLocaleString("en-US") : <span className="yo-year">{year}</span>)} />
+        <SongList songs={hand.shown} preview={preview} note={Note} />
       </div>
       <p className="yo-hint">30-second previews from Apple Music</p>
     </>
@@ -58,13 +70,18 @@ const Songs = ({ songs, preview }) => {
 };
 
 // Random songs by the artists the visitor follows that they haven't saved. Apple's free lookup knows far
-// more of them than the charts here, which add the streams of the biggest ones.
+// more of them than the charts here, which add the streams of the biggest ones. Each shows its year too.
 export default function SongsForYou({ artists, saved, preview }) {
   const known = artists.slice(0, MOST_ARTISTS);
   const key = known.map(({ id }) => id).sort().join();
+  const ids = new Set(artists.map(({ id }) => id));
   const { data, isLoading } = useQuery({
     queryKey: ["yourSongs", key],
-    queryFn: () => findSongs(known),
+    queryFn: async () => {
+      const big = popular.filter(({ artistId }) => ids.has(artistId)).map(toSong);
+      const [songs, years] = await Promise.all([findSongs(known).catch(() => []), findYears(big).catch(() => ({}))]);
+      return [...big.map((song) => ({ ...song, year: years[song.preview] })), ...songs];
+    },
     staleTime: Infinity,
     retry: false,
   });
@@ -72,9 +89,8 @@ export default function SongsForYou({ artists, saved, preview }) {
   const [ready, setReady] = useState(null); // { key, songs }
   if (!isLoading && ready?.key !== key) {
     const skip = new Set(saved.map(titleOf));
-    const ids = new Set(artists.map(({ id }) => id));
     const songs = [];
-    for (const song of [...popular.filter(({ artistId }) => ids.has(artistId)).map(toSong), ...(data ?? [])]) {
+    for (const song of data ?? []) {
       if (skip.has(titleOf(song))) continue;
       skip.add(titleOf(song));
       songs.push(song);

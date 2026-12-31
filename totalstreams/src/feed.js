@@ -104,6 +104,14 @@ export const findSongs = async (artists, most = 100) => {
   });
 };
 
+// The year each song came out, by its preview, for songs with an Apple Music link. One lookup for all of them.
+export const findYears = async (songs) => {
+  const ids = new Map(songs.map(({ apple, preview }) => [apple?.match(/[?&]i=(\d+)/)?.[1], preview]).filter(([id]) => id));
+  if (ids.size === 0) return {};
+  const results = await getResults("lookup", { id: [...ids.keys()].join(",") });
+  return Object.fromEntries(results.map(({ trackId, releaseDate }) => [ids.get(String(trackId)), releaseDate?.slice(0, 4)]));
+};
+
 // A release's songs out of Apple's answer, in the shape playlists keep them.
 const tracksOf = ({ name: album, by, image }, results) =>
   results

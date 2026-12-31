@@ -514,6 +514,11 @@
   font-weight: 400;
 }
 
+/* After a song's streams */
+.yo-songs .yo-year {
+  margin-left: 0.5ch;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .yo-dealt .ap-track {
     animation: yo-deal 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
