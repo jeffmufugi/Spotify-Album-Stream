@@ -1,0 +1,27 @@
+/* The names of everyone on a song, on top of each other. One leaves before the next arrives. */
+.sa.sa {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sa.sa > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0s 0.45s;
+}
+
+.sa.sa > .is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s ease 0.4s, visibility 0s 0.4s;
+}
+
+.sa.sa .ap-by.ap-by {
+  display: inline;
+}

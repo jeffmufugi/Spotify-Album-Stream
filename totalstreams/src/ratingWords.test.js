@@ -9,11 +9,7 @@ test("every half star means something", () => {
 });
 
 test("says how many people have rated it", () => {
-  const say = about(sayCount);
-  assert.equal(say([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), "Be the first to rate it");
-  assert.equal(say([0, 0, 0, 0, 0, 0, 0, 1, 0, 0], 8), "You're the first");
-  assert.equal(say([0, 0, 0, 0, 0, 0, 0, 1, 0, 0]), "1 rating so far");
-  assert.equal(say([0, 0, 0, 0, 0, 0, 1, 2, 1, 0], 8), "4 ratings so far");
+  assert.deepEqual([0, 1, 4, 1284].map(sayCount), ["Be the first to rate it", "1 rating", "4 ratings", "1,284 ratings"]);
 });
 
 test("compares a rating with everyone else's, not with itself", () => {
