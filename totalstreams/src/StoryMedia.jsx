@@ -13,34 +13,45 @@ const PLAYERS = {
   Instagram: ({ kind, id }) => `https://www.instagram.com/${kind}/${id}/embed/`,
 };
 
-// Some people don't let other sites show their posts. Instagram's player only says "MOUNTED" when it can.
-const WAIT = 3000;
-const Post = ({ post, hide, onRefused }) => {
+// Some people don't let other sites show their posts, and Instagram then says the link is broken. Its player
+// only says "MOUNTED" when it can show one, so until then it stays hidden and the story's photo stays up.
+const WAIT = 3000; // After it loaded
+const LONGEST = 10000;
+const refused = new Set(); // Posts it said no to, so nobody has to wait for them twice
+const Post = ({ post, isReady, hide, onReady, onRefused }) => {
   const frame = useRef(null);
-  const isShown = useRef(post.site !== "Instagram");
   const timer = useRef(null);
+  const calls = useRef({});
+  calls.current = { onReady, onRefused };
+  const refuseIn = (time) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => calls.current.onRefused(), time);
+  };
   useEffect(() => {
-    // On phones it opens above the button that was tapped.
-    frame.current.closest("li")?.scrollTo({ top: 0, behavior: "smooth" });
+    if (isReady) {
+      clearTimeout(timer.current);
+      // On phones it opens above the button that was tapped.
+      frame.current.closest("li")?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    refuseIn(LONGEST);
     const listen = ({ source, data }) => {
-      if (source === frame.current?.contentWindow && String(data).includes('"MOUNTED"')) isShown.current = true;
+      if (source === frame.current?.contentWindow && String(data).includes('"MOUNTED"')) calls.current.onReady();
     };
     window.addEventListener("message", listen);
     return () => {
       window.removeEventListener("message", listen);
       clearTimeout(timer.current);
     };
-  }, []);
-  const check = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => !isShown.current && onRefused(), WAIT);
-  };
+  }, [isReady]);
   return (
     <>
-      <iframe ref={frame} src={PLAYERS[post.site](post)} title={`The post on ${post.site}`} onLoad={check} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-      <div className="np-post-end">
-        <button type="button" onClick={hide}>Back to the story</button>
-      </div>
+      <iframe ref={frame} src={PLAYERS[post.site](post)} title={`The post on ${post.site}`} className={isReady ? "" : "is-waiting"} onLoad={() => !isReady && refuseIn(WAIT)} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+      {isReady && (
+        <div className="np-post-end">
+          <button type="button" onClick={hide}>Back to the story</button>
+        </div>
+      )}
     </>
   );
 };
@@ -48,7 +59,7 @@ const Post = ({ post, hide, onRefused }) => {
 // What's open in the picture's place, if anything. It closes when the story is swiped away or a song starts.
 export const useStoryMedia = ({ media }, isResting) => {
   const [open, setOpen] = useState(null);
-  const [isRefused, setRefused] = useState(false);
+  const [isReady, setReady] = useState(false); // Whether what's open can be shown
   const { isPlaying } = usePlayer();
   useEffect(() => {
     if (!isResting || isPlaying) setOpen(null);
@@ -56,37 +67,35 @@ export const useStoryMedia = ({ media }, isResting) => {
   const video = media?.video && { site: "YouTube", ...media.video };
   const show = (item) => {
     pause(); // Not two sounds at once
+    setReady(item.site !== "Instagram");
     setOpen(item);
   };
   const refuse = () => {
-    setRefused(true);
+    refused.add(open.id);
     setOpen(null);
   };
   const post = video ? null : media?.post;
-  const canOpen = Boolean(post) && !isRefused;
-  return { open, show, hide: () => setOpen(null), refuse, video, post, canOpen, page: media?.page };
+  const canOpen = Boolean(post) && !refused.has(post.id);
+  return { open, isReady, ready: () => setReady(true), show, hide: () => setOpen(null), refuse, video, post, canOpen, page: media?.page };
 };
 
 // The picture's side of the pop-up: the photo, or the video's still with a way to play it.
-export const StoryStage = ({ photo, isNear, onFail, open, show, hide, refuse, video }) => {
+export const StoryStage = ({ photo, isNear, onFail, open, isReady, ready, show, hide, refuse, video }) => {
   const { data: still } = useQuery({ queryKey: ["still", video?.id], queryFn: () => findThumbnail(video.id), enabled: Boolean(video) && isNear, staleTime: Infinity });
   // YouTube's small ones have black bars, so the story's own photo is better than those.
   const picture = still?.includes("maxres") ? still : photo ?? still;
-  if (open) {
-    return (
-      <div className={`np-story-photo is-open is-${open.site.toLowerCase()} ${open.site === "X" && !open.hasMedia && open.text.length < 90 ? "is-words" : ""}`}>
-        {open.site === "YouTube" ? (
+  const isShown = Boolean(open) && isReady;
+  const look = isShown && `is-open is-${open.site.toLowerCase()} ${open.site === "X" && !open.hasMedia && open.text.length < 90 ? "is-words" : ""}`;
+  return (
+    <div className={`np-story-photo ${look || ""}`}>
+      {!isShown && isNear && picture && <img src={picture} alt="" referrerPolicy="no-referrer" onError={picture === photo ? onFail : undefined} />}
+      {open &&
+        (open.site === "YouTube" ? (
           <iframe src={PLAYERS.YouTube(open)} title={open.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
         ) : (
-          <Post post={open} hide={hide} onRefused={refuse} />
-        )}
-      </div>
-    );
-  }
-  return (
-    <div className="np-story-photo">
-      {isNear && picture && <img src={picture} alt="" referrerPolicy="no-referrer" onError={picture === photo ? onFail : undefined} />}
-      {video && (
+          <Post post={open} isReady={isReady} hide={hide} onReady={ready} onRefused={refuse} />
+        ))}
+      {video && !open && (
         <button type="button" className="np-watch" aria-label={`Play ${video.title}`} onClick={() => show(video)}>
           <PlayMark />
           <span>{video.title.trim()}</span>
@@ -97,7 +106,7 @@ export const StoryStage = ({ photo, isNear, onFail, open, show, hide, refuse, vi
 };
 
 // Under the words: the page it's about, such as a casting call, or else the post.
-export const StorySource = ({ post, canOpen, page, open, show, hide }) => {
+export const StorySource = ({ post, canOpen, page, open, isReady, show, hide }) => {
   if (page && (page.label || !post)) {
     return (
       <a className="np-source" href={page.url} target="_blank" rel="noreferrer">
@@ -108,17 +117,24 @@ export const StorySource = ({ post, canOpen, page, open, show, hide }) => {
   }
   if (!post) return null;
   const isOpen = open?.id === post.id;
+  if (!canOpen) {
+    return (
+      <a className="np-source" href={post.url} target="_blank" rel="noreferrer">
+        <span><span>See it on {post.site}</span><span>It can’t play here</span></span>
+        <Arrow />
+      </a>
+    );
+  }
   const words = (
     <span>
       <span>{post.text ? `“${post.text}”` : "See the post"}</span>
       <span>{post.by ? `${post.by} on ${post.site}` : `On ${post.site}`}</span>
     </span>
   );
-  if (!canOpen) return <a className="np-source" href={post.url} target="_blank" rel="noreferrer">{words}<Arrow /></a>;
   return (
     <button type="button" className="np-source" aria-expanded={isOpen} onClick={() => (isOpen ? hide() : show(post))}>
       {words}
-      <span>{isOpen ? "close" : "view"}</span>
+      <span>{!isOpen ? "view" : isReady ? "close" : "opening…"}</span>
     </button>
   );
 };

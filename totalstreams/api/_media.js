@@ -14,7 +14,7 @@ const AGENT = { "User-Agent": "music-stats-site/1.0" };
 // Other publications, shops for apps and the like aren't what a story is about.
 const NOT_SOURCES = [
   ...Object.keys(SITES).filter((site) => site !== "newsroom.spotify.com"),
-  "hollywoodreporter.com", "deadline.com", "vibe.com", "latimes.com", "allhiphop.com", "hypebot.com", "hotnewhiphop.com", "tmz.com", "people.com", "ew.com",
+  "xxlmag.com", "hollywoodreporter.com", "deadline.com", "vibe.com", "latimes.com", "allhiphop.com", "hypebot.com", "hotnewhiphop.com", "tmz.com", "people.com", "ew.com",
   "usatoday.com", "washingtonpost.com", "cnn.com", "nbcnews.com", "abcnews.go.com", "cbsnews.com", "reuters.com", "stereogum.com", "thefader.com", "nme.com",
   "wikipedia.org", "genius.com", "ubpass.co", "aboutads.info", "dvidshub.net", "gettyimages.com", "townsquaremedia.com",
   "facebook.com", "instagram.com", "x.com", "twitter.com", "tiktok.com", "youtube.com", "youtu.be", "threads.net", "threads.com", "reddit.com",

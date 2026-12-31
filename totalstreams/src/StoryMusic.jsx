@@ -44,7 +44,8 @@ const findMusic = async (story) => {
   // Something came out that Apple doesn't list yet: the artist's page is the closest thing.
   const [artist] = artists;
   if (!isRelease(story) || !known[artist.id]) return null;
-  return { name: artist.name, kind: "Artist", image: `https://i.scdn.co/image/${known[artist.id][1]}`, songs: [], page: { to: `/artistinfo?id=${artist.id}` } };
+  const isMissing = !/\bvideos?\b/i.test(story.title);
+  return { name: artist.name, kind: isMissing ? "New music isn’t on Apple Music yet" : "Artist", image: `https://i.scdn.co/image/${known[artist.id][1]}`, songs: [], page: { to: `/artistinfo?id=${artist.id}` } };
 };
 
 // In a story's pop-up: the song or album the headline is about, to play right there or open here.

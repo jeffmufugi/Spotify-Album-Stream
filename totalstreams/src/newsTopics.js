@@ -47,7 +47,6 @@ export const SITES = {
     feeds: ["https://www.billboard.com/c/music/rb-hip-hop/feed/", "https://www.billboard.com/c/music/rb-hip-hop/feed/?paged=2"],
   },
   "pitchfork.com": { name: "Pitchfork", feeds: ["https://pitchfork.com/feed/feed-news/rss"] },
-  "xxlmag.com": { name: "XXL", hipHop: true, feeds: ["https://www.xxlmag.com/feed/"] },
   "hypebeast.com": { name: "Hypebeast", feeds: ["https://hypebeast.com/music/feed"] },
   "variety.com": { name: "Variety", feeds: ["https://variety.com/v/music/feed/"] },
   "theguardian.com": { name: "The Guardian", hipHop: true, feeds: ["https://www.theguardian.com/music/hip-hop/rss"] },
@@ -68,8 +67,8 @@ export const SPOTIFY = {
   not: ["audiobook", "audiobooks", "podcast", "podcasts", "device", "devices", "premium", "subscribers", "earnings", "investors", "app", "feature", "features"],
 };
 
-// Their photos are small, or collages with stickers and circles on them. These stories show a portrait of the artist.
-export const PORTRAIT_SITES = ["theguardian.com", "xxlmag.com"];
+// Their photos are small. These stories show a portrait of the artist.
+export const PORTRAIT_SITES = ["theguardian.com"];
 
 // Tragedies stay in the headlines, without their photo, which can be hard to look at.
 export const SERIOUS_WORDS = [
