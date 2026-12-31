@@ -40,6 +40,31 @@
   padding-top: var(--gap);
 }
 
+.dh-info {
+  position: relative;
+}
+
+/* Beside "Trending #1", on its line. */
+.dh-lists {
+  position: absolute;
+  z-index: 1;
+  top: var(--gap);
+  right: 0;
+  display: flex;
+  gap: 16px;
+  font-size: clamp(12px, 0.94vw, 15px);
+}
+
+.dh .dh-lists button {
+  margin: -12px 0;
+  padding: 12px 0;
+  color: #6b6b6b;
+}
+
+.dh .dh-lists button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
 .dh-album {
   animation: ap-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -199,6 +224,10 @@
     padding-top: 14px;
   }
 
+  .dh-lists {
+    top: 14px;
+  }
+
   /* Every title takes the same room, so the page below stays still. */
   .dh .ap-title {
     --tall: 76px;
@@ -247,6 +276,10 @@
   .dh-info {
     gap: 12px;
     padding-top: 18px;
+  }
+
+  .dh-lists {
+    top: 18px;
   }
 
   .dh .ap-title {
