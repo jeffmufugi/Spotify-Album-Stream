@@ -64,8 +64,8 @@ struct AlbumView: View {
                 // Discover's number shows until the album's own is in
                 Text(total > 0 ? total.full : album.streams?.full ?? "counting…").figure(38).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing: 0) {
-                    Text("Spotify streams").font(.mono(12, light: true))
-                    if let daily = app.daily[album.id] { Text(" · +\(daily.full) in the past day").font(.mono(12)) }
+                    Text("Spotify streams").font(.mono(13, light: true))
+                    if let daily = app.daily[album.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
                 }
                 .foregroundStyle(.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
@@ -103,7 +103,7 @@ struct AlbumView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text("\(title):".uppercased())
             Text(main).headline(24).lineLimit(2)
-            Text(note).font(.mono(12, light: true)).foregroundStyle(.soft)
+            Text(note).font(.mono(14, light: true)).foregroundStyle(.soft)
         }
         .accessibilityElement(children: .combine)
     }

@@ -1,7 +1,7 @@
 /* The pop-up for stories, videos and podcasts, and the small parts it shares with the pages. */
 .np-by {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .np-title {
@@ -275,7 +275,7 @@
 .np-position {
   flex: none;
   color: rgb(242 242 242 / 0.6);
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .np-reader .np-bar button {
@@ -474,7 +474,7 @@
   padding-top: 16px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -528,7 +528,7 @@
 
 .np-story .np-by {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--text-note);
 }
 
 .np-reader .np-story .np-panel-top button {
@@ -586,7 +586,7 @@
   padding: 24px;
   background: linear-gradient(transparent 55%, rgb(0 0 0 / 0.6));
   color: #fff;
-  font: 500 14px/1.35 Inter, sans-serif;
+  font: 500 var(--text)/1.35 Inter, sans-serif;
   letter-spacing: -0.01em;
   text-align: left;
 }
@@ -663,7 +663,7 @@
 .np-reader .np-post-end > * {
   padding: 8px 0;
   color: #6b6b6b;
-  font: 13px Inter, sans-serif;
+  font: var(--text-note) Inter, sans-serif;
 }
 
 /* What it's about, one tap away. */
@@ -677,7 +677,7 @@
   padding: 16px 0;
   border-block: 1px solid var(--rule);
   color: var(--ink);
-  font: 14px Inter, sans-serif;
+  font: var(--text) Inter, sans-serif;
   text-align: left;
 }
 
@@ -694,7 +694,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: #6b6b6b;
-  font-size: 13px;
+  font-size: var(--text-note);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
 }
@@ -748,7 +748,7 @@
 .np-music-row p span {
   display: block;
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--text-note);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -801,7 +801,7 @@
   padding: 8px 0;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text);
 }
 
 .np-story-end {
@@ -809,7 +809,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  font-size: 14px;
+  font-size: var(--text);
 }
 
 .np-story-end a {

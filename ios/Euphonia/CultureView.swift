@@ -18,13 +18,14 @@ struct CultureView: View {
                         if !culture.videos.isEmpty {
                             list("Watch", count: culture.videos.count) { Shelf(items: culture.videos) { clip in ClipCard(clip: clip) { watch(clip) } } }
                         }
+                        MusicVideos()
                         if !culture.episodes.isEmpty {
                             list("Listen", count: culture.episodes.count) {
                                 Shelf(items: culture.episodes) { clip in ClipCard(clip: clip) { reading = Reading(culture.episodes.map(Reading.Item.clip), first: clip.id) } }
                             }
                         }
                         if !culture.headlines.isEmpty { headlines }
-                        Button { Links.open(URL(string: "https://currentsapi.services/")!) } label: { Text("Powered by Currents News API").font(.mono(12, light: true)).foregroundStyle(.soft).padding(.vertical, 8) }
+                        Button { Links.open(URL(string: "https://currentsapi.services/")!) } label: { Text("Powered by Currents News API").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.vertical, 8) }
                             .buttonStyle(Pressed()).padding(.horizontal, 16)
                     }
                 } else if culture.hasLoaded && !culture.isLoading {
@@ -79,7 +80,7 @@ struct CultureView: View {
                         HStack(spacing: 9) {
                             Text("refresh")
                             IconView(.refresh, size: 14).rotationEffect(.degrees(turns * 360))
-                            Text("\(culture.set + 1)/\(culture.sets.count)").font(.mono(14, light: true)).foregroundStyle(.soft)
+                            Text("\(culture.set + 1)/\(culture.sets.count)").font(.mono(16, light: true)).foregroundStyle(.soft)
                         }
                         .padding(.vertical, 10).contentShape(.rect)
                     }
@@ -145,9 +146,9 @@ struct Byline: View {
         HStack(spacing: 0) {
             if isNew { if story.isSerious { Text("NEW") } else { RainbowText("New") }; Text(" · ") }
             Text(story.site)
-            Text(" · \(story.published.ago)").font(.mono(13, light: true)).foregroundStyle(.soft)
+            Text(" · \(story.published.ago)").font(.mono(15, light: true)).foregroundStyle(.soft)
         }
-        .font(.mono(13)).lineLimit(1)
+        .font(.mono(15)).lineLimit(1)
         .accessibilityElement(children: .combine)
     }
 }
@@ -175,7 +176,7 @@ private struct Slides: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) { RainbowText("Big right now"); Text("\(index + 1)/\(slides.count)") }
                 Text(clip.title.uppercased()).headline(clip.title.count > 60 ? 25 : 32).lineLimit(2).minimumScaleFactor(0.6).frame(height: 68, alignment: .topLeading).padding(.top, 8)
-                Text(clip.byline).font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(1).padding(.top, 8)
+                Text(clip.byline).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1).padding(.top, 8)
                 HStack(spacing: 8) {
                     Button { play(clip) } label: { PillLabel("watch the video", .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
                     KeepButton(item: .clip(clip), isIcon: true)
@@ -238,8 +239,8 @@ private struct Slides: View {
                 Button { isHeld = true; withAnimation(.easeInOut(duration: 0.6)) { current = clip.id } } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Picture(url: clip.image).frame(width: 150, height: 84).padding(.bottom, 6)
-                        Text(clip.title).font(.mono(12))
-                        Text(clip.show).font(.mono(12, light: true)).foregroundStyle(.soft)
+                        Text(clip.title).font(.mono(14))
+                        Text(clip.show).font(.mono(14, light: true)).foregroundStyle(.soft)
                     }
                     .lineLimit(1).frame(width: 150, alignment: .leading)
                 }
@@ -266,7 +267,7 @@ struct ClipCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Picture(url: clip.image).frame(width: width, height: clip.isPodcast ? width : width * 9 / 16)
                         .overlay(alignment: .bottomTrailing) { PlayBadge().padding(10) }.padding(.bottom, 4)
-                    Text(clip.byline).font(.mono(12, light: true)).foregroundStyle(.soft).lineLimit(1)
+                    Text(clip.byline).font(.mono(14, light: true)).foregroundStyle(.soft).lineLimit(1)
                     Text(clip.title).font(.inter(19)).tracking(-0.6).lineLimit(3)
                 }
                 .multilineTextAlignment(.leading).contentShape(.rect)
@@ -295,5 +296,33 @@ struct KeepButton: View {
         Group { if isIcon || isPill { button.buttonStyle(Pill()) } else { button.buttonStyle(Pressed()) } }
             .sensoryFeedback(.success, trigger: isKept)
             .accessibilityLabel(isKept ? "Remove from saved" : "Save for later")
+    }
+}
+
+// Music videos by genre, which open in Apple Music.
+private struct MusicVideos: View {
+    @State private var genres: [(name: String, videos: [Site.MusicVideo])] = []
+    @State private var chosen = "All"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let genre = genres.first(where: { $0.name == chosen }) ?? genres.first {
+                Text("MUSIC VIDEOS:").padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
+                ChoicePills(choices: genres.map(\.name), choice: $chosen)
+                Shelf(items: Turn.rotate(genre.videos, Turn.now)) { video in
+                    Button { Links.open(video.url) } label: {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Picture(url: video.image).frame(width: 250, height: 141).overlay(alignment: .bottomTrailing) { PlayBadge().padding(10) }.padding(.bottom, 7)
+                            Text(video.name)
+                            Text(video.artist).font(.mono(16, light: true)).foregroundStyle(.soft)
+                        }
+                        .lineLimit(1).frame(width: 250, alignment: .leading)
+                    }
+                    .buttonStyle(Pressed())
+                }
+                .id(genre.name)
+            }
+        }
+        .task { if genres.isEmpty { genres = (try? await Site.fetchMusicVideos()) ?? [] } }
     }
 }

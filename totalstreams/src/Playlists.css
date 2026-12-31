@@ -63,7 +63,7 @@
 .pl-artist {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 /* A big square with five small ones around it. */
@@ -142,7 +142,7 @@
 .pl-tip {
   margin-bottom: 10px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 
 .pl .pl-tip a {

@@ -6,8 +6,6 @@ import { findReleases, spreadOut } from "./feed";
 import { lastSeen } from "./lastVisit";
 import { MOST_ARTISTS } from "./NewForYou";
 import { usePlaylists } from "./playlistStore";
-import { pool } from "./songPool";
-import { ROUNDS, gameNumber, makeDaily, resultsOf, streakOf, today, useDaily, useRecord } from "./streamGame";
 import { savedSongs } from "./taste";
 import { knownArtists, sameSize, savedArtists, useFollowed, withCounts } from "./yourArtists";
 
@@ -25,21 +23,6 @@ function Item({ to, images, kind, ask }) {
       <Arrow />
     </Link>
   );
-}
-
-function Game() {
-  const [day] = useState(() => today());
-  const [first] = useState(() => makeDaily(day, pool)[0]);
-  const saved = useDaily();
-  const game = saved?.day === day ? saved : null;
-  const streak = streakOf(useRecord(), day);
-  const played = game?.picks.length ?? 0;
-  const isDone = played === ROUNDS;
-  const pair = game?.pairs[Math.min(played, ROUNDS - 1)] ?? first;
-  const ask = isDone
-    ? `You got ${resultsOf(game).filter(Boolean).length}/${ROUNDS}. Keep going?`
-    : played > 0 ? `Finish your game, ${played}/${ROUNDS}` : "Which has more streams?";
-  return <Item to="/game" images={pair.map(({ image }) => image)} kind={`Daily game #${gameNumber(day)}${streak > 0 ? ` · ${streak} day streak` : ""}`} ask={ask} />;
 }
 
 // What their artists put out since they last opened their page, or the latest of it.
@@ -70,11 +53,10 @@ function Artists() {
   return <Item to="/you" images={images} kind={kind} ask={shown[0] ? `${shown[0].name} by ${shown[0].by.name}` : "See what's new"} />;
 }
 
-// One slim line under Discover's album: today's game, and the visitor's artists.
+// One slim line under Discover's album: the visitor's artists.
 export default function Today() {
   return (
     <section className="td" aria-label="Today">
-      <Game />
       <Artists />
     </section>
   );

@@ -90,7 +90,7 @@ struct YouView: View {
                     Shelf(items: releases) { release in
                         VStack(alignment: .leading, spacing: 4) {
                             AlbumCard(album: undated(release), width: 200)
-                            if let date = release.date { Text(date, format: .dateTime.month(.abbreviated).day()).font(.mono(12, light: true)).foregroundStyle(.soft) }
+                            if let date = release.date { Text(date, format: .dateTime.month(.abbreviated).day()).font(.mono(14, light: true)).foregroundStyle(.soft) }
                         }
                     }
                 } else {
@@ -106,7 +106,7 @@ struct YouView: View {
                                     .overlay(alignment: .bottomTrailing) { IconView(.play, size: 14).frame(width: 40, height: 40).background(.white.opacity(0.9), in: .circle).padding(12) }
                                     .padding(.bottom, 8)
                                 Text(video.title).lineLimit(2).multilineTextAlignment(.leading)
-                                Text(video.artist).font(.mono(14, light: true)).foregroundStyle(.soft)
+                                Text(video.artist).font(.mono(16, light: true)).foregroundStyle(.soft)
                             }
                             .frame(width: 280, alignment: .leading)
                         }
@@ -170,7 +170,7 @@ struct YouView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Picture(url: item.image?.cover(.large)).frame(width: ["album", "podcast"].contains(item.kind) ? 150 : 266, height: 150).padding(.bottom, 8)
                             Text(item.title).lineLimit(2).multilineTextAlignment(.leading)
-                            Text(item.by.isEmpty ? item.kind.capitalized : item.by).font(.mono(14, light: true)).foregroundStyle(.soft).lineLimit(1)
+                            Text(item.by.isEmpty ? item.kind.capitalized : item.by).font(.mono(16, light: true)).foregroundStyle(.soft).lineLimit(1)
                         }
                         .frame(width: ["album", "podcast"].contains(item.kind) ? 150 : 266, alignment: .leading)
                     }
@@ -255,7 +255,7 @@ struct ArtistPicker: View {
             Picture(url: face.image).aspectRatio(1, contentMode: .fit)
                 .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.5), .init(color: .black.opacity(0.65), location: 1)], startPoint: .top, endPoint: .bottom) }
                 .overlay { if isOn { Color.black.opacity(0.35) } }
-                .overlay(alignment: .bottomLeading) { Text(face.name).font(.inter(14)).tracking(-0.4).lineLimit(2).multilineTextAlignment(.leading).foregroundStyle(.white).padding(8) }
+                .overlay(alignment: .bottomLeading) { Text(face.name).font(.inter(16)).tracking(-0.5).lineLimit(2).multilineTextAlignment(.leading).foregroundStyle(.white).padding(8) }
                 .overlay(alignment: .topTrailing) { if isOn { IconView(.check, size: 14, weight: 1.8).foregroundStyle(.black).frame(width: 26, height: 26).background(.white, in: .circle).padding(8) } }
         }
         .buttonStyle(Pressed())
@@ -336,7 +336,7 @@ struct LibraryView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Tiles(images: playlist.songs.compactMap(\.image)).padding(.bottom, 8)
                             Text(playlist.name).lineLimit(1)
-                            Text("\(playlist.songs.count) song\(playlist.songs.count == 1 ? "" : "s")").font(.mono(14, light: true)).foregroundStyle(.soft)
+                            Text("\(playlist.songs.count) song\(playlist.songs.count == 1 ? "" : "s")").font(.mono(16, light: true)).foregroundStyle(.soft)
                         }
                     }
                     .buttonStyle(Pressed())

@@ -36,9 +36,12 @@ extension Site {
         )
     }
 
+    // Artists with photos, and who's close to whom.
+    static let similarArtists = URL(string: "https://raw.githubusercontent.com/jeffmufugi/Spotify-Album-Stream/main/totalstreams/src/similar.json")!
+
     // More artists with photos, for picking some to follow.
     static func fetchFaces() async throws -> [Artist.Face] {
-        let json = try await fetch(URL(string: "https://raw.githubusercontent.com/jeffmufugi/Spotify-Album-Stream/main/totalstreams/src/similar.json")!)
+        let json = try await fetch(similarArtists)
         return (json.artists.value as? [String: [String]] ?? [:]).compactMap { id, artist in
             artist.count > 1 ? Artist.Face(id: id, name: artist[0], image: URL(string: "https://i.scdn.co/image/\(artist[1])")) : nil
         }.sorted { $0.name < $1.name }
@@ -51,6 +54,28 @@ extension Site {
         var date: Date
         var image: URL { URL(string: "https://i.ytimg.com/vi/\(id)/hq720.jpg")! }
         var url: URL { URL(string: "https://www.youtube.com/watch?v=\(id)")! }
+    }
+
+    // The most watched music videos right now, on YouTube.
+    static func fetchTrendingVideos() async throws -> [(clip: Clip, name: String, artist: String)] {
+        try await fetch(address("/api/trendingvideos")).videos.list.compactMap { json in
+            guard let id = json.id.text, let title = json.title.text, let name = json.name.text else { return nil }
+            let short = name.replacing(#/\s*[(\[](ft|feat|with|from)\b.*$/#.ignoresCase(), with: "")
+            return (Clip(id: id, isPodcast: false, url: URL(string: "https://www.youtube.com/watch?v=\(id)")!, title: title, show: "YouTube", published: json.published.asDate ?? .now,
+                         views: json.views.number, image: YouTube.still(id)), short, json.artist.text ?? "")
+        }
+    }
+
+    struct MusicVideo: Identifiable { var id: String; var name: String; var artist: String; var image: URL?; var url: URL }
+    // By genre, from Apple Music.
+    static func fetchMusicVideos() async throws -> [(name: String, videos: [MusicVideo])] {
+        try await fetch(address("/api/musicvideos")).genres.list.compactMap { genre in
+            guard let name = genre.name.text else { return nil }
+            return (name, genre.videos.list.compactMap { json in
+                guard let id = json.id.text, let url = json.url.asURL else { return nil }
+                return MusicVideo(id: id, name: json.name.text ?? "", artist: json.artist.text ?? "", image: json.image.asURL, url: url)
+            })
+        }
     }
 
     // The last four months' videos, a few of each artist's.
@@ -109,16 +134,17 @@ extension AppleMusic {
         .filter { counts[$0.artistID ?? "", default: 0] += 1; return counts[$0.artistID ?? ""]! <= most }
     }
 
-    // Songs by the artists, in a random order.
-    @MainActor static func songs(by artists: [Artist.Face]) async throws -> [Song] {
+    // Songs by the artists, in a random order or the biggest first.
+    @MainActor static func songs(by artists: [Artist.Face], isShuffled: Bool = true) async throws -> [Song] {
         let known = await known(artists)
         guard !known.isEmpty else { return [] }
         var seen = Set<String>()
-        return try await lookUp(known.map(\.id), "song", most: 60, sort: nil).compactMap { json -> Song? in
+        let songs = try await lookUp(known.map(\.id), "song", most: 60, sort: nil).compactMap { json -> Song? in
             guard json.kind.text == "song", json.previewUrl.exists, json.trackExplicitness.text != "cleaned", let id = json.trackId.number, let name = json.trackName.text,
                   let by = known.first(where: { $0.id == json.artistId.number })?.artist, seen.insert(base(name) + by.id).inserted else { return nil }
             return Song(id: "apple-\(id)", name: name, artist: by.name, artistID: by.id, image: json.artworkUrl100.text.flatMap { URL(string: $0.replacingOccurrences(of: "100x100bb", with: "300x300bb")) },
                         preview: json.previewUrl.asURL, apple: json.trackViewUrl.asURL, albumName: json.collectionName.text)
-        }.shuffled()
+        }
+        return isShuffled ? songs.shuffled() : songs
     }
 }

@@ -29,13 +29,13 @@ struct SignInView: View {
                 }
                 Text(.init(words)).lineSpacing(3).padding(.top, 12)
                 field.padding(.top, 20)
-                Text(problem ?? " ").foregroundStyle(Color(red: 0.7, green: 0.15, blue: 0.12)).font(.mono(13)).padding(.top, 10)
+                Text(problem ?? " ").foregroundStyle(Color(red: 0.7, green: 0.15, blue: 0.12)).font(.mono(15)).padding(.top, 10)
                 buttons.padding(.top, 10)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 24).padding(.top, 14)
         }
-        .font(.mono(14))
+        .font(.mono(16))
         .foregroundStyle(.ink)
         .background(Color.paper.ignoresSafeArea())
         .presentationDetents([.fraction(0.72), .large])
@@ -115,7 +115,7 @@ struct SignInView: View {
             }
         }
         if step == .email {
-            Text("Your email is only for signing in. Other people never see it.").font(.mono(12, light: true)).foregroundStyle(.soft).padding(.top, 18)
+            Text("Your email is only for signing in. Other people never see it.").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.top, 18)
         }
     }
 

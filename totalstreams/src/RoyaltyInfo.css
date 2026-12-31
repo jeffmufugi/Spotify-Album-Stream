@@ -10,7 +10,7 @@
   border-radius: 50%;
   background: none;
   color: inherit;
-  font: 400 11px/1 "Roboto Mono", monospace;
+  font: 400 var(--text-tiny)/1 "Roboto Mono", monospace;
   text-transform: none;
   vertical-align: middle;
   cursor: pointer;

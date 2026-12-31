@@ -88,8 +88,8 @@ struct NowPlayer: View {
         HStack(spacing: 0) {
             Button { player.isOpen = true } label: {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(SongNames.short(song.name)).font(.inter(14)).tracking(-0.3).lineLimit(1)
-                    SongArtists(song: song, size: 11, isLinked: false)
+                    Text(SongNames.short(song.name)).font(.inter(16)).tracking(-0.4).lineLimit(1)
+                    SongArtists(song: song, size: 13, isLinked: false)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(.rect)
@@ -160,8 +160,8 @@ private struct Deck: View {
 
     private var title: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(SongNames.short(song.name)).font(.inter(17)).tracking(-0.5).lineLimit(1).accessibilityAddTraits(.isHeader)
-            SongArtists(song: song, size: 12)
+            Text(SongNames.short(song.name)).font(.inter(18)).tracking(-0.5).lineLimit(1).accessibilityAddTraits(.isHeader)
+            SongArtists(song: song, size: 14)
         }
         .padding(.horizontal, 18)
         .frame(height: 52)
@@ -197,7 +197,7 @@ private struct Deck: View {
             }
             if let link = song.apple ?? song.spotify { Section { ShareLink(item: link) { Label("Share song", systemImage: "square.and.arrow.up") } } }
         } label: {
-            HStack(spacing: 8) { Text("open in").font(.mono(13)); IconView(.arrow, size: 10, weight: 1.2) }
+            HStack(spacing: 8) { Text("open in").font(.mono(15)); IconView(.arrow, size: 10, weight: 1.2) }
                 .foregroundStyle(.onGlass).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)
         }
         .menuOrder(.fixed) // It opens upward, which would turn the list around
@@ -224,7 +224,7 @@ private struct Deck: View {
             }
             Text(clock(player.length))
         }
-        .font(.mono(12))
+        .font(.mono(14))
         .padding(.horizontal, 16)
         .frame(height: 36)
         .modifier(Pane())
@@ -300,8 +300,8 @@ private struct UpNext: View {
                             HStack(spacing: 12) {
                                 Picture(url: song.image?.cover(.small)).frame(width: 40, height: 40)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(song.name).font(.mono(13))
-                                    Text(song.artist).font(.mono(12)).foregroundStyle(.onGlass.opacity(0.75))
+                                    Text(song.name).font(.mono(15))
+                                    Text(song.artist).font(.mono(14)).foregroundStyle(.onGlass.opacity(0.75))
                                 }
                                 .lineLimit(1)
                                 Spacer(minLength: 0)

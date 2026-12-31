@@ -43,7 +43,7 @@
 .sp .sp-label {
   margin: 22px 0 0;
   color: #6a6a6a;
-  font: 400 12px "Roboto Mono", monospace;
+  font: 400 var(--text-small) "Roboto Mono", monospace;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -67,7 +67,7 @@
   border: 0;
   background: none;
   color: #6a6a6a;
-  font: 14px Inter, sans-serif;
+  font: var(--text) Inter, sans-serif;
   cursor: pointer;
 }
 

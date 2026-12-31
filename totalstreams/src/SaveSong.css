@@ -15,7 +15,7 @@
   border-radius: 13px;
   background: none;
   color: inherit;
-  font: 600 13px/1.2 Inter, sans-serif;
+  font: 600 var(--text-note)/1.2 Inter, sans-serif;
   letter-spacing: -0.02em;
   text-align: left;
   cursor: pointer;

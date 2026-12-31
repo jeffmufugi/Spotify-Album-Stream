@@ -7,10 +7,7 @@ import "./SectionNav.css";
 const NAMES = [
   // Discover
   ["new releases", "New"],
-  ["trending songs", "Trending"],
-  ["popular albums", "Popular"],
-  ["most streamed songs", "Top songs"],
-  ["most streamed albums", "Top albums"],
+  ["charts", "Charts"],
   // Albums, artists and versus
   ["tracklist", "Tracks"],
   ["biggest song", "Stats"],
@@ -22,7 +19,6 @@ const NAMES = [
   ["upcoming shows", "Tour"],
   ["next show", "Tour"],
   ["music videos", "Videos"],
-  ["trending music videos", "Top videos"],
   ["top videos", "Videos"],
   ["albums", "Albums"],
   ["trending artists", "Artists"],
@@ -71,6 +67,9 @@ function findSections() {
   return [...found].map(([name, element]) => ({ name, element }));
 }
 
+// What closes a section's long list, while it's open: its own "show less", marked with data-fold.
+const foldOf = (element) => element?.closest("section")?.querySelector('[data-fold][aria-expanded="true"]') ?? null;
+
 const lowest = () => document.documentElement.scrollHeight - window.innerHeight;
 const topOf = (element) => (element ? element.getBoundingClientRect().top + window.scrollY - GAP : 0);
 
@@ -79,6 +78,7 @@ const SOON = 350; // Until the names are in place, a click can't pick one by acc
 const GRACE = 200; // How long the mouse can slip off before it folds
 const SHOWN = 500; // How long it shows what was picked
 const IDLE = 4000; // Left alone this long, it folds
+const FOLD = 700; // About as long as it takes to glide back to where a section starts
 const AWAY = 8; // Scrolling this far folds it
 
 // A small glass title above the menu: the section being read. Pointing at it or tapping it opens it into a strip
@@ -92,6 +92,7 @@ export default function SectionNav() {
   const [sections, setSections] = useState([]);
   const [current, setCurrent] = useState("Top");
   const [isOpen, setOpen] = useState(false);
+  const [folds, setFolds] = useState(""); // The sections with a long list open
 
   // Sections come and go as they load.
   useEffect(() => {
@@ -104,6 +105,7 @@ export default function SectionNav() {
           ? before
           : next
       );
+      setFolds(next.filter(({ element }) => foldOf(element)).map(({ name }) => name).join());
     };
     const soon = () => {
       timer ??= setTimeout(look, 150);
@@ -256,31 +258,47 @@ export default function SectionNav() {
     foldIn(SHOWN);
   };
 
+  // Back to where the section starts first, so the list closes below what's on the screen.
+  const canFold = folds.split(",").includes(current);
+  const fold = () => {
+    const { element } = sections.find(({ name }) => name === current);
+    goTo(current, element);
+    setFolds("");
+    setTimeout(() => foldOf(element)?.click(), FOLD);
+  };
+
   return (
-    <nav
-      ref={nav}
-      className={`sn ${isOpen ? "is-open" : ""}`}
-      aria-label="On this page"
-      onPointerEnter={(event) => event.pointerType === "mouse" && open()}
-      onPointerLeave={(event) => event.pointerType === "mouse" && foldIn(GRACE)}
-      onFocus={(event) => event.target.matches(":focus-visible") && open()}
-      onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
-    >
-      <div ref={list} className="sn-list">
-        {items.map((item, index) => (
-          <button
-            key={item.name}
-            type="button"
-            aria-current={index === place ? "true" : undefined}
-            aria-label={isOpen ? undefined : `${item.name}, ${index + 1} of ${items.length}. Show all sections`}
-            tabIndex={isOpen || index === place ? undefined : -1}
-            onClick={(event) => pick(event, item)}
-          >
-            <span>{item.name}</span>
-          </button>
-        ))}
-        <span className="sn-place" aria-hidden="true">{place + 1}/{items.length}</span>
-      </div>
-    </nav>
+    <div className="sn-dock">
+      <nav
+        ref={nav}
+        className={`sn ${isOpen ? "is-open" : ""}`}
+        aria-label="On this page"
+        onPointerEnter={(event) => event.pointerType === "mouse" && open()}
+        onPointerLeave={(event) => event.pointerType === "mouse" && foldIn(GRACE)}
+        onFocus={(event) => event.target.matches(":focus-visible") && open()}
+        onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
+      >
+        <div ref={list} className="sn-list">
+          {items.map((item, index) => (
+            <button
+              key={item.name}
+              type="button"
+              aria-current={index === place ? "true" : undefined}
+              aria-label={isOpen ? undefined : `${item.name}, ${index + 1} of ${items.length}. Show all sections`}
+              tabIndex={isOpen || index === place ? undefined : -1}
+              onClick={(event) => pick(event, item)}
+            >
+              <span>{item.name}</span>
+            </button>
+          ))}
+          <span className="sn-place" aria-hidden="true">{place + 1}/{items.length}</span>
+        </div>
+      </nav>
+      {canFold && !isOpen && (
+        <button type="button" className="sn-fold" aria-label={`Close the list in ${current}`} title="Show less" onClick={fold}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5" /></svg>
+        </button>
+      )}
+    </div>
   );
 }

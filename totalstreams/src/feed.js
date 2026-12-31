@@ -130,6 +130,19 @@ const tracksOf = ({ name: album, by, image }, results) =>
       length: song.trackTimeMillis,
     }));
 
+// The first song on each album from charts.json, by the album's ID.
+export const findNewSongs = async (albums) => {
+  const artists = [...new Map(albums.map(({ artistId, artist }) => [artistId, { id: artistId, name: artist }])).values()].filter(({ id }) => id);
+  const releases = await fetchReleases(artists);
+  const matches = albums.flatMap((album) => {
+    const theirs = releases.filter(({ by }) => by.id === album.artistId);
+    const release = theirs.find(({ name }) => name.toLowerCase() === album.name.toLowerCase()) ?? theirs.find(({ name }) => songKey(name) === songKey(album.name));
+    return release ? [{ release, albumId: album.albumId }] : [];
+  });
+  const songs = await findFirstSongs(matches.map(({ release }) => release));
+  return Object.fromEntries(matches.filter(({ release }) => songs[release.id]).map(({ release, albumId }) => [albumId, { ...songs[release.id], albumId }]));
+};
+
 // Every song on a release from findReleases.
 export const findTracks = async (release) => tracksOf(release, await getResults("lookup", { id: release.id, entity: "song", limit: "200" }));
 

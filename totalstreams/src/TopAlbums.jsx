@@ -7,8 +7,7 @@ const withoutEdition = (name) => name.replace(/\s*\([^)]*(deluxe|edition)[^)]*\)
 // The most streamed albums, like the most streamed songs. Each row opens the album's page.
 export default function TopAlbums({ albums }) {
   return (
-    <section className="hp-section ap-tracks hp-songs">
-      <h2>Most streamed albums:</h2>
+    <>
       <p className="ap-hint">Spotify streams, all songs on the album added up</p>
       <ol style={{ "--rows": Math.ceil(albums.length / 2) }}>
         {albums.map((album, index) => (
@@ -25,6 +24,6 @@ export default function TopAlbums({ albums }) {
           </li>
         ))}
       </ol>
-    </section>
+    </>
   );
 }

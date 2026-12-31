@@ -117,13 +117,13 @@ final class WebPage: NSObject {
       if (location.origin !== '\(origin)') return;
 
       // What the visitor keeps is the app's, so every screen shares it. The site writes it down as always, and the app hears of it.
-      const KEYS = ['profile', 'playlists', 'artists', 'savedShows', 'savedItems', 'recentPlays'];
+      const KEYS = ['profile', 'playlists', 'artists', 'savedShows', 'savedItems', 'recentPlays', 'dailyGame', 'gameRecord'];
       const write = Storage.prototype.setItem;
       const take = ({ isNew, account, library }) => {
         if (isNew) return;
         for (const key of KEYS) {
           const next = JSON.stringify(library[key]);
-          if (localStorage.getItem(key) === next) continue;
+          if (next === undefined || localStorage.getItem(key) === next) continue; // No game yet
           write.call(localStorage, key, next);
           dispatchEvent(new StorageEvent('storage', { key, newValue: next, storageArea: localStorage }));
         }

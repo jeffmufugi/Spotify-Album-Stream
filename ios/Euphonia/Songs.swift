@@ -47,6 +47,7 @@ struct SongRow: View {
     var note: String? // In place of the streams
     var isOnAlbum = false
     var isOnArtist = false
+    var detail: String? // Under the artist, also in place of the streams
     @Environment(Player.self) private var player
 
     private var isOn: Bool { player.isOn(song) }
@@ -58,20 +59,21 @@ struct SongRow: View {
                 if hasCover { Picture(url: song.image?.cover(.small)).frame(width: 40, height: 40) }
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
-                        Text(song.name).font(.mono(14)).lineLimit(hasCover ? 1 : 2)
+                        Text(song.name).font(.mono(16)).lineLimit(hasCover ? 1 : 2)
                         if let move { MoveMark(move: move) }
                     }
-                    if !isOnAlbum && !isOnArtist { Text(song.artist).font(.mono(14, light: true)).foregroundStyle(.soft).lineLimit(1) }
+                    if !isOnAlbum && !isOnArtist { Text(song.artist).font(.mono(16, light: true)).foregroundStyle(.soft).lineLimit(1) }
+                    if let detail { Text(detail).font(.mono(14)).lineLimit(1) }
                 }
                 Spacer(minLength: 8)
-                if let end = note ?? song.streams.flatMap({ $0 > 0 ? $0.full : nil }) { Text(end).font(.mono(14)).foregroundStyle(note == nil ? .streams : .soft).lineLimit(1).fixedSize() }
+                if detail == nil, let end = note ?? song.streams.flatMap({ $0 > 0 ? $0.full : nil }) { Text(end).font(.mono(16)).foregroundStyle(note == nil ? .streams : .soft).lineLimit(1).fixedSize() }
             }
             .padding(.vertical, hasCover ? 5 : 9)
             .contentShape(.rect)
         }
         .buttonStyle(Pressed())
         .contextMenu { SongMenu(song: song, isOnAlbum: isOnAlbum, isOnArtist: isOnArtist) }
-        .accessibilityLabel([song.name, song.artist, song.streams.map { "\($0.full) streams" }].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel([song.name, song.artist, detail ?? song.streams.map { "\($0.full) streams" }].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint("Plays a 30-second preview")
     }
 
@@ -93,9 +95,9 @@ struct MoveMark: View {
 
     var body: some View {
         switch move {
-        case .new: Text("NEW").font(.mono(9)).foregroundStyle(.paper).padding(.horizontal, 6).padding(.vertical, 2).background(.ink, in: .capsule).accessibilityLabel("New on the chart")
-        case .up(let places): Text("↑\(places)").font(.mono(11)).foregroundStyle(.streams).accessibilityLabel("Up \(places)")
-        case .down(let places): Text("↓\(places)").font(.mono(11)).foregroundStyle(Rainbow.colors[1]).accessibilityLabel("Down \(places)")
+        case .new: Text("NEW").font(.mono(11)).foregroundStyle(.paper).padding(.horizontal, 6).padding(.vertical, 2).background(.ink, in: .capsule).accessibilityLabel("New on the chart")
+        case .up(let places): Text("↑\(places)").font(.mono(13)).foregroundStyle(.streams).accessibilityLabel("Up \(places)")
+        case .down(let places): Text("↓\(places)").font(.mono(13)).foregroundStyle(Rainbow.colors[1]).accessibilityLabel("Down \(places)")
         }
     }
 }
@@ -114,28 +116,6 @@ struct SongList: View {
             }
         }
         .padding(.horizontal, 16)
-    }
-}
-
-// The same rows, five at a time, that swipe sideways.
-struct SongGrid: View {
-    let songs: [Song]
-    var moves: [String: Move] = [:]
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            LazyHGrid(rows: Array(repeating: GridItem(.fixed(52), spacing: 0), count: min(5, max(1, songs.count))), spacing: 24) {
-                ForEach(songs) { song in
-                    SongRow(song: song, list: songs, move: moves[song.id])
-                        .containerRelativeFrame(.horizontal) { width, _ in min(width - 56, 420) }
-                }
-            }
-            .scrollTargetLayout()
-        }
-        .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .contentMargins(.bottom, 0, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
     }
 }
 
@@ -165,12 +145,12 @@ struct AlbumCard: View {
         NavigationLink(value: Route.album(album)) {
             VStack(alignment: .leading, spacing: 1) {
                 Picture(url: album.image?.cover(.large)).aspectRatio(1, contentMode: .fit).frame(height: width).padding(.bottom, 8)
-                Text(album.name).font(.mono(14)).lineLimit(2)
+                Text(album.name).font(.mono(16)).lineLimit(2)
                 HStack(spacing: 0) {
                     Text(isOnArtist ? detail : album.artist)
                     if !isOnArtist, let number = album.streams?.short ?? album.year.map(String.init) { Text(" · \(number)").fixedSize() }
                 }
-                .font(.mono(14, light: true)).foregroundStyle(.soft).lineLimit(1)
+                .font(.mono(16, light: true)).foregroundStyle(.soft).lineLimit(1)
             }
             .multilineTextAlignment(.leading)
             .frame(width: width)
@@ -206,14 +186,14 @@ struct Poster: View {
                     .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.45), .init(color: .black.opacity(0.62), location: 1)], startPoint: .top, endPoint: .bottom) }
                     .overlay(alignment: .bottomLeading) { Text(show.dayText.uppercased()).headline(32).foregroundStyle(.white).padding(14) }
                     .overlay(alignment: .topLeading) {
-                        if show.isNear { Text("DC / DMV").font(.mono(12)).foregroundStyle(.black).padding(.horizontal, 9).padding(.vertical, 5).background(.white.opacity(0.88), in: .capsule).padding(12) }
+                        if show.isNear { Text("DC / DMV").font(.mono(14)).foregroundStyle(.black).padding(.horizontal, 9).padding(.vertical, 5).background(.white.opacity(0.88), in: .capsule).padding(12) }
                     }
             }
             .accessibilityLabel("\(show.artist), \(show.dayText)")
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(isOnArtist ? show.city : show.artist).font(.inter(18)).tracking(-0.4).lineLimit(1)
-                    Text(isOnArtist ? show.venue : "\(show.venue), \(show.city)").font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(2)
+                    Text(isOnArtist ? show.venue : "\(show.venue), \(show.city)").font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(2)
                     if let url = show.url {
                         Button { Links.open(url) } label: { HStack(spacing: 8) { Text("tickets"); IconView(.arrow, size: 10, weight: 1.2) }.padding(.vertical, 5).contentShape(.rect) }
                     }
@@ -227,31 +207,6 @@ struct Poster: View {
             }
         }
         .frame(width: 248)
-        .buttonStyle(Pressed())
-    }
-}
-
-// Two small pictures, a question, and an arrow.
-struct Teaser: View {
-    let kind: String
-    let title: String
-    let images: [URL?]
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                HStack(spacing: 2) { ForEach(Array(images.prefix(2).enumerated()), id: \.offset) { Picture(url: $0.element?.cover(.small)).frame(width: 44, height: 44) } }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(kind).font(.mono(12))
-                    Text(title).font(.inter(17)).tracking(-0.5)
-                }
-                .lineLimit(1)
-                Spacer(minLength: 0)
-                IconView(.arrow, size: 12, weight: 1.2)
-            }
-            .padding(.vertical, 11).padding(.horizontal, 16).contentShape(.rect)
-        }
         .buttonStyle(Pressed())
     }
 }

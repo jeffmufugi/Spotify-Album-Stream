@@ -28,7 +28,7 @@ struct ArtistView: View {
                                     Picture(url: latest.image).frame(width: 96, height: 96)
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(latest.name).font(.inter(20)).tracking(-0.6).lineLimit(2)
-                                        Text([latest.type?.capitalized, latest.released].compactMap { $0 }.joined(separator: " · ")).font(.mono(13, light: true)).foregroundStyle(.soft)
+                                        Text([latest.type?.capitalized, latest.released].compactMap { $0 }.joined(separator: " · ")).font(.mono(15, light: true)).foregroundStyle(.soft)
                                     }
                                     .multilineTextAlignment(.leading)
                                     Spacer(minLength: 0)
@@ -69,10 +69,10 @@ struct ArtistView: View {
                 Rule().padding(.top, 20).padding(.bottom, 18)
                 Text("MONTHLY LISTENERS:")
                 Text(listeners.full).figure(38).lineLimit(1)
-                Text("on Spotify").font(.mono(12, light: true)).foregroundStyle(.soft)
+                Text("on Spotify").font(.mono(14, light: true)).foregroundStyle(.soft)
             }
             if artist.isPartial {
-                Text("Some details aren't available right now, so this shows what's on the charts and Apple Music.").font(.mono(12, light: true)).foregroundStyle(.soft).padding(.top, 14)
+                Text("Some details aren't available right now, so this shows what's on the charts and Apple Music.").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.top, 14)
             }
             Flow {
                 PlayPill(songs: artist.songs)

@@ -6,6 +6,7 @@ import { updated } from "./charts.json";
 import FlipNumber from "./FlipNumber";
 import Footer from "./Footer";
 import GameCard from "./GameCard";
+import GameSong from "./GameSong";
 import MenuBar from "./Menu";
 import PlayMark from "./PlayMark";
 import { pool } from "./songPool";
@@ -21,26 +22,6 @@ import "./Game.css";
 const LOOK = 2800; // How long the answer stays up
 const countedOn = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const preload = (pair) => pair?.forEach(({ image }) => (new Image().src = largeCover(image)));
-
-const Song = ({ song, side, picked, wins, preview, onPick }) => {
-  const isPlaying = preview.url === song.preview;
-  const isDone = picked !== null;
-  return (
-    <div className={`gm-song ${isDone ? (wins ? "is-winner" : "is-loser") : ""} ${picked === side ? "is-picked" : ""}`}>
-      <button type="button" className="gm-pick" disabled={isDone} aria-label={`${song.name} by ${song.artist}`} onClick={() => onPick(side)}>
-        <img src={largeCover(song.image)} alt="" />
-      </button>
-      <div className="gm-text">
-        <p className="gm-number">{isDone && <FlipNumber value={song.streams} />}</p>
-        <p className="gm-name">{song.name}</p>
-        <p className="gm-artist">{song.artist}</p>
-      </div>
-      <button type="button" className="gm-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.toggle(song.preview)}>
-        <PlayMark isPlaying={isPlaying} />
-      </button>
-    </div>
-  );
-};
 
 // One matchup. After a pick both numbers flip up, and it moves on by itself or with "next".
 const Matchup = ({ pair, onPick, onNext }) => {
@@ -80,7 +61,7 @@ const Matchup = ({ pair, onPick, onNext }) => {
       {colors[1] && <div className="gm-glow is-right" style={{ "--art-1": colors[1][0], "--art-2": colors[1][1] }} />}
       <div className="gm-board">
         {pair.map((song, side) => (
-          <Song key={song.id} song={song} side={side} picked={picked} wins={isRight(pair, side)} preview={preview.from(pair)} onPick={pick} />
+          <GameSong key={song.id} song={song} side={side} picked={picked} wins={isRight(pair, side)} preview={preview.from(pair)} onPick={pick} />
         ))}
         <span className={`gm-badge ${picked === null ? "" : isCorrect ? "is-right" : "is-wrong"}`} role="status">
           {picked === null ? (

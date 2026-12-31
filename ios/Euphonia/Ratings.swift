@@ -80,7 +80,7 @@ struct RatingRow: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(stars.map(Ratings.meaning) ?? "How was it?").font(.inter(16)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.8)
                             .id(stars.map(Ratings.meaning)).transition(.opacity)
-                        note.font(.mono(12, light: true)).foregroundStyle(.soft)
+                        note.font(.mono(14, light: true)).foregroundStyle(.soft)
                     }
                     Spacer(minLength: 0)
                     StarPicker(stars: stars, isBusy: saving != nil, pick: rate)
@@ -108,7 +108,7 @@ struct RatingRow: View {
             HStack(alignment: .bottom, spacing: 14) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(ratings.score).font(.inter(24).monospacedDigit()).tracking(-1).contentTransition(.numericText())
-                    Text(ratings.counted).font(.mono(12, light: true)).foregroundStyle(.soft)
+                    Text(ratings.counted).font(.mono(14, light: true)).foregroundStyle(.soft)
                 }
                 .fixedSize()
                 bars(ratings).frame(width: 116, height: 26).padding(.bottom, 3)
@@ -263,13 +263,13 @@ private struct PickHandle: View {
                 TextField("username", text: $handle).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit(send).focused($isTyping).font(.mono(18)).padding(.top, 20)
                     .onChange(of: handle) { if handle.count > 20 { handle = String(handle.prefix(20)) } }
                 Color.ink.frame(height: 1).padding(.top, 8)
-                Text(problem ?? " ").foregroundStyle(Color(red: 0.7, green: 0.15, blue: 0.12)).font(.mono(13)).padding(.top, 10)
+                Text(problem ?? " ").foregroundStyle(Color(red: 0.7, green: 0.15, blue: 0.12)).font(.mono(15)).padding(.top, 10)
                 Button(isBusy ? "one moment…" : "save my rating", action: send).buttonStyle(Pill(isOn: true)).disabled(isBusy || handle.isEmpty).padding(.top, 10)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 24).padding(.top, 14)
         }
-        .font(.mono(14))
+        .font(.mono(16))
         .foregroundStyle(.ink)
         .background(Color.paper.ignoresSafeArea())
         .presentationDetents([.fraction(0.72), .large])

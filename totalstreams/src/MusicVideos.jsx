@@ -7,7 +7,7 @@ import VideoRow from "./VideoRow";
 
 const fetchMusicVideos = async () => (await getJson("/api/musicvideos")).genres;
 
-// Discover's music videos, by genre.
+// Music videos by genre, on Culture.
 export default function MusicVideos() {
   const turn = useTurn();
   const [near, isNear] = useNear("music-videos");

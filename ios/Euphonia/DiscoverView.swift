@@ -9,25 +9,13 @@ struct DiscoverView: View {
                 if let charts = app.charts {
                     VStack(alignment: .leading, spacing: 26) {
                         Hero(charts: charts).id("top")
-                        VStack(spacing: 0) {
-                            Rule().padding(.horizontal, 16)
-                            Teaser(kind: "Daily game", title: "Which has more streams?", images: charts.topAlbums.prefix(2).map(\.image)) { app.show(.web("/game")) }
-                            Rule().padding(.horizontal, 16)
-                            Teaser(kind: "\(charts.mix.count) popular songs, reshuffled", title: "Shuffle the hits", images: charts.mix.prefix(2).map(\.image)) {
-                                app.player.play(charts.mix.shuffled())
-                                app.player.isOpen = true
-                            }
-                            Rule().padding(.horizontal, 16)
-                            Teaser(kind: "New this week", title: "Music videos", images: charts.newReleases.dropFirst(3).prefix(2).map(\.image)) { app.show(.web("/")) }
-                        }
-                        Part(title: "New releases") { Shelf(items: charts.newReleases) { AlbumCard(album: $0) } }.section("New")
-                        if !charts.posters.isEmpty {
-                            Part(big: "On tour", note: "Near DC first. Tap + to keep a show.") { Shelf(items: charts.posters) { Poster(show: $0) } }.section("Tour")
-                        }
-                        Part(title: "Trending songs", note: "Tap to play. Hold for more.") { SongGrid(songs: charts.trendingSongs, moves: charts.songMoves) }.section("Trending")
-                        Part(title: "Popular albums") { Shelf(items: charts.topAlbums) { AlbumCard(album: $0) } }.section("Popular")
-                        Part(title: "Most streamed songs") { SongGrid(songs: charts.topSongs) }.section("Top songs")
-                        Part(title: "Most streamed albums", note: "Every song on the album, added up") { Shelf(items: charts.streamedAlbums) { AlbumCard(album: $0) } }.section("Top albums")
+                        GamePart(charts: charts).section("Game")
+                        LanePart(charts: charts).section("Your lane")
+                        let races = Race.all(charts, app.daily)
+                        if races.count >= 3 { RacePart(races: races).section("Race") }
+                        if !charts.nextShows.isEmpty { TourPart(shows: charts.nextShows).section("Tour") }
+                        ReleasesPart(charts: charts).section("New")
+                        ChartsPart(charts: charts).section("Charts")
                     }
                 } else if app.hasFailed {
                     Problem(text: "Can't reach Euphonia") { Task { await app.loadCharts(isForced: true) } }.padding(.top, 120)
@@ -162,7 +150,7 @@ private struct Hero: View {
                 Text("TRENDING #\(rank)")
                 if let move = item.move { MoveMark(move: move) }
             }
-            Text(kind == .albums ? "Most streamed new albums worldwide" : "Most streamed songs \(kind == .us ? "in the US" : "worldwide")").font(.mono(12, light: true)).foregroundStyle(.soft).padding(.top, 2)
+            Text(kind == .albums ? "Most streamed new albums worldwide" : "Most streamed songs \(kind == .us ? "in the US" : "worldwide")").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.top, 2)
             Text(item.name.uppercased()).headline(item.name.count > 34 ? 28 : 36).lineLimit(2).minimumScaleFactor(0.6)
                 .frame(height: 78, alignment: .leading)
                 .padding(.top, 6)
@@ -178,8 +166,8 @@ private struct Hero: View {
             Text(item.plays == nil ? "TOTAL STREAMS:" : "STREAMS IN ONE DAY\(day):")
             Text((item.plays ?? item.album?.streams ?? 0).full).figure(38).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
             HStack(spacing: 0) {
-                Text("Spotify streams").font(.mono(12, light: true))
-                if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(12)) }
+                Text("Spotify streams").font(.mono(13, light: true))
+                if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
             }
             .foregroundStyle(.soft).lineLimit(1).minimumScaleFactor(0.8)
             HStack(spacing: 8) {
@@ -224,8 +212,8 @@ private struct Hero: View {
                         Button { isHeld = true; withAnimation(.easeInOut(duration: 0.6)) { current = item.id } } label: {
                             VStack(alignment: .leading, spacing: 1) {
                                 Picture(url: item.image?.cover(.small)).frame(width: 104, height: 104).padding(.bottom, 6)
-                                Text(item.name).font(.mono(12))
-                                Text(item.artist).font(.mono(12, light: true)).foregroundStyle(.soft)
+                                Text(item.name).font(.mono(14))
+                                Text(item.artist).font(.mono(14, light: true)).foregroundStyle(.soft)
                             }
                             .lineLimit(1).frame(width: 104, alignment: .leading)
                         }

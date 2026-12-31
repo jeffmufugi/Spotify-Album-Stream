@@ -102,7 +102,7 @@
 }
 
 .tv-facts p {
-  font-size: 13px;
+  font-size: var(--text-note);
   line-height: 1.4;
 }
 
@@ -184,20 +184,7 @@
   background: #ddd;
 }
 
-.tv-teaser {
-  grid-template-columns: minmax(0, 1fr);
-  border-top: 1px solid var(--rule);
-}
-
-.td.tv-teaser a:first-child {
-  padding-right: 0;
-}
-
 @media (max-width: 760px) {
-  .tv-teaser .td-pics img:nth-child(n + 3) {
-    display: none;
-  }
-
   .tv .yo-under {
     flex-direction: column;
     align-items: flex-start;
