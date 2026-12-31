@@ -20,6 +20,7 @@ const VibePage = lazy(() => import('./TheirVibe'));
 const GamePage = lazy(() => import('./Game'));
 const AdminPage = lazy(() => import('./Admin'));
 const PlaylistsPage = lazy(() => import('./Playlists'));
+const NotFoundPage = lazy(() => import('./NotFound'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -65,6 +66,7 @@ function App() {
               <Route path="/game" element={<GamePage/>} />
               <Route path="/admin" element={<AdminPage/>} />
               <Route path="/news" element={<Navigate to="/culture" replace />} /> {/* Its old address */}
+              <Route path="*" element={<NotFoundPage/>} />
         </Routes>
        </Suspense>
        </div>
