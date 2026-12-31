@@ -1,13 +1,14 @@
 import { useState } from "react";
 import "./Stars.css";
 
-const STAR = "M12 1.8l3.1 6.6 7.2 1-5.2 5 1.3 7.2L12 18.1l-6.4 3.5 1.3-7.2-5.2-5 7.2-1z";
+// Its points are softly rounded.
+const STAR = "M11.09 2.89Q12.00 1.00 12.91 2.89L14.96 7.18Q15.35 7.99 16.24 8.11L20.95 8.74Q23.03 9.02 21.51 10.46L18.07 13.74Q17.42 14.36 17.58 15.25L18.44 19.92Q18.82 21.98 16.97 20.99L12.79 18.73Q12.00 18.30 11.21 18.73L7.03 20.99Q5.18 21.98 5.56 19.92L6.42 15.25Q6.58 14.36 5.93 13.74L2.49 10.46Q0.97 9.02 3.05 8.74L7.76 8.11Q8.65 7.99 9.04 7.18Z";
 export const inWords = (stars) => `${stars / 2} ${stars === 2 ? "star" : "stars"}`;
 
 const Row = ({ stars }) => (
-  <svg viewBox="0 0 126 24" aria-hidden="true">
+  <svg viewBox="0 0 152 24" aria-hidden="true">
     {[0, 1, 2, 3, 4].map((at) => (
-      <g key={at} style={{ "--at": at }} transform={`translate(${at * 25.5} 0)`}>
+      <g key={at} transform={`translate(${at * 32} 0)`}>
         <path className="st-empty" d={STAR} />
         <path className="st-full" d={STAR} style={{ clipPath: `inset(0 ${100 - Math.min(2, Math.max(0, stars - at * 2)) * 50}% 0 0)` }} />
       </g>

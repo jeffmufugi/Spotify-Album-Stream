@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount } from "./account";
 import { useProfile } from "./profile";
 import { claimHandle, explain, fetchReviews, HANDLE, isSample, keyOf, LONGEST_REVIEW, REASONS, removeReview, reportReview, saveReview } from "./reviewStore";
-import { FEWEST_FOR_SCORE, meaningOf, sayRating } from "./ratingWords";
+import { FEWEST_FOR_SCORE, compare, meaningOf, sayCount } from "./ratingWords";
 import { PopUp, SignInFor } from "./SignIn";
 import Stars, { inWords, PickStars } from "./Stars";
 import "./Home.css";
@@ -97,28 +97,32 @@ const useRating = (album) => {
   return { summary, isError, stars: waiting ?? saving ?? summary?.mine?.stars, rate, attempt, refresh, isBusy, error, popUp };
 };
 
-// Right under the album's name: stars to tap, its score, and how the visitor's rating compares.
+// Right under the album's name: one quiet line that asks, with stars to tap. The question becomes what their stars mean.
 export function RateBar({ album, onWrite }) {
   const { summary, isError, stars, rate, isBusy, error, popUp } = useRating(album);
   const [over, setOver] = useState(null);
   const { count = 0, average, mine } = summary ?? {};
-  const words = over ? `${inWords(over)} · ${meaningOf(over)}` : error ?? (isError ? "Couldn't load the ratings. Try again in a moment." : summary ? sayRating(summary) : "\u00a0");
+  const shown = over ?? stars;
+  const title = shown ? meaningOf(shown) : "How was it?";
+  const problem = error ?? (isError ? "Couldn't load the ratings. Try again in a moment." : null);
   return (
-    <section className={`hp yo rt ${summary && !stars ? "is-open" : ""}`}>
-      <h2>{mine ? "Your rating:" : "Rate this album:"}</h2>
-      <div className="rt-row">
-        <PickStars stars={stars} onPick={rate} onOver={setOver} isBusy={isBusy} />
-        {count >= FEWEST_FOR_SCORE && (
-          <button type="button" className="rt-score" onClick={() => scrollTo(document.getElementById("reviews"), "start")}>
-            <strong>{(average / 2).toFixed(1)}</strong>
-            <span className="line">{plural(count, "rating")}</span>
-          </button>
-        )}
+    <section className="hp yo rt" aria-label="Rate this album">
+      <div>
+        <p className="rt-title" role="status"><span key={title}>{title}</span></p>
+        <p className="rt-note">
+          {problem ? (
+            <span role="alert">{problem}</span>
+          ) : count >= FEWEST_FOR_SCORE ? (
+            <button type="button" onClick={() => scrollTo(document.getElementById("reviews"), "start")}>
+              <span className="line">{(average / 2).toFixed(1)} · {plural(count, "rating")}</span>
+            </button>
+          ) : (
+            summary && <span>{sayCount(summary)}</span>
+          )}
+          {mine && <button type="button" onClick={onWrite}><span className="line">{mine.words ? "edit" : "say why"}</span></button>}
+        </p>
       </div>
-      <p className="rt-words">
-        <span role="status">{words}</span>
-        {mine && <button type="button" onClick={onWrite}><span className="line">{mine.words ? "edit review" : "say why"}</span></button>}
-      </p>
+      <PickStars stars={stars} onPick={rate} onOver={setOver} isBusy={isBusy} />
       {popUp}
     </section>
   );
@@ -134,12 +138,16 @@ const Score = ({ count, average, spread }) => {
       ) : (
         <p className="rv-soon">{plural(count, "rating")} so far. The score shows at {FEWEST_FOR_SCORE}.</p>
       )}
-      <div className="rv-spread" role="img" aria-label={spread.map((n, i) => `${inWords(i + 1)}: ${n}`).join(", ")}>
-        {spread.map((n, i) => (
-          <span key={i} title={`${inWords(i + 1)}: ${full(n)}`}><i style={{ height: `${Math.max(2, (n / top) * 100)}%` }} /></span>
-        ))}
-      </div>
-      <div className="rv-ends" aria-hidden="true"><span>½</span><span>5</span></div>
+      {count >= FEWEST_FOR_SCORE && (
+        <>
+          <div className="rv-spread" role="img" aria-label={spread.map((n, i) => `${inWords(i + 1)}: ${n}`).join(", ")}>
+            {spread.map((n, i) => (
+              <span key={i} title={`${inWords(i + 1)}: ${full(n)}`}><i style={{ height: `${Math.max(2, (n / top) * 100)}%` }} /></span>
+            ))}
+          </div>
+          <div className="rv-ends" aria-hidden="true"><span>½</span><span>5</span></div>
+        </>
+      )}
     </div>
   );
 };
@@ -228,6 +236,7 @@ const Yours = ({ album, isWriting, setWriting }) => {
     <div className="rv-yours">
       <h3>{mine ? "Your rating" : "What did you think?"}</h3>
       <PickStars stars={stars} onPick={rate} isBusy={isBusy} />
+      {compare(summary) && <p className="rv-compare">{compare(summary)}</p>}
       {mine && !isWriting && (
         <>
           {mine.words && <p className="rv-words">{mine.words}</p>}
