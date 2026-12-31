@@ -14,8 +14,10 @@ import useArtColors from "./useArtColors";
 
 // A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
+// A song with a `day` shows that day's streams in place of its total, and one without an `albumId` has its album
+// looked up once that's asked for. `children` go above the list.
 // `daily` adds each song's latest day, by its ID, and `moves` how far it moved on the chart.
-export default function TopSongs({ title, songs, knownAlbums, preview, daily, moves }) {
+export default function TopSongs({ title, hint, songs, knownAlbums, preview, daily, moves, children }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const song = listening?.song;
@@ -30,7 +32,8 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
   return (
     <section className="hp-section ap-tracks hp-songs">
       <h2>{title}</h2>
-      <p className="ap-hint">Spotify streams · 30-second previews from Apple Music</p>
+      <p className="ap-hint">{hint ?? "Spotify streams · 30-second previews from Apple Music"}</p>
+      {children}
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
         {songs.map((song, index) => {
           const number = String(index + 1).padStart(2, "0");
@@ -45,7 +48,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
                 <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
                 <span className="ap-name">
                   <Link
-                    to={`/album?id=${song.albumId}`}
+                    to={song.albumId ? `/album?id=${song.albumId}` : `/search?q=${encodeURIComponent(`${song.name} ${song.artist}`)}`}
                     state={knownAlbums.get(song.albumId)}
                     onClick={listenTo(song)}
                     className="ap-open line"
@@ -56,7 +59,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
                   <ChartMove move={moves?.get(song.id)} />
                   <ArtistLinks artists={song.artists?.slice(0, 3)} name={song.artist} id={song.artistId} />
                 </span>
-                <span className="ap-streams">{song.streams.toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
+                <span className="ap-streams">{(song.day ?? song.streams).toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
               </div>
               <AddButton song={toSong(song)} className="hp-icon" />
             </li>
@@ -67,7 +70,12 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
         <ListenBubble
           spot={listening.spot}
           name={song.name}
-          album={{ to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId), cover: tinyCover(song.image) }}
+          album={{
+            ...(song.albumId
+              ? { to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId) }
+              : { find: { album: song.album, song: song.name, artist: song.artist, artistId: song.artistId } }),
+            cover: tinyCover(song.image),
+          }}
           spotify={`https://open.spotify.com/track/${song.id}`}
           apple={song.apple?.url ?? appleSearch(song.name, song.artist)}
           song={toSong(song)}

@@ -19,4 +19,4 @@ export const movesOf = (ids, before) => {
   return moves;
 };
 
-export const inWords = (move) => (move === "new" ? "new" : `${move > 0 ? "up" : "down"} ${Math.abs(move)}`);
+export const inWords = (move) => (typeof move === "string" ? move : `${move > 0 ? "up" : "down"} ${Math.abs(move)}`);
