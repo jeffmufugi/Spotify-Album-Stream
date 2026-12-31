@@ -74,21 +74,17 @@ function findSections() {
 const lowest = () => document.documentElement.scrollHeight - window.innerHeight;
 const topOf = (element) => (element ? element.getBoundingClientRect().top + window.scrollY - GAP : 0);
 
-const LABEL = 1600; // How long the bubble shows a section's name
-const GRACE = 250; // How long the mouse can slip off the card before it closes
-const AWAY = 40; // Scrolling this far closes the card
-let isIntroduced = false; // It says what it is once per visit
+const IDLE = 4000; // Left alone this long, the card closes
+const AWAY = 8; // Scrolling this far closes it
 
-// A small glass bubble above the menu with a dot for each of the page's sections. On the way down the page it
-// shows the name of each one for a moment. Pointing at it or tapping it opens a card with all the names, and
-// picking one glides there.
+// A small glass title above the menu: the section being read. It never opens by itself. A tap opens a card with
+// the names of all the page's sections, and picking one glides there.
 export default function SectionNav() {
   const nav = useRef(null);
   const jump = useRef(null); // stops the jump under way
   const [sections, setSections] = useState([]);
   const [current, setCurrent] = useState("Top");
   const [isOpen, setOpen] = useState(false);
-  const [label, setLabel] = useState(null);
 
   // Sections come and go as they load.
   useEffect(() => {
@@ -132,32 +128,18 @@ export default function SectionNav() {
     };
     soon();
     window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", soon);
+      window.removeEventListener("resize", soon);
     };
   }, [sections]);
 
   useEffect(() => () => jump.current?.(), []);
 
   const isEmpty = sections.length < 2;
-  const closing = useRef(null);
-  useEffect(() => () => clearTimeout(closing.current), []);
-  // The name of a section, as the page gets to it.
-  const seen = useRef("Top");
-  useEffect(() => {
-    if (isEmpty) return undefined;
-    let text = current !== seen.current ? current : null;
-    seen.current = current;
-    if (!text && !isIntroduced) text = "On this page";
-    isIntroduced = true;
-    if (!text) return undefined;
-    setLabel(text);
-    const timer = setTimeout(() => setLabel(null), text === current ? LABEL : 1.5 * LABEL);
-    return () => clearTimeout(timer);
-  }, [current, isEmpty]);
-
-  // A tap elsewhere, Escape or scrolling on closes it.
+  // A tap elsewhere, Escape or scrolling closes it, and so does leaving it alone. Not for someone on the keyboard.
   useEffect(() => {
     if (!isOpen) return;
     const leave = (event) => {
@@ -165,10 +147,20 @@ export default function SectionNav() {
     };
     const from = window.scrollY;
     const move = () => !jump.current && Math.abs(window.scrollY - from) > AWAY && setOpen(false);
+    let timer;
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => !nav.current?.querySelector(":focus-visible") && setOpen(false), IDLE);
+    };
+    wait();
+    const card = nav.current;
+    card?.addEventListener("pointermove", wait);
     window.addEventListener("scroll", move, { passive: true });
     document.addEventListener("pointerdown", leave);
     document.addEventListener("keydown", leave);
     return () => {
+      clearTimeout(timer);
+      card?.removeEventListener("pointermove", wait);
       window.removeEventListener("scroll", move);
       document.removeEventListener("pointerdown", leave);
       document.removeEventListener("keydown", leave);
@@ -209,12 +201,6 @@ export default function SectionNav() {
 
   const items = [{ name: "Top" }, ...sections];
   const place = Math.max(0, items.findIndex(({ name }) => name === current));
-  const hover = (isOver) => (event) => {
-    if (event.pointerType !== "mouse") return;
-    clearTimeout(closing.current);
-    if (isOver) setOpen(true);
-    else closing.current = setTimeout(() => setOpen(false), GRACE);
-  };
   const pick = ({ name, element }) => {
     goTo(name, element);
     setOpen(false);
@@ -225,19 +211,16 @@ export default function SectionNav() {
       ref={nav}
       className={`sn ${isOpen ? "is-open" : ""}`}
       aria-label="On this page"
-      onPointerEnter={hover(true)}
-      onPointerLeave={hover(false)}
       onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
     >
       <button
         type="button"
-        className={`sn-dots ${label && !isOpen ? "is-naming" : ""}`}
+        className="sn-title"
         aria-expanded={isOpen}
-        aria-label={`${items[place].name}, section ${place + 1} of ${items.length}. Show all`}
-        onClick={() => setOpen(true)}
+        aria-label={isOpen ? "Close" : `${items[place].name}, section ${place + 1} of ${items.length}. Show all`}
+        onClick={() => setOpen(!isOpen)}
       >
-        {items.map(({ name }, index) => <i key={name} className={index === place ? "is-here" : undefined} />)}
-        <span>{label ?? items[place].name}</span>
+        <span key={isOpen ? "Close" : current}>{isOpen ? "Close" : place ? current : "On this page"}</span>
       </button>
       <div className={`sn-card ${items.length > 5 ? "is-wide" : ""}`} inert={isOpen ? undefined : ""} style={{ "--rows": Math.ceil(items.length / 2) }}>
         <div>
