@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import AddButton from "./AddButton";
 import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
@@ -49,6 +50,7 @@ const UpNext = ({ songs, onClose }) => (
 // opens the song's album, Spotify or Apple Music. The rarer controls wait in a row that opens.
 export default function NowPlaying() {
   const { song, queue, isPlaying, isLoading, progress, length, isShuffled, repeat: repeats, volume, isMuted } = usePlayer();
+  const dock = useRef(null);
   const bar = useRef(null);
   const [isOpen, setOpen] = useState(false); // The extra row
   const [hasList, setList] = useState(false);
@@ -62,11 +64,20 @@ export default function NowPlaying() {
   if (colors && colors !== tint) setTint(colors);
   const upNext = queue.slice(queue.findIndex(({ preview }) => preview === song?.preview) + 1);
   const isListed = hasList && upNext.length > 0;
+  // Another page, a tap elsewhere or Escape closes the list. The music plays on.
+  const { pathname, search } = useLocation();
+  useEffect(() => setList(false), [pathname, search]);
   useEffect(() => {
     if (!isListed) return;
-    const leave = (event) => event.key === "Escape" && setList(false);
+    const leave = (event) => {
+      if (event.key ? event.key === "Escape" : !dock.current?.contains(event.target)) setList(false);
+    };
+    document.addEventListener("pointerdown", leave);
     document.addEventListener("keydown", leave);
-    return () => document.removeEventListener("keydown", leave);
+    return () => {
+      document.removeEventListener("pointerdown", leave);
+      document.removeEventListener("keydown", leave);
+    };
   }, [isListed]);
   if (!song) return null;
 
@@ -95,7 +106,7 @@ export default function NowPlaying() {
 
   return (
     <>
-      <div className="now-dock">
+      <div ref={dock} className="now-dock">
         {isListed && <UpNext songs={upNext} onClose={() => setList(false)} />}
         <div ref={bar} className="now" role="region" aria-label="Now playing" style={tint ? { "--now-1": tint[0], "--now-2": tint[1] } : undefined}>
           <button
