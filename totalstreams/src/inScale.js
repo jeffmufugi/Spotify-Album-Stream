@@ -24,22 +24,35 @@ const span = (days) => {
 // How many a thing gets of another: "7 plays for every one of them", or "one play for every 3 of them"
 const forEach = (ratio, things) => (ratio >= 1.5 ? `${about(ratio)} plays for every one of ${things}` : `one play for every ${about(Math.max(1, 1 / ratio))} of ${things}`);
 
-// How many songs got at least so many streams in 2025 (Luminate, page 16)
-const YEARS = [[1e9, "Only 29 songs", "a billion"], [5e8, "Only about 220 songs", "500 million"], [1e8, "Only about 5,000 songs", "100 million"], [0, "Only about 70,000 songs", "10 million"]];
+// How many of the 253 million songs got at least so many streams in 2025 (Luminate, pages 15 and 16)
+const TIERS = [
+  [1e9, "a billion", "just 29"],
+  [5e8, "500 million", "about 220"],
+  [1e8, "100 million", "about 5,000"],
+  [5e7, "50 million", "about 12,000"],
+  [1e7, "10 million", "about 71,000"],
+  [1e6, "a million", "about 550,000"],
+  [1e5, "100,000", "about 2.9 million"],
+  [1e3, "1,000", "about 29 million"],
+];
+const songsWith = (streams) => {
+  const [, mark, count] = TIERS.find(([least]) => streams >= least);
+  return `Of 253 million songs, ${count} got ${mark} in 2025.`;
+};
+// Spotify's own counts: 13 million people have put a song on it, and how many made at least so much there in 2025
+const artistsWith = (count, dollars) => `Of 13 million artists on Spotify, about ${count} made ${dollars} in 2025.`;
 
 // `day` is the song's streams worldwide on the latest day.
 export const GLOBAL_LINES = [
   // Always the day's number one
   (day) => `Nothing on Spotify was played more that day. That's ${about(day / 86400)} plays every second, all day and all night.`,
-  // Luminate, page 15
-  (day) => `Only about 1 in 460 songs gets a million plays in a whole year. This one was there in ${span(1e6 / day)}.`,
+  (day) => `${songsWith(1e6)} This one got there in ${span(1e6 / day)}.`,
   // https://support.spotify.com/us/artists/article/how-we-count-streams/
   (day) => `A play counts after 30 seconds. Add them up, and people gave it at least ${whole(Math.floor((day * 30) / 86400))} days in just one.`,
-  (day) => `About 1,500 artists made $1 million on Spotify in 2025. At this pace, this one song gets there in ${span(1e6 / MIDDLE / day)}.`,
+  (day) => `${artistsWith("1,500", "$1 million")} This one song gets there in ${span(1e6 / MIDDLE / day)}.`,
   (day) => {
     const year = Number((day * 365).toPrecision(2));
-    const [, songs, mark] = YEARS.find(([least]) => year >= least);
-    return `A year of days like this would be ${about(year)} plays. ${songs} on Earth got ${mark} in 2025.`;
+    return `A year of days like this would be ${about(year)} plays. ${songsWith(year)}`;
   },
   // 10,168,008 people: https://time.com/7199590/taylor-swift-eras-tour-final-numbers
   (day) => `It took the Eras Tour 21 months to play to 10 million people. This song gets that many plays in ${span(10_168_008 / day)}.`,
@@ -48,8 +61,8 @@ export const GLOBAL_LINES = [
   // Luminate, page 14
   (day) => `About 106,000 new songs come out every day. Split this one's day between them and they'd get ${about(day / 106_000)} plays each.`,
   // Luminate, page 15. It takes about five seconds to read.
-  (day) => `Nearly half of all songs got 10 plays or fewer in all of 2025. This one got about ${about((day / 86400) * 5)} while you read that.`,
-  (day) => `Spotify's 100,000th biggest artist made $7,300 in all of 2025. This song makes that in about ${span(7300 / MIDDLE / day)}.`,
+  (day) => `Of 253 million songs, 120 million got 10 plays or fewer in 2025. This got about ${about((day / 86400) * 5)} while you read that.`,
+  (day) => `${artistsWith("100,000", "$7,300")} This song makes that in about ${span(7300 / MIDDLE / day)}.`,
 ];
 
 // The same, in the US.
@@ -64,8 +77,7 @@ export const US_LINES = [
   (day) => `Your heart beats about 100,000 times a day. America played this song ${about(Math.max(2, Math.round(day / 1e5)))} times for every beat.`,
   (day) => `As 99 cent downloads, this one day would've made $${about(day * 0.99)}. As streams, it's roughly ${pay(day)}.`,
   (day) => `The average song gets about 20,000 plays a year. To match this one day, it'd have had to start in ${new Date().getFullYear() - Math.round(day / AVERAGE)}.`,
-  // RIAA
-  (day) => `The US has 106.5 million paid music subscriptions. This one day was ${forEach(day / 106.5e6, "them")}.`,
+  (day) => `${artistsWith("13,800", "$100,000")} US plays alone get it there in ${span(1e5 / MIDDLE / day)}.`,
   (day) => {
     const then = new Date(Date.now() + (1.5e9 / day) * DAY).toLocaleDateString("en-US", { month: "long", year: "numeric" });
     return `Diamond takes 1.5 billion US streams. Starting from zero today, this pace gets there in ${then}.`;
@@ -79,7 +91,7 @@ export const US_LINES = [
 const SPARE = ({ total }) => `The average song gets about 20,000 plays a year. It'd take ${about(total / AVERAGE)} of them to match this in one.`;
 const FEW = 4;
 
-// Takes the album's { total, tracks, days }: its streams, its songs, and how long it's been out.
+// They can surprise, but never put an artist down. Each takes the album's { total, tracks, days }: its streams, its songs, and how long it's been out.
 export const ALBUM_LINES = [
   ({ total, days }) => `It's been out ${whole(days)} days. Spread evenly, that's ${about(total / days / 24)} plays for every hour of its life so far.`,
   ({ total, tracks, days }) => {
@@ -91,14 +103,13 @@ export const ALBUM_LINES = [
     const sorted = tracks.map(({ streams }) => streams).sort((a, b) => b - a);
     let sum = 0;
     const half = sorted.findIndex((streams) => (sum += streams) >= total / 2) + 1;
-    if (half === 1) return `One song has ${whole((sorted[0] / total) * 100)}% of those plays. The other ${tracks.length - 1} share what's left.`;
+    if (half === 1) return `One song alone has ${whole((sorted[0] / total) * 100)}% of those plays. That's more than the other ${tracks.length - 1} put together.`;
     return `Half of that comes from ${half} of its ${tracks.length} songs. Music's lopsided: 0.2% of all songs get over two thirds of plays.`;
   },
   ({ total }) => `The US counts 1,500 streams as one album sold. By that math, the world has bought this one ${about(total / 1500)} times.`,
-  ({ total, tracks }) => {
-    if (tracks.length < FEW) return null;
-    const share = Math.round((Math.max(...tracks.map(({ streams }) => streams)) / total) * 100);
-    return `Its biggest song carries ${share}% of that. Split evenly, each of the ${tracks.length} would carry ${Math.round(100 / tracks.length)}%.`;
+  ({ tracks }) => {
+    const most = Math.max(...tracks.map(({ streams }) => streams));
+    return `Its biggest song has ${about(most)} plays. ${songsWith(most)}`;
   },
   // The world's 8.2 billion people: https://www.un.org/en/global-issues/population
   ({ total }) => {
@@ -107,14 +118,13 @@ export const ALBUM_LINES = [
     return `Give every play to a different person and you'd reach ${share >= 0.5 ? `${Math.round(share * 100)}% of everyone` : `1 in every ${about(Math.round(1 / share))} people`} alive.`;
   },
   ({ tracks }) => {
-    const [first, last] = [tracks[0].streams, tracks.at(-1).streams];
-    if (tracks.length < FEW || !first || !last) return null;
-    const each = Math.round((last / first) * 100);
-    if (each < 100) return `For every 100 plays of its first song, its last one gets ${each}. That's the drop from hello to goodbye.`;
-    return `For every 100 plays of its first song, its last one gets ${whole(each)}. The goodbye is bigger than the hello.`;
+    const least = Math.min(...tracks.map(({ streams }) => streams));
+    return tracks.length >= FEW && least >= AVERAGE ? `Even its least played song has ${about(least)} plays. ${songsWith(least)}` : null;
   },
-  // Spotify's own count
-  ({ total }) => `About 13 million people have put a song on Spotify. This album has ${forEach(total / 13e6, "them")}.`,
+  ({ total }) => {
+    const paid = total * MIDDLE;
+    return `${artistsWith("81,000", "$10,000")} This album made about ${paid >= 2e4 ? `${about(paid / 1e4)} times that` : `$${about(paid)}`}.`;
+  },
   ({ total }) => `One play pays half a cent at best. Stack up all of these and it's roughly ${pay(total)}.`,
   ({ total, tracks }) => {
     const each = total / tracks.length;
