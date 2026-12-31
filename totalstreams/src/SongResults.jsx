@@ -23,7 +23,7 @@ const known = Object.fromEntries(
 export default function SongResults({ songs }) {
   const queryClient = useQueryClient();
   const [details, setDetails] = useState(known); // { streams, apple, preview, isLoading } by song
-  const preview = usePreview().from(songs.map((song) => ({ ...song, streams: 0, ...details[song.id] })));
+  const preview = usePreview().from(songs.map((song) => ({ streams: 0, ...song, ...details[song.id] })));
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const heard = listening && { ...listening.song, ...details[listening.song.id] };
@@ -32,7 +32,7 @@ export default function SongResults({ songs }) {
   const learn = (id, more) => setDetails((before) => ({ ...before, [id]: { ...before[id], ...more } }));
 
   const load = async (song) => {
-    const { streams, isLoading, apple } = details[song.id] ?? {};
+    const { streams = song.streams, isLoading, apple } = details[song.id] ?? {};
     if (isLoading) return;
     if (!apple) {
       fetchAppleSongs({ artist: song.artist, tracks: [song] })
@@ -40,12 +40,12 @@ export default function SongResults({ songs }) {
           if (!found) return;
           const links = { apple: found.url, preview: found.preview };
           learn(song.id, links);
-          introduce([{ ...song, streams: 0, ...details[song.id], ...links }]);
+          introduce([{ streams: 0, ...song, ...details[song.id], ...links }]);
           updateSong(song.id, links);
         })
         .catch(() => {}); // The bubble searches Apple Music instead
     }
-    if (streams) return;
+    if (streams || !song.albumId) return;
     learn(song.id, { isLoading: true, hasFailed: false });
     try {
       // The album page uses the same answer, so opening the album next is free.
@@ -71,7 +71,7 @@ export default function SongResults({ songs }) {
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }} className={songs.length > 1 ? undefined : "is-single"}>
         {songs.map((song, index) => {
           const number = String(index + 1).padStart(2, "0");
-          const { streams, isLoading, hasFailed, preview: url } = details[song.id] ?? {};
+          const { streams = song.streams, isLoading, hasFailed, preview: url } = details[song.id] ?? {};
           return (
             <li key={song.id} className="ap-track">
               {url ? (
@@ -82,7 +82,7 @@ export default function SongResults({ songs }) {
               <div className="ap-row">
                 <img src={song.image} alt="" width="40" height="40" loading="lazy" decoding="async" />
                 <span className="ap-name">
-                  <Link to={`/album?id=${song.albumId}`} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
+                  <Link to={song.albumId ? `/album?id=${song.albumId}` : `/artistinfo?id=${song.artistId}`} onClick={listenTo(song)} className="ap-open line" aria-haspopup="dialog">{song.name}</Link>
                   <ArtistLinks name={song.artist} id={song.artistId} />
                 </span>
                 {streams ? (
@@ -99,7 +99,7 @@ export default function SongResults({ songs }) {
         <ListenBubble
           spot={listening.spot}
           name={heard.name}
-          album={{ to: `/album?id=${heard.albumId}`, cover: tinyCover(heard.image) }}
+          album={heard.albumId && { to: `/album?id=${heard.albumId}`, cover: tinyCover(heard.image) }}
           spotify={`https://open.spotify.com/track/${heard.id}`}
           apple={heard.apple ?? appleSearch(heard.name, heard.artist)}
           song={{

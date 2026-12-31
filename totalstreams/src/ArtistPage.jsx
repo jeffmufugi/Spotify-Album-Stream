@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getJson, tinyPhoto } from "./api";
 import { fetchArtist, photosFor, toAlbums } from "./artist";
 import Footer from "./Footer";
+import { tours } from "./charts.json";
 import useArtColors from "./useArtColors";
 import { countOpen } from "./count";
 import useNear from "./useNear";
@@ -83,13 +84,15 @@ export default function ArtistPage() {
             </p>
             <h1 className={`ap-title ${name.length > 28 ? "is-medium" : ""}`}>{name}</h1>
 
-            <section className="ap-total">
-              <div>
-                <h2>Monthly listeners:</h2>
-                <p><FlipNumber value={monthlyListeners} /></p>
-                <small className="ap-from">on Spotify</small>
-              </div>
-            </section>
+            {monthlyListeners > 0 && (
+              <section className="ap-total">
+                <div>
+                  <h2>Monthly listeners:</h2>
+                  <p><FlipNumber value={monthlyListeners} /></p>
+                  <small className="ap-from">on Spotify</small>
+                </div>
+              </section>
+            )}
 
             {topTracks.length > 0 && (
               <ArtistSongs
@@ -123,7 +126,7 @@ export default function ArtistPage() {
           <div className="ap-cover">{image && <img src={image} alt={name} width="640" height="640" />}</div>
         </div>
 
-        <TourDates artistId={artistId} artist={name} image={image} photos={photosFor(artist)} tour={artist.tour} tracks={topTracks} onListen={setListening} />
+        <TourDates artistId={artistId} artist={name} image={image} photos={photosFor(artist)} tour={artist.tour.dates.length > 0 ? artist.tour : tours.find((tour) => tour.artistId === artistId) ?? artist.tour} tracks={topTracks} onListen={setListening} />
 
         <ArtistVideos key={`videos-${artistId}`} artist={{ id: artistId, name }} />
 

@@ -12,6 +12,12 @@ const keepLookups = async ({ headers }) => {
   await getCache().set("lookups", lookups, { ttl: 40 * 24 * 60 * 60 }).catch(() => {});
 };
 
+// Whether the month's lookups have run out, as far as the last answer said.
+export const isOut = async () => {
+  const lookups = await getCache().get("lookups").catch(() => null);
+  return lookups?.left === 0 && lookups.resets > Date.now();
+};
+
 export const askSpotify = async (endpoint, params) => {
   const upstream = await fetch(`https://${HOST}/${endpoint}/?${new URLSearchParams(params)}`, {
     headers: { "x-rapidapi-key": process.env.RAPIDAPI_KEY, "x-rapidapi-host": HOST },
