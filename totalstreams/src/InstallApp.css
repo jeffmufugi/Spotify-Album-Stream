@@ -1,0 +1,28 @@
+.in-open {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.in-open:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.in-steps {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.in-steps li {
+  padding: 2px 0;
+}
+
+.lb.bb:has(.in-steps) {
+  text-align: left;
+}

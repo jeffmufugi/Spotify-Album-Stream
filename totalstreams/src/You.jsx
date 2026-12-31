@@ -6,6 +6,7 @@ import ArtistPicker from "./ArtistPicker";
 import FollowSaved from "./FollowSaved";
 import Footer from "./Footer";
 import Friends from "./Friends";
+import InstallApp from "./InstallApp";
 import JumpBackIn from "./JumpBackIn";
 import Library from "./Library";
 import { packTaste } from "./matchLink";
@@ -104,6 +105,7 @@ export default function YouPage() {
               {stats.length > 0 && <p className="ap-artist">{stats.join(" · ")}</p>}
               {!name && <p className="yo-why">This page is all yours. Put your name, or any alias, on it.</p>}
               {name && stats.length === 0 && <p className="yo-why">Your music, and what&apos;s new with it.</p>}
+              <InstallApp />
             </div>
             {hasAccounts && (
               <div className="yo-save">
