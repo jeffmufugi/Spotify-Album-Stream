@@ -30,9 +30,7 @@ const warn = (error) => console.error(`places: ${error.message}`);
 const fetchPlace = async ([place, page]) => {
   const key = `place-${place}`;
   try {
-    const chart = readChart(await (await ask(`https://kworb.net/spotify/country/${page}_daily.html`)).text(), 100);
-    chart.hundredth = chart.songs[99]?.day;
-    chart.songs = chart.songs.slice(0, MOST);
+    const chart = readChart(await (await ask(`https://kworb.net/spotify/country/${page}_daily.html`)).text(), MOST);
     if (!chart.date || chart.songs.length < MOST) throw new Error(`Kworb's ${place} chart has ${chart.songs.length} songs`);
     await cache.set(key, chart, 3 * DAY);
     return [place, chart, true];
@@ -105,11 +103,10 @@ export default async function places(res) {
   res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isWhole ? 3 * 60 * 60 : 300}, stale-while-revalidate=86400`);
   return res.status(200).json({
     places: Object.fromEntries(
-      shown.map(([place, { date, songs, hundredth }]) => [
+      shown.map(([place, { date, songs }]) => [
         place,
         {
           date,
-          hundredth, // The streams of number 100, to compare with
           songs: songs.map((song) => {
             const { image, url, preview, album } = extras[song.id];
             return { ...song, image, album, apple: url && { url, preview } };

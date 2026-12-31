@@ -8,12 +8,12 @@ import Arrow from "./Arrow";
 import { inWords, movesOf } from "./chartMoves";
 import { before, trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
-import { albumInScale, songInScale } from "./inScale";
-import PastDay, { isFresh } from "./PastDay";
+import { ALBUM_FACTS, GLOBAL_FACTS, US_FACTS } from "./inScale";
+import PastDay from "./PastDay";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
-import { useDailyState } from "./useDaily";
+import useDaily from "./useDaily";
 import usePlaces, { dayLabel } from "./usePlaces";
 import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
@@ -31,7 +31,7 @@ const albums = trending.map((album) => ({
   song: songByPreview.get(album.song?.apple?.preview),
   album: { to: `/album?id=${album.albumId}`, state: album },
 }));
-const PLACES = { "Global songs": { key: "global", where: "worldwide" }, "US songs": { key: "us", where: "in the US", from: 5 } };
+const PLACES = { "Global songs": { key: "global", where: "worldwide", facts: GLOBAL_FACTS }, "US songs": { key: "us", where: "in the US", facts: US_FACTS } };
 const toItem = (song) => ({
   ...song,
   song: song.apple?.preview ? toSong(song) : null,
@@ -77,11 +77,8 @@ export default function DiscoverHero({ preview }) {
   const isPaused = isPlaying || isHeld;
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart });
-  const { items: dailies, isReady } = useDailyState();
-  const daily = dailies[item.id];
-  const albumDays = albums.map(({ id }) => (isFresh(dailies[id]) ? dailies[id].streams : undefined));
-  const albumScale = isReady ? albumInScale(counted?.tracks, current, albumDays) : null; // Which line it gets depends on all of them
-  const scale = chart ? songInScale(item.day, current, { hundredth: chart.hundredth, from: place.from }) : albumScale;
+  const daily = useDaily()[item.id];
+  const fact = (chart ? place.facts : ALBUM_FACTS)[current]?.(item.day);
 
   // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
   useEffect(() => {
@@ -137,7 +134,7 @@ export default function DiscoverHero({ preview }) {
             ) : (
               <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
             )}
-            <p className="dh-scale">{scale}</p>
+            <p className="dh-scale">{fact}</p>
           </div>
           <div className="dh-links">
             {song && (
