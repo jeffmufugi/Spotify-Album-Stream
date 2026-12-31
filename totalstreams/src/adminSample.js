@@ -27,6 +27,7 @@ export default (days) => {
     followed: ranked(artists, 18),
     size: 11.4 * 1024 * 1024,
     people: ["Maya", "Dre", "", "Kofi", "Lena"].map((name, i) => ({ id: String(i), email: `sample${i + 1}@example.com`, name, joined: new Date(Date.now() - (i * 4 + 1) * 864e5).toISOString(), seen: new Date(Date.now() - i * 2 * 864e5).toISOString(), finished: i !== 2, artists: 12 - i, songs: 40 - i * 7, playlists: 3, shows: i, friends: 4 - i })),
+    emails: [[0.2, 1], [3, 1, 2], [3.1, 1], [26, 0, 1], [50, 3, 4], [98, 2]].map(([hours, who, took], i) => ({ id: i, user_id: String(who), email: `sample${who + 1}@example.com`, kind: i % 2 ? "first" : "sign-in", sent_at: new Date(Date.now() - hours * 36e5).toISOString(), used_at: took ? new Date(Date.now() - hours * 36e5 + took * 6e4).toISOString() : null })),
     lookups: { left: 312, limit: 500, resets: Date.now() + 12 * 864e5, at: Date.now() - 36e5 },
   };
 };

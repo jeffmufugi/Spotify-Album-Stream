@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router-dom";
 import { callDatabase, getToken, resume, useAccount, useIsAdmin } from "./account";
 import { setOwner } from "./count";
+import EmailLog from "./EmailLog";
 import MenuBar from "./Menu";
 import Moderation from "./Moderation";
 import { hasReviews } from "./reviewStore";
@@ -34,8 +35,8 @@ const fetchLookups = async () => {
 };
 const fetchStats = async (days) => {
   if (import.meta.env.DEV && isSample) return (await import("./adminSample")).default(days);
-  const [stats, people, lookups] = await Promise.all([callDatabase("admin_stats", { days }), callDatabase("admin_accounts"), fetchLookups().catch(() => undefined)]);
-  return { ...stats, people, lookups };
+  const [stats, people, emails, lookups] = await Promise.all([callDatabase("admin_stats", { days }), callDatabase("admin_accounts"), callDatabase("admin_emails").catch(() => null), fetchLookups().catch(() => undefined)]);
+  return { ...stats, people, emails, lookups };
 };
 
 // How a number compares with the same number of days before. Nothing until those days were counted too.
@@ -186,7 +187,7 @@ const Meter = ({ name, part, children }) => (
 const Stats = ({ data, days }) => {
   const [chosen, setChosen] = useState("visits");
   const measure = MEASURES.find(({ key }) => key === chosen);
-  const { daily, before, top, accounts, followed, size, lookups, since, people } = data;
+  const { daily, before, top, accounts, followed, size, lookups, since, people, emails } = data;
   const isWhole = since && since <= new Date(new Date(`${daily[0].day}T12:00:00`) - days * 864e5).toISOString().slice(0, 10);
   const used = lookups?.limit ? 1 - lookups.left / lookups.limit : undefined;
   return (
@@ -236,6 +237,7 @@ const Stats = ({ data, days }) => {
       </div>
       {hasReviews && <Moderation />}
       <People people={people} />
+      <EmailLog emails={emails} />
     </>
   );
 };
