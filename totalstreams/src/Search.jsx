@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigationType, useSearchParams } from "react-router-dom";
 import ArtistLinks from "./ArtistLinks";
 import MenuBar from "./Menu";
 import SongResults from "./SongResults";
@@ -9,6 +9,13 @@ import { trending } from "./charts.json";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Search.css";
+
+const KINDS = ["artists", "albums", "songs"];
+const PAUSE = 300; // After typing, before the address changes. Browsers limit how often it can.
+const readAddress = (params) => ({
+  q: params.get("q")?.slice(0, 100) ?? "",
+  kind: KINDS.find((kind) => kind === params.get("kind")) ?? null,
+});
 
 const Card = ({ to, state, image, name, by }) => (
   <div className="hp-card">
@@ -36,9 +43,35 @@ const AlbumCard = ({ album }) => (
 
 export default function SearchPage() {
   const turn = useTurn();
-  const [chosen, setChosen] = useState(null);
-  const [search, setSearch] = useState(useSearchParams()[0].get("q")?.slice(0, 100) ?? ""); // Artist names can lead here
+  const [params, setParams] = useSearchParams(); // Artist names can lead here with a search
+  const address = params.toString();
+  const type = useNavigationType();
+  const [chosen, setChosen] = useState(readAddress(params).kind);
+  const [search, setSearch] = useState(readAddress(params).q);
   const { query, found, error } = useSearch(search);
+
+  // The address keeps the search, so going back to it shows the same results.
+  const written = useRef(address);
+  useEffect(() => {
+    const next = new URLSearchParams();
+    if (search.trim()) next.set("q", search.trim());
+    if (chosen) next.set("kind", chosen);
+    if (next.toString() === written.current) return;
+    const timer = setTimeout(() => {
+      if (window.location.pathname !== "/search") return; // Another page is already opening
+      written.current = next.toString();
+      setParams(next, { replace: true });
+    }, PAUSE);
+    return () => clearTimeout(timer);
+  }, [search, chosen, setParams]);
+  // A link or the menu led to another search.
+  useEffect(() => {
+    if (address === written.current || type === "REPLACE") return; // Its own change, maybe already behind the typing
+    written.current = address;
+    const { q, kind } = readAddress(new URLSearchParams(address));
+    setSearch(q);
+    setChosen(kind);
+  }, [address, type]);
 
   // Shows the kind of the closest match until they choose one.
   const filter = chosen ?? found?.best ?? "artists";
@@ -60,7 +93,7 @@ export default function SearchPage() {
           onChange={(event) => setSearch(event.target.value)}
         />
         <div className="ap-links">
-          {["artists", "albums", "songs"].map((option) => (
+          {KINDS.map((option) => (
             <button key={option} type="button" aria-pressed={filter === option} onClick={() => setChosen(option)}>
               {option}
             </button>
