@@ -1,6 +1,7 @@
 import { getCache } from "@vercel/functions";
 import charts from "../src/charts.json" with { type: "json" };
 import { ARTISTS, OTHER_NAMES, VIDEO_ARTISTS } from "../src/newsTopics.js";
+import similar from "../src/similar.json" with { type: "json" };
 import { matcher, simple } from "../src/words.js";
 
 const DAY = 24 * 60 * 60; // Seconds
@@ -40,6 +41,11 @@ const interestInOne = (artist, plays) => {
   return Math.min(1, listened + (isIn(hot) ? 0.25 : 0) + (isIn(popular) ? 0.1 : 0));
 };
 
-// The biggest of the artists a headline or title names.
-const findAnyArtist = matcher([...ARTISTS, ...VIDEO_ARTISTS]);
+// The artists a headline or title names. similar.json follows the charts by itself, but only its longer names
+// are safe to look for: "Future" and "Train" are also words. The longest first, so "Doja Cat" isn't "Doja".
+const NOT_ARTISTS = ["Grand Theft Auto VI"];
+const longer = Object.values(similar.artists).map(([name]) => name).filter((name) => /\S \S/.test(name.trim()) && name.length > 7 && !NOT_ARTISTS.includes(name));
+export const findAnyArtist = matcher([...new Set([...ARTISTS, ...VIDEO_ARTISTS, ...longer])].sort((a, b) => b.length - a.length));
+
+// How big the biggest of them is.
 export const interestIn = (title, plays) => Math.max(0, ...findAnyArtist(title).map((artist) => interestInOne(artist, plays)));

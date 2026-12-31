@@ -130,37 +130,37 @@ const Ranked = ({ title, nav, list = [], to, show = ({ label, item }) => label |
   </section>
 );
 
-// How many looks at Culture led to opening something, to see whether each part earns its place.
+// How many of the visits that saw each part of a page used it, to see whether each earns its place.
+const PARTS = {
+  Discover: { top: "Top of the page", artists: "Your artists", game: "Daily game", lane: "In your lane", race: "Race to a billion", tour: "On tour", new: "New releases", charts: "Charts" },
+  Culture: { talk: "Top stories", thisday: "On this day", watch: "Watch", listen: "Podcasts", headlines: "Headlines" },
+};
 const OPENED = { story: "Opened a story", video: "Played a video", podcast: "Played a podcast" };
-const CultureUse = ({ list = [] }) => {
-  const total = (name) => list.find(({ item }) => item === name)?.n ?? 0;
-  const looks = total("culture");
+const totalOf = (list, name) => list.find(({ item }) => item === name)?.n ?? 0;
+const share = (part, whole) => whole > 0 && ` · ${Math.round((part / whole) * 100)}%`;
+const PageUse = ({ page, seen = [], used = [], children }) => (
+  <section>
+    <h2 data-nav={page}>{page}</h2>
+    {children}
+    <dl>
+      {Object.entries(PARTS[page]).map(([item, name]) => (
+        <div key={item}><dt>{name}</dt><dd>{full(totalOf(used, item))} of {full(totalOf(seen, item))}{share(totalOf(used, item), totalOf(seen, item))}</dd></div>
+      ))}
+    </dl>
+  </section>
+);
+// Also how many looks at Culture led to opening something.
+const CultureUse = ({ list = [], ...uses }) => {
+  const looks = totalOf(list, "culture");
   return (
-    <section>
-      <h2 data-nav="Culture">Culture</h2>
+    <PageUse page="Culture" {...uses}>
       <p className="ad-big">{full(looks)}</p>
       <dl>
         {Object.entries(OPENED).map(([item, name]) => (
-          <div key={item}><dt>{name}</dt><dd>{full(total(item))}{looks > 0 && ` · ${Math.round((total(item) / looks) * 100)}%`}</dd></div>
+          <div key={item}><dt>{name}</dt><dd>{full(totalOf(list, item))}{share(totalOf(list, item), looks)}</dd></div>
         ))}
       </dl>
-    </section>
-  );
-};
-
-// How many of the visits that saw each part of Discover used it, to see whether each earns its place.
-const PARTS = { top: "Top of the page", artists: "Your artists", game: "Daily game", lane: "In your lane", race: "Race to a billion", tour: "On tour", new: "New releases", charts: "Charts" };
-const DiscoverUse = ({ seen = [], used = [] }) => {
-  const total = (list, name) => list.find(({ item }) => item === name)?.n ?? 0;
-  return (
-    <section>
-      <h2 data-nav="Discover">Discover</h2>
-      <dl>
-        {Object.entries(PARTS).map(([item, name]) => (
-          <div key={item}><dt>{name}</dt><dd>{full(total(used, item))} of {full(total(seen, item))}{total(seen, item) > 0 && ` · ${Math.round((total(used, item) / total(seen, item)) * 100)}%`}</dd></div>
-        ))}
-      </dl>
-    </section>
+    </PageUse>
   );
 };
 
@@ -237,7 +237,7 @@ const Stats = ({ data, days }) => {
         <Ranked title="Where they came from" list={top.source} show={({ item }) => (item === "direct" ? "Typed in, or an app" : item)} />
         <Ranked title="Phone or computer" list={top.device} show={({ item }) => DEVICES[item]} />
       </div>
-      <div className="ad-columns"><DiscoverUse seen={top.seen} used={top.used} /></div>
+      <div className="ad-columns"><PageUse page="Discover" seen={top.seen} used={top.used} /></div>
       <div className="ad-columns is-four">
         <section>
           <h2 data-nav="Accounts">Accounts</h2>
@@ -248,7 +248,7 @@ const Stats = ({ data, days }) => {
             <div><dt>Friendships, all time</dt><dd>{full(accounts.friendships)}</dd></div>
           </dl>
         </section>
-        <CultureUse list={top.open} />
+        <CultureUse list={top.open} seen={top.seen} used={top.used} />
         <Ranked title="Most followed artists" list={followed} to={(id) => `/artistinfo?id=${id}`} />
         <section>
           <h2 data-nav="Limits">Limits</h2>

@@ -29,6 +29,7 @@ export default function ReleasePanel({ item, isNear, isResting, position, onClos
   useEffect(() => introduce(songs ?? []), [songs]);
 
   const isOut = new Date(item.at) <= Date.now();
+  const isOld = Date.now() - new Date(item.at) > 300 * 24 * 60 * 60 * 1000; // Then the day needs its year
   // Its page here, with every song's streams.
   const page = item.albumId ? { to: `/album?id=${item.albumId}` } : { find: { album: item.name, artist: item.by.name, artistId: item.by.id } };
   const search = encodeURIComponent(`${item.name} ${item.by.name}`);
@@ -44,7 +45,7 @@ export default function ReleasePanel({ item, isNear, isResting, position, onClos
         <button type="button" className="rs-close" aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
-        <p className="rs-kind">{item.type} · {isOut ? "" : "out "}{showDay(item.at)}</p>
+        <p className="rs-kind">{item.type} · {isOut ? "" : "out "}{showDay(item.at)}{isOld && `, ${item.at.slice(0, 4)}`}</p>
         <h2 className="rs-name" data-nav="">{item.name}</h2>
         <p className="rs-by"><ArtistLinks name={item.by.name} id={item.by.id} /></p>
         <div className="rs-buttons">

@@ -43,8 +43,9 @@ export const PopUpLink = ({ url, onOpen, children, ...props }) => (
   </a>
 );
 
-export const Byline = ({ story, isNew }) => (
+export const Byline = ({ story, isNew, isYours }) => (
   <span className="np-by">
+    {isYours && <><span className="np-yours">You follow</span> · </>}
     {isNew && <><span className={story.isSerious ? undefined : "txtx1"}>New</span> · </>}
     <span>{story.site}</span> · {timeAgo(story.published)}
   </span>

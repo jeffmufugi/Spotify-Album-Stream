@@ -86,11 +86,8 @@ extension Site {
         URL(string: image.hasPrefix("https://images.complex.com/") ? image.replacing(#/\bw_1200\b/#, with: "w_1800") : image)
     }
 
-    // The slideshow's are in the list too.
-    static func fetchClips() async throws -> (slides: [Clip], videos: [Clip]) {
-        let json = try await fetch(address("/api/videos"))
-        let videos = json.videos.list.compactMap { clip($0, isPodcast: false) }
-        return (json.slides.list.compactMap(\.text).compactMap { id in videos.first { $0.id == id } }, videos)
+    static func fetchClips() async throws -> [Clip] {
+        try await fetch(address("/api/videos")).videos.list.compactMap { clip($0, isPodcast: false) }
     }
 
     static func fetchEpisodes() async throws -> [Clip] {
@@ -147,14 +144,6 @@ enum SeenStories {
     static var opened: [String] { kept.stringArray(forKey: "openedStories") ?? [] }
     static func open(_ story: Story) { add([story.id], to: "openedStories") }
 
-    // The videos the slideshow opened on before, the last one first, so each visit opens on another.
-    static func opener(_ slides: [Clip]) -> Clip? {
-        let before = kept.stringArray(forKey: "openers") ?? []
-        let first = slides.first { !before.contains($0.id) } ?? slides.max { before.firstIndex(of: $0.id)! < before.firstIndex(of: $1.id)! }
-        if let first { kept.set(Array(([first.id] + before.filter { $0 != first.id }).prefix(30)), forKey: "openers") }
-        return first
-    }
-
     private static func add(_ urls: [String], to key: String) {
         let before = kept.stringArray(forKey: key) ?? []
         kept.set(Array((urls + before.filter { !urls.contains($0) }).prefix(300)), forKey: key)
@@ -165,10 +154,8 @@ enum SeenStories {
 @MainActor @Observable
 final class Culture {
     private(set) var stories: [Story] = []
-    private(set) var slides: [Clip] = []
     private(set) var videos: [Clip] = []
     private(set) var episodes: [Clip] = []
-    private(set) var first: String? // The slide this visit opens on
     private(set) var before: SeenStories.Visit?
     private(set) var opened: Set<String> = []
     private(set) var set = 0 // Which of the sets of top stories
@@ -200,9 +187,7 @@ final class Culture {
         let turn = Turn.now
         if let foundNews, !foundNews.isEmpty { await arrange(foundNews, turn) }
         if let foundClips {
-            slides = foundClips.slides
-            if first == nil || !slides.contains(where: { $0.id == first }) { first = SeenStories.opener(slides)?.id }
-            videos = Turn.rotate(Array(foundClips.videos.prefix(5)), turn) + foundClips.videos.dropFirst(5) // The best stay in front
+            videos = Turn.rotate(Array(foundClips.prefix(5)), turn) + foundClips.dropFirst(5) // The best stay in front
         }
         if let foundPodcasts { episodes = Turn.rotate(foundPodcasts, turn) }
         if foundNews != nil || foundClips != nil { checked = .now }

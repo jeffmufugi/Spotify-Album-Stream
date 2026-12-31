@@ -1,9 +1,12 @@
-import { PODCASTS } from "../src/newsTopics.js";
+import { ARTISTS, MUSIC_PODCASTS, PODCASTS, VIDEO_ARTISTS } from "../src/newsTopics.js";
+import { matcher } from "../src/words.js";
 import { videoFor } from "./_episodes.js";
 
-// Vercel function behind /api/podcasts: the newest episode of each show in src/newsTopics.js,
-// from Apple's public lookup, which needs no key.
+// Vercel function behind /api/podcasts: the newest episode about music of each show in src/newsTopics.js,
+// from Apple's public lookup, which needs no key. Talk shows also cover politics and sports, so theirs have to name an artist.
 const MAX_DAYS = 45;
+const findArtists = matcher([...ARTISTS, ...VIDEO_ARTISTS]);
+const isAboutMusic = ({ title, url }) => MUSIC_PODCASTS.includes(showId(url)) || findArtists(title).length > 0;
 
 export default async function handler(req, res) {
   if (Object.keys(req.query).length > 0) return res.status(400).json({ error: "No parameters expected" });
@@ -32,6 +35,7 @@ export default async function handler(req, res) {
       }))
       .sort((a, b) => new Date(b.published) - new Date(a.published));
     const newest = recent
+      .filter(isAboutMusic)
       .filter((episode, index, all) => all.findIndex(({ show }) => show === episode.show) === index) // Newest of each
       .sort((a, b) => PODCASTS.indexOf(showId(a.url)) - PODCASTS.indexOf(showId(b.url)));
     if (newest.length === 0) throw new Error("no recent episodes");

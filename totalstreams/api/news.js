@@ -1,10 +1,9 @@
 import { getCache } from "@vercel/functions";
 import { findPhoto, readFeed } from "./_feeds.js";
-import { getPlays, interestIn } from "./_interest.js";
+import { findAnyArtist as findArtists, getPlays, interestIn } from "./_interest.js";
 import { withMedia } from "./_media.js";
 import {
   ALWAYS_SITES,
-  ARTISTS,
   BLOCKED_WORDS,
   GENRES,
   MUSIC_WORDS,
@@ -18,14 +17,14 @@ import {
 import similar from "../src/similar.json" with { type: "json" };
 import { matcher, simple } from "../src/words.js";
 
-// Vercel function behind /api/news: recent hip hop stories, from the publications' own feeds and from Currents.
-// What counts as hip hop is set in src/newsTopics.js.
+// Vercel function behind /api/news: recent music stories, from the publications' own feeds and from Currents.
+// What counts, and from where, is set in src/newsTopics.js.
 // Set CURRENTS_API_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
 const quoted = (words) => words.map((word) => `"${word}"`).join(" OR ");
-const HIP_HOP = `(${quoted([...GENRES, ...ARTISTS])})`;
+const MUSIC = `(${quoted(GENRES)})`;
 
 const askCurrents = async (domain, key) => {
-  const search = new URLSearchParams({ domain, query: HIP_HOP, language: "en", page_size: "20" }); // 20 is the free plan's most
+  const search = new URLSearchParams({ domain, query: MUSIC, language: "en", page_size: "20" }); // 20 is the free plan's most
   const response = await fetch(`https://api.currentsapi.services/v2/search?${search}`, {
     headers: { Authorization: `Bearer ${key}`, "User-Agent": "stream-count/1.0" },
     signal: AbortSignal.timeout(9000),
@@ -88,7 +87,6 @@ const withoutSiteName = (title, source) => {
 };
 
 const findSerious = matcher(SERIOUS_WORDS);
-const findArtists = matcher(ARTISTS);
 
 // A clean picture of the first artist a headline names, for sites whose own can't be used.
 const portraits = new Map(Object.values(similar.artists).map(([name, image]) => [simple(name), `https://i.scdn.co/image/${image}`]));
@@ -137,11 +135,11 @@ const withoutRepeats = (stories) => {
   });
 };
 
-const findGenres = matcher([...GENRES, "rap"]);
+const findGenres = matcher([...GENRES, "rap", "band"]);
 const findMusic = matcher(MUSIC_WORDS);
 const findBlocked = matcher(BLOCKED_WORDS);
 
-// Puts the biggest stories first and drops the ones that aren't about this music.
+// Puts the biggest stories first and drops the ones that aren't about music.
 const byRelevance = (stories, plays) => {
   const named = stories.map(({ title }) => findArtists(title));
   const mentions = {};
@@ -154,7 +152,7 @@ const byRelevance = (stories, plays) => {
       const music = findMusic(story.title).length > 0;
       const inTitle = findGenres(story.title).length > 0;
       const onTopic =
-        artists.length > 0 || (SITES[story.source].hipHop && music) || inTitle || (genres && music);
+        artists.length > 0 || (SITES[story.source].isMusic && music) || inTitle || (genres && music);
       // Without a listed artist, the description has to be on topic too.
       const checked = artists.length > 0 ? story.title : `${story.title} ${story.description}`;
       if (!onTopic || findBlocked(checked).length > 0) return null;
@@ -162,7 +160,8 @@ const byRelevance = (stories, plays) => {
       // An artist in several headlines is big news today.
       const coverage = Math.min(3, Math.max(0, ...artists.map((artist) => mentions[artist] - 1)));
       const interest = interestIn(story.title, plays);
-      const relevance = interest * 0.75 + (music ? 0.1 : 0) + coverage * 0.05;
+      // A story that only names someone famous is often gossip.
+      const relevance = interest * (music ? 0.75 : 0.4) + (music ? 0.1 : 0) + coverage * 0.05;
       const score = relevance * RANKING.artist + (1 - daysOld(story) / MAX_DAYS) * RANKING.fresh;
       return { story, artists, score };
     })

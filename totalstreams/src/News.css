@@ -1,9 +1,9 @@
-/* The Culture page: music news, videos and podcasts. The slideshow and type come from the home and album pages. */
+/* The Culture page: what everyone's talking about. The type comes from the home and album pages. */
 .np main {
   flex: 1;
 }
 
-/* For screen readers; the slideshow shows the same words. */
+/* For screen readers; the first heading says it better. */
 .np-heading {
   position: absolute;
   width: 1px;
@@ -12,35 +12,12 @@
   clip-path: inset(50%);
 }
 
-.np .np-hero h2.ap-title {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-/* Thumbnails have words near their edges, so show them whole. */
-.np-hero .hp-slides {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-.np-hero .np-play {
-  top: auto;
-  bottom: 24px;
-  left: 24px;
-  width: clamp(48px, 5vw, 84px);
-}
-
-.np-hero .hp-slides:hover .np-play {
-  transform: scale(1.12);
-}
-
-.np-hero .hp-next .hp-name {
-  margin-bottom: 3px;
-}
-
 .np-section {
   padding-top: clamp(48px, 6vw, 104px);
+}
+
+.np-section.is-first {
+  padding-top: clamp(20px, 2.4vw, 44px);
 }
 
 .np-top {
@@ -125,6 +102,72 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: clamp(28px, 4vw, 72px);
+}
+
+.np-lead {
+  position: relative;
+  display: grid;
+}
+
+/* Plays the song the story is about. On the same glass as the menu. */
+.np .np-hear {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 13px 20px 13px 16px;
+  border-radius: 99px;
+  background: rgb(242 242 242 / 88%);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  text-align: left;
+  animation: np-turn 0.5s ease;
+}
+
+.np-hear svg {
+  flex: none;
+}
+
+.np-hear span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-hear strong {
+  margin-right: 6px;
+  font-weight: 500;
+}
+
+.np-yours {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.np .np-all {
+  padding: 18px 0;
+}
+
+/* Album covers stay whole on phones too. */
+.np .ms .ms-cover img {
+  aspect-ratio: 1;
+}
+
+/* The one row of videos, under a heading like the others here. */
+.np-watching-now .hp-section {
+  padding-top: clamp(48px, 6vw, 104px);
+}
+
+.np .np-watching-now .hp-heading h2 {
+  margin-left: -0.04em;
+  font-family: Inter, sans-serif;
+  font-size: clamp(26px, 2.9vw, 52px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
 }
 
 .np-stage {
@@ -314,15 +357,6 @@
   position: relative;
 }
 
-.np-videos {
-  --card: 36vw;
-}
-
-.np-videos .np-picture {
-  aspect-ratio: 16 / 9;
-  margin-top: 14px;
-}
-
 .np-podcasts {
   --card: 21vw;
 }
@@ -429,15 +463,6 @@
     line-height: 1.02;
   }
 
-  .np .np-hero .ap-title {
-    min-height: 0;
-    font-size: 30px;
-  }
-
-  .np-hero .hp-current {
-    min-height: 210px; /* Keeps the page from jumping between short and long headlines */
-  }
-
   .np-headlines a {
     grid-template-columns: 24px minmax(0, 1fr) 12px;
     gap: 6px 10px;
@@ -464,10 +489,6 @@
 
   .np-grid.np-row {
     grid-auto-columns: var(--card);
-  }
-
-  .np-videos {
-    --card: min(84vw, 520px);
   }
 
   .np-podcasts {

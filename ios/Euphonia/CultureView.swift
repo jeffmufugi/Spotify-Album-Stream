@@ -1,9 +1,12 @@
 import SwiftUI
 
-// Music news, videos and podcasts, laid out like the site's Culture page (News.jsx).
+// What everyone's talking about, with the music to play right there, laid out like the site's Culture page (News.jsx).
 struct CultureView: View {
     @State private var reading: Reading?
     @State private var turns = 0.0
+    @State private var birthdays: [Birthday] = []
+    @State private var showsAll = false // Of the headlines
+    private static let firstHeadlines = 5
     @Environment(AppModel.self) private var app
 
     private var culture: Culture { app.culture }
@@ -13,14 +16,11 @@ struct CultureView: View {
             ScrollView {
                 if !culture.stories.isEmpty || !culture.videos.isEmpty {
                     VStack(alignment: .leading, spacing: 40) {
-                        if !culture.slides.isEmpty { Slides(slides: culture.slides, isReading: reading != nil) { watch($0) }.id("top") }
-                        if !culture.topStories.isEmpty { topStories.section("Stories").id(culture.slides.isEmpty ? "top" : "stories") }
-                        if !culture.videos.isEmpty {
-                            list("Watch", count: culture.videos.count) { Shelf(items: culture.videos) { clip in ClipCard(clip: clip) { watch(clip) } } }
-                        }
-                        MusicVideos()
+                        if !culture.topStories.isEmpty { topStories.section("Stories").id("top") }
+                        if !birthdays.isEmpty { BirthdayPart(birthdays: birthdays).section("This day") }
+                        WatchPart(clips: culture.videos) { watch($0) }.section("Watch")
                         if !culture.episodes.isEmpty {
-                            list("Listen", count: culture.episodes.count) {
+                            list("The stories behind the music", name: "Listen", count: culture.episodes.count) {
                                 Shelf(items: culture.episodes) { clip in ClipCard(clip: clip) { reading = Reading(culture.episodes.map(Reading.Item.clip), first: clip.id) } }
                             }
                         }
@@ -45,16 +45,26 @@ struct CultureView: View {
             culture.see()
             await culture.load()
             if !Task.isCancelled { culture.see() }
+            if birthdays.isEmpty { birthdays = (try? await Birthday.fetch()) ?? [] }
         }
     }
 
     private func watch(_ clip: Clip) { reading = Reading(culture.videos.map(Reading.Item.clip), first: clip.id) }
     private func read(_ story: Story) { reading = Reading(culture.inOrder.map(Reading.Item.story), first: story.id) }
 
-    private func list(_ title: String, count: Int = 0, fresh: Int = 0, @ViewBuilder content: () -> some View) -> some View {
+    // Whether a headline names someone they follow, written the same way, so "Future" isn't "the future".
+    private func isYours(_ story: Story) -> Bool {
+        app.library.followed.contains { artist in
+            guard let found = story.title.range(of: artist.name) else { return false }
+            let before = story.title[..<found.lowerBound].last, after = story.title[found.upperBound...].first
+            return before?.isLetter != true && before?.isNumber != true && after?.isLetter != true && after?.isNumber != true
+        }
+    }
+
+    private func list(_ title: String, name: String, count: Int = 0, fresh: Int = 0, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
-                Text(title).font(.inter(30)).tracking(-1.2).accessibilityAddTraits(.isHeader)
+                Text(title.uppercased()).headline(32).accessibilityAddTraits(.isHeader)
                 Spacer()
                 if fresh > 0 { RainbowText("\(fresh) new") }
                 if count > 0 { Text(String(format: "%02d", count)) }
@@ -63,14 +73,14 @@ struct CultureView: View {
             Color.ink.frame(height: 1).padding(.horizontal, 16).padding(.bottom, 14).accessibilityHidden(true)
             content()
         }
-        .section(title)
+        .section(name)
     }
 
     // One picture from edge to edge over its own story, which is larger than the rest.
     private var topStories: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Top stories").font(.inter(30)).tracking(-1.2).accessibilityAddTraits(.isHeader)
+                Text("WHAT EVERYONE’S TALKING ABOUT").headline(32).accessibilityAddTraits(.isHeader)
                 Spacer()
                 if culture.sets.count > 1 {
                     Button {
@@ -97,7 +107,7 @@ struct CultureView: View {
                             if place == 0 { Picture(url: story.image).aspectRatio(1, contentMode: .fit) } else { Rule().padding(.horizontal, 16) }
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(story.title).font(.inter(place == 0 ? 29 : 20)).tracking(place == 0 ? -1.1 : -0.6)
-                                Byline(story: story, isNew: culture.isNew(story))
+                                Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story))
                             }
                             .multilineTextAlignment(.leading)
                             .padding(.horizontal, 16).padding(.vertical, 18)
@@ -105,6 +115,8 @@ struct CultureView: View {
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                     }
                     .buttonStyle(Pressed())
+                    // Over the picture, but not inside the story's button
+                    .overlay(alignment: .top) { if place == 0 { Color.clear.aspectRatio(1, contentMode: .fit).overlay(alignment: .bottomLeading) { HearIt(story: story).padding(12) } } }
                 }
             }
             .id(culture.set).transition(.opacity)
@@ -112,16 +124,16 @@ struct CultureView: View {
     }
 
     private var headlines: some View {
-        list("Headlines", count: culture.headlines.count, fresh: culture.headlines.filter(culture.isNew).count) {
+        list("Also in the news", name: "Headlines", count: culture.headlines.count, fresh: culture.headlines.filter(culture.isNew).count) {
             VStack(spacing: 0) {
-                ForEach(Array(culture.headlines.enumerated()), id: \.element.id) { place, story in
+                ForEach(Array(culture.headlines.prefix(showsAll ? .max : Self.firstHeadlines).enumerated()), id: \.element.id) { place, story in
                     if place > 0 { Rule() }
                     Button { read(story) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
                             Text(String(format: "%02d", place + 1))
                             VStack(alignment: .leading, spacing: 7) {
                                 Text(story.title).font(.inter(20)).tracking(-0.6)
-                                Byline(story: story, isNew: culture.isNew(story))
+                                Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story))
                             }
                             .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
@@ -130,6 +142,10 @@ struct CultureView: View {
                         .padding(.vertical, 16).contentShape(.rect)
                     }
                     .buttonStyle(Pressed())
+                }
+                if culture.headlines.count > Self.firstHeadlines {
+                    Button(showsAll ? "show less" : "show all \(culture.headlines.count)") { withAnimation(.easeInOut(duration: 0.3)) { showsAll.toggle() } }
+                        .padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).buttonStyle(Pressed())
                 }
             }
             .padding(.top, -14)
@@ -141,9 +157,11 @@ struct CultureView: View {
 struct Byline: View {
     let story: Story
     var isNew = false
+    var isYours = false
 
     var body: some View {
         HStack(spacing: 0) {
+            if isYours { Text("You follow · ") }
             if isNew { if story.isSerious { Text("NEW") } else { RainbowText("New") }; Text(" · ") }
             Text(story.site)
             Text(" · \(story.published.ago)").font(.mono(15, light: true)).foregroundStyle(.soft)
@@ -153,101 +171,30 @@ struct Byline: View {
     }
 }
 
-// The biggest videos right now, one at a time.
-private struct Slides: View {
-    let slides: [Clip]
-    let isReading: Bool
-    let play: (Clip) -> Void
-    @State private var current: String?
-    @State private var isHeld = false
-    @State private var isSeen = true
-    @State private var progress = 0.0
-    @State private var colors: ArtColors?
-    @Environment(AppModel.self) private var app
-    @Environment(\.accessibilityReduceMotion) private var isStill
-
-    private var index: Int { slides.firstIndex { $0.id == current ?? app.culture.first } ?? 0 }
-    private var isWaiting: Bool { isHeld || isReading || !isSeen || isStill || app.player.isOpen || app.tab != .culture || app.routes[.culture]?.isEmpty == false }
+// On the picture: plays the song or album the story is about, right there.
+private struct HearIt: View {
+    let story: Story
+    @State private var music: StoryMusic?
+    @Environment(Player.self) private var player
 
     var body: some View {
-        let clip = slides[index]
-        VStack(alignment: .leading, spacing: 0) {
-            pictures
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 10) { RainbowText("Big right now"); Text("\(index + 1)/\(slides.count)") }
-                Text(clip.title.uppercased()).headline(clip.title.count > 60 ? 25 : 32).lineLimit(2).minimumScaleFactor(0.6).frame(height: 68, alignment: .topLeading).padding(.top, 8)
-                Text(clip.byline).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1).padding(.top, 8)
-                HStack(spacing: 8) {
-                    Button { play(clip) } label: { PillLabel("watch the video", .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
-                    KeepButton(item: .clip(clip), isIcon: true)
-                }
-                .padding(.top, 16)
-            }
-            .padding(.horizontal, 16).padding(.top, 18)
-            .animation(.easeOut(duration: 0.35), value: clip.id)
-            next
-        }
-        .background(alignment: .top) { Glow(colors: colors).padding(.top, -70).animation(.easeInOut(duration: 1), value: colors) }
-        .task(id: clip.id) { colors = await ArtColors.read(clip.image) ?? colors }
-        .task(id: "\(clip.id)\(isWaiting)") { await advance() }
-        .onScrollVisibilityChange(threshold: 0.25) { isSeen = $0 }
-    }
-
-    private var pictures: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(slides) { clip in
-                    Button { play(clip) } label: { Picture(url: clip.image).aspectRatio(16 / 9, contentMode: .fit).overlay(alignment: .bottomLeading) { PlayBadge(size: 52).padding(16) } }
-                        .buttonStyle(.plain).containerRelativeFrame(.horizontal).accessibilityLabel("Watch \(clip.title)")
-                }
-            }
-            .scrollTargetLayout()
-        }
-        .scrollIndicators(.hidden)
-        .contentMargins(.bottom, 0, for: .scrollContent)
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: Binding(get: { current ?? app.culture.first }, set: { current = $0 }))
-        .onScrollPhaseChange { _, phase in if phase == .interacting { isHeld = true } }
-        .aspectRatio(16 / 9, contentMode: .fit)
-        .background(Color(white: 0.867))
-    }
-
-    private func advance() async {
-        withAnimation(.linear(duration: 0.2)) { progress = 0 }
-        guard !isWaiting, slides.count > 1 else { return }
-        try? await Task.sleep(for: .seconds(0.25))
-        guard !Task.isCancelled else { return }
-        withAnimation(.linear(duration: 10)) { progress = 1 }
-        let next = slides[(index + 1) % slides.count]
-        _ = await Pictures.load(next.image)
-        try? await Task.sleep(for: .seconds(10))
-        if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.8)) { current = next.id } }
-    }
-
-    private var next: some View {
-        let rest = Array(slides[(index + 1)...] + slides[..<index])
-        return VStack(alignment: .leading, spacing: 0) {
-            Rainbow.line.frame(height: 2).scaleEffect(x: progress, anchor: .leading).padding(.horizontal, 16)
-            HStack {
-                Text("UP NEXT:")
-                Spacer()
-                Button { isHeld.toggle() } label: { HStack(spacing: 7) { IconView(isHeld ? .play : .pause, size: 13); Text(isHeld ? "play" : "pause") }.padding(.vertical, 12).contentShape(.rect) }
-                    .buttonStyle(Pressed()).accessibilityLabel(isHeld ? "Play the slideshow" : "Pause the slideshow")
-            }
-            .padding(.horizontal, 16)
-            Shelf(items: rest) { clip in
-                Button { isHeld = true; withAnimation(.easeInOut(duration: 0.6)) { current = clip.id } } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Picture(url: clip.image).frame(width: 150, height: 84).padding(.bottom, 6)
-                        Text(clip.title).font(.mono(14))
-                        Text(clip.show).font(.mono(14, light: true)).foregroundStyle(.soft)
+        let songs = music?.songs ?? [], isOn = songs.contains { player.isOn($0) }, isPlaying = isOn && player.isPlaying
+        Group {
+            if let music, !songs.isEmpty {
+                Button { if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play(songs) } } label: {
+                    HStack(spacing: 10) {
+                        IconView(isPlaying ? .pause : .play, size: 13)
+                        Text("\(music.name) \(Text(music.artist ?? "").font(.mono(16, light: true)))").lineLimit(1)
                     }
-                    .lineLimit(1).frame(width: 150, alignment: .leading)
+                    .foregroundStyle(.black).padding(.horizontal, 16).frame(height: 44).background(.white.opacity(0.9), in: .capsule).contentShape(.capsule)
                 }
-                .buttonStyle(Pressed())
+                .buttonStyle(Pressed()).accessibilityLabel("\(isPlaying ? "Pause" : "Play") \(music.name)").transition(.opacity)
             }
         }
-        .padding(.top, 24)
+        .task(id: story.id) {
+            guard let found = await StoryMusic.find(story), !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.4)) { music = found }
+        }
     }
 }
 
@@ -299,30 +246,41 @@ struct KeepButton: View {
     }
 }
 
-// Music videos by genre, which open in Apple Music.
-private struct MusicVideos: View {
+// Every video in one place: what just came out, then the charts by genre, which open in Apple Music.
+private struct WatchPart: View {
+    let clips: [Clip]
+    let watch: (Clip) -> Void
     @State private var genres: [(name: String, videos: [Site.MusicVideo])] = []
-    @State private var chosen = "All"
+    @State private var chosen = Self.latest
+    private static let latest = "Just out"
 
     var body: some View {
+        let genre = genres.first { $0.name == chosen }
         VStack(alignment: .leading, spacing: 14) {
-            if let genre = genres.first(where: { $0.name == chosen }) ?? genres.first {
-                Text("MUSIC VIDEOS:").padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
-                ChoicePills(choices: genres.map(\.name), choice: $chosen)
-                Shelf(items: Turn.rotate(genre.videos, Turn.now)) { video in
-                    Button { Links.open(video.url) } label: {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Picture(url: video.image).frame(width: 250, height: 141).overlay(alignment: .bottomTrailing) { PlayBadge().padding(10) }.padding(.bottom, 7)
-                            Text(video.name)
-                            Text(video.artist).font(.mono(16, light: true)).foregroundStyle(.soft)
-                        }
-                        .lineLimit(1).frame(width: 250, alignment: .leading)
+            if !clips.isEmpty || !genres.isEmpty {
+                Text("WATCH").headline(32).padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
+                ChoicePills(choices: (clips.isEmpty ? [] : [Self.latest]) + genres.map(\.name), choice: $chosen)
+                if let genre = genre ?? (clips.isEmpty ? genres.first : nil) {
+                    Shelf(items: Turn.rotate(genre.videos, Turn.now)) { video in
+                        Button { Links.open(video.url) } label: { card(video.image, video.name, video.artist) }.buttonStyle(Pressed())
                     }
-                    .buttonStyle(Pressed())
+                    .id(genre.name)
+                } else {
+                    Shelf(items: clips) { clip in
+                        Button { watch(clip) } label: { card(clip.image, clip.title, clip.views.map { "\($0.short) views" } ?? clip.show) }.buttonStyle(Pressed())
+                    }
                 }
-                .id(genre.name)
             }
         }
-        .task { if genres.isEmpty { genres = (try? await Site.fetchMusicVideos()) ?? [] } }
+        .task { if genres.isEmpty { genres = ((try? await Site.fetchMusicVideos()) ?? []).map { ($0.name == "All" ? "Top" : $0.name, $0.videos) } } }
+    }
+
+    private func card(_ image: URL?, _ name: String, _ note: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Picture(url: image).frame(width: 270, height: 152).overlay(alignment: .bottomTrailing) { PlayBadge().padding(10) }.padding(.bottom, 7)
+            Text(name)
+            Text(note).font(.mono(16, light: true)).foregroundStyle(.soft)
+        }
+        .lineLimit(1).frame(width: 270, alignment: .leading).contentShape(.rect)
     }
 }

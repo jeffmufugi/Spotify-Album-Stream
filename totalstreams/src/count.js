@@ -82,7 +82,7 @@ export const countPage = (path) => {
 // What Culture gets used for: each look at the page, and whether a story, video or podcast was opened in it.
 export const countCulture = (item) => count("open", item);
 
-// Each part of Discover counts once until the site is reloaded: when it's seen, and when something in it is used.
+// Each part of Discover and Culture counts once until the site is reloaded: when it's seen, and when something in it is used.
 const sections = new Set();
 export const countSection = (kind, name) => {
   const key = `${kind} ${name}`;
