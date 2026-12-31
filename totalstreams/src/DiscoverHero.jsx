@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchAlbum, heroCover } from "./api";
 import Arrow from "./Arrow";
-import { trending, updated } from "./charts.json";
+import { inWords, movesOf } from "./chartMoves";
+import { before, trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
 import PastDay from "./PastDay";
 import PlayMark from "./PlayMark";
@@ -14,6 +15,7 @@ import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const moves = movesOf(trending.map(({ albumId }) => albumId), before?.albums);
 const songOf = ({ song }) => songByPreview.get(song?.apple?.preview);
 const songs = trending.map(songOf).filter(Boolean);
 
@@ -44,6 +46,7 @@ export default function DiscoverHero({ preview }) {
   const isPaused = isPlaying || isHeld;
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", album.albumId], queryFn: fetchAlbum });
+  const move = moves.get(album.albumId);
   const daily = useDaily()[album.albumId];
 
   // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
@@ -69,7 +72,7 @@ export default function DiscoverHero({ preview }) {
 
       <div className="dh-info">
         <div key={album.albumId} className="dh-album">
-          <p className="ap-kind">Trending #{current + 1}</p>
+          <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
           <p className="dh-all">Across all genres</p>
           <h1 className="ap-title" style={linesOf(album.name)}>{album.name}</h1>
           <p className="ap-kind">

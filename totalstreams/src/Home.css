@@ -947,3 +947,19 @@
 .ap-streams:has(.past-day) {
   text-align: right;
 }
+
+/* How far something moved on a chart, after its place or name. */
+.chart-move {
+  color: #6b6b6b;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ap-kind .chart-move {
+  text-transform: none;
+}
+
+.ap-name .chart-move {
+  margin-left: 8px;
+}

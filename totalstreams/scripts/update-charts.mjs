@@ -9,6 +9,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
 import { findByKey } from "../api/_artists.js";
+import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
@@ -304,6 +305,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
   const touring = await addGenres([...tours, ...dcShows], [...(previous.tours ?? []), ...(previous.dcShows ?? [])]);
   const next = {
     updated: now,
+    before: keepBefore(previous, now),
     ...charts,
     tours: touring.slice(0, tours.length),
     dcShows: touring.slice(tours.length).filter(({ genre }) => genre !== "Comedy"),
