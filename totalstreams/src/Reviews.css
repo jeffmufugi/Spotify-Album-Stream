@@ -1,21 +1,80 @@
 /* Ratings and reviews on an album's page. */
 .rt {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
+  gap: 16px 32px;
   margin-top: 26px;
   padding: 18px 0;
   border-top: 1px solid var(--rule);
+}
+
+/* What everyone gave it. */
+.hp .rt-score,
+.rt.hp .rt-score {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: flex-end;
+  gap: 14px;
+  max-width: 190px;
+  text-align: left;
+}
+
+.rt-score > span:first-child {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  gap: 6px;
+  color: #6b6b6b;
+  font-size: 12px;
+  font-weight: 300;
+}
+
+.rt-score strong {
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+}
+
+.rt-score .rv-spread {
+  flex: 1;
+  gap: 3px;
+  height: 26px;
+  margin: 0 0 3px;
+}
+
+.rt-score .rv-spread i {
+  min-height: 1px;
+  border-radius: 1.5px;
+  background: rgb(70 70 70 / 16%);
+}
+
+.rt-score .rv-spread .is-mine i {
+  background: rgb(70 70 70 / 50%);
+}
+
+/* What the visitor gives it. On its own it takes the whole row. */
+.rt-yours {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 16px;
 }
 
 .rt + .ap-total {
   margin-top: 0;
 }
 
+/* Small enough that what their stars mean stays on one line, so the row keeps its height. */
 .rt-title {
   font-family: Inter, sans-serif;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.2;
@@ -95,10 +154,6 @@
   line-height: 0.8;
 }
 
-.rv-score > .rv-soon {
-  font-size: 14px;
-}
-
 .rv-spread {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
@@ -114,11 +169,13 @@
 
 .rv-spread i {
   width: 100%;
+  min-height: 2px;
   border-radius: 2px;
   background: rgb(70 70 70 / 22%);
   transition: background-color 0.2s ease, height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.rv-spread .is-mine i,
 .rv-spread span:hover i {
   background: var(--ink);
 }
@@ -285,14 +342,9 @@
 
 @media (max-width: 760px) {
   .rt {
-    gap: 12px;
+    gap: 18px;
     margin-top: 18px;
     padding: 16px 0;
-  }
-
-  /* Small enough that what their stars mean stays on one line, so the row keeps its height. */
-  .rt-title {
-    font-size: 16px;
   }
 
   .rt-note {

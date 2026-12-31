@@ -1,0 +1,658 @@
+/* The small player, grown into a wide panel in its place. Covers float by behind all of it, and the controls are
+   on clear glass, so there's nothing solid between them and the page. */
+.bp {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  --smooth: cubic-bezier(0.3, 0.9, 0.25, 1);
+  --open: 0.5s;
+  --close: 0.34s; /* As in NowPlaying.jsx */
+  width: min(780px, 100vw - 24px);
+  outline: 0;
+  color: rgb(0 0 0 / 82%);
+  translate: -50% 0;
+}
+
+.bp.is-closing {
+  pointer-events: none;
+}
+
+/* The small player becomes this one: its glass widens, its cover grows into place, and then the pieces fade in.
+   BigPlayer.jsx measures where it is. Each layer moves by itself, as fading them all together would switch off
+   the glass until the end. */
+@keyframes bp-open {
+  from {
+    clip-path: inset(var(--cut-top) var(--cut-side) 0 round var(--bar-corner));
+  }
+
+  to {
+    clip-path: inset(0 round var(--panel-corner));
+  }
+}
+
+@keyframes bp-close {
+  from {
+    clip-path: inset(0 round var(--panel-corner));
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(var(--cut-top) var(--cut-side) 0 round var(--bar-corner));
+    opacity: 0;
+  }
+}
+
+@keyframes bp-cover-in {
+  from {
+    transform: translate(var(--cover-x), var(--cover-y)) scale(var(--cover-size));
+    border-radius: calc(var(--bar-corner) / var(--cover-size));
+    box-shadow: none;
+  }
+}
+
+@keyframes bp-cover-out {
+  to {
+    transform: translate(var(--cover-x), var(--cover-y)) scale(var(--cover-size));
+    border-radius: calc(var(--bar-corner) / var(--cover-size));
+    box-shadow: none;
+  }
+}
+
+@keyframes bp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bp-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes bp-shadow-in {
+  from {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+@keyframes bp-shadow-out {
+  to {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+.bp-body {
+  animation: bp-shadow-in 0.35s ease 0.2s backwards;
+}
+
+.bp-covers {
+  animation: bp-open var(--open) var(--smooth);
+}
+
+.bp-body::after {
+  animation: bp-fade-in 0.3s ease 0.3s backwards;
+}
+
+.bp-pane > *,
+.bp > .now-queue {
+  animation: bp-fade-in 0.35s ease 0.2s backwards;
+}
+
+.bp > .now-queue {
+  animation-delay: 0s;
+}
+
+.is-closing .bp-body {
+  animation: bp-shadow-out 0.12s ease forwards;
+}
+
+.is-closing .bp-covers {
+  animation: bp-close var(--close) var(--smooth) forwards;
+}
+
+.is-closing .bp-body::after,
+.is-closing .bp-pane > *,
+.bp.is-closing > .now-queue {
+  animation: bp-fade-out 0.12s ease forwards;
+}
+
+.bp-body {
+  --rim: linear-gradient(160deg, #fff, rgb(255 255 255 / 25%) 32%, rgb(255 255 255 / 15%) 66%, rgb(255 255 255 / 90%));
+  position: relative;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  height: 224px;
+  width: 100%;
+  border-radius: var(--panel-corner);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%), 0 24px 60px -6px rgb(0 0 0 / 34%);
+}
+
+/* The page shows through between the covers. */
+.bp-covers {
+  container-type: size;
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 18%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
+  backdrop-filter: blur(16px) saturate(1.8);
+}
+
+/* The song's colors, like tinted glass. */
+.bp-covers::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--now-1), var(--now-2));
+  opacity: 0.6;
+  content: "";
+}
+
+/* Light catching the rim. */
+.bp-body::after,
+.bp-glass::after {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  content: "";
+  pointer-events: none;
+}
+
+/* Wider than the panel, so covers drift past its edges, and always tall enough to fill it. */
+.bp-floating {
+  --unit: max(0.53cqw, 1.18cqh);
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--unit) * 100);
+  width: calc(var(--unit) * 200);
+  height: calc(var(--unit) * 200);
+  animation: bp-float-by 70s linear infinite, bp-fade-in 0.45s ease;
+}
+
+@keyframes bp-float-by {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.bp .bp-floating button {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+  opacity: 1;
+}
+
+.bp-floating img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease, opacity 0.6s ease;
+}
+
+/* While a song plays the others go quiet, and its colors come through them. */
+.bp.is-playing .bp-floating img {
+  filter: grayscale(1);
+  opacity: 0.85;
+}
+
+.bp-covers::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--now-1), var(--now-2));
+  mix-blend-mode: multiply;
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.bp.is-playing .bp-covers::after {
+  opacity: 0.8;
+}
+
+.is-closing .bp-floating {
+  animation: bp-float-by 70s linear infinite, bp-fade-in 0.45s ease, bp-fade-out 0.22s ease forwards;
+}
+
+/* What tapping it does, on the cover under the pointer. */
+.bp-floating .hp-playmark {
+  position: absolute;
+  inset: 0;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgb(0 0 0 / 55%)); /* So it shows on light covers too */
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.bp-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* The covers around the song's own can be tapped */
+}
+
+.bp-stage img {
+  width: 192px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--cover-corner);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
+  pointer-events: auto; /* Not the ones hidden under it */
+  transform-origin: 0 0;
+  animation: bp-cover-in var(--open) var(--smooth);
+}
+
+.bp-stage .is-new {
+  animation: bp-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.is-closing .bp-stage img {
+  animation: bp-cover-out var(--close) var(--smooth) forwards;
+}
+
+@keyframes bp-pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* The controls keep to the top and bottom edges. What's between them belongs to the covers. */
+.bp-deck {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "title title title"
+    "controls seek full";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: space-between;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 14px 14px 0;
+  pointer-events: none;
+}
+
+.bp-pane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 44px;
+  border-radius: var(--piece-corner);
+  pointer-events: auto;
+}
+
+.bp-pane > :not(.bp-glass, .menu-bend) {
+  position: relative;
+}
+
+.bp-glass {
+  --blur: 9px;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 6%)),
+    linear-gradient(115deg, color-mix(in srgb, var(--now-1) 30%, transparent), color-mix(in srgb, var(--now-2) 30%, transparent));
+  /* Dark covers get lighter behind the glass, so its words stay readable. */
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.35) contrast(0.5) brightness(1.34);
+  backdrop-filter: blur(var(--blur)) var(--bend, blur(0)) saturate(1.35) contrast(0.5) brightness(1.34);
+  box-shadow: inset 0 1px 6px rgb(255 255 255 / 45%), 0 6px 18px -4px rgb(0 0 0 / 28%);
+}
+
+.bp-title {
+  flex-direction: column;
+  grid-area: title;
+  align-items: flex-start;
+  justify-content: center;
+  justify-self: start;
+  gap: 1px;
+  max-width: calc(100% - 218px); /* Next to the pieces on the right */
+  height: 52px;
+  padding: 0 22px 0 20px;
+  font-family: Inter, sans-serif;
+}
+
+/* The name carries it, and the artist is a whisper under it. */
+.bp-title h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.028em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bp .bp-title > :is(.ap-by, .sa) {
+  max-width: 100%;
+  overflow: hidden;
+  color: rgb(0 0 0 / 64%);
+  font-size: 12.5px;
+  font-weight: 430;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bp-pane a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bp-side {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 0 5px;
+}
+
+.bp .bp-side button {
+  opacity: 0.85;
+}
+
+.bp .bp-side svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bp-side .now-volume input {
+  width: 52px;
+  margin-right: 8px;
+}
+
+.bp-controls {
+  grid-area: controls;
+  padding: 0 5px;
+}
+
+.bp .bp-controls button {
+  width: 38px;
+  height: 44px;
+}
+
+/* Shuffle and repeat are quieter still, until they're on. */
+.bp .bp-controls button:not(.bp-skip, .now-play, :disabled, [aria-pressed="true"], :hover) {
+  opacity: 0.45;
+}
+
+.bp .bp-controls button[aria-pressed="true"] {
+  opacity: 0.8;
+}
+
+.bp input[type="range"] {
+  color: rgb(0 0 0 / 55%);
+}
+
+.bp .bp-controls :is(.bp-skip, .now-play) {
+  opacity: 0.62;
+}
+
+.bp .bp-controls .bp-skip svg {
+  width: 17px;
+  height: 17px;
+}
+
+.bp .bp-controls .bp-skip:disabled {
+  opacity: 0.25;
+}
+
+/* Only a little larger than the ones beside it. */
+.bp .bp-controls .now-play {
+  width: 46px;
+  background: none;
+  color: inherit;
+  transition: opacity 0.2s ease, scale 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp .bp-controls .now-play:active {
+  scale: 0.9;
+}
+
+.bp .bp-controls .now-play svg {
+  width: 22px;
+  height: 22px;
+}
+
+.bp-seek {
+  grid-area: seek;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bp .now-seek {
+  --line: 3px;
+  flex: 1;
+  height: 28px;
+}
+
+.bp .now-seek:is(:hover, :active, :focus-visible) {
+  --line: 5px;
+}
+
+.bp-full {
+  grid-area: full;
+}
+
+.bp-full a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 16px;
+  border-radius: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bp-full svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* On: a small dot under it. */
+.bp :is(.bp-controls, .bp-side) button[aria-pressed="true"]:not([aria-label*="your playlist"]) {
+  position: relative;
+}
+
+.bp :is(.bp-controls, .bp-side) button[aria-pressed="true"]:not([aria-label*="your playlist"])::after {
+  position: absolute;
+  bottom: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: "";
+}
+
+/* What's next opens on glass of its own, above the button. */
+.bp .now-queue {
+  width: min(360px, 100%);
+  padding: 14px 12px 8px;
+  border-radius: var(--list-corner);
+  background:
+    linear-gradient(rgb(255 255 255 / 52%), rgb(255 255 255 / 40%)),
+    linear-gradient(115deg, color-mix(in srgb, var(--now-1) 55%, transparent), color-mix(in srgb, var(--now-2) 55%, transparent));
+  -webkit-backdrop-filter: blur(24px) saturate(1.8) contrast(0.6) brightness(1.25);
+  backdrop-filter: blur(24px) saturate(1.8) contrast(0.6) brightness(1.25);
+  box-shadow: inset 0 1px 6px rgb(255 255 255 / 45%), 0 16px 44px -6px rgb(0 0 0 / 28%);
+}
+
+.bp .now-queue ol {
+  max-height: min(280px, 100dvh - 440px);
+}
+
+.bp .now-queue button {
+  opacity: 0.9;
+}
+
+@media (hover: hover) {
+  .bp .bp-floating button:hover {
+    z-index: 1;
+  }
+
+  .bp .bp-floating button:hover img {
+    filter: none;
+    opacity: 1;
+    scale: 1.08;
+  }
+
+  .bp-floating button:hover .hp-playmark {
+    opacity: 0.85;
+  }
+
+  .bp .bp-controls :is(.bp-skip, .now-play):not(:disabled):hover {
+    opacity: 0.9;
+  }
+
+  .bp .bp-controls .now-play:hover {
+    scale: 1.08;
+  }
+
+  .bp .bp-controls .now-play:active {
+    scale: 0.9;
+  }
+
+  .bp .bp-side button:hover {
+    opacity: 1;
+  }
+}
+
+/* A phone held upright, or a narrow window: the song's own cover on top, with room for the others beside it. */
+@media (max-width: 760px) {
+  .bp {
+    --panel-corner: 28px;
+    width: min(440px, 100vw - 24px);
+  }
+
+  .bp-body {
+    grid-template-columns: minmax(0, 1fr);
+    height: 324px;
+  }
+
+  .bp-stage {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+
+  .bp-stage img {
+    width: 132px;
+  }
+
+  .bp-deck {
+    grid-template-areas:
+      ". ."
+      "title full"
+      "seek seek"
+      "controls controls";
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px;
+  }
+
+  .bp-title {
+    max-width: 100%;
+    padding: 0 14px 0 18px;
+  }
+
+  .bp-title h2 {
+    font-size: 16.5px;
+  }
+
+  .bp-full a {
+    padding: 0 14px;
+  }
+
+  .bp-side {
+    top: 12px;
+    right: 12px;
+  }
+
+  .bp-side .now-volume {
+    display: none; /* Phones have buttons for it */
+  }
+
+  .bp-seek {
+    height: 32px;
+  }
+
+  .bp-controls {
+    justify-content: space-between;
+    height: 50px;
+  }
+
+  .bp .bp-controls button {
+    width: 48px;
+  }
+
+  .bp .bp-controls .now-play svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+/* No room above it, such as on a phone on its side: the list covers the panel instead. */
+@media (max-height: 560px) {
+  .bp-body {
+    max-height: calc(100dvh - 134px);
+  }
+
+  .bp .now-queue {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    height: auto;
+  }
+
+  .bp .now-queue ol {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bp-glass,
+  .bp .now-queue {
+    background: #f2f2f2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp *,
+  .bp-body::after {
+    animation: none !important;
+  }
+}

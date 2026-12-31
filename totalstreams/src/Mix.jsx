@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { largeCover, tinyCover } from "./api";
+import { bigCover, tinyCover } from "./api";
 import AddButton from "./AddButton";
 import ArtistLinks from "./ArtistLinks";
 import Arrow from "./Arrow";
+import { pickFloating, SPOTS, units } from "./floatSpots";
 import FollowButton from "./FollowButton";
 import ListenBubble from "./ListenBubble";
 import { usePlaylists } from "./playlistStore";
@@ -13,38 +14,7 @@ import tapSpot from "./tapSpot";
 import UpNext from "./UpNext";
 import useArtColors from "./useArtColors";
 
-// The covers float by in four columns, each a little out of step with the next. Every column holds
-// the same sizes in another order, so the gaps stay even and the columns repeat together.
-// Measured in hundredths of the whole picture.
-const GAP = 5;
-const COLUMNS = [
-  { sizes: [22, 18, 21, 19], start: 0 },
-  { sizes: [19, 21, 18, 22], start: -13 },
-  { sizes: [21, 19, 22, 18], start: -5 },
-  { sizes: [18, 22, 19, 21], start: -15 },
-];
-const units = (count) => `calc(var(--unit) * ${count})`;
-const SPOTS = COLUMNS.flatMap(({ sizes, start }, column) =>
-  sizes.map((size, row) => ({
-    left: column * 25 + (25 - size) / 2,
-    top: start + sizes.slice(0, row).reduce((sum, above) => sum + above + GAP, 0),
-    size,
-  }))
-);
-
-// The next songs that each have a cover of their own.
-const pickFloating = (songs, first) => {
-  const covers = new Map();
-  for (let step = 0; step < songs.length && covers.size < SPOTS.length; step++) {
-    const index = (first + step) % songs.length;
-    if (!covers.has(songs[index].image)) covers.set(songs[index].image, index);
-  }
-  return [...covers.values()];
-};
-
 const titleSize = (name) => (name.length > 40 ? "is-long" : name.length > 18 ? "is-medium" : "");
-
-const bigCover = (url) => largeCover(url)?.replace("300x300bb", "640x640bb"); // From Spotify or Apple
 
 // Songs by artists who are new to the visitor (see useDiscoverMix.js), one after another, to keep or skip. The covers floating by are the
 // ones coming up, and tapping one plays it.
@@ -53,7 +23,7 @@ export default function Mix({ songs, isPersonal, hasArtists, current, preview, o
   const song = songs[current];
   const isPlaying = preview.url === song.preview;
   const first = Math.floor(current / SPOTS.length) * SPOTS.length;
-  const floating = pickFloating(songs, first);
+  const floating = pickFloating(songs, SPOTS.length, first);
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const heard = listening?.song;
