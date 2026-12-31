@@ -224,8 +224,10 @@
     padding-top: 14px;
   }
 
+  /* No room beside the place, so it gets a line of its own. */
   .dh-lists {
-    top: 14px;
+    position: static;
+    margin-bottom: -4px;
   }
 
   /* Every title takes the same room, so the page below stays still. */

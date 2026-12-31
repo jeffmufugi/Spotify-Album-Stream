@@ -30,7 +30,7 @@ const albums = trending.map((album) => ({
   song: songByPreview.get(album.song?.apple?.preview),
   album: { to: `/album?id=${album.albumId}`, state: album },
 }));
-const PLACES = { Global: { key: "global", where: "worldwide" }, US: { key: "us", where: "in the US" } };
+const PLACES = { "Global songs": { key: "global", where: "worldwide" }, "US songs": { key: "us", where: "in the US" } };
 const toItem = (song) => ({
   ...song,
   song: song.apple?.preview ? toSong(song) : null,
@@ -115,7 +115,7 @@ export default function DiscoverHero({ preview }) {
         )}
         <div key={item.id} className="dh-album">
           <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
-          <p className="dh-all">{chart ? `Songs ${place.where}` : "Across all genres"}</p>
+          <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Across all genres"}</p>
           <h1 className="ap-title" style={linesOf(item.name)}>{item.name}</h1>
           <p className="ap-kind">
             {item.artistId ? (
@@ -125,7 +125,7 @@ export default function DiscoverHero({ preview }) {
             )}
           </p>
           <div className="dh-count">
-            <h2>{chart ? `Streams on ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
+            <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
             <CountUp value={chart ? item.day : counted?.total || item.streams} />
             {chart ? (
               <p className="ap-from">Spotify streams {place.where}</p>
