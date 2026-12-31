@@ -17,7 +17,7 @@ export const withoutGuests = (name) => name.replace(/\s+([([])?(ft|feat)\b.*?([)
 export const keyOf = (name) => songKey(withoutGuests(name));
 
 // YouTube's sharpest thumbnail. It answers with a tiny grey picture when a video has none.
-const findThumbnail = (id) =>
+export const findThumbnail = (id) =>
   new Promise((resolve) => {
     const url = (size) => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
     const fallback = () => resolve(url("hqdefault"));

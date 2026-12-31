@@ -77,6 +77,13 @@ export default function NowPlaying() {
     const { top, bottom } = bar.current.getBoundingClientRect();
     setListening({ song, spot: { x: left + width / 2, top, bottom } });
   };
+  const opensBubble = {
+    "aria-haspopup": "dialog",
+    "aria-expanded": !!listening,
+    onPointerDown: () => (wasOpen.current = !!listening),
+    onKeyDown: () => (wasOpen.current = false),
+    onClick: listen,
+  };
   const leave = () => {
     stopListening();
     setList(false);
@@ -96,11 +103,7 @@ export default function NowPlaying() {
             className="now-cover"
             aria-label="Open the album, Spotify or Apple Music"
             title="Listen on"
-            aria-haspopup="dialog"
-            aria-expanded={!!listening}
-            onPointerDown={() => (wasOpen.current = !!listening)}
-            onKeyDown={() => (wasOpen.current = false)}
-            onClick={listen}
+            {...opensBubble}
           >
             <img key={song.image} src={song.image} alt="" />
           </button>
@@ -129,6 +132,7 @@ export default function NowPlaying() {
           />
           {isOpen && (
             <div className="now-more">
+              <button type="button" className="now-full" title="Hear it on Spotify or Apple Music" {...opensBubble}>Full song</button>
               <button type="button" aria-label="Previous song" title="Previous" onClick={() => skip(-1)}><Icon name="back" /></button>
               <button type="button" aria-label="Shuffle" title="Shuffle" aria-pressed={isShuffled} disabled={queue.length < 3} onClick={shuffle}><Icon name="shuffle" /></button>
               <button type="button" aria-label={REPEAT[repeats]} title={REPEAT[repeats]} aria-pressed={repeats !== "off"} onClick={repeat}>

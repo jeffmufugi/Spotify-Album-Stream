@@ -45,11 +45,11 @@ const withAppleIds = async (artists) => {
   const found = await Promise.all(artists.map(async (by) => ({ by, appleId: await appleIdOf(by).catch(() => null) })));
   return found.filter(({ appleId }) => appleId);
 };
-const fetchReleases = async (artists) => {
+export const fetchReleases = async (artists, most = 50) => {
   const known = await withAppleIds(artists);
   if (known.length === 0) return [];
   // Apple's order is only roughly the newest first, so a few would miss some.
-  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "album", limit: "50", sort: "recent" });
+  const results = await getResults("lookup", { id: known.map(({ appleId }) => appleId).join(","), entity: "album", limit: String(most), sort: "recent" });
   const seen = new Set();
   return results.flatMap((album) => {
     if (album.wrapperType !== "collection" || !album.artworkUrl100) return [];

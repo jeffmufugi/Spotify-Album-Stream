@@ -39,6 +39,13 @@ export const withVenues = (tour, dates) => {
   return { ...listed, dates: [...listed.dates, ...more] };
 };
 
+// "8pm", at the venue. Shows without a time yet are listed at midnight or 11:59.
+export const showTime = (at) => {
+  const [hour, minute] = at.slice(11, 16).split(":").map(Number);
+  if (!hour || (hour === 23 && minute === 59)) return "";
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, "0")}` : ""}${hour < 12 ? "am" : "pm"}`;
+};
+
 // "in 25 days", counting days on the calendar.
 export const countdown = (at) => {
   const today = new Date();

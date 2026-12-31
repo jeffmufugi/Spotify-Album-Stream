@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { tinyPhoto } from "./api";
 import Arrow from "./Arrow";
 import { CITY_CHOICES } from "./bigCities";
+import { PopUpLink } from "./Reader";
 import SaveShow from "./SaveShow";
 import { toShow } from "./savedShows";
 import { FEWEST_SHOWS, isNear as isNearby, showDay, upcoming, withVenues } from "./tour";
 import useArea, { HOME } from "./useArea";
+import useShowPopUp from "./useShowPopUp";
 
 const POSTERS = 5; // The biggest names, with their photo
 const SIZE = 10; // The list under them
@@ -39,14 +40,15 @@ const withLocal = (tours, local) => {
   return [...all.values()];
 };
 
-const Tickets = ({ show, artist }) => (
-  <a className="tour-tickets" href={show.url} target="_blank" rel="noreferrer" aria-label={`Tickets for ${artist} at ${show.venue}`}>
+const Tickets = ({ show, onOpen }) => (
+  <PopUpLink className="tour-tickets" url={show.url} onOpen={onOpen} aria-label={`Tickets for ${show.artist} at ${show.venue}`}>
     tickets <Arrow />
-  </a>
+  </PopUpLink>
 );
+const showOf = ({ next, ...tour }) => toShow(next, tour);
 
 // Artists on tour: the ones playing in the DMV, or wherever the visitor chose, then whoever plays
-// next. The buttons narrow it to a genre. Each poster and row opens the artist's page.
+// next. The buttons narrow it to a genre. Each poster and row opens in the pop-up.
 export default function OnTour({ tours, local }) {
   const venues = [...new Set(local.flatMap(({ dates }) => upcoming({ total: 0, dates }).dates.map(({ venue }) => venue)))].sort();
   const { area, venue, estimated, choice, choose } = useArea(venues);
@@ -58,7 +60,6 @@ export default function OnTour({ tours, local }) {
     );
     return { ...tour, isNear: Boolean(near), next: near || tour.dates[0] };
   });
-  if (everyone.filter(({ next }) => next).length < 4) return null;
 
   const genres = GENRES.filter((name) => everyone.filter((tour) => tour.next && tour.genre === name).length >= FEWEST);
   const chosen = genres.includes(genre) ? genre : "All";
@@ -72,6 +73,9 @@ export default function OnTour({ tours, local }) {
   const count = nearLeft.length + restLeft.length;
   const nearest = isLong ? nearLeft : nearLeft.slice(0, venue ? SIZE : Math.max(MOST_NEAR, SIZE - restLeft.length));
   const artists = [...nearest.sort(bySoonest), ...restLeft].slice(0, isLong ? count : SIZE);
+
+  const { open, popUp } = useShowPopUp([...posters, ...artists].map(showOf));
+  if (everyone.filter(({ next }) => next).length < 4) return null;
 
   return (
     <section className="hp-section ap-tracks hp-songs tour">
@@ -102,7 +106,9 @@ export default function OnTour({ tours, local }) {
         <p className="tour-none">{chosen === "All" ? "Nothing" : `No ${chosen === "R&B" ? chosen : chosen.toLowerCase()}`} listed {venue ? `at ${venue}` : `near ${area.name}`} yet.{!venue && " These artists play soonest."}</p>
       )}
       <ul className="tour-posters" style={{ "--posters": Math.max(3, posters.length) }}>
-        {posters.map(({ artistId, artist, image, next }) => (
+        {posters.map(({ artistId, artist, image, next }) => {
+          const show = showOf({ artistId, artist, image, next });
+          return (
           <li key={artistId} className="hp-card">
             <span className="tour-photo">
               <img src={image} alt="" width="640" height="800" loading="lazy" decoding="async" />
@@ -110,37 +116,41 @@ export default function OnTour({ tours, local }) {
             </span>
             <span className="tour-bill">
               <span>
-                <Link to={`/artistinfo?id=${artistId}`} className="tour-name ap-open"><span className="line">{artist}</span></Link>
+                <PopUpLink url={`/artistinfo?id=${artistId}`} onOpen={() => open(show)} className="tour-name ap-open"><span className="line">{artist}</span></PopUpLink>
                 <span className="hp-by">{next.venue}, {next.city}</span>
-                {next.url && <Tickets show={next} artist={artist} />}
+                {next.url && <Tickets show={show} onOpen={() => open(show)} />}
               </span>
-              <SaveShow show={toShow(next, { artistId, artist, image })} />
+              <SaveShow show={show} />
             </span>
           </li>
-        ))}
+          );
+        })}
       </ul>
       {artists.length > 0 && <ol style={{ "--rows": Math.ceil(artists.length / 2) }}>
-        {artists.map(({ artistId, artist, image, total, isNear, next }) => (
+        {artists.map(({ artistId, artist, image, total, isNear, next }) => {
+          const show = showOf({ artistId, artist, image, next });
+          return (
           <li key={artistId} className="ap-track">
             <time className="tour-day" dateTime={dayOf(next)}>{showDay(next.at)}</time>
             <div className="ap-row">
               <img src={tinyPhoto(image)} alt="" width="40" height="40" loading="lazy" decoding="async" />
               <span className="ap-name">
-                <Link to={`/artistinfo?id=${artistId}`} className="ap-open line">{artist}</Link>
+                <PopUpLink url={`/artistinfo?id=${artistId}`} onOpen={() => open(show)} className="ap-open line">{artist}</PopUpLink>
                 <span className="ap-by">{next.city}, {next.venue}</span>
               </span>
               <span className="tour-count">
                 {total > 0 && <span className="ap-streams">{total} {total === 1 ? "show" : "shows"}</span>}
                 {next.url ? (
-                  <Tickets show={next} artist={artist} />
+                  <Tickets show={show} onOpen={() => open(show)} />
                 ) : (
                   isNear && <span>near you</span>
                 )}
               </span>
             </div>
-            <SaveShow show={toShow(next, { artistId, artist, image })} />
+            <SaveShow show={show} />
           </li>
-        ))}
+          );
+        })}
       </ol>}
       {!isLong && count > artists.length && (
         <button type="button" className="tour-all" onClick={() => setLong(true)}><span className="line">show all {count + posters.length}</span></button>
@@ -156,6 +166,7 @@ export default function OnTour({ tours, local }) {
           ))}
         </p>
       )}
+      {popUp}
     </section>
   );
 }

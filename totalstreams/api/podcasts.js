@@ -1,4 +1,5 @@
 import { PODCASTS } from "../src/newsTopics.js";
+import { videoFor } from "./_episodes.js";
 
 // Vercel function behind /api/podcasts: the newest episode of each show in src/newsTopics.js,
 // from Apple's public lookup, which needs no key.
@@ -16,7 +17,7 @@ export default async function handler(req, res) {
     const covers = new Map(
       results.filter(({ wrapperType }) => wrapperType === "track").map((show) => [show.collectionId, show.artworkUrl600])
     );
-    const episodes = results
+    const recent = results
       .filter(({ wrapperType, releaseDate }) => wrapperType === "podcastEpisode" && Date.now() - new Date(releaseDate) < MAX_DAYS * 86400000)
       .map((episode) => ({
         id: String(episode.trackId),
@@ -29,10 +30,14 @@ export default async function handler(req, res) {
         image: (covers.get(episode.collectionId) ?? episode.artworkUrl600).replace(/[^/]+$/, "800x800bb.webp"),
         url: episode.trackViewUrl,
       }))
-      .sort((a, b) => new Date(b.published) - new Date(a.published))
+      .sort((a, b) => new Date(b.published) - new Date(a.published));
+    const newest = recent
       .filter((episode, index, all) => all.findIndex(({ show }) => show === episode.show) === index) // Newest of each
       .sort((a, b) => PODCASTS.indexOf(showId(a.url)) - PODCASTS.indexOf(showId(b.url)));
-    if (episodes.length === 0) throw new Error("no recent episodes");
+    if (newest.length === 0) throw new Error("no recent episodes");
+    const episodes = await Promise.all(
+      newest.map(async (episode) => ({ ...episode, video: await videoFor(showId(episode.url), recent.filter(({ show }) => show === episode.show)) }))
+    );
 
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=10800, stale-while-revalidate=86400");
     return res.status(200).json({ episodes });

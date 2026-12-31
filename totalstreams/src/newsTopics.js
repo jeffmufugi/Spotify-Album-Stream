@@ -181,6 +181,18 @@ export const PODCASTS = [
   934552872, // Switched on Pop
 ];
 
+// Where those have full episodes on video: their own YouTube channel, or their show on Spotify when it has
+// video there. The others only make audio, or only put clips on YouTube.
+export const PODCAST_VIDEOS = {
+  120315823: { youtube: "UCuvi5FAcFurbj0U_7rP95MA" }, // Popcast
+  1485250501: { youtube: "UCvSjMQpSM8QvvYj8rCe_l7A" }, // The Questlove Show
+  1143845868: { spotify: "2b025hq3gJ17tQdxS3aV43" }, // Dissect
+  1096830182: { youtube: "UCUseCJIxUbK_WIn0sUvBZVg" }, // Drink Champs
+  1535809341: { youtube: "UC23_r1bpkTWaBltbXsQxysA" }, // The Joe Budden Podcast
+  1232428553: { youtube: "UChi08h4577eFsNXGd3sxYhw" }, // The Breakfast Club
+  1311004083: { youtube: "UCZ8_-dTIxnLOLt3jfH5XHJw" }, // Broken Record
+};
+
 // More artists, for the `artistsOnly` channels.
 export const VIDEO_ARTISTS = [
   // Hip hop

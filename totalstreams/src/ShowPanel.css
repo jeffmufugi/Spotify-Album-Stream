@@ -1,0 +1,99 @@
+/* A concert in the pop-up. It shares the release's layout (see ReleasePanel.css). */
+.np-reader.is-shows {
+  --card: min(1040px, 100vw - 130px);
+}
+
+.np-reader.is-shows article {
+  padding: 0;
+  color: #161616;
+}
+
+.sp .rs-side {
+  height: auto;
+}
+
+.sp .rs-cover {
+  position: relative;
+  min-height: min(520px, 70dvh);
+}
+
+.sp .rs-cover img {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  object-position: 50% 25%;
+}
+
+.sp .rs-name a {
+  color: inherit;
+}
+
+.sp .sp-when,
+.sp .sp-where {
+  font-family: Inter, sans-serif;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.sp .sp-where {
+  color: #6a6a6a;
+}
+
+.sp .sp-label {
+  margin: 22px 0 0;
+  color: #6a6a6a;
+  font: 400 12px "Roboto Mono", monospace;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sp .rs-songs {
+  flex: none;
+  margin-top: 4px;
+}
+
+.sp .sp-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp .sp-dates button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: #6a6a6a;
+  font: 14px Inter, sans-serif;
+  cursor: pointer;
+}
+
+.sp .sp-dates span {
+  color: #161616;
+}
+
+.sp .sp-dates button:hover {
+  color: #161616;
+}
+
+.sp .rs-links .sp-site {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .np-reader.is-shows {
+    --card: calc(100vw - 44px);
+  }
+
+  .sp .rs-cover {
+    min-height: 0;
+    aspect-ratio: 5 / 4;
+  }
+
+  .sp .rs-cover img {
+    height: 100%;
+  }
+}

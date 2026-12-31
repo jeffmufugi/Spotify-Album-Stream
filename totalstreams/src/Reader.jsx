@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import Arrow from "./Arrow";
 import { pause } from "./player";
+import PlayMark from "./PlayMark";
 import ReleasePanel from "./ReleasePanel";
 import SaveButton from "./SaveButton";
+import ShowPanel from "./ShowPanel";
+import { StorySource, StoryStage, useStoryMedia } from "./StoryMedia";
+import StoryMusic from "./StoryMusic";
 import "./Reader.css";
 
 const timeAgo = (date) => {
@@ -13,14 +17,13 @@ const timeAgo = (date) => {
   return hours < 24 ? `${hours}h ago` : days < 60 ? `${days}d ago` : days < 365 ? `${Math.round(days / 30)}mo ago` : `${Math.floor(days / 365)}y ago`;
 };
 
-// Where each kind of item plays, and what its link is called.
+// Where each kind of item plays.
 const SOURCES = {
   youtube: {
-    name: "YouTube",
     player: ({ id }) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
   },
-  apple: { name: "Apple Music", player: ({ url }) => url.replace("//music.", "//embed.music.") },
-  podcast: { name: "Apple Podcasts", player: ({ url }) => `${url.replace("//podcasts.", "//embed.podcasts.")}&theme=light` },
+  apple: { player: ({ url }) => url.replace("//music.", "//embed.music.") },
+  podcast: { player: ({ url }) => `${url.replace("//podcasts.", "//embed.podcasts.")}&theme=light` },
 };
 
 // Opens a pop-up on this page. Still a real link, so cmd-click and the like open the original.
@@ -56,6 +59,7 @@ export const VideoByline = ({ video }) => (
     <span>{video.show}</span> · {timeAgo(video.published)}
     {video.views && ` · ${viewCount.format(video.views)} views`}
     {video.minutes && ` · ${video.minutes} min`}
+    {video.source === "podcast" && video.video && !video.video.isOther && " · on video"}
   </span>
 );
 
@@ -68,32 +72,20 @@ export const PlayIcon = () => (
 // Complex sends its photos in any width.
 export const sharper = (image) => image.replace(/^(https:\/\/images\.complex\.com\/.*\bw_)1200\b/, "$11800");
 
-const PanelEnd = ({ url, label, position, children }) => (
-  <div className="np-panel-end">
-    <a className="np-full" href={url} target="_blank" rel="noreferrer">
-      {label} <Arrow />
-    </a>
-    {children}
-    <span>{position}</span>
-  </div>
-);
-
 // A story's photo and summary. The publications don't allow their articles inside other sites, so
 // the full story is a link.
-const StoryPanel = ({ item: story, isNear, onNext, onClose }) => {
+const StoryPanel = ({ item: story, isNear, isResting, onNext, onClose }) => {
   const [failed, setFailed] = useState(false); // Its photo didn't load
   const photo = failed ? null : story.image ?? story.photo;
+  const media = useStoryMedia(story, isResting);
+  const hasStage = photo || media.video || media.open;
   // Some descriptions are only the start of the excerpt.
   const { description, excerpt = [] } = story;
   const isStart = excerpt[0]?.startsWith(description.slice(0, 40));
 
   return (
-    <div className={`np-story ${photo ? "has-photo" : ""}`}>
-      {photo && (
-        <div className="np-story-photo">
-          {isNear && <img src={sharper(photo)} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
-        </div>
-      )}
+    <div className={`np-story ${hasStage ? "has-photo" : ""}`}>
+      {hasStage && <StoryStage {...media} photo={photo && sharper(photo)} isNear={isNear} onFail={() => setFailed(true)} />}
       <div className="np-story-words">
         <div className="np-panel-top">
           <Byline story={story} />
@@ -108,6 +100,8 @@ const StoryPanel = ({ item: story, isNear, onNext, onClose }) => {
             </blockquote>
           )}
         </div>
+        <StorySource {...media} />
+        <StoryMusic story={story} isResting={isResting} />
         <div className="np-story-end">
           <a href={story.url} target="_blank" rel="noreferrer"><span className="line">Read on {story.site}</span> <Arrow /></a>
           <SaveButton kind="story" item={story} look="text" />
@@ -130,17 +124,84 @@ const Player = ({ video, onLoad }) => (
   />
 );
 
-const PodcastPanel = ({ item: episode, isNear, isResting, position }) => (
-  <>
-    <div className="np-podcast">
-      {isResting ? <Player video={episode} /> : isNear && <img src={episode.image} alt="" />}
-    </div>
-    <p className="np-title">{episode.title}</p>
-    <PanelEnd url={episode.url} label={SOURCES.podcast.name} position={position}>
-      <SaveButton kind="podcast" item={episode} look="text" />
-    </PanelEnd>
-  </>
-);
+// The episode to watch when it's on video, or else to listen to, with the show's last one on video a tap away.
+const PodcastPanel = ({ item: episode, isNear, isResting, position, onClose }) => {
+  const { video } = episode; // See api/_episodes.js
+  const [isWatching, setWatching] = useState(Boolean(video) && !video.isOther);
+  const [isPlaying, setPlaying] = useState(false);
+  useEffect(() => {
+    if (isResting) return;
+    setPlaying(false);
+    setWatching(Boolean(video) && !video.isOther);
+  }, [isResting, video]);
+  const isYouTube = video?.site === "YouTube";
+  const player = isYouTube
+    ? SOURCES.youtube.player(video)
+    : `https://open.spotify.com/embed/show/${video?.id}/video?theme=0`;
+  const isOther = isWatching && video.isOther;
+
+  return (
+    <>
+      <div className="np-panel-top">
+        {isOther ? (
+          <span className="np-by"><span>{episode.show}</span>{video.published && ` · ${timeAgo(video.published)}`}</span>
+        ) : (
+          <VideoByline video={episode} />
+        )}
+        <button type="button" onClick={onClose}>close ✕</button>
+      </div>
+      {isWatching ? (
+        <div className="np-watching">
+          {isPlaying && isResting ? (
+            <iframe
+              src={player}
+              title={video.title ?? `${episode.show} on video`}
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : (
+            isNear && (
+              <button type="button" aria-label={`Play ${video.title}`} onClick={() => setPlaying(true)}>
+                <img src={`https://i.ytimg.com/vi/${video.id}/hq720.jpg`} alt="" onError={({ target }) => { if (!target.src.includes("hqdefault")) target.src = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`; }} />
+                <PlayMark />
+              </button>
+            )
+          )}
+        </div>
+      ) : (
+        <div className="np-podcast">
+          {isResting ? <Player video={episode} /> : isNear && <img src={episode.image} alt="" />}
+        </div>
+      )}
+      <p className="np-title">{isOther ? video.title ?? `${episode.show} on video` : episode.title}</p>
+      {video && (
+        <button
+          type="button"
+          className="np-source"
+          onClick={() => {
+            setPlaying(!isWatching);
+            setWatching(!isWatching);
+          }}
+        >
+          <span>
+            <span>{isWatching ? (video.isOther ? episode.title : "Just listen") : video.title ?? `${episode.show} on video`}</span>
+            <span>
+              {isWatching
+                ? video.isOther ? "Back to the audio" : "Without the video"
+                : `${isYouTube ? "Full episode on video" : "Newest video episode"} · ${video.site}`}
+            </span>
+          </span>
+          <span>{isWatching ? "listen" : "watch"}</span>
+        </button>
+      )}
+      <div className="np-panel-end">
+        <SaveButton kind="podcast" item={episode} look="text" />
+        {position}
+      </div>
+    </>
+  );
+};
 
 // The video from edge to edge, with everything else in one bar under it. Its still stays behind the
 // player while that loads, so there's no black flash, then goes: Apple's player has see-through corners.
@@ -163,9 +224,6 @@ const VideoPanel = ({ item: video, isNear, isResting, position, onClose }) => {
         </div>
         <span className="np-position">{position}</span>
         <SaveButton kind="video" item={video} />
-        <a href={video.url} target="_blank" rel="noreferrer">
-          {SOURCES[video.source].name} <Arrow />
-        </a>
         <button type="button" aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>
@@ -178,7 +236,8 @@ const KINDS = {
   stories: { Panel: StoryPanel },
   videos: { Panel: VideoPanel },
   releases: { Panel: ReleasePanel },
-  podcasts: { Panel: PodcastPanel, Heading: ({ item }) => <VideoByline video={item} /> },
+  shows: { Panel: ShowPanel },
+  podcasts: { Panel: PodcastPanel },
 };
 
 const Chevron = ({ isNext }) => (
@@ -197,7 +256,7 @@ const Position = ({ index, count, onTurn }) => (
 );
 
 const Slide = ({ kind, item, isCurrent, onShow, onClose, ...props }) => {
-  const { Panel, Heading } = KINDS[kind];
+  const { Panel } = KINDS[kind];
   const slide = useRef(null);
   useEffect(() => {
     if (!isCurrent) slide.current.scrollTop = 0; // Each one starts at the top
@@ -206,19 +265,13 @@ const Slide = ({ kind, item, isCurrent, onShow, onClose, ...props }) => {
   return (
     <li ref={slide} className={isCurrent ? "is-current" : undefined} onClick={isCurrent ? undefined : onShow}>
       <article inert={isCurrent ? undefined : ""} aria-label={item.title}>
-        {Heading && (
-          <div className="np-panel-top">
-            <Heading item={item} />
-            <button type="button" onClick={onClose}>close ✕</button>
-          </div>
-        )}
         <Panel item={item} onClose={onClose} {...props} />
       </article>
     </li>
   );
 };
 
-// Stories, videos, podcasts or releases side by side over the page, to swipe or scroll through. The arrow keys
+// Stories, videos, podcasts, releases or concerts side by side over the page, to swipe or scroll through. The arrow keys
 // work too. Escape, a close button or a click beside them closes it.
 export default function Reader({ kind, items: latest, first, onClose, onSee }) {
   const dialog = useRef(null);
@@ -281,7 +334,7 @@ export default function Reader({ kind, items: latest, first, onClose, onSee }) {
     };
   }, [kind]);
 
-  const glow = ["videos", "releases"].includes(kind) ? items[resting].image.replace("1600x900", "320x180") : null;
+  const glow = ["videos", "releases", "shows"].includes(kind) ? items[resting].image.replace("1600x900", "320x180") : null;
   const close = () => dialog.current.close();
   const turn = (step) => show(target.current + step);
   return (
