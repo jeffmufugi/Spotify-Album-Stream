@@ -1,4 +1,5 @@
 import { getCache } from "@vercel/functions";
+import { SPARE } from "./_limits.js";
 import { albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
 
 // The latest day's streams of an album that Kworb doesn't list yet: its Spotify total, checked once a day at most,
@@ -7,7 +8,6 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const WAIT = 23 * HOUR;
 const SOONEST = 18 * HOUR; // Closer checks can't tell what a whole day brought
-const SPARE = 15; // Lookups left alone, for the weekly chart
 const KEEP = 14 * 24 * 60 * 60; // Seconds
 
 export const totalOf = (data) => (data?.data?.album?.tracks?.items ?? []).reduce((sum, { track }) => sum + (Number(track.playcount) || 0), 0);
