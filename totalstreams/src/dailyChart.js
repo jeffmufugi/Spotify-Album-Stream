@@ -12,7 +12,7 @@ const SONG = /<a href="\.\.\/track\/(\w{22})\.html">([^<]*)<\/a>/;
 // { date, songs }: each song with the day's streams, and how many places it moved since the day before.
 export const readChart = (html, most) => {
   const date = html.match(/(\d{4})\/(\d\d)\/(\d\d)/)?.slice(1).join("-") ?? null;
-  const songs = (html.match(/<tr>.*?<\/tr>/gs) ?? []).flatMap((row) => {
+  const songs = (html.match(/<tr[ >].*?<\/tr>/gs) ?? []).flatMap((row) => {
     const song = row.match(SONG);
     const artists = [...row.matchAll(ARTIST)].map(([, id, name]) => ({ id, name: decode(name) }));
     const cells = [...row.matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map(([, text]) => text.trim());

@@ -26,3 +26,7 @@ test("reads the day, every song and its guests", () => {
   assert.deepEqual(songs.map(({ move }) => move), [2, null, "new", "back"]);
 });
 test("keeps only as many as asked", () => assert.equal(readChart(page, 2).songs.length, 2));
+test("reads the rows Kworb gives a class", () => {
+  const marked = page.replace("<tr><td", '<tr class="d2"><td');
+  assert.equal(readChart(marked, 20).songs.length, 4);
+});
