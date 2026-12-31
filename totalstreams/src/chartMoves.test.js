@@ -17,5 +17,5 @@ test("compares with the last chart, or the one before it after an extra update",
   assert.deepEqual(before, { updated: chart.updated, albums: ["a"], songs: ["s"] });
   const next = { updated: "2027-01-01T09:00:00Z", trending: [{ albumId: "b" }], trendingSongs: [], before };
   assert.equal(keepBefore(next, "2027-01-01T20:00:00Z"), before);
-  assert.deepEqual(keepBefore(next, "2027-01-08T09:00:00Z").albums, ["b"]);
+  assert.deepEqual(keepBefore(next, "2027-01-02T08:30:00Z").albums, ["b"]);
 });

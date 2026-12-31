@@ -100,7 +100,7 @@ export default async function places(res) {
   await cache.set("place-songs", { ...saved, ...extras }, 30 * DAY);
 
   const isWhole = charts.every(([, , isFresh]) => isFresh) && songs.every(({ id }) => extras[id].image && (extras[id].preview || extras[id].tried));
-  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isWhole ? 3 * 60 * 60 : 300}, stale-while-revalidate=86400`);
+  res.setHeader("Cache-Control", `public, max-age=1800, s-maxage=${isWhole ? 60 * 60 : 300}, stale-while-revalidate=${2 * 60 * 60}`);
   return res.status(200).json({
     places: Object.fromEntries(
       shown.map(([place, { date, songs }]) => [

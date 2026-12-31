@@ -1,11 +1,12 @@
-# Refreshes the home page's trending albums, stream totals and charts once a week.
-# Needs a repository secret named RAPIDAPI_KEY. Uses about 10 to 20 RapidAPI requests per
-# run, plus 13 every second week.
+# Refreshes the home page's trending albums and stream totals every day, from free sources, once
+# they have the day before's numbers (by about 22:30 UTC). Fridays also refresh the trending songs
+# and tour dates, which needs a repository secret named RAPIDAPI_KEY and uses about 10 to 20
+# RapidAPI requests, plus 13 every second week. Without any left, Fridays are like other days.
 name: Update charts
 
 on:
   schedule:
-    - cron: "0 9 * * 5" # Fridays, when most new music comes out
+    - cron: "30 23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,7 +27,9 @@ jobs:
           cache: npm
           cache-dependency-path: totalstreams/package-lock.json
       - run: npm ci
-      - run: npm run charts
+      - run: |
+          if [ "$(date -u +%u)" = 5 ] && npm run charts; then exit 0; fi
+          npm run charts -- --daily
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
       - run: npm run build

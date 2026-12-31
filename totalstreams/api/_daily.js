@@ -74,6 +74,6 @@ export default async function daily(res) {
   }
   if (Object.keys(items).length === 0) return res.status(502).json({ error: "Failed to fetch data" });
   await getCache().set("daily", items, { ttl: KEEP }).catch(() => {});
-  res.setHeader("Cache-Control", `public, max-age=3600, s-maxage=${isWhole ? 21600 : 900}, stale-while-revalidate=86400`);
+  res.setHeader("Cache-Control", `public, max-age=3600, s-maxage=${isWhole ? 10800 : 900}, stale-while-revalidate=10800`);
   return res.status(200).json({ items });
 }
