@@ -22,12 +22,20 @@ export const askSpotify = async (endpoint, params) => {
   return upstream.json();
 };
 
-// Vercel's own saved answers start over with every upload of the site. Albums are asked for the most, by the album
-// pages and Discover, so theirs are kept here too, and each album uses one lookup a week at most.
+// Vercel's own saved answers start over with every upload of the site, which is every day. So they're kept here too, and
+// each album, artist or search uses one lookup a week at most.
 export const KEPT = 7 * 24 * 60 * 60; // Seconds
 const albumKey = (id) => `album-${id}`;
 export const albumParams = (id) => ["album_tracks", { id, offset: "0", limit: "300" }];
 export const keptAlbum = (id) => getCache().get(albumKey(id)).catch(() => null);
 export const keepAlbum = async (id, data) => {
   if (data.data?.album?.tracks) await getCache().set(albumKey(id), { data, at: Date.now() }, { ttl: KEPT }).catch(() => {});
+};
+
+// IDs differ by capitals, but searches don't.
+const answerKey = (route, value) => `answer-${route}-${encodeURIComponent(route === "search" ? value.trim().toLowerCase() : value)}`;
+export const keptAnswer = (route, value) => (route === "album" ? keptAlbum(value) : getCache().get(answerKey(route, value)).catch(() => null));
+export const keepAnswer = async (route, value, data) => {
+  if (route === "album") return keepAlbum(value, data);
+  await getCache().set(answerKey(route, value), { data, at: Date.now() }, { ttl: KEPT }).catch(() => {});
 };

@@ -53,7 +53,7 @@ const linesOf = (title) => {
   return Object.fromEntries([1, 2, 3, 4].map((count) => [`--line-${count}`, longest(Math.min(count, words.length))]));
 };
 
-// The week's trending albums, or the day's top songs, from number one down, each with its whole cover.
+// The trending albums, or the day's top songs, from number one down, each with its whole cover.
 export default function DiscoverHero({ preview }) {
   // The last album stays underneath while the next one slides over it.
   const [{ current, last }, setSlide] = useState({ current: 0, last: albums[0].image });

@@ -5,6 +5,7 @@
 // uses one for each of the most streamed albums (22). Tour dates come with the artists, and take a
 // few more for trending artists seen for the first time or whose saved dates have run out.
 // The artists' own albums and songs barely move, so those are refreshed every second week.
+// `npm run charts -- --daily` only updates the trending albums and the songs' and albums' totals, all from free lists.
 // `npm run charts -- --trending` skips them, and `-- --all` refreshes them regardless.
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
@@ -16,6 +17,7 @@ import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
+import { freshTotals } from "./totals.mjs";
 import { fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
@@ -50,10 +52,12 @@ const ARTISTS = [
 
 const key =
   process.env.RAPIDAPI_KEY || loadEnv("development", process.cwd(), "RAPIDAPI_").RAPIDAPI_KEY;
-if (!key) throw new Error("Set RAPIDAPI_KEY in .env.local first");
+const isDaily = process.argv.includes("--daily");
+if (!key && !isDaily) throw new Error("Set RAPIDAPI_KEY in .env.local first");
 
 let remaining;
 const get = async (path) => {
+  if (isDaily) throw new Error(`${path}: the daily update uses no lookups`);
   const res = await fetch(`https://${HOST}/${path}`, {
     headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
     signal: AbortSignal.timeout(15000),
@@ -133,6 +137,8 @@ const previous = JSON.parse(await readFile(OUT, "utf8"));
 
 // Finds an album on Spotify that isn't on the free lists yet, with its streams so far. Reuses last time's match when there is one.
 const countAlbum = async ({ id, name, artistName }) => {
+  const last = previous.trending?.find(({ appleId }) => appleId === id);
+  if (isDaily && last) return last;
   let albumId = previous.trending?.find(({ appleId }) => appleId === id)?.albumId;
   if (!albumId) {
     const query = new URLSearchParams({
@@ -169,7 +175,9 @@ const countFree = async (album) => {
 
 // The ranked albums, each with its total streams and songs.
 const fetchTrending = async () => {
-  const found = await inBatches(await fetchTrendingAlbums(TRENDING_SIZE, countAlbum), async ({ daily, ...album }) => {
+  // The daily update can't look up what the free lists don't have, so it has a few to spare.
+  const ranked = await fetchTrendingAlbums(TRENDING_SIZE + (isDaily ? 4 : 0), countAlbum);
+  const found = await inBatches(ranked, async ({ daily, ...album }) => {
     try {
       const { artistId, ...counted } = await countFree(album).catch((error) => {
         console.warn(error.message);
@@ -178,9 +186,11 @@ const fetchTrending = async () => {
       return { ...album, ...counted, artistId: artistId ?? album.artistId };
     } catch (error) {
       console.warn(`${album.name}: ${error.message}`);
+      const last = previous.trending.find(({ albumId }) => albumId === album.albumId);
+      return last && { ...last, songs: [] };
     }
   });
-  const trending = found.filter(Boolean);
+  const trending = found.filter(Boolean).slice(0, TRENDING_SIZE);
   if (trending.length < TRENDING_SIZE / 2) throw new Error(`Only ${trending.length} trending albums found`);
   return trending;
 };
@@ -315,6 +325,26 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
 
 const albums = await fetchTrending();
 const trending = albums.map(({ songs, ...album }) => album);
+if (isDaily) {
+  const { trendingSongs, topSongs, streamedAlbums } = await freshTotals(previous);
+  const known = new Map([...previous.trending.map(({ song }) => song), ...previous.trendingSongs, ...previous.topSongs].filter((song) => song?.apple).map((song) => [song.id, song.apple]));
+  const isNew = ({ id }) => !known.has(id);
+  const hits = trending.map(({ song }) => song);
+  for (const { id, apple } of await addAppleSongs(hits.filter(isNew))) if (apple) known.set(id, apple);
+  const next = {
+    ...previous,
+    updated: now,
+    before: keepBefore(previous, now),
+    newReleases: mergeReleases(previous.newReleases, trending),
+    trending: await addFromAlbums(trending.map((album) => ({ ...album, song: { ...album.song, apple: known.get(album.song.id) } }))),
+    trendingSongs,
+    topSongs,
+    streamedAlbums,
+  };
+  await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
+  console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);
+  process.exit();
+}
 const trendingSongs = await fetchTrendingSongs(albums.flatMap(({ songs }) => songs)).catch((error) => {
   console.warn(`Kept last time's trending songs. ${error.message}`);
   return previous.trendingSongs ?? [];

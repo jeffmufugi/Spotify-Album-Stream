@@ -9,7 +9,7 @@ const known = new Map([...mix, ...topSongs, ...trendingSongs].map((song) => [son
 const fetchPlaces = async () => {
   const { places } = await getJson("/api/places");
   for (const place of Object.values(places)) {
-    // A song's own total and album, when the weekly charts have them.
+    // A song's own total and album, when charts.json has them.
     place.songs = place.songs.map((song) => ({ ...song, streams: known.get(song.id)?.streams ?? 0, albumId: known.get(song.id)?.albumId }));
     introduce(place.songs.map(toSong));
   }

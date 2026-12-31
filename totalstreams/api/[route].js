@@ -1,7 +1,7 @@
 import daily from "./_daily.js";
 import { freeAnswer } from "./_freeAlbum.js";
 import places from "./_places.js";
-import { KEPT, albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
+import { KEPT, albumParams, askSpotify, keepAnswer, keptAnswer } from "./_spotify.js";
 
 // Vercel function behind /api/*. It keeps the RapidAPI key on the server:
 // set RAPIDAPI_KEY in Vercel's environment variables (or .env.local for `npm run dev`).
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   }
 
   const [endpoint, params] = target;
-  const isAlbum = route === "album";
+  const value = query[PARAMS[route] ?? "id"];
   // Vercel reuses each answer for a week, so visitors share RapidAPI calls, and each
   // visitor's browser keeps its own copy for a day.
   const answer = (data, age = 0) => {
@@ -60,12 +60,12 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", `public, max-age=${Math.min(86400, left)}, s-maxage=${left}, stale-while-revalidate=86400`);
     return res.status(200).json(data);
   };
-  const kept = isAlbum && (await keptAlbum(query.id));
+  const kept = await keptAnswer(route, value);
   if (kept?.data) return answer(kept.data, Math.floor((Date.now() - kept.at) / 1000));
 
   try {
     const data = await askSpotify(endpoint, params);
-    if (isAlbum) await keepAlbum(query.id, data);
+    await keepAnswer(route, value, data);
     return answer(data);
   } catch (error) {
     console.error(`${endpoint}: ${error.message}`);
