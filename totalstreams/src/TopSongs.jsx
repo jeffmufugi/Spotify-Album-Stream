@@ -30,7 +30,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily, mo
   return (
     <section className="hp-section ap-tracks hp-songs">
       <h2>{title}</h2>
-      <p className="ap-hint">Spotify streams · 30-second previews from Apple Music</p>
+      <p className="ap-hint">Spotify streams · 30-second previews provided courtesy of iTunes</p>
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
         {songs.map((song, index) => {
           const number = String(index + 1).padStart(2, "0");

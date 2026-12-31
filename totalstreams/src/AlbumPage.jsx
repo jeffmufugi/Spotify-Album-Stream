@@ -187,7 +187,7 @@ export default function AlbumPage() {
           <section className="ap-tracks">
             <h2>Tracklist:</h2>
             {apple.data?.tracks.some((track) => track.preview) && (
-              <p className="ap-hint">30-second previews from Apple Music</p>
+              <p className="ap-hint">30-second previews provided courtesy of iTunes</p>
             )}
             {tracks ? (
               <ol style={{ "--rows": Math.ceil(tracks.length / 2) }} className={tracks.length > 1 ? "" : "is-single"}>

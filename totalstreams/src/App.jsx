@@ -16,6 +16,7 @@ const YouPage = lazy(() => import('./You'));
 const MatchPage = lazy(() => import('./Match'));
 const FriendPage = lazy(() => import('./Friend'));
 const PrivacyPage = lazy(() => import('./Privacy'));
+const TermsPage = lazy(() => import('./Terms'));
 const VibePage = lazy(() => import('./TheirVibe'));
 const GamePage = lazy(() => import('./Game'));
 const AdminPage = lazy(() => import('./Admin'));
@@ -62,6 +63,7 @@ function App() {
               <Route path="/friend" element={<FriendPage/>} />
               <Route path="/playlists" element={<PlaylistsPage/>} />
               <Route path="/privacy" element={<PrivacyPage/>} />
+              <Route path="/terms" element={<TermsPage/>} />
               <Route path="/vibe" element={<VibePage/>} />
               <Route path="/game" element={<GamePage/>} />
               <Route path="/admin" element={<AdminPage/>} />

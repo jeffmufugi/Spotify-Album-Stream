@@ -288,7 +288,7 @@ export default function GamePage() {
     <div className="ap hp gm">
       <main>{mode === "daily" ? <Daily heading={heading} onEndless={() => change("endless")} /> : <Endless heading={heading} />}</main>
       <Footer>
-        Spotify streams as of {countedOn}. 30-second previews from Apple Music.
+        Spotify streams as of {countedOn}. 30-second previews provided courtesy of iTunes.
       </Footer>
       <MenuBar />
     </div>

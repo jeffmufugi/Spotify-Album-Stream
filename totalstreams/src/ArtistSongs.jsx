@@ -50,7 +50,7 @@ export default function ArtistSongs({ title, artist, artistId, tracks, preview, 
   return (
     <section className="ap-tracks is-airy">
       <h2>{title}</h2>
-      {isFull && apple.data?.some((song) => song?.preview) && <p className="ap-hint">30-second previews from Apple Music</p>}
+      {isFull && apple.data?.some((song) => song?.preview) && <p className="ap-hint">30-second previews provided courtesy of iTunes</p>}
       <ol
         className={isFull && tracks.length > 1 ? undefined : "is-single"}
         style={isFull ? { "--rows": Math.ceil(tracks.length / 2) } : undefined}

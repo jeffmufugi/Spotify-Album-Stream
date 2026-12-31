@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAccount } from "./account";
 import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import { BILLION } from "./artist";
@@ -40,6 +41,7 @@ const DeleteButton = ({ onDelete }) => {
 };
 
 export default function PlaylistsPage() {
+  const user = useAccount();
   const { playlists, currentId } = usePlaylists();
   const playlist = playlists.find(({ id }) => id === currentId) ?? playlists.at(-1);
   const songs = playlist?.songs ?? [];
@@ -117,7 +119,7 @@ export default function PlaylistsPage() {
             {songs.length > 0 && (
               <section className="ap-tracks is-airy">
                 <h2>Songs:</h2>
-                {playable.length > 0 && <p className="ap-hint">30-second previews from Apple Music</p>}
+                {playable.length > 0 && <p className="ap-hint">30-second previews provided courtesy of iTunes</p>}
                 <ol className="is-single">
                   {songs.map((song, index) => {
                     const number = String(index + 1).padStart(2, "0");
@@ -209,7 +211,7 @@ export default function PlaylistsPage() {
         )}
       </main>
       <Footer>
-        Playlists are saved in this browser, on this device.
+        {user ? "Playlists are saved to your account." : "Playlists are saved in this browser, on this device."}
       </Footer>
       <MenuBar />
     </div>
