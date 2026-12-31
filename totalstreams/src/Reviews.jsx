@@ -302,7 +302,7 @@ export default function Reviews({ album, isWriting, setWriting }) {
               <ul>{reviews.map((review) => <Review key={review.id} review={review} canReport={isIn} />)}</ul>
             )}
             {hasNextPage && <button type="button" className="rv-more" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? "loading…" : "more reviews"}</button>}
-            <p className="rv-rules">Be honest, not hateful. No links. <Link to="/privacy" className="line">How reviews work</Link></p>
+            <p className="rv-rules">Be honest, not hateful. No links. <Link to="/privacy" className="line">How reviews work</Link> · <Link to="/terms" className="line">Terms</Link></p>
           </div>
         </div>
       )}

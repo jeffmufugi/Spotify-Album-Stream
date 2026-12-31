@@ -132,7 +132,7 @@ const Matchup = ({ a, b, artistA, artistB }) => {
             onListen={(song) => setListening({ ...song, colors })}
           />
         ))}
-        <p className="vs-hint">Numbers from Spotify · 30-second previews from Apple Music</p>
+        <p className="vs-hint">Numbers from Spotify · 30-second previews provided courtesy of iTunes</p>
       </div>
       {artistA.cities.length > 0 && artistB.cities.length > 0 && (
         <div className="hp-section vs-songs">

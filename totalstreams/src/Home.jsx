@@ -65,7 +65,7 @@ export default function HomePage() {
       </main>
 
       <Footer>
-        30-second previews from Apple Music. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>. Comparisons use the 2025 reports by {SOURCES.map(([name, url], index) => (
+        30-second previews provided courtesy of iTunes. Daily streams from <a href="https://kworb.net" target="_blank" rel="noreferrer">Kworb</a>. Comparisons use the 2025 reports by {SOURCES.map(([name, url], index) => (
           <Fragment key={name}>{index > 0 && (index < SOURCES.length - 1 ? ", " : " and ")}<a href={url} target="_blank" rel="noreferrer">{name}</a></Fragment>
         ))}.
       </Footer>

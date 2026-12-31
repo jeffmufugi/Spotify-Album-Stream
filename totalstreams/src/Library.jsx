@@ -7,7 +7,7 @@ import { clearRecentPlays, useRecentPlays } from "./recentPlays";
 import SongList from "./SongList";
 import YourShows from "./YourShows";
 
-const HINT = "30-second previews from Apple Music";
+const HINT = "30-second previews provided courtesy of iTunes";
 const inWords = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
 
 // Only what the visitor kept, one kind at a time. Suggestions are for the sections above it.

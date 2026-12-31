@@ -125,6 +125,7 @@ const SignInForm = ({ title = "Sign in", why = "Your artists, songs and playlist
         )}
       </div>
       {step === "email" && <p className="ac-small">Your email is only for signing in. Other people on the site never see it. <Link to="/privacy">Privacy</Link></p>}
+      {step === "email" && <p className="ac-small">By signing in, you say you&apos;re 13 or older and agree to the <Link to="/terms">Terms</Link>.</p>}
     </form>
   );
 };

@@ -64,7 +64,7 @@ const Songs = ({ songs, preview }) => {
       <div key={turns} className={turns > 0 ? "yo-dealt" : undefined}>
         <SongList songs={hand.shown} preview={preview} note={Note} />
       </div>
-      <p className="yo-hint">30-second previews from Apple Music</p>
+      <p className="yo-hint">30-second previews provided courtesy of iTunes</p>
     </>
   );
 };

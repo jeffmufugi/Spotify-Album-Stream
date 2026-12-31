@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { tinyCover } from "./api";
 import { hasAccounts, useAccount } from "./account";
 import ArtistPicker from "./ArtistPicker";
@@ -150,7 +150,7 @@ export default function YouPage() {
         {hasAccounts && !isPicking && <Friends name={name.trim()} followed={followed} />}
       </main>
       <Footer>
-        {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."} <Link to="/privacy">Privacy</Link>
+        {user ? "Your page is saved to your account." : "Your page is saved in this browser, on this device."}
       </Footer>
       <MenuBar />
     </div>
