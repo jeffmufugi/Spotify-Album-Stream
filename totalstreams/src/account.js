@@ -204,9 +204,10 @@ export const resume = async () => {
   await syncSoon();
 };
 
-export const sendCode = async (email) => {
+// `captchaToken` is proof that it's a person, when that's on (see captcha.js).
+export const sendCode = async (email, captchaToken) => {
   if (!isConnected) throw new Error("Not connected");
-  check(await (await connect()).auth.signInWithOtp({ email }));
+  check(await (await connect()).auth.signInWithOtp({ email, options: { captchaToken } }));
 };
 
 // Returns whether they still need a name.

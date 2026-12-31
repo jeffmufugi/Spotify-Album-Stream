@@ -142,6 +142,10 @@
   letter-spacing: 0.28em;
 }
 
+.ac-captcha:not(:empty) {
+  margin-top: 16px;
+}
+
 .ac .ac-error {
   min-height: 21px;
   margin-top: 10px;

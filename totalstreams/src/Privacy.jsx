@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { hasCaptcha } from "./captcha";
 import MenuBar from "./Menu";
 import { hasReviews } from "./reviewStore";
 import usePageTitle from "./usePageTitle";
@@ -19,6 +20,7 @@ export default function PrivacyPage() {
         <h2>With an account</h2>
         <p>We keep your email, your name, and the songs, playlists, artists and shows you saved, so your page works on all your devices. Your listening history, and the videos, stories, podcasts and albums you save for later, stay on the device.</p>
         <p>Your email is only used to send you sign-in codes. We don&apos;t sell it, show it to other people on the site or send you ads. The site&apos;s owner can see each account&apos;s email, name, when it joined and last signed in, and how many artists, songs, playlists, shows and friends it has. For 90 days they can also see when we emailed you a code and whether you signed in with it, but never the code. Supabase stores accounts for us, and an email service delivers the codes.</p>
+        {hasCaptcha && <p>When you open the sign-in form, Cloudflare checks that you&apos;re a person, so bots can&apos;t send code emails to people. It sees your browser and connection to do that.</p>}
         <h2>Friends</h2>
         <p>If you add a friend, you see each other&apos;s name and the artists you follow, and nothing else. Anyone with your invite link can see your name and add you. You can make a new link or remove someone any time, and removing ends it for both of you.</p>
         {hasReviews && (

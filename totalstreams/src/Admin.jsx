@@ -4,6 +4,7 @@ import { Link, Navigate } from "react-router-dom";
 import { callDatabase, getToken, resume, useAccount, useIsAdmin } from "./account";
 import { setOwner } from "./count";
 import EmailLog from "./EmailLog";
+import { hideEmail } from "./hideEmail";
 import MenuBar from "./Menu";
 import Moderation from "./Moderation";
 import { hasReviews } from "./reviewStore";
@@ -151,9 +152,12 @@ const showDate = (time) => (time ? new Date(time).toLocaleDateString("en-US", { 
 const SAVED = ["artists", "songs", "playlists", "shows", "friends"];
 
 // Everyone with an account, the newest first.
-const People = ({ people }) => (
+const People = ({ people, showEmail, isHidden, onHide }) => (
   <section className="ad-people">
-    <h2 data-nav="People">Who signed up</h2>
+    <div className="ad-mail-head">
+      <h2 data-nav="People">Who signed up</h2>
+      {people.length > 0 && <button type="button" className="ad-reveal" onClick={onHide}><span className="line">{isHidden ? "show emails" : "hide emails"}</span></button>}
+    </div>
     {people.length === 0 && <p className="ad-none">Nobody yet.</p>}
     {people.length > 0 && (
       <div className="ad-scroll" tabIndex={0} role="region" aria-label="Who signed up">
@@ -162,7 +166,7 @@ const People = ({ people }) => (
           <tbody>
             {people.map((person) => (
               <tr key={person.id}>
-                <th scope="row">{person.email}</th>
+                <th scope="row">{showEmail(person.email)}</th>
                 <td>{person.finished ? person.name || "–" : "Never entered the code"}</td>
                 <td>{showDate(person.joined)}</td>
                 <td>{showDate(person.seen)}</td>
@@ -186,6 +190,8 @@ const Meter = ({ name, part, children }) => (
 
 const Stats = ({ data, days }) => {
   const [chosen, setChosen] = useState("visits");
+  const [isHidden, setHidden] = useState(true); // People's emails, again on every visit
+  const showEmail = isHidden ? hideEmail : (email) => email;
   const measure = MEASURES.find(({ key }) => key === chosen);
   const { daily, before, top, accounts, followed, size, lookups, since, people, emails } = data;
   const isWhole = since && since <= new Date(new Date(`${daily[0].day}T12:00:00`) - days * 864e5).toISOString().slice(0, 10);
@@ -236,8 +242,8 @@ const Stats = ({ data, days }) => {
         </section>
       </div>
       {hasReviews && <Moderation />}
-      <People people={people} />
-      <EmailLog emails={emails} />
+      <People people={people} showEmail={showEmail} isHidden={isHidden} onHide={() => setHidden(!isHidden)} />
+      <EmailLog emails={emails} people={people} showEmail={showEmail} />
     </>
   );
 };

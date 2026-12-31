@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CODE_LENGTH, deleteAccount, enterCode, sendCode, signOut, useAccount } from "./account";
+import { addCaptcha, hasCaptcha } from "./captcha";
 import { LONGEST_NAME, setName, useProfile } from "./profile";
 import "./SignIn.css";
 
 const AGAIN = 60; // Seconds between codes
 const explain = (error, step) => {
   if (error.message === "Not connected") return "Sign-in isn't connected yet.";
+  if (error.message === "Captcha failed" || error.code === "captcha_failed") return "Couldn't check that you're a person. Try again, or reload the page.";
   if (error.status === 429) return "Too many tries. Wait a minute, then try again.";
   if (error.status >= 400 && error.status < 500) return step === "code" ? "That code is wrong or has run out." : "Check that email and try again.";
   return "Couldn't connect. Try again in a moment.";
@@ -22,6 +24,13 @@ const SignInForm = ({ title = "Sign in", why = "Your artists, songs and playlist
   const [isBusy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [wait, setWait] = useState(0);
+  const captchaBox = useRef(null);
+  const captcha = useRef(null);
+  useEffect(() => {
+    if (!hasCaptcha) return;
+    captcha.current = addCaptcha(captchaBox.current);
+    return () => captcha.current.remove();
+  }, []);
   useEffect(() => {
     if (wait === 0) return;
     const timer = setTimeout(() => setWait(wait - 1), 1000);
@@ -41,7 +50,7 @@ const SignInForm = ({ title = "Sign in", why = "Your artists, songs and playlist
   };
   const send = () =>
     attempt(async () => {
-      await sendCode(email.trim());
+      await sendCode(email.trim(), await captcha.current?.take());
       setStep("code");
       setCode("");
       setWait(AGAIN);
@@ -102,6 +111,7 @@ const SignInForm = ({ title = "Sign in", why = "Your artists, songs and playlist
           <input key="name" name="nickname" autoComplete="nickname" aria-label="Your name" placeholder="Your name" maxLength={LONGEST_NAME} spellCheck={false} required autoFocus value={alias} onChange={(event) => setAlias(event.target.value)} />
         </>
       )}
+      {hasCaptcha && <div ref={captchaBox} className="ac-captcha" hidden={step === "name"} />}
       <p className="ac-error" role="alert">{error}</p>
       <div className="ac-buttons">
         <button type="submit" className="is-main" disabled={isBusy || (step === "code" && code.length < CODE_LENGTH)}>

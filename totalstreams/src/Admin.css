@@ -359,6 +359,11 @@ html:has(.ad) body {
   gap: 0 24px;
 }
 
+.ad-reveal {
+  padding: 8px 0;
+  font-size: 13px;
+}
+
 .ad-mail-head select {
   max-width: 100%;
   padding: 8px 0;

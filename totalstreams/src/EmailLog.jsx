@@ -11,9 +11,10 @@ const outcome = ({ sent_at, used_at }) => {
 
 // Every sign-in email of the last 90 days, the newest first (see supabase/emails.sql). It has no codes in it,
 // as those work like passwords. `emails` is null when the database doesn't have the log yet.
-export default function EmailLog({ emails }) {
+export default function EmailLog({ emails, people: accounts, showEmail }) {
   const [person, setPerson] = useState("");
   const people = [...new Map((emails ?? []).map(({ user_id, email }) => [user_id, email]))].sort((a, b) => a[1].localeCompare(b[1]));
+  const nameOf = (id) => accounts.find((account) => account.id === id)?.name; // Hidden emails can look the same
   const shown = (emails ?? []).filter(({ user_id }) => !person || user_id === person);
   return (
     <section className="ad-people">
@@ -22,7 +23,7 @@ export default function EmailLog({ emails }) {
         {people.length > 1 && (
           <select aria-label="Whose emails" value={person} onChange={(event) => setPerson(event.target.value)}>
             <option value="">Everyone</option>
-            {people.map(([id, email]) => <option key={id} value={id}>{email}</option>)}
+            {people.map(([id, email]) => <option key={id} value={id}>{[showEmail(email), nameOf(id)].filter(Boolean).join(" · ")}</option>)}
           </select>
         )}
       </div>
@@ -37,7 +38,7 @@ export default function EmailLog({ emails }) {
               <tbody>
                 {shown.map((mail) => (
                   <tr key={mail.id}>
-                    <th scope="row">{mail.email}</th>
+                    <th scope="row">{showEmail(mail.email)}</th>
                     <td>{showTime(mail.sent_at)}</td>
                     <td>{KINDS[mail.kind]}</td>
                     <td>{outcome(mail)}</td>
