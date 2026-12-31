@@ -74,13 +74,20 @@ function findSections() {
 const lowest = () => document.documentElement.scrollHeight - window.innerHeight;
 const topOf = (element) => (element ? element.getBoundingClientRect().top + window.scrollY - GAP : 0);
 
-const IDLE = 4000; // Left alone this long, the card closes
-const AWAY = 8; // Scrolling this far closes it
+const MORPH = 600; // About as long as it takes to fold or open
+const SOON = 350; // Until the names are in place, a click can't pick one by accident
+const GRACE = 200; // How long the mouse can slip off before it folds
+const SHOWN = 500; // How long it shows what was picked
+const IDLE = 4000; // Left alone this long, it folds
+const AWAY = 8; // Scrolling this far folds it
 
-// A small glass title above the menu: the section being read. It never opens by itself. A tap opens a card with
-// the names of all the page's sections, and picking one glides there.
+// A small glass title above the menu: the section being read. Pointing at it or tapping it opens it into a strip
+// with the names of all the page's sections, end to end, and picking one glides there. Scrolling never opens it.
 export default function SectionNav() {
   const nav = useRef(null);
+  const list = useRef(null);
+  const folding = useRef(null);
+  const openedAt = useRef(0);
   const jump = useRef(null); // stops the jump under way
   const [sections, setSections] = useState([]);
   const [current, setCurrent] = useState("Top");
@@ -138,8 +145,37 @@ export default function SectionNav() {
 
   useEffect(() => () => jump.current?.(), []);
 
+  useEffect(() => () => clearTimeout(folding.current), []);
+
+  // Keeps the current name in the middle when there are more than fit, also while the strip changes size.
   const isEmpty = sections.length < 2;
-  // A tap elsewhere, Escape or scrolling closes it, and so does leaving it alone. Not for someone on the keyboard.
+  useEffect(() => {
+    if (isEmpty) return undefined;
+    const start = performance.now();
+    const from = list.current.scrollLeft;
+    let frame;
+    const step = (now) => {
+      const box = list.current;
+      const name = box.querySelector("[aria-current]");
+      if (!name) return;
+      const to = Math.max(0, Math.min(name.offsetLeft + name.offsetWidth / 2 - box.clientWidth / 2, box.scrollWidth - box.clientWidth));
+      const part = Math.min(1, Math.max(0, now - start) / MORPH);
+      box.scrollLeft = from + (to - from) * (1 - (1 - part) ** 3);
+      if (part < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    const stop = () => cancelAnimationFrame(frame); // A finger on it takes over
+    const box = list.current;
+    box.addEventListener("touchstart", stop, { passive: true });
+    box.addEventListener("wheel", stop, { passive: true });
+    return () => {
+      stop();
+      box.removeEventListener("touchstart", stop);
+      box.removeEventListener("wheel", stop);
+    };
+  }, [current, isOpen, isEmpty]);
+
+  // A tap elsewhere, Escape or scrolling folds it, and so does leaving it alone. Not for someone on the keyboard.
   useEffect(() => {
     if (!isOpen) return;
     const leave = (event) => {
@@ -153,14 +189,16 @@ export default function SectionNav() {
       timer = setTimeout(() => !nav.current?.querySelector(":focus-visible") && setOpen(false), IDLE);
     };
     wait();
-    const card = nav.current;
-    card?.addEventListener("pointermove", wait);
+    const strip = nav.current;
+    strip?.addEventListener("pointermove", wait);
+    strip?.addEventListener("scroll", wait, true); // Its names, sideways
     window.addEventListener("scroll", move, { passive: true });
     document.addEventListener("pointerdown", leave);
     document.addEventListener("keydown", leave);
     return () => {
       clearTimeout(timer);
-      card?.removeEventListener("pointermove", wait);
+      strip?.removeEventListener("pointermove", wait);
+      strip?.removeEventListener("scroll", wait, true);
       window.removeEventListener("scroll", move);
       document.removeEventListener("pointerdown", leave);
       document.removeEventListener("keydown", leave);
@@ -201,9 +239,21 @@ export default function SectionNav() {
 
   const items = [{ name: "Top" }, ...sections];
   const place = Math.max(0, items.findIndex(({ name }) => name === current));
-  const pick = ({ name, element }) => {
+  const open = () => {
+    clearTimeout(folding.current);
+    if (isOpen) return;
+    openedAt.current = performance.now();
+    setOpen(true);
+  };
+  const foldIn = (time) => {
+    clearTimeout(folding.current);
+    folding.current = setTimeout(() => setOpen(false), time);
+  };
+  const pick = (event, { name, element }) => {
+    if (!isOpen) return open();
+    if (event.detail && performance.now() - openedAt.current < SOON) return; // detail is 0 from the keyboard
     goTo(name, element);
-    setOpen(false);
+    foldIn(SHOWN);
   };
 
   return (
@@ -211,25 +261,25 @@ export default function SectionNav() {
       ref={nav}
       className={`sn ${isOpen ? "is-open" : ""}`}
       aria-label="On this page"
+      onPointerEnter={(event) => event.pointerType === "mouse" && open()}
+      onPointerLeave={(event) => event.pointerType === "mouse" && foldIn(GRACE)}
+      onFocus={(event) => event.target.matches(":focus-visible") && open()}
       onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
     >
-      <button
-        type="button"
-        className="sn-title"
-        aria-expanded={isOpen}
-        aria-label={isOpen ? "Close" : `${items[place].name}, section ${place + 1} of ${items.length}. Show all`}
-        onClick={() => setOpen(!isOpen)}
-      >
-        <span key={isOpen ? "Close" : current}>{isOpen ? "Close" : place ? current : "On this page"}</span>
-      </button>
-      <div className={`sn-card ${items.length > 5 ? "is-wide" : ""}`} inert={isOpen ? undefined : ""} style={{ "--rows": Math.ceil(items.length / 2) }}>
-        <div>
-          {items.map((item, index) => (
-            <button key={item.name} type="button" aria-current={index === place ? "true" : undefined} onClick={() => pick(item)}>
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </div>
+      <div ref={list} className="sn-list">
+        {items.map((item, index) => (
+          <button
+            key={item.name}
+            type="button"
+            aria-current={index === place ? "true" : undefined}
+            aria-label={isOpen ? undefined : `${item.name}, ${index + 1} of ${items.length}. Show all sections`}
+            tabIndex={isOpen || index === place ? undefined : -1}
+            onClick={(event) => pick(event, item)}
+          >
+            <span>{item.name}</span>
+          </button>
+        ))}
+        <span className="sn-place" aria-hidden="true">{place + 1}/{items.length}</span>
       </div>
     </nav>
   );
