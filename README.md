@@ -1,4 +1,4 @@
-DEPLOYED USING AWS EC2 and ROUTE 53 - ACCESS AT: https://streamcount.xyz/ (if not accessible email me @ mufugi.michelo@gmail.com, for access)
+DEPLOYED ON VERCEL - ACCESS AT: https://spotify-album-stream.vercel.app/ (if not accessible email me @ mufugi.michelo@gmail.com, for access)
 VIEW TOP MUSIC & SEARCH FOR ARTISTS/ALBUMS AND VIEW TOTAL STREAMS. BELOW ARE IMAGES OF THE INTERFACE
 ![Screenshot 2025-04-16 at 11 26 56 AM](https://github.com/user-attachments/assets/d6a3656c-5adc-4ea8-ab39-8aa6d87e7942)
 <img width="500" alt="Screenshot 2025-02-18 at 10 52 40 PM" src="https://github.com/user-attachments/assets/150b2041-8fa3-4e3d-b8b1-763d1b044cca" />
