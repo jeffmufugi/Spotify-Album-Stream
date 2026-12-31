@@ -1,8 +1,9 @@
 import { getCache } from "@vercel/functions";
 import charts from "../src/charts.json" with { type: "json" };
+import ownDaily from "./_ownDaily.js";
 
 // How many streams each trending album and song got on its latest day, from Kworb's lists of artists' Spotify
-// streams, which are free to use. Part of [route].js, as /api/daily.
+// streams, which are free to use. If the number one album isn't there yet, its own daily check has it. Part of [route].js, as /api/daily.
 const AT_ONCE = 5;
 const DEADLINE = 8000;
 const KEEP = 3 * 24 * 60 * 60; // Seconds, for when Kworb can't be reached
@@ -65,6 +66,11 @@ export default async function daily(res) {
   for (const item of wanted) {
     const found = lists[item.path] ? findDaily(lists[item.path], item) : before?.[item.id];
     if (found) items[item.id] = found;
+  }
+  const [first] = charts.trending;
+  if (!items[first.albumId] && (!first.artistId || lists[`${first.artistId}_albums`])) {
+    const own = await ownDaily(first.albumId);
+    if (own) items[first.albumId] = own;
   }
   if (Object.keys(items).length === 0) return res.status(502).json({ error: "Failed to fetch data" });
   await getCache().set("daily", items, { ttl: KEEP }).catch(() => {});
