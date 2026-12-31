@@ -101,7 +101,7 @@
   line-height: 1.05;
 }
 
-/* A fact about the music business. Always takes the same room, so nothing below moves between slides. */
+/* What the number means. Always takes the same room, so nothing below moves between slides. */
 .dh-scale {
   max-width: 58ch;
   min-height: 3em;

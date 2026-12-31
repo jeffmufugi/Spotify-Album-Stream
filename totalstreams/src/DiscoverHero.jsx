@@ -8,7 +8,7 @@ import Arrow from "./Arrow";
 import { inWords, movesOf } from "./chartMoves";
 import { before, trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
-import { ALBUM_FACTS, GLOBAL_FACTS, US_FACTS } from "./inScale";
+import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
 import PastDay from "./PastDay";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
@@ -31,7 +31,7 @@ const albums = trending.map((album) => ({
   song: songByPreview.get(album.song?.apple?.preview),
   album: { to: `/album?id=${album.albumId}`, state: album },
 }));
-const PLACES = { "Global songs": { key: "global", where: "worldwide", facts: GLOBAL_FACTS }, "US songs": { key: "us", where: "in the US", facts: US_FACTS } };
+const PLACES = { "Global songs": { key: "global", where: "worldwide", lines: GLOBAL_LINES }, "US songs": { key: "us", where: "in the US", lines: US_LINES } };
 const toItem = (song) => ({
   ...song,
   song: song.apple?.preview ? toSong(song) : null,
@@ -78,7 +78,7 @@ export default function DiscoverHero({ preview }) {
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart });
   const daily = useDaily()[item.id];
-  const fact = (chart ? place.facts : ALBUM_FACTS)[current]?.(item.day);
+  const scale = chart ? place.lines[current]?.(item.day) : counted && albumLine(current, counted.tracks, item.date);
 
   // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
   useEffect(() => {
@@ -134,7 +134,7 @@ export default function DiscoverHero({ preview }) {
             ) : (
               <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
             )}
-            <p className="dh-scale">{fact}</p>
+            <p className="dh-scale">{scale}</p>
           </div>
           <div className="dh-links">
             {song && (

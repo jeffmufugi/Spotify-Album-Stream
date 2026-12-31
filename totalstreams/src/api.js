@@ -20,6 +20,7 @@ export const fetchAlbum = async ({ queryKey: [, albumId] }) => {
     id: track.uri.split(":").pop(),
     name: track.name,
     streams: Number(track.playcount) || 0,
+    ms: track.duration?.totalMilliseconds ?? 0,
     artists: track.artists.items.map((a) => ({ id: a.uri.split(":").pop(), name: a.profile.name })),
   }));
   return { tracks, total: tracks.reduce((sum, track) => sum + track.streams, 0) };
