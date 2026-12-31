@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import browserStore from "./browserStore";
 import "./SectionNav.css";
 
-// What the bubble calls each section, by the start of its heading. Headings not listed here, such as
+// What the strip calls each section, by the start of its heading. Headings not listed here, such as
 // the numbers at the top of a page, are left out. A section without a fitting heading can set
 // data-nav to its name instead.
 const NAMES = [
@@ -75,18 +74,18 @@ function findSections() {
 const lowest = () => document.documentElement.scrollHeight - window.innerHeight;
 const topOf = (element) => (element ? element.getBoundingClientRect().top + window.scrollY - GAP : 0);
 
-// Whether this browser has shown the names by itself, which happens once ever. Phones never do: it would cover the headline.
-const introduced = browserStore("sectionsIntroduced", false, (saved) => typeof saved === "boolean");
-const isPhone = () => matchMedia("(hover: none), (max-width: 760px)").matches;
+const AT_TOP = 40; // Scrolled less than this counts as the top of the page
+const TURN = 24; // How far to scroll one way before the strip folds or opens
+const MORPH = 600; // About as long as it takes to fold or open
 
-// A slim glass strip in the left margin with a tick for each of the page's sections. It opens to
-// show their names, and picking one glides to it.
+// A slim strip of glass above the menu with the names of the page's sections. Picking one glides to it.
+// Reading on folds it into the current section's name. Scrolling back, tapping or pointing at it opens it.
 export default function SectionNav() {
-  const nav = useRef(null);
+  const list = useRef(null);
   const jump = useRef(null); // stops the jump under way
   const [sections, setSections] = useState([]);
   const [current, setCurrent] = useState("Top");
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(true);
 
   // Sections come and go as they load.
   useEffect(() => {
@@ -114,16 +113,30 @@ export default function SectionNav() {
     };
   }, []);
 
-  // Which section is being read.
+  // Which section is being read, and which way the page is going.
   useEffect(() => {
     let frame;
+    let turned = window.scrollY; // Where it last changed direction
+    let last = turned;
+    let isDown = false;
     const read = () => {
       frame = undefined;
-      if (jump.current) return; // It already shows where it is going
+      const at = window.scrollY;
+      if ((at > last) !== isDown && at !== last) {
+        isDown = at > last;
+        turned = last;
+      }
+      last = at;
+      if (jump.current) {
+        turned = at; // It already shows where it is going, and stays as it is
+        return;
+      }
+      if (at < AT_TOP || turned - at > TURN) setOpen(true);
+      else if (at - turned > TURN) setOpen(false);
       const line = window.innerHeight * 0.35;
       const passed = sections.filter(({ element }) => element.getBoundingClientRect().top < line);
-      const isAtEnd = window.scrollY > 0 && window.scrollY >= lowest() - 2;
-      setCurrent(window.scrollY < 40 ? "Top" : (isAtEnd ? sections : passed).at(-1)?.name ?? "Top");
+      const isAtEnd = at > 0 && at >= lowest() - 2;
+      setCurrent(at < AT_TOP ? "Top" : (isAtEnd ? sections : passed).at(-1)?.name ?? "Top");
     };
     const soon = () => {
       frame ??= requestAnimationFrame(read);
@@ -138,34 +151,33 @@ export default function SectionNav() {
 
   useEffect(() => () => jump.current?.(), []);
 
-  // Shows the names for a moment on the first visit, so people know what it is.
+  // Keeps the current name in the middle when there are more than fit, also while the strip changes size.
   const isEmpty = sections.length < 2;
   useEffect(() => {
-    if (isEmpty || introduced.get() || isPhone()) return;
-    const open = setTimeout(() => setOpen(true), 700);
-    const close = setTimeout(() => {
-      introduced.set(true);
-      setOpen(false);
-    }, 3000);
+    if (isEmpty) return undefined;
+    const start = performance.now();
+    const from = list.current.scrollLeft;
+    let frame;
+    const step = (now) => {
+      const box = list.current;
+      const name = box.querySelector("[aria-current]");
+      if (!name) return;
+      const to = Math.max(0, Math.min(name.offsetLeft + name.offsetWidth / 2 - box.clientWidth / 2, box.scrollWidth - box.clientWidth));
+      const part = Math.min(1, Math.max(0, now - start) / MORPH);
+      box.scrollLeft = from + (to - from) * (1 - (1 - part) ** 3);
+      if (part < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    const stop = () => cancelAnimationFrame(frame); // A finger on it takes over
+    const box = list.current;
+    box.addEventListener("touchstart", stop, { passive: true });
+    box.addEventListener("wheel", stop, { passive: true });
     return () => {
-      clearTimeout(open);
-      clearTimeout(close);
+      stop();
+      box.removeEventListener("touchstart", stop);
+      box.removeEventListener("wheel", stop);
     };
-  }, [isEmpty]);
-
-  // A tap elsewhere or Escape closes it.
-  useEffect(() => {
-    if (!isOpen) return;
-    const leave = (event) => {
-      if (event.key ? event.key === "Escape" : !nav.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", leave);
-    document.addEventListener("keydown", leave);
-    return () => {
-      document.removeEventListener("pointerdown", leave);
-      document.removeEventListener("keydown", leave);
-    };
-  }, [isOpen]);
+  }, [current, isOpen, isEmpty]);
 
   // Glides to a section. The target is measured on every frame, because sections above it can load
   // on the way and push it down. Any scroll, tap or key by the visitor takes over.
@@ -200,32 +212,32 @@ export default function SectionNav() {
   if (isEmpty) return null; // Nothing to jump between
 
   const items = [{ name: "Top" }, ...sections];
-  const hover = (isOver) => (event) => event.pointerType === "mouse" && setOpen(isOver);
-
-  // On a touch screen the first tap opens it, and the next one picks a section.
-  const pick = ({ name, element }) => {
-    if (!isOpen) return setOpen(true);
-    goTo(name, element);
-    if (!matchMedia("(hover: hover)").matches) setOpen(false);
-  };
+  const place = Math.max(0, items.findIndex(({ name }) => name === current));
+  const pick = ({ name, element }) => (isOpen ? goTo(name, element) : setOpen(true));
+  const leave = () => window.scrollY >= AT_TOP && !jump.current && setOpen(false);
 
   return (
     <nav
-      ref={nav}
       className={`sn ${isOpen ? "is-open" : ""}`}
       aria-label="On this page"
-      onPointerEnter={hover(true)}
-      onPointerLeave={hover(false)}
+      onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
       onFocus={(event) => event.target.matches(":focus-visible") && setOpen(true)}
-      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}
     >
-      <div className="sn-list">
+      <div ref={list} className="sn-list">
         {items.map((item, index) => (
-          <button key={item.name} type="button" style={{ "--i": index }} aria-current={item.name === current || undefined} onClick={() => pick(item)}>
-            <span className="sn-tick" />
-            <span className="sn-name">{item.name}</span>
+          <button
+            key={item.name}
+            type="button"
+            aria-current={index === place ? "true" : undefined}
+            aria-label={isOpen ? undefined : `${item.name}, ${index + 1} of ${items.length}. Show all sections`}
+            tabIndex={isOpen || index === place ? undefined : -1}
+            onClick={() => pick(item)}
+          >
+            <span>{item.name}</span>
           </button>
         ))}
+        <span className="sn-place" aria-hidden="true">{place + 1}/{items.length}</span>
       </div>
     </nav>
   );
