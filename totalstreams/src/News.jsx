@@ -5,13 +5,14 @@ import Arrow from "./Arrow";
 import { countCulture } from "./count";
 import Footer from "./Footer";
 import MenuBar from "./Menu";
-import OnThisDay from "./OnThisDay";
 import Part from "./Part";
 import PlayMark from "./PlayMark";
 import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } from "./Reader";
 import { introduce } from "./recentPlays";
 import SaveButton from "./SaveButton";
+import SongStory from "./SongStory";
 import { rotate, useTurn } from "./rotation";
+import { PictureMedia } from "./StoryMedia";
 import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import usePageTitle from "./usePageTitle";
 import usePreview from "./usePreview";
@@ -109,10 +110,17 @@ const Refresh = ({ index, count, onClick }) => {
 const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
   const [url, setUrl] = useState(null);
   const current = stories.find((story) => story.url === url) ?? stories[0];
+  const [isOpen, setOpen] = useState(false); // A post or video, in the picture's place. It stays while the mouse moves around
+  const [reads, setReads] = useState(0); // Reading a story closes it
+  const pick = (story) => !isOpen && setUrl(story.url);
+  const read = (story) => {
+    setReads(reads + 1);
+    onRead(story);
+  };
   return (
     <div className="np-turn np-cover-story">
-      <div className="np-lead">
-      <PopUpLink url={current.url} className="np-stage" tabIndex={-1} aria-hidden="true" onOpen={() => onRead(current)}>
+      <div className={`np-lead ${isOpen ? "is-open" : ""}`}>
+      <PopUpLink url={current.url} className="np-stage" tabIndex={-1} aria-hidden="true" onOpen={() => read(current)}>
         {stories.map((story) => (
           <img
             key={story.url}
@@ -126,16 +134,17 @@ const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
           />
         ))}
       </PopUpLink>
-      {!current.isSerious && <HearIt key={current.url} story={current} />}
+      {!current.isSerious && <PictureMedia key={`${current.url} ${reads}`} story={current} onOpen={setOpen} />}
+      {!current.isSerious && !isOpen && <HearIt key={current.url} story={current} />}
       </div>
       <ol>
         {stories.map((story) => (
           <li key={story.url} className={story === current ? "is-on" : undefined}>
             <PopUpLink
               url={story.url}
-              onOpen={() => onRead(story)}
-              onPointerEnter={({ pointerType }) => pointerType === "mouse" && setUrl(story.url)}
-              onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && setUrl(story.url)}
+              onOpen={() => read(story)}
+              onPointerEnter={({ pointerType }) => pointerType === "mouse" && pick(story)}
+              onFocus={({ currentTarget }) => currentTarget.matches(":focus-visible") && pick(story)}
             >
               <span className="np-title">{story.title}</span>
               <Byline story={story} isNew={isFresh(story)} isYours={isYours(story)} />
@@ -266,7 +275,7 @@ export default function NewsPage() {
           </Part>
         )}
         {stories.length === 0 && <p className="ap-message" role="alert">Couldn&apos;t load the news. Please try again later.</p>}
-        <Part name="thisday"><OnThisDay preview={preview} /></Part>
+        <Part name="song"><SongStory preview={preview} /></Part>
         <Part name="watch"><Watch onPlay={() => countOnce("video")} /></Part>
         {episodes.length > 0 && (
           <Part name="listen">

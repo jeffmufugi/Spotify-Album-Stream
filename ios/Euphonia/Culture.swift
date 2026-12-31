@@ -2,7 +2,12 @@ import Foundation
 
 // What Culture shows: music news, videos and podcasts, picked by the site's server.
 struct Story: Identifiable, Hashable {
-    struct Post: Hashable { var site: String; var url: URL; var by: String?; var text: String? }
+    struct Post: Hashable {
+        var site: String; var url: URL; var by: String?; var text: String?
+        var isVideo: Bool { url.path().contains("/reel/") }
+        // The site's own small version of it, to show right here
+        var embed: URL? { site == "Instagram" ? url.appending(path: "embed/") : URL(string: "https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=light&id=\(url.lastPathComponent)") }
+    }
     struct Page: Hashable { var site: String; var url: URL; var label: String? }
     var id: String
     var url: URL

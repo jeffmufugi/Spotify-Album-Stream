@@ -109,6 +109,53 @@
   display: grid;
 }
 
+/* The post or video behind a story, in the picture's place. */
+.np-in-picture {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: np-turn 0.5s ease;
+}
+
+.np-in-picture.is-youtube {
+  background: #000;
+}
+
+.np-in-picture iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.np-in-picture:not(.is-youtube) iframe {
+  left: 50%;
+  width: min(100%, 560px);
+  height: calc(100% - 44px);
+  transform: translateX(-50%);
+}
+
+.np .np-in-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(242 242 242 / 88%);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Room for a whole post on phones. */
+@media (max-width: 760px) {
+  .np-lead.is-open:has(.np-in-picture:not(.is-youtube)) {
+    min-height: min(680px, 86dvh);
+  }
+}
+
 /* Plays the song the story is about. On the same glass as the menu. */
 .np .np-hear {
   position: absolute;
@@ -438,6 +485,11 @@
 
   .np-stage {
     margin: 0 calc(-1 * var(--gap));
+  }
+
+  .np-in-picture {
+    right: calc(-1 * var(--gap));
+    left: calc(-1 * var(--gap));
   }
 
   .np-stage img:not(.is-on) {

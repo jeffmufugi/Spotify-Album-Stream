@@ -4,7 +4,9 @@ import SwiftUI
 struct CultureView: View {
     @State private var reading: Reading?
     @State private var turns = 0.0
-    @State private var birthdays: [Birthday] = []
+    @State private var isOpen = false // The post or video behind the top story
+    @State private var songs: [SongStory] = [] // One a day
+    @State private var songsDay: Date?
     @State private var showsAll = false // Of the headlines
     private static let firstHeadlines = 5
     @Environment(AppModel.self) private var app
@@ -17,7 +19,7 @@ struct CultureView: View {
                 if !culture.stories.isEmpty || !culture.videos.isEmpty {
                     VStack(alignment: .leading, spacing: 40) {
                         if !culture.topStories.isEmpty { topStories.section("Stories").id("top") }
-                        if !birthdays.isEmpty { BirthdayPart(birthdays: birthdays).section("This day") }
+                        if !songs.isEmpty { SongStoryPart(stories: songs) { withAnimation { page.scrollTo("song", anchor: .top) } }.section("The song").id("song") }
                         WatchPart(clips: culture.videos) { watch($0) }.section("Watch")
                         if !culture.episodes.isEmpty {
                             list("The stories behind the music", name: "Listen", count: culture.episodes.count) {
@@ -45,7 +47,8 @@ struct CultureView: View {
             culture.see()
             await culture.load()
             if !Task.isCancelled { culture.see() }
-            if birthdays.isEmpty { birthdays = (try? await Birthday.fetch()) ?? [] }
+            let today = Calendar.current.startOfDay(for: .now)
+            if songsDay != today, let found = try? await SongStory.fetch(), !found.isEmpty { songs = found; songsDay = today }
         }
     }
 
@@ -102,9 +105,13 @@ struct CultureView: View {
             .padding(.horizontal, 16).padding(.bottom, 6)
             VStack(spacing: 0) {
                 ForEach(Array(culture.topStories.enumerated()), id: \.element.id) { place, story in
+                    if place == 0 {
+                        SeenPicture(story: story, isResting: app.tab == .culture && reading == nil) { isOpen = $0 } photo: { Picture(url: story.image).aspectRatio(1, contentMode: .fit) }
+                            .overlay(alignment: .bottomLeading) { if !isOpen { HearIt(story: story).padding(12) } }
+                    }
                     Button { read(story) } label: {
                         VStack(alignment: .leading, spacing: 0) {
-                            if place == 0 { Picture(url: story.image).aspectRatio(1, contentMode: .fit) } else { Rule().padding(.horizontal, 16) }
+                            if place > 0 { Rule().padding(.horizontal, 16) }
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(story.title).font(.inter(place == 0 ? 29 : 20)).tracking(place == 0 ? -1.1 : -0.6)
                                 Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story))
@@ -115,8 +122,6 @@ struct CultureView: View {
                         .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                     }
                     .buttonStyle(Pressed())
-                    // Over the picture, but not inside the story's button
-                    .overlay(alignment: .top) { if place == 0 { Color.clear.aspectRatio(1, contentMode: .fit).overlay(alignment: .bottomLeading) { HearIt(story: story).padding(12) } } }
                 }
             }
             .id(culture.set).transition(.opacity)
