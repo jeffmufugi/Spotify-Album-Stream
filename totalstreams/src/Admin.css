@@ -75,7 +75,8 @@ html:has(.ad) body {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%), 0 8px 24px rgb(0 0 0 / 40%);
 }
 
-.ad .sn.sn button {
+.ad .sn.sn button,
+.ad .sn-place {
   color: #a9aeb5;
 }
 
