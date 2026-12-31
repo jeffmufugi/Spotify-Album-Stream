@@ -6,7 +6,8 @@ import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
-import { trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
+import { before, trending, newReleases, topAlbums, topSongs, trendingSongs, streamedAlbums, tours, dcShows } from "./charts.json";
+import { movesOf } from "./chartMoves";
 import DiscoverHero from "./DiscoverHero";
 import GameTeaser from "./GameTeaser";
 import Mix from "./Mix";
@@ -16,17 +17,16 @@ import Today from "./Today";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
-import { rotate, useTurn } from "./rotation";
 import VibeTeaser from "./VibeTeaser";
 import useDiscoverMix from "./useDiscoverMix";
 import useDaily from "./useDaily";
 import usePreview from "./usePreview";
 
 const knownAlbums = new Map([...trending, ...newReleases, ...topAlbums].map((album) => [album.albumId, album]));
+const songMoves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
 
 export default function HomePage() {
   usePageTitle("Discover");
-  const turn = useTurn();
   const [isMixUsed, setMixUsed] = useState(false);
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isMixUsed);
   const [mixAt, setMixAt] = useState(0);
@@ -48,17 +48,17 @@ export default function HomePage() {
         <DiscoverHero preview={preview} />
         <Today />
 
-        <AlbumRow title="New releases" albums={rotate(newReleases, turn)} />
+        <AlbumRow title="New releases" albums={newReleases} />
         <GameTeaser />
         <VibeTeaser />
         <OnTour tours={tours} local={dcShows} />
         <Mix songs={songs} isPersonal={isPersonal} hasArtists={hasArtists} current={mixAt} preview={preview} onPlay={playMix} />
 
-        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} daily={daily} />
+        <TopSongs title="Trending songs:" songs={trendingSongs} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={songMoves} />
         <MusicVideos />
         <TopVideos />
 
-        <AlbumRow title="Popular albums" albums={rotate(topAlbums, turn)} />
+        <AlbumRow title="Popular albums" albums={topAlbums} />
         <TopSongs title="Most streamed songs:" songs={topSongs} knownAlbums={knownAlbums} preview={preview} />
         <TopAlbums albums={streamedAlbums.slice(0, 20)} />
       </main>

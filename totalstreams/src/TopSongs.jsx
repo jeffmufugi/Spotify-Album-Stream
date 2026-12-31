@@ -4,6 +4,7 @@ import { tinyCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import AddButton from "./AddButton";
 import { appleSearch } from "./appleMusic";
+import ChartMove from "./ChartMove";
 import ListenBubble from "./ListenBubble";
 import PastDay from "./PastDay";
 import { toSong } from "./songPool"; // Also introduces these songs to recentPlays.js
@@ -13,8 +14,8 @@ import useArtColors from "./useArtColors";
 
 // A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
-// `daily` adds each song's latest day, by its ID.
-export default function TopSongs({ title, songs, knownAlbums, preview, daily }) {
+// `daily` adds each song's latest day, by its ID, and `moves` how far it moved on the chart.
+export default function TopSongs({ title, songs, knownAlbums, preview, daily, moves }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
   const song = listening?.song;
@@ -52,6 +53,7 @@ export default function TopSongs({ title, songs, knownAlbums, preview, daily }) 
                   >
                     {song.name}
                   </Link>
+                  <ChartMove move={moves?.get(song.id)} />
                   <ArtistLinks artists={song.artists?.slice(0, 3)} name={song.artist} id={song.artistId} />
                 </span>
                 <span className="ap-streams">{song.streams.toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
