@@ -47,10 +47,10 @@ test("every line comes from the album's numbers, and fits", () => {
 test("the sums for songs are right", () => {
   const world = (index) => GLOBAL_LINES[index](2806405);
   assert.match(world(0), /32 plays every second/);
-  assert.match(world(1), /in 9 hours\.$/);
+  assert.match(world(1), /about 550,000 got a million in 2025\. This one got there in 9 hours\.$/);
   assert.match(world(2), /at least 974 days in just one/);
-  assert.match(world(3), /in 89 days\.$/);
-  assert.match(world(4), /1 billion plays\. Only 29 songs/);
+  assert.match(world(3), /about 1,500 made \$1 million in 2025\. .* in 89 days\.$/);
+  assert.match(world(4), /1 billion plays\. Of 253 million songs, just 29 got a billion/);
   assert.match(world(5), /in 4 days\.$/);
   assert.match(world(6), /every 3 hours\.$/);
   assert.match(world(7), /26 plays each/);
@@ -62,7 +62,7 @@ test("the sums for songs are right", () => {
   assert.match(us(2), /7 plays for every one of them/);
   assert.match(us(3), /9 times for every beat/);
   assert.match(us(4), /\$880,000\. .*\$2,700 to \$4,500\.$/);
-  assert.match(us(6), /one play for every 120 of them/);
+  assert.match(us(6), /there in 28 days\.$/);
   assert.match(us(8), /up to 890 albums/);
   assert.match(us(9), /another 1,900 times/);
 });
@@ -70,19 +70,19 @@ test("the sums for songs are right", () => {
 test("the sums for albums are right", () => {
   const tracks = songs(40e6, 30e6, 20e6, 5e6, 5e6);
   const line = (index) => albumLine(index, tracks, daysAgo(100));
-  assert.match(line(0), /out 100 days\. .* 42,000 plays for every hour/);
-  assert.match(line(1), /100 million plays is 570 years of music/);
+  assert.match(line(0), /the 100 days it's been out, you'd need 42,000 plays an hour/);
+  assert.match(line(1), /100 million plays is 570 years of music\. .* about 150\.$/);
   assert.match(line(2), /from 2 of its 5 songs/);
   assert.match(line(3), /67,000 times/);
-  assert.match(line(4), /carries 40% .* carry 20%/);
+  assert.match(line(4), /has 40 million plays\. .* about 71,000 got 10 million/);
   assert.match(line(5), /1 in every 82 people/);
-  assert.match(line(6), /gets 13\. That's the drop/);
-  assert.match(line(7), /7\.7 plays for every one of them/);
+  assert.match(line(6), /least played song has 5 million plays\. .* about 550,000 got a million/);
+  assert.match(line(7), /about 40 times that\.$/);
   assert.match(line(8), /\$300,000 to \$500,000/);
   assert.match(line(9), /20 million plays a song\. .* 1,000 years/);
 });
 
 test("a single gets the spare where songs can't be compared, and a tiny album has none", () => {
-  assert.match(albumLine(4, songs(4e6), daysAgo(9)), /take 200 of them/);
+  assert.match(albumLine(6, songs(4e6), daysAgo(9)), /take 200 of them/);
   assert.equal(albumLine(0, songs(900, 9000), daysAgo(9)), null);
 });

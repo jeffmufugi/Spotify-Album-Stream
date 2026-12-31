@@ -117,7 +117,7 @@ export default function DiscoverHero({ preview }) {
         )}
         <div key={item.id} className="dh-album">
           <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
-          <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Across all genres"}</p>
+          <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Most streamed new albums worldwide"}</p>
           <h1 className="ap-title" style={linesOf(item.name)}>{item.name}</h1>
           <p className="ap-kind">
             {item.artistId ? (

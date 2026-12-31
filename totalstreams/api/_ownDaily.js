@@ -2,7 +2,7 @@ import { getCache } from "@vercel/functions";
 import { albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
 
 // The latest day's streams of an album that Kworb doesn't list yet: its Spotify total, checked once a day at most,
-// against the check before. Each check is one lookup, so only the number one album gets this.
+// against the check before. Each check is one lookup, so only one album gets this.
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const WAIT = 23 * HOUR;
