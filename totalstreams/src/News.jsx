@@ -10,6 +10,7 @@ import Reader, { Byline, PlayIcon, PopUpLink, VideoByline, VideoLink, sharper } 
 import SaveButton from "./SaveButton";
 import { rotate, useTurn } from "./rotation";
 import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
+import useSlideshow from "./useSlideshow";
 import { withPicture } from "./youtube";
 import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
@@ -63,8 +64,8 @@ const pickOpener = (slides) => {
   return slides.findIndex((slide) => age(slide) === oldest);
 };
 
-// The home page's slideshow, with videos. It waits while one is playing.
-const Slideshow = ({ slides, paused, onPlay }) => {
+// The home page's slideshow, with videos. It waits while one is playing or the visitor is on it.
+const Slideshow = ({ slides, isPlaying, onPlay }) => {
   // The last picture stays underneath while the next one slides over it.
   const [slide, setSlide] = useState(() => {
     const first = pickOpener(slides);
@@ -74,6 +75,8 @@ const Slideshow = ({ slides, paused, onPlay }) => {
   const last = slide.last % slides.length;
   const show = (index) => setSlide((slide) => ({ current: index, last: slide.current }));
   const video = slides[current];
+  const { isHeld, area, button } = useSlideshow(current);
+  const paused = isPlaying || isHeld;
 
   const opener = useRef(video.id);
   useEffect(() => {
@@ -87,7 +90,7 @@ const Slideshow = ({ slides, paused, onPlay }) => {
   }, [current, slides.length, paused]);
 
   return (
-    <div className="ap-main hp-hero np-hero">
+    <div className="ap-main hp-hero np-hero" {...area}>
       <div className="ap-info">
         <div key={video.id} className="hp-current">
           <p className="ap-kind">
@@ -107,7 +110,10 @@ const Slideshow = ({ slides, paused, onPlay }) => {
         {slides.length > 1 && (
           <section className="hp-next">
             <div key={current} className="hp-progress" style={paused ? { animation: "none" } : undefined} />
-            <h2>Up next:</h2>
+            <div className="hp-upnext">
+              <h2>Up next:</h2>
+              {button}
+            </div>
             <ol>
               {[1, 2, 3].slice(0, slides.length - 1).map((step) => {
                 const index = (current + step) % slides.length;
@@ -335,7 +341,7 @@ export default function NewsPage() {
     inOrder = [...photos, ...inSets.filter((story) => !photos.includes(story)), ...headlines];
     content = (
       <>
-        {slides.length > 0 && <Slideshow slides={slides} paused={open !== null} onPlay={playVideo} />}
+        {slides.length > 0 && <Slideshow slides={slides} isPlaying={open !== null} onPlay={playVideo} />}
         {photos.length > 0 && (
           <section className="np-section">
             <SectionHeading title="Top stories" fresh={photos.filter(isFresh).length}>

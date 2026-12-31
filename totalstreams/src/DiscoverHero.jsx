@@ -8,6 +8,7 @@ import CountUp from "./CountUp";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import { songByPreview } from "./songPool";
+import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -37,12 +38,14 @@ export default function DiscoverHero({ preview }) {
   const album = trending[current];
   const song = songOf(album);
   const isPlaying = !!song && preview.url === song.preview;
+  const { isHeld, area, button } = useSlideshow(current);
+  const isPaused = isPlaying || isHeld;
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", album.albumId], queryFn: fetchAlbum });
 
-  // Shows each album for 10 seconds, or as long as its song plays, and fetches the next cover halfway through.
+  // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
   useEffect(() => {
-    if (isPlaying) return;
+    if (isPaused) return;
     const next = (current + 1) % trending.length;
     const preload = setTimeout(() => {
       new Image().src = heroCover(trending[next].image);
@@ -52,10 +55,10 @@ export default function DiscoverHero({ preview }) {
       clearTimeout(preload);
       clearTimeout(advance);
     };
-  }, [current, isPlaying]);
+  }, [current, isPaused]);
 
   return (
-    <div className="dh">
+    <div className="dh" {...area}>
       <Link to={`/album?id=${album.albumId}`} state={album} className="dh-cover">
         <img src={heroCover(trending[last].image)} alt="" />
         <img key={album.albumId} className="hp-slide" src={heroCover(album.image)} alt={`${album.name} by ${album.artist}`} fetchpriority="high" />
@@ -95,8 +98,11 @@ export default function DiscoverHero({ preview }) {
         </div>
 
         <section className="dh-next">
-          <div key={current} className="hp-progress" style={isPlaying ? { animation: "none" } : undefined} />
-          <h2>Up next:</h2>
+          <div key={current} className="hp-progress" style={isPaused ? { animation: "none" } : undefined} />
+          <div className="hp-upnext">
+            <h2>Up next:</h2>
+            {button}
+          </div>
           <ol>
             {trending.slice(1).map((_, step) => {
               const index = (current + step + 1) % trending.length;
