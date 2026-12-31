@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import AddButton from "./AddButton";
+import AlbumLink from "./AlbumLink";
 import { bigCover } from "./api";
 import Arrow from "./Arrow";
 import { pickFloating, SPOTS, units } from "./floatSpots";
@@ -119,6 +120,7 @@ export default function BigPlayer({ isClosing, upNext, hasNext, colors, onClose 
     if (spot) setListening({ song, spot });
   };
   const heard = listening?.song;
+  const { album } = songLinks(song).bubble;
 
   return (
     <section ref={panel} tabIndex={-1} className={`bp ${isPlaying ? "is-playing" : ""} ${isClosing ? "is-closing" : ""}`} aria-label="Player">
@@ -151,7 +153,15 @@ export default function BigPlayer({ isClosing, upNext, hasNext, colors, onClose 
           </div>
         </div>
         <div className="bp-stage">
-          <img key={song.image} className={song.image === first ? undefined : "is-new"} src={bigCover(song.image)} alt="" />
+          {/* On that album's page already, it only makes the player small. */}
+          <AlbumLink key={song.preview} to={album.to} find={album.find} className="bp-album" title="Go to the album" aria-label="Go to the album" onClick={onClose}>
+            {(message) => (
+              <>
+                <img key={song.image} className={song.image === first ? undefined : "is-new"} src={bigCover(song.image)} alt="" />
+                {message && <span className="bp-finding" role="status">{message}</span>}
+              </>
+            )}
+          </AlbumLink>
         </div>
         <div className="bp-deck">
           <Pane className="bp-title">
@@ -177,8 +187,8 @@ export default function BigPlayer({ isClosing, upNext, hasNext, colors, onClose 
             <span aria-hidden="true">{showTime(length)}</span>
           </Pane>
           <Pane className="bp-full">
-            <a href={songLinks(song).bubble.spotify} target="_blank" rel="noreferrer" title="Hear it on Spotify or Apple Music" aria-haspopup="dialog" onClick={listen}>
-              <span className="line">full song</span> <Arrow />
+            <a href={songLinks(song).bubble.spotify} target="_blank" rel="noreferrer" title="Its album here, or the song on Spotify or Apple Music" aria-haspopup="dialog" onClick={listen}>
+              <span className="line">open in</span> <Arrow />
             </a>
           </Pane>
         </div>
