@@ -32,6 +32,7 @@ html, body {
 .app-container{
   height: 108dvh;
   max-width: 100vw;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); /* Beside a sideways phone's camera */
   
 
 }

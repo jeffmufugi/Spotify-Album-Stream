@@ -7,7 +7,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--gap) 104px;
+  padding: 0 var(--gap) calc(104px + env(safe-area-inset-bottom));
   position: relative;
   isolation: isolate; /* keeps the glow above the background but behind the content */
   overflow-x: clip;
