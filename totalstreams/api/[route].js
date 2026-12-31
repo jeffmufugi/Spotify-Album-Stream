@@ -1,4 +1,5 @@
 import daily from "./_daily.js";
+import { freeAnswer } from "./_freeAlbum.js";
 import places from "./_places.js";
 import { KEPT, albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
 
@@ -10,6 +11,8 @@ import { KEPT, albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.
 const PARAMS = { search: "q" }; // every other route takes an id
 const isId = (id) => typeof id === "string" && /^[A-Za-z0-9]{22}$/.test(id);
 const isSearch = (q) => typeof q === "string" && q.trim() && q.length <= 100;
+
+const FREE = 6 * 60 * 60; // Seconds an answer from the free lists is reused
 
 const routes = {
   artistoverview: ({ id }) => isId(id) && ["artist_overview", { id }],
@@ -66,6 +69,8 @@ export default async function handler(req, res) {
     return answer(data);
   } catch (error) {
     console.error(`${endpoint}: ${error.message}`);
+    const free = await freeAnswer(route, query.id).catch((reason) => console.error(reason.message));
+    if (free) return answer(free, KEPT - FREE);
     return res.status(502).json({ error: "Failed to fetch data" });
   }
 }

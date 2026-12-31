@@ -1,6 +1,6 @@
 // Rebuilds src/charts.json, the data behind the home page.
 // Run `npm run charts` (needs RAPIDAPI_KEY in .env.local). It uses one RapidAPI request per
-// artist, one per trending album, one more for each album that is new to the chart, and one per
+// artist, up to four for new albums the free lists don't have yet, one for each trending album they can't count, and one per
 // artist with a trending song that is on none of those albums (about 10). The artists' refresh also
 // uses one for each of the most streamed albums (22). Tour dates come with the artists, and take a
 // few more for trending artists seen for the first time or whose saved dates have run out.
@@ -9,22 +9,22 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
 import { findByKey } from "../api/_artists.js";
+import { fetchFreeAlbum } from "../api/_freeAlbum.js";
 import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
+import { fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
 const SIZE = 20;
 const MIX_PER_ARTIST = 6;
 
-// Apple's public chart needs no key. Only recent releases count as trending, which also
-// leaves out the sleep sounds and older albums that are always on it.
-const TRENDING_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/most-played/50/albums.json";
 const TRENDING_SIZE = 10;
+// Apple's public chart needs no key. Only recent releases count as trending.
 const SONG_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/most-played/100/songs.json";
 const SONGS_PER_ARTIST = 3;
 const TOUR_MAX_AGE = 28 * 24 * 60 * 60 * 1000;
@@ -131,70 +131,57 @@ const uniqueBy = (list, id) => [...new Map(list.map((x) => [x[id], x])).values()
 
 const previous = JSON.parse(await readFile(OUT, "utf8"));
 
-const simplify = (text) =>
-  text
-    .normalize("NFKD")
-    .replace(/\(.*?\)|\[.*?\]/g, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
-
-// Finds a chart album on Spotify, reusing last time's match when there is one.
-const matchAlbum = async (entry) => {
-  const known = previous.trending?.find((album) => album.appleId === entry.id);
-  if (known) return known;
-
-  const query = new URLSearchParams({
-    q: `${entry.name.replace(/\(.*?\)|\[.*?\]/g, "")} ${entry.artistName}`,
-    type: "albums",
-    offset: "0",
-    limit: "10",
-    numberOfTopResults: "10",
-  });
-  const res = await get(`search/?${query}`);
-  const candidates = (res.albums?.items ?? [])
-    .map(({ data }) => data)
-    .filter(
-      (album) =>
-        simplify(album.name) === simplify(entry.name) &&
-        album.artists.items.some(({ profile }) => simplify(entry.artistName).includes(simplify(profile.name)))
-    );
-  // Prefer the same edition, such as "(Deluxe)".
-  const album = candidates.find(({ name }) => name.toLowerCase() === entry.name.toLowerCase()) ?? candidates[0];
-  if (!album) return console.warn(`Not found on Spotify: ${entry.name} by ${entry.artistName}`);
-  return {
-    appleId: entry.id,
-    albumId: album.uri.split(":").pop(),
-    name: album.name,
-    artist: entry.artistName,
-    image: cover(album),
-    date: Date.parse(entry.releaseDate),
-    year: Number(entry.releaseDate.slice(0, 4)),
-  };
+// Finds an album on Spotify that isn't on the free lists yet, with its streams so far. Reuses last time's match when there is one.
+const countAlbum = async ({ id, name, artistName }) => {
+  let albumId = previous.trending?.find(({ appleId }) => appleId === id)?.albumId;
+  if (!albumId) {
+    const query = new URLSearchParams({
+      q: `${name.replace(/\(.*?\)|\[.*?\]/g, "")} ${artistName}`,
+      type: "albums",
+      offset: "0",
+      limit: "10",
+      numberOfTopResults: "10",
+    });
+    const candidates = ((await get(`search/?${query}`)).albums?.items ?? [])
+      .map(({ data }) => data)
+      .filter(
+        (album) =>
+          simplify(album.name) === simplify(name) &&
+          album.artists.items.some(({ profile }) => simplify(artistName).includes(simplify(profile.name)))
+      );
+    // Prefer the same edition, such as "(Deluxe)".
+    const album = candidates.find((album) => album.name.toLowerCase() === name.toLowerCase()) ?? candidates[0];
+    if (!album) throw new Error(`Not found on Spotify: ${name} by ${artistName}`);
+    albumId = album.uri.split(":").pop();
+  }
+  const { streams } = await fetchAlbum({ albumId, artist: artistName });
+  return { albumId, streams };
 };
 
-const fetchTrending = async () => {
-  const res = await fetch(TRENDING_CHART, { signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw new Error(`Trending chart answered ${res.status}`);
-  const recent = (await res.json()).feed.results.filter(
-    ({ releaseDate }) => Date.now() - Date.parse(releaseDate) < TRENDING_MAX_AGE
-  );
+// The same as fetchAlbum, from the free lists.
+const countFree = async (album) => {
+  const { albumId, artist, artistId, image } = album;
+  const { total, songs } = await fetchFreeAlbum(album);
+  const list = songs.map(({ id, name, streams }) => ({ id, albumId, name, artist, artistId, artists: [{ name: artist, id: artistId }], image, streams }));
+  const { artists, ...song } = list.reduce((most, one) => (one.streams > most.streams ? one : most));
+  return { streams: total, song, songs: list };
+};
 
-  const trending = [];
-  for (let i = 0; i < recent.length && trending.length < TRENDING_SIZE; ) {
-    const batch = recent.slice(i, (i += Math.min(4, TRENDING_SIZE - trending.length)));
-    const found = await Promise.all(
-      batch.map(async (entry) => {
-        try {
-          const album = await matchAlbum(entry);
-          return album && { ...album, ...(await fetchAlbum(album)) };
-        } catch (error) {
-          console.warn(`${entry.name}: ${error.message}`);
-        }
-      })
-    );
-    trending.push(...found.filter(Boolean));
-  }
-  if (trending.length < 5) throw new Error(`Only ${trending.length} trending albums found`);
+// The ranked albums, each with its total streams and songs.
+const fetchTrending = async () => {
+  const found = await inBatches(await fetchTrendingAlbums(TRENDING_SIZE, countAlbum), async ({ daily, ...album }) => {
+    try {
+      const { artistId, ...counted } = await countFree(album).catch((error) => {
+        console.warn(error.message);
+        return fetchAlbum(album);
+      });
+      return { ...album, ...counted, artistId: artistId ?? album.artistId };
+    } catch (error) {
+      console.warn(`${album.name}: ${error.message}`);
+    }
+  });
+  const trending = found.filter(Boolean);
+  if (trending.length < TRENDING_SIZE / 2) throw new Error(`Only ${trending.length} trending albums found`);
   return trending;
 };
 
@@ -209,6 +196,7 @@ const fetchTrendingSongs = async (albumSongs) => {
   const spotify = await findByKey("P2850", [...new Set(entries.map(({ artistId }) => artistId))]);
 
   const topSongsOf = new Map();
+  let failed = false;
   const counts = {};
   const found = [];
   for (const { name, artistName, artistId } of entries) {
@@ -224,16 +212,21 @@ const fetchTrendingSongs = async (albumSongs) => {
     let song = find(albumSongs);
     if (!song && id) {
       if (!topSongsOf.has(id)) {
-        const artist = await fetchArtist(id).catch((error) => console.warn(`${artistName}: ${error.message}`));
+        const artist = await fetchArtist(id).catch((error) => {
+          failed = true;
+          console.warn(`${artistName}: ${error.message}`);
+        });
         topSongsOf.set(id, (artist?.discography.topTracks?.items ?? []).map(({ track }) => toSong(track)));
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
       song = find(topSongsOf.get(id));
     }
+    song ??= find(previous.trendingSongs ?? []);
     if (!song?.streams || !song.image || found.some((other) => other.id === song.id)) continue;
     counts[artistId] = (counts[artistId] ?? 0) + 1;
     found.push(song);
   }
+  if (failed && found.length < (previous.trendingSongs?.length ?? 0)) throw new Error(`Some artists couldn't be looked up`);
   if (found.length < 10) throw new Error(`Only ${found.length} trending songs found`);
   return found.sort((a, b) => b.streams - a.streams);
 };

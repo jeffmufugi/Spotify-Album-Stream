@@ -93,10 +93,12 @@ const FEW = 4;
 
 // They can surprise, but never put an artist down. Each takes the album's { total, tracks, days }: its streams, its songs, and how long it's been out.
 export const ALBUM_LINES = [
-  ({ total, days }) => `It's been out ${whole(days)} days. Spread evenly, that's ${about(total / days / 24)} plays for every hour of its life so far.`,
-  ({ total, tracks, days }) => {
+  ({ total, days }) => `To get there in the ${whole(days)} days it's been out, you'd need ${about(total / days / 24)} plays an hour, day and night.`,
+  // The first sound recording that could be played back was made in 1877.
+  ({ total, tracks }) => {
     const long = tracks.reduce((sum, { streams, ms }) => sum + streams * ms, 0) / DAY;
-    return `Played back to back, ${about(total)} plays is ${span(long)} of music. This has been out for ${whole(days)} days.`;
+    if (long < 200 * 365.25) return null;
+    return `Played back to back, ${about(total)} plays is ${span(long)} of music. Recorded sound has only existed for about 150.`;
   },
   ({ total, tracks }) => {
     if (tracks.length < FEW) return null;

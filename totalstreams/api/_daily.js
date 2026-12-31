@@ -3,15 +3,15 @@ import charts from "../src/charts.json" with { type: "json" };
 import ownDaily from "./_ownDaily.js";
 
 // How many streams each trending album and song got on its latest day, from Kworb's lists of artists' Spotify
-// streams, which are free to use. If the number one album isn't there yet, its own daily check has it. Part of [route].js, as /api/daily.
+// streams, which are free to use. The highest album that isn't there yet has its own daily check. Part of [route].js, as /api/daily.
 const AT_ONCE = 5;
 const DEADLINE = 8000;
 const KEEP = 3 * 24 * 60 * 60; // Seconds, for when Kworb can't be reached
 const UPDATED = /Last updated: (\d{4})\/(\d\d)\/(\d\d)/;
-const ROW = /open\.spotify\.com\/(?:album|track)\/(\w{22})"[^>]*>([^<]*)<\/a>.*?<\/td>\s*<td>([\d,]*)<\/td>\s*<td>([\d,]*)<\/td>/g;
+const ROW = /open\.spotify\.com\/(?:album|track)\/(\w{22})"[^>]*>((?:(?!<\/a>).)*)<\/a>.*?<\/td>\s*<td>([\d,]*)<\/td>\s*<td>([\d,]*)<\/td>/g;
 
 const toNumber = (text) => Number(text.replaceAll(",", "")) || 0;
-const decode = (text) => text.replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+export const decode = (text) => text.replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const same = (a, b) => decode(a).trim().toLowerCase() === b.trim().toLowerCase();
 
 export const readList = (html) => {
@@ -67,10 +67,10 @@ export default async function daily(res) {
     const found = lists[item.path] ? findDaily(lists[item.path], item) : before?.[item.id];
     if (found) items[item.id] = found;
   }
-  const [first] = charts.trending;
-  if (!items[first.albumId] && (!first.artistId || lists[`${first.artistId}_albums`])) {
-    const own = await ownDaily(first.albumId);
-    if (own) items[first.albumId] = own;
+  const unlisted = charts.trending.find(({ albumId, artistId }) => !items[albumId] && (!artistId || lists[`${artistId}_albums`]));
+  if (unlisted) {
+    const own = await ownDaily(unlisted.albumId);
+    if (own) items[unlisted.albumId] = own;
   }
   if (Object.keys(items).length === 0) return res.status(502).json({ error: "Failed to fetch data" });
   await getCache().set("daily", items, { ttl: KEEP }).catch(() => {});

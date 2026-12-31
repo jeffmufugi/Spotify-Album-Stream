@@ -70,8 +70,8 @@ test("the sums for songs are right", () => {
 test("the sums for albums are right", () => {
   const tracks = songs(40e6, 30e6, 20e6, 5e6, 5e6);
   const line = (index) => albumLine(index, tracks, daysAgo(100));
-  assert.match(line(0), /out 100 days\. .* 42,000 plays for every hour/);
-  assert.match(line(1), /100 million plays is 570 years of music/);
+  assert.match(line(0), /the 100 days it's been out, you'd need 42,000 plays an hour/);
+  assert.match(line(1), /100 million plays is 570 years of music\. .* about 150\.$/);
   assert.match(line(2), /from 2 of its 5 songs/);
   assert.match(line(3), /67,000 times/);
   assert.match(line(4), /has 40 million plays\. .* about 71,000 got 10 million/);
