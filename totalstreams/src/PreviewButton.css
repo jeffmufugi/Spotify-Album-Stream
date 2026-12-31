@@ -43,7 +43,7 @@
 }
 
 .pb-ring {
-  stroke: rgb(93, 136, 0);
+  stroke: rgb(80, 118, 0);
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: center;
