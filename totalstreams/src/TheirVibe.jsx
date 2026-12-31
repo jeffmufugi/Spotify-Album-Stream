@@ -14,6 +14,7 @@ import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
 import { FEWEST, MOST, packVibe, unpackVibe } from "./vibeLink";
 import { sameSize, useFollowed } from "./yourArtists";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -181,6 +182,7 @@ export default function TheirVibePage() {
   const { hash, state, key } = useLocation();
   const [search] = useSearchParams();
   const isMe = search.has("me");
+  usePageTitle(isMe ? "What's your vibe?" : "What's their vibe?");
   const vibe = unpackVibe(hash);
   return (
     <div className="ap hp pl yo tv">

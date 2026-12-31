@@ -6,6 +6,7 @@ import SongResults from "./SongResults";
 import useSearch from "./useSearch";
 import { rotate, useTurn } from "./rotation";
 import { trending } from "./charts.json";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Search.css";
@@ -42,6 +43,7 @@ const AlbumCard = ({ album }) => (
 );
 
 export default function SearchPage() {
+  usePageTitle("Search");
   const turn = useTurn();
   const [params, setParams] = useSearchParams(); // Artist names can lead here with a search
   const address = params.toString();

@@ -22,6 +22,7 @@ import { hasReviews } from "./reviewStore";
 import useArtColors from "./useArtColors";
 import { appleSearch, fetchAppleLinks } from "./appleMusic";
 import { fetchAlbum, fetchAlbumMeta, largeCover, tinyCover } from "./api";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 
 const NEW_FOR_DAYS = 60;
@@ -93,6 +94,7 @@ export default function AlbumPage() {
   });
 
   const { name, image, type, date, precision, year } = meta ?? {};
+  usePageTitle([name, artist?.name].filter(Boolean).join(" by "));
   useEffect(() => {
     if (tracks && name) countOpen("album", albumId, [name, artist?.name].filter(Boolean).join(" · "));
     if (tracks && name && image) rememberAlbum({ albumId, name, image, type, date, precision, year, artist: artist?.name, artistId: artist?.id });

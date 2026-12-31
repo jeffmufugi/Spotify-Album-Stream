@@ -15,6 +15,7 @@ import SongList from "./SongList";
 import { artistsOf, FEWEST_SONGS, matchOf, savedSongs } from "./taste";
 import useArtColors from "./useArtColors";
 import usePreview from "./usePreview";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -112,6 +113,7 @@ const Taste = ({ friend }) => {
 
 // Opened from a friend's link, which holds their taste (see matchLink.js).
 export default function MatchPage() {
+  usePageTitle("Your match");
   const { hash } = useLocation();
   const [read, setRead] = useState({});
   useEffect(() => {

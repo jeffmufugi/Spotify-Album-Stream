@@ -11,6 +11,7 @@ import SaveButton from "./SaveButton";
 import { rotate, useTurn } from "./rotation";
 import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import { withPicture } from "./youtube";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./News.css";
@@ -255,6 +256,7 @@ const Row = ({ title, className, count, children }) => {
 };
 
 export default function NewsPage() {
+  usePageTitle("Culture");
   const news = useQuery({ queryKey: ["news"], queryFn: fetchNews, staleTime: 10 * 60 * 1000 });
   const watch = useQuery({ queryKey: ["videos"], queryFn: fetchVideos, staleTime: 10 * 60 * 1000, retry: 1 });
   const listen = useQuery({ queryKey: ["podcasts"], queryFn: fetchPodcasts, staleTime: 60 * 60 * 1000, retry: 1 });

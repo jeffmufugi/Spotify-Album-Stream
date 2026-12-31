@@ -19,6 +19,7 @@ import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
 import TourDates from "./TourDates";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 
@@ -29,6 +30,7 @@ export default function ArtistPage() {
     queryFn: fetchArtist,
     enabled: !!artistId,
   });
+  usePageTitle(artist?.name);
 
   useEffect(() => {
     if (artist?.name) countOpen("artist", artistId, artist.name);

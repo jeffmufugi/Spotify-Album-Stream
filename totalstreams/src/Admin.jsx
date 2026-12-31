@@ -6,6 +6,7 @@ import { setOwner } from "./count";
 import MenuBar from "./Menu";
 import Moderation from "./Moderation";
 import { hasReviews } from "./reviewStore";
+import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
 import "./Home.css";
 import "./Playlists.css";
@@ -241,6 +242,7 @@ const Stats = ({ data, days }) => {
 
 // Usage numbers and accounts, for admins only. The database refuses anyone else, whatever this page shows.
 export default function AdminPage() {
+  usePageTitle("Admin");
   const user = useAccount();
   const isAdmin = useIsAdmin();
   const [isReady, setReady] = useState(isSample);
