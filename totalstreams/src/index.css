@@ -69,7 +69,7 @@ html, body {
 
 /* Bottom menu: an oval of clear glass, floating over the page. */
 .menu-bar {
-  --glass: linear-gradient(rgb(255 255 255 / 34%), rgb(250 250 250 / 20%));
+  --glass: linear-gradient(rgb(255 255 255 / 78%), rgb(250 250 250 / 68%));
   --rim: linear-gradient(160deg, #fff, rgb(255 255 255 / 25%) 32%, rgb(255 255 255 / 15%) 66%, rgb(255 255 255 / 90%));
   --lift: contrast(0.62) brightness(1.21); /* Dark pictures get lighter behind the glass, so its words stay readable */
   position: fixed;
@@ -136,7 +136,7 @@ nav.menu-bar a { /* Comes before the pages' own link color */
   align-items: center;
   justify-content: center;
   border-radius: 99px;
-  color: rgb(0 0 0 / 72%); /* Lets the glass tint it. On the plain page it's the site's own grey. */
+  color: #0e0e0e; /* Darker than the page's words, as anything can be behind it */
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.3s ease;

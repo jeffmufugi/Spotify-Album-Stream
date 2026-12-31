@@ -15,7 +15,7 @@
   align-items: center;
   gap: 8px;
   width: min(380px, calc(100vw - 24px));
-  color: #464646;
+  color: #0e0e0e;
   font-family: "Roboto Mono", monospace;
   font-size: 13px;
   line-height: 1.3;
@@ -56,11 +56,11 @@
   background:
     linear-gradient(
       100deg,
-      color-mix(in srgb, var(--now-1) 52%, transparent),
-      color-mix(in srgb, var(--now-2) 32%, transparent) 55%,
+      color-mix(in srgb, var(--now-1) 34%, transparent),
+      color-mix(in srgb, var(--now-2) 22%, transparent) 55%,
       transparent
     ),
-    rgb(244 244 244 / 0.6);
+    rgb(250 250 250 / 0.68);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
@@ -95,7 +95,7 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  opacity: 0.75;
+  opacity: 0.9;
   transition: opacity 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -117,7 +117,7 @@
 }
 
 .now .now-play {
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .now .now-play:hover {
@@ -161,8 +161,14 @@
   white-space: nowrap;
 }
 
+.now .now-text > :not(.now-name),
+.now .now-text > :not(.now-name) a {
+  color: inherit;
+  font-weight: 400;
+}
+
 .now-text > :not(.now-name) {
-  opacity: 0.72;
+  opacity: 0.85;
 }
 
 .now .now-name {
