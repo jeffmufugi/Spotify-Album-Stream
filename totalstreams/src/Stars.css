@@ -1,7 +1,7 @@
 .st {
   position: relative;
   display: inline-block;
-  width: 84px;
+  width: 88px;
   color: var(--ink);
   vertical-align: -0.12em;
 }
@@ -20,25 +20,29 @@
   transform-box: fill-box;
 }
 
+/* Small and solid. They darken a little when the pointer is near, and fill smoothly. */
 .st.is-picker {
-  width: min(100%, 236px);
+  flex: none;
+  width: 146px;
+  transition: opacity 0.3s ease;
 }
 
-/* Outlined until they're picked. */
 .st.is-picker .st-empty {
-  fill: rgb(255 255 255 / 45%);
-  stroke: currentcolor;
-  stroke-width: 1;
-  stroke-linejoin: round;
+  transition: fill 0.3s ease;
 }
 
-.st.is-picker svg {
-  overflow: visible;
+.st.is-picker:hover .st-empty {
+  fill: rgb(70 70 70 / 26%);
 }
 
+.st.is-picker .st-full {
+  transition: clip-path 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Taller and a little wider than they look, so they're easy to hit. */
 .st.is-picker > div {
   position: absolute;
-  inset: -8px 0;
+  inset: -12px -3px;
   display: grid;
   grid-template-columns: repeat(10, 1fr);
 }
@@ -52,5 +56,17 @@
 }
 
 .st.is-busy {
-  opacity: 0.55;
+  opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+  .st.is-picker {
+    width: 152px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st.is-picker .st-full {
+    transition: none;
+  }
 }
