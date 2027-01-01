@@ -4,6 +4,7 @@
 import { findByKey, findByName } from "../api/_artists.js";
 import { readList } from "../api/_daily.js";
 import { readChart } from "../src/dailyChart.js";
+import { steady, steadyFetch } from "./steady.js";
 
 // English ones first, since the first country with an album names it.
 const COUNTRIES = "us gb ca au ie ng za in ph de fr es it nl se pl tr br mx ar co cl id jp kr".split(" ");
@@ -23,12 +24,10 @@ export const simplify = (text) =>
     .replace(/[^\p{L}\p{N}]/gu, "");
 
 const ask = async (url) => {
-  const response = await fetch(url, { headers: { "User-Agent": "music-stats-site/1.0" }, signal: AbortSignal.timeout(15000) });
+  const response = await steadyFetch(url, { headers: { "User-Agent": "music-stats-site/1.0" } });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response;
 };
-// Apple's charts turn some requests away when they're busy.
-const askAgain = (url) => ask(url).catch(() => new Promise((resolve) => setTimeout(resolve, 3000)).then(() => ask(url)));
 const orNothing = (run) => run.catch((error) => console.warn(error.message));
 
 // Runs a few at a time, keeping the results in order.
@@ -49,7 +48,7 @@ const each = async (list, run) => {
 // Every recent album on the charts, with how many countries it's in.
 const fetchCandidates = async () => {
   const charts = await each(COUNTRIES, (country) =>
-    orNothing(askAgain(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/50/albums.json`).then((res) => res.json()))
+    orNothing(ask(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/50/albums.json`).then((res) => res.json()))
   );
   if (charts.filter(Boolean).length < COUNTRIES.length / 2) throw new Error("Most album charts didn't answer");
   const albums = new Map();
@@ -64,14 +63,14 @@ const fetchCandidates = async () => {
 
 // The Spotify ID of each album's artist: from Wikidata, or by name from Spotify's daily charts, or by name from Wikidata.
 const findArtists = async (albums) => {
-  const known = await findByKey("P2850", [...new Set(albums.map(({ artistId }) => artistId))]);
+  const known = await steady(() => findByKey("P2850", [...new Set(albums.map(({ artistId }) => artistId))]));
   const charted = new Map();
   await each(["global", "us"], async (page) => {
     const html = await orNothing(ask(`https://kworb.net/spotify/country/${page}_daily.html`).then((res) => res.text()));
     for (const { artists } of html ? readChart(html, 200).songs : []) for (const { id, name } of artists) charted.set(simplify(name), id);
   });
   const idOf = ({ artistId, artistName }) => known[artistId]?.id ?? charted.get(simplify(artistName));
-  const named = (await orNothing(findByName([...new Set(albums.filter((album) => !idOf(album)).map(({ artistName }) => artistName))]))) ?? {};
+  const named = (await orNothing(steady(() => findByName([...new Set(albums.filter((album) => !idOf(album)).map(({ artistName }) => artistName))])))) ?? {};
   return new Map(albums.map((album) => [album.id, idOf(album) ?? named[album.artistName]]));
 };
 
@@ -105,7 +104,7 @@ export const fetchTrendingAlbums = async (size, count) => {
   const ids = [...new Set(artists.values())].filter(Boolean);
   const lists = new Map(
     (await each(ids, async (id) => {
-      const html = await fetch(`https://kworb.net/spotify/artist/${id}_albums.html`, { headers: { "User-Agent": "music-stats-site/1.0" }, signal: AbortSignal.timeout(15000) })
+      const html = await steadyFetch(`https://kworb.net/spotify/artist/${id}_albums.html`, { headers: { "User-Agent": "music-stats-site/1.0" } })
         .then((res) => (res.ok ? res.text() : null)) // Smaller artists have no list
         .catch(() => null);
       return [id, html && readList(html)];
@@ -135,14 +134,19 @@ export const fetchTrendingAlbums = async (size, count) => {
 
   // An album can have more than one ID at Apple. The one in the most countries is kept.
   const top = [...new Map(ranked.sort((a, b) => a.daily - b.daily || a.entry.countries - b.entry.countries).map((album) => [album.albumId, album])).values()].reverse().slice(0, size);
-  return each(top, async ({ entry, artistId, albumId, daily }) => ({
-    ...((await orNothing(findOnApple(entry))) ?? { appleId: entry.id, country: entry.country }),
-    albumId,
-    ...(await fetchLook(albumId)),
-    artist: entry.artistName,
-    artistId,
-    date: Date.parse(entry.releaseDate),
-    year: Number(entry.releaseDate.slice(0, 4)),
-    daily,
-  }));
+  const albums = await each(top, async ({ entry, artistId, albumId, daily }) => {
+    const look = await orNothing(fetchLook(albumId));
+    if (!look) return null; // Better one album short than no update
+    return {
+      ...((await orNothing(findOnApple(entry))) ?? { appleId: entry.id, country: entry.country }),
+      albumId,
+      ...look,
+      artist: entry.artistName,
+      artistId,
+      date: Date.parse(entry.releaseDate),
+      year: Number(entry.releaseDate.slice(0, 4)),
+      daily,
+    };
+  });
+  return albums.filter(Boolean);
 };

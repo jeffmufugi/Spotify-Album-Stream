@@ -1,5 +1,6 @@
 // Brings the songs' and albums' total streams up to date from Kworb's lists of artists' Spotify streams. Uses no RapidAPI requests.
 import { decode, readList } from "../api/_daily.js";
+import { steadyFetch } from "./steady.js";
 
 const AT_ONCE = 5;
 const MOST_GROWTH = 1.05; // A same-named row further above the last total is another version
@@ -22,7 +23,7 @@ export const freshTotals = async ({ trendingSongs, topSongs, streamedAlbums }) =
       while (waiting.length > 0) {
         const page = waiting.shift();
         try {
-          const response = await fetch(`https://kworb.net/spotify/artist/${page}.html`, { headers: { "User-Agent": "music-stats-site/1.0" }, signal: AbortSignal.timeout(15000) });
+          const response = await steadyFetch(`https://kworb.net/spotify/artist/${page}.html`, { headers: { "User-Agent": "music-stats-site/1.0" } });
           if (!response.ok) throw new Error(`Kworb answered ${response.status}`);
           pages[page] = readList(await response.text()).rows;
         } catch (error) {

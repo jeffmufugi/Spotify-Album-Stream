@@ -17,6 +17,7 @@ import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
+import { steady, steadyFetch } from "./steady.js";
 import { freshTotals } from "./totals.mjs";
 import { fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
@@ -59,9 +60,10 @@ let remaining; // Unknown until the first answer
 const get = async (path) => {
   if (isDaily) throw new Error(`${path}: the daily update uses no lookups`);
   if (Number(remaining) <= 0) throw new Error(`${path}: no lookups left this month`); // Extra ones cost money
-  const res = await fetch(`https://${HOST}/${path}`, {
+  const res = await steadyFetch(`https://${HOST}/${path}`, {
     headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
-    signal: AbortSignal.timeout(15000),
+    again: [401], // It sometimes refuses a good key for a moment
+    mayRepeat: () => !(Number(remaining) <= 0),
   });
   remaining = res.headers.get("x-ratelimit-requests-remaining") ?? remaining;
   if (!res.ok) throw new Error(`${path}: RapidAPI answered ${res.status}`);
@@ -199,12 +201,12 @@ const fetchTrending = async () => {
 // The most played recent songs on Apple Music, with their Spotify streams: from the trending albums
 // when they're on one, or else from the artist's current top songs.
 const fetchTrendingSongs = async (albumSongs) => {
-  const res = await fetch(SONG_CHART, { signal: AbortSignal.timeout(15000) });
+  const res = await steadyFetch(SONG_CHART);
   if (!res.ok) throw new Error(`Song chart answered ${res.status}`);
   const entries = (await res.json()).feed.results.filter(
     ({ releaseDate, artistId }) => artistId && Date.now() - Date.parse(releaseDate) < TRENDING_MAX_AGE
   );
-  const spotify = await findByKey("P2850", [...new Set(entries.map(({ artistId }) => artistId))]);
+  const spotify = await steady(() => findByKey("P2850", [...new Set(entries.map(({ artistId }) => artistId))]));
 
   const topSongsOf = new Map();
   let failed = false;
