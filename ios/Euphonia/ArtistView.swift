@@ -42,6 +42,7 @@ struct ArtistView: View {
                     if !shows.isEmpty { Part(big: "On tour", note: "Tap + to keep a show.") { Shelf(items: shows) { Poster(show: $0, isOnArtist: true) } }.section("Tour") }
                     if !artist.albums.isEmpty { albums(artist) }
                     if !artist.cities.isEmpty { cities(artist.cities) }
+                    PageEnd()
                 }
             } else if hasFailed {
                 Problem(text: "Couldn't load \(ref.name ?? "this artist")") { Task { await load() } }.padding(.top, 20)

@@ -15,6 +15,7 @@ struct DiscoverView: View {
                         if !charts.nextShows.isEmpty { TourPart(shows: charts.nextShows).section("Tour") }
                         ReleasesPart(charts: charts).section("New")
                         ChartsPart(charts: charts).section("Charts")
+                        PageEnd()
                     }
                 } else if app.hasFailed {
                     Problem(text: "Can't reach Euphonia") { Task { await app.loadCharts(isForced: true) } }.padding(.top, 120)

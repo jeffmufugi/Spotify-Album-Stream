@@ -283,6 +283,31 @@ private struct Page: ViewModifier {
     }
 }
 
+// The end of a page, as on the site: the copyright line, then the site's name.
+struct PageEnd: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("© 2025–2026 Jeff Mufugi. All rights reserved.")
+            HStack(spacing: 10) {
+                link("Terms", "/terms")
+                Text("·").accessibilityHidden(true)
+                link("Privacy", "/privacy")
+            }
+            Text("EUPHONIA").headline(64).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.ink).accessibilityLabel("Euphonia").padding(.top, 6)
+            Text("See what the world is really streaming.").padding(.top, 8)
+        }
+        .font(.mono(14, light: true)).foregroundStyle(.soft).multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16).padding(.top, 28).padding(.bottom, 20)
+    }
+
+    private func link(_ name: String, _ path: String) -> some View {
+        Button { app.show(.web(path)) } label: { Text(name).underline().frame(minHeight: 44).contentShape(.rect) }.buttonStyle(Pressed())
+    }
+}
+
 struct Waiting: View {
     var text = "Loading…"
     var body: some View { Text(text).font(.mono(16, light: true)).foregroundStyle(.soft).padding(16) }

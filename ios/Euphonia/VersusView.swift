@@ -42,6 +42,7 @@ private struct VersusPicker: View {
                 }
                 .padding(.horizontal, 16)
                 if query.isEmpty { start } else { results }
+                PageEnd()
             }
             .scrollDismissesKeyboard(.immediately)
             .page()
@@ -195,6 +196,7 @@ private struct Matchup: View {
             if pair.allSatisfy({ !$0.cities.isEmpty }) {
                 VStack(spacing: 26) { ForEach(pair, id: \.ref) { artist in Part(title: "\(artist.name), most listeners in") { Cities(cities: artist.cities) } } }.padding(.top, 26).section("Cities")
             }
+            PageEnd().padding(.top, 16)
         }
         .background(alignment: .top) { Glow(colors: colors).padding(.top, -130) }
         .task {

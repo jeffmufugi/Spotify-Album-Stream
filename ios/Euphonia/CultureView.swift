@@ -27,6 +27,7 @@ struct CultureView: View {
                         if !culture.headlines.isEmpty { headlines }
                         Button { Links.open(URL(string: "https://currentsapi.services/")!) } label: { Text("Powered by Currents News API").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.vertical, 8) }
                             .buttonStyle(Pressed()).padding(.horizontal, 16)
+                        PageEnd()
                     }
                 } else if culture.hasLoaded && !culture.isLoading {
                     Problem(text: "Couldn't load the news") { Task { await culture.load(isForced: true) } }.padding(.top, 60)
