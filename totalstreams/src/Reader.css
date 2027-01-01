@@ -1,4 +1,4 @@
-/* The pop-up for stories, videos and podcasts, and the small parts it shares with the pages. */
+/* The pop-up for stories and podcasts, and the small parts it shares with the pages. */
 .np-by {
   display: block;
   font-size: var(--text-small);
@@ -24,7 +24,7 @@
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* The pop-up: stories, videos or podcasts side by side across the whole screen. The ones beside the current one peek in. */
+/* The pop-up: stories or podcasts side by side across the whole screen. The ones beside the current one peek in. */
 .np-reader {
   --card: min(86vw, 860px);
   width: 100vw;
@@ -38,12 +38,6 @@
   background: none;
   color: var(--ink);
   animation: np-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* As big as fits with a 16:9 video and the bar under it, with room for the arrows beside it. */
-.np-reader.is-videos {
-  --bar: 56px;
-  --card: min(100vw - 80px, calc((100dvh - var(--bar) - 20px) * 16 / 9));
 }
 
 .np-reader.is-podcasts {
@@ -181,161 +175,6 @@
 @keyframes np-ambient {
   from {
     opacity: 0;
-  }
-}
-
-.np-reader.is-videos > ul > li {
-  background: #101010;
-  color: #f2f2f2;
-}
-
-.np-reader.is-videos > ul > li {
-  max-height: calc(100dvh - 20px);
-}
-
-/* Wide screens: 10px above and below. Any height to spare goes to the bar. */
-@media (min-aspect-ratio: 3/2) {
-  .np-reader.is-videos > ul > li {
-    height: calc(100dvh - 20px);
-  }
-
-  .np-reader.is-videos article {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .np-reader.is-videos .np-screen {
-    flex: none;
-  }
-
-  .np-reader.is-videos .np-bar {
-    flex: 1;
-  }
-}
-
-.np-reader.is-videos > ul > li.is-current {
-  box-shadow: 0 40px 120px rgb(0 0 0 / 0.55);
-}
-
-.np-reader.is-videos article {
-  padding: 0;
-}
-
-.np-screen {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-}
-
-.np-screen :is(iframe, img) {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  object-fit: cover;
-}
-
-.np-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  height: var(--bar);
-  padding: 0 14px 0 22px;
-}
-
-.np-bar > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.np-reader .np-bar .np-title {
-  margin: 0 0 3px;
-  overflow: hidden;
-  font-size: 18px;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.np-bar .np-by {
-  overflow: hidden;
-  color: rgb(242 242 242 / 0.6);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.np-bar .np-by span {
-  color: #f2f2f2;
-}
-
-.np-position {
-  flex: none;
-  color: rgb(242 242 242 / 0.6);
-  font-size: var(--text-small);
-}
-
-.np-reader .np-bar button {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  border-radius: 99px;
-  background: rgb(255 255 255 / 0.1);
-  color: inherit;
-  transition: background-color 0.25s ease;
-}
-
-.np-reader .np-bar button {
-  width: 40px;
-  padding: 0;
-}
-
-.np-reader .np-bar button:hover {
-  background: rgb(255 255 255 / 0.22);
-}
-
-.np-reader .np-bar button:focus-visible {
-  outline-color: #f2f2f2;
-}
-
-.np-bar svg:not(.ap-arrow, .np-chevron) {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-/* Phones: the title gets the whole width, with the rest under it. */
-@media (max-width: 760px) and (max-aspect-ratio: 3/2) {
-  .np-reader.is-videos {
-    --bar: auto;
-    --card: min(100vw, calc((100dvh - 160px) * 16 / 9));
-  }
-
-  .np-bar {
-    flex-wrap: wrap;
-    gap: 14px 8px;
-    padding: 14px;
-  }
-
-  .np-bar > div {
-    flex-basis: 100%;
-  }
-
-  .np-reader .np-bar .np-title {
-    white-space: normal;
-  }
-
-  .np-position {
-    margin-right: auto;
   }
 }
 
@@ -1031,13 +870,6 @@
   from {
     opacity: 0;
     transform: translateY(24px) scale(0.97);
-  }
-}
-
-/* The smallest phones: just enough room for the bar's buttons side by side. */
-@media (max-width: 360px) {
-  .np-bar .ap-arrow {
-    display: none;
   }
 }
 

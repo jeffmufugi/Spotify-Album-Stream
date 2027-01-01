@@ -50,7 +50,7 @@ struct CultureView: View {
         }
     }
 
-    private func read(_ story: Story) { reading = Reading(culture.inOrder.map(Reading.Item.story), first: story.id) }
+    private func read(_ story: Story) { reading = Reading(culture.inOrder, first: story.id) }
 
     // Whether a title names someone they follow, written the same way, so "Future" isn't "the future".
     private func isYours(_ title: String) -> Bool {

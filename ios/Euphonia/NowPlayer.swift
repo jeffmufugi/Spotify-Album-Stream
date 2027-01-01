@@ -272,7 +272,7 @@ private struct Dot: View {
 }
 
 // One piece of clear glass. The white keeps the words readable over dark covers.
-private struct Pane: ViewModifier {
+struct Pane: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background { Capsule().fill(LinearGradient(colors: [.white.opacity(0.58), .white.opacity(0.46)], startPoint: .top, endPoint: .bottom)) }

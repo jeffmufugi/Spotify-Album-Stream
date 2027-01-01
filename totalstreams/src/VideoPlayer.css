@@ -1,0 +1,293 @@
+/* A video as big as the screen allows, with the others floating by around it. */
+@property --vp-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ccc;
+}
+
+@property --vp-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ddd;
+}
+
+.vp {
+  --corner: 22px;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: linear-gradient(115deg, var(--vp-1), var(--vp-2));
+  color: #0e0e0e;
+  font-family: "Roboto Mono", monospace;
+  font-size: var(--text);
+  touch-action: pan-y; /* Sideways goes to the next one */
+  transition: --vp-1 0.8s ease, --vp-2 0.8s ease;
+  animation: vp-in 0.3s ease;
+}
+
+.vp::backdrop {
+  background: none;
+}
+
+@keyframes vp-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.vp button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vp-others {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 24px);
+  padding: 0 clamp(5px, 0.7vw, 12px);
+}
+
+/* The video's colors come through the others. */
+.vp-others::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--vp-1), var(--vp-2));
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  content: "";
+  pointer-events: none;
+}
+
+.vp-column {
+  height: max-content;
+  animation: vp-by linear infinite;
+}
+
+.vp-column:nth-child(even) {
+  margin-top: -5vw; /* Out of step with the next */
+}
+
+@keyframes vp-by {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.vp .vp-column button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0 0 clamp(10px, 1.4vw, 24px);
+}
+
+.vp-column img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 14px;
+  filter: saturate(0.55);
+  opacity: 0.9;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease, opacity 0.4s ease;
+}
+
+.vp-column svg {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgb(0 0 0 / 55%));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  .vp-column button:hover {
+    z-index: 1;
+  }
+
+  .vp-column button:hover img {
+    filter: none;
+    opacity: 1;
+    scale: 1.06;
+  }
+
+  .vp-column button:hover svg {
+    opacity: 1;
+  }
+}
+
+/* The stills around it can be tapped. */
+.vp-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+/* All the width there is, with room for the bar and a little of the others. */
+.vp-screen,
+.vp-bar {
+  width: min(100vw - clamp(16px, 11vw, 200px), calc((100dvh - clamp(84px, 17dvh, 170px)) * 16 / 9));
+  pointer-events: auto;
+}
+
+.vp-screen {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--corner);
+  background: #000;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 45%);
+  transform-origin: 0 0;
+}
+
+.vp-screen :is(img, iframe) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.vp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Pieces of glass, like the music player's. */
+.vp-words,
+.vp-buttons {
+  box-sizing: border-box;
+  min-height: 56px;
+  border-radius: 28px;
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.vp-words {
+  min-width: 0;
+  padding: 9px 24px;
+}
+
+.vp-words p {
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vp-words .np-by {
+  display: block;
+  overflow: hidden;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vp-buttons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.vp-step {
+  display: flex;
+  align-items: center;
+}
+
+.vp-buttons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.vp-buttons button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.vp-buttons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+}
+
+.vp :focus-visible {
+  outline: 2px solid #0e0e0e;
+  outline-offset: 2px;
+}
+
+/* Phones: two columns, and the title gets the whole width. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .vp {
+    --corner: 18px;
+  }
+
+  .vp-others {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vp-column:nth-child(n + 3) {
+    display: none;
+  }
+
+  .vp-column:nth-child(even) {
+    margin-top: -15vw;
+  }
+
+  .vp-screen,
+  .vp-bar {
+    width: calc(100vw - 12px);
+  }
+
+  .vp-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vp-words p {
+    white-space: normal;
+  }
+
+  .vp-buttons {
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp,
+  .vp-column {
+    animation: none;
+  }
+}

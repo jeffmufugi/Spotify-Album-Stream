@@ -8,24 +8,11 @@ import SaveButton from "./SaveButton";
 import ShowPanel from "./ShowPanel";
 import { StorySource, StoryStage, useStoryMedia } from "./StoryMedia";
 import StoryMusic from "./StoryMusic";
+import timeAgo from "./timeAgo";
+import VideoByline from "./VideoByline";
+import VideoFrame, { SOURCES } from "./VideoFrame";
+import VideoPlayer from "./VideoPlayer";
 import "./Reader.css";
-
-const timeAgo = (date) => {
-  const minutes = Math.max(1, Math.round((Date.now() - new Date(date)) / 60000));
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  const days = Math.round(hours / 24);
-  return hours < 24 ? `${hours}h ago` : days < 60 ? `${days}d ago` : days < 365 ? `${Math.round(days / 30)}mo ago` : `${Math.floor(days / 365)}y ago`;
-};
-
-// Where each kind of item plays.
-const SOURCES = {
-  youtube: {
-    player: ({ id }) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`,
-  },
-  apple: { player: ({ url }) => url.replace("//music.", "//embed.music.") },
-  podcast: { player: ({ url }) => `${url.replace("//podcasts.", "//embed.podcasts.")}&theme=light` },
-};
 
 // Opens a pop-up on this page. Still a real link, so cmd-click and the like open the original.
 export const PopUpLink = ({ url, onOpen, children, ...props }) => (
@@ -53,17 +40,6 @@ export const Byline = ({ story, isNew, isYours }) => (
 );
 
 export const VideoLink = ({ video, onPlay, ...props }) => <PopUpLink url={video.url} onOpen={() => onPlay(video)} {...props} />;
-
-const viewCount = new Intl.NumberFormat("en", { notation: "compact" });
-
-export const VideoByline = ({ video }) => (
-  <span className="np-by">
-    <span>{video.show}</span> · {timeAgo(video.published)}
-    {video.views && ` · ${viewCount.format(video.views)} views`}
-    {video.minutes && ` · ${video.minutes} min`}
-    {video.source === "podcast" && video.video && !video.video.isOther && " · on video"}
-  </span>
-);
 
 export const PlayIcon = () => (
   <svg className="np-play" viewBox="0 0 48 48" aria-hidden="true">
@@ -115,18 +91,6 @@ const StoryPanel = ({ item: story, isNear, isResting, onNext, onClose }) => {
   );
 };
 
-// Only the one in the middle has its player, so swiping on stops it.
-const Player = ({ video, onLoad }) => (
-  <iframe
-    src={SOURCES[video.source].player(video)}
-    title={video.title}
-    onLoad={onLoad}
-    allow="autoplay *; encrypted-media *; fullscreen; picture-in-picture"
-    referrerPolicy="strict-origin-when-cross-origin"
-    allowFullScreen
-  />
-);
-
 // The episode to watch when it's on video, or else to listen to, with the show's last one on video a tap away.
 const PodcastPanel = ({ item: episode, isNear, isResting, position, onClose }) => {
   const { video } = episode; // Saved ones from before may have it
@@ -174,7 +138,7 @@ const PodcastPanel = ({ item: episode, isNear, isResting, position, onClose }) =
         </div>
       ) : (
         <div className="np-podcast">
-          {isResting ? <Player video={episode} /> : isNear && <img src={episode.image} alt="" />}
+          {isResting ? <VideoFrame video={episode} /> : isNear && <img src={episode.image} alt="" />}
         </div>
       )}
       <p className="np-title">{isOther ? video.title ?? `${episode.show} on video` : episode.title}</p>
@@ -206,38 +170,8 @@ const PodcastPanel = ({ item: episode, isNear, isResting, position, onClose }) =
   );
 };
 
-// The video from edge to edge, with everything else in one bar under it. Its still stays behind the
-// player while that loads, so there's no black flash, then goes: Apple's player has see-through corners.
-const VideoPanel = ({ item: video, isNear, isResting, position, onClose }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  useEffect(() => {
-    if (!isResting) setIsLoaded(false);
-  }, [isResting]);
-
-  return (
-    <>
-      <div className="np-screen">
-        {isNear && !(isResting && isLoaded) && <img src={video.image} alt="" />}
-        {isResting && <Player video={video} onLoad={() => setIsLoaded(true)} />}
-      </div>
-      <div className="np-bar">
-        <div>
-          <p className="np-title">{video.title}</p>
-          <VideoByline video={video} />
-        </div>
-        <span className="np-position">{position}</span>
-        <SaveButton kind="video" item={video} />
-        <button type="button" aria-label="Close" onClick={onClose}>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
-        </button>
-      </div>
-    </>
-  );
-};
-
 const KINDS = {
   stories: { Panel: StoryPanel },
-  videos: { Panel: VideoPanel },
   releases: { Panel: ReleasePanel },
   shows: { Panel: ShowPanel },
   podcasts: { Panel: PodcastPanel },
@@ -274,9 +208,9 @@ const Slide = ({ kind, item, isCurrent, onShow, onClose, ...props }) => {
   );
 };
 
-// Stories, videos, podcasts, releases or concerts side by side over the page, to swipe or scroll through. The arrow keys
+// Stories, podcasts, releases or concerts side by side over the page, to swipe or scroll through. The arrow keys
 // work too. Escape, a close button or a click beside them closes it.
-export default function Reader({ kind, items: latest, first, onClose, onSee }) {
+function Strip({ kind, items: latest, first, onClose, onSee }) {
   const dialog = useRef(null);
   const strip = useRef(null);
   const [items] = useState(latest); // Kept as they were, so none move while someone reads
@@ -326,7 +260,7 @@ export default function Reader({ kind, items: latest, first, onClose, onSee }) {
       latestShow.current(target.current + step);
     };
     place();
-    if (["videos", "podcasts"].includes(kind)) pause(); // Not two sounds at once
+    if (kind === "podcasts") pause(); // Not two sounds at once
     window.addEventListener("resize", place);
     window.addEventListener("keydown", pressed);
     return () => {
@@ -337,7 +271,7 @@ export default function Reader({ kind, items: latest, first, onClose, onSee }) {
     };
   }, [kind]);
 
-  const glow = ["videos", "releases", "shows"].includes(kind) ? items[resting].image.replace("1600x900", "320x180") : null;
+  const glow = ["releases", "shows"].includes(kind) ? items[resting].image.replace("1600x900", "320x180") : null;
   const close = () => dialog.current.close();
   const turn = (step) => show(target.current + step);
   return (
@@ -364,4 +298,9 @@ export default function Reader({ kind, items: latest, first, onClose, onSee }) {
       <button type="button" className="np-turn is-next" aria-label="Next" disabled={current === items.length - 1} onClick={() => turn(1)}><Chevron isNext /></button>
     </dialog>
   );
+}
+
+// What opens over the page. Videos have a player of their own.
+export default function Reader(props) {
+  return props.kind === "videos" ? <VideoPlayer {...props} /> : <Strip {...props} />;
 }
