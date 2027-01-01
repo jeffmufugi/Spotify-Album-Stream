@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import AddButton from "./AddButton";
@@ -7,7 +7,7 @@ import { fetchAlbum, heroCover } from "./api";
 import Arrow from "./Arrow";
 import { inWords, movesOf } from "./chartMoves";
 import { before, trending, updated } from "./charts.json";
-import CountUp from "./CountUp";
+import { countSection } from "./count";
 import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
 import PastDay from "./PastDay";
 import Place from "./Place";
@@ -16,6 +16,7 @@ import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
 import useDaily from "./useDaily";
 import useFlick from "./useFlick";
+import useNextCover from "./useNextCover";
 import usePlaces, { dayLabel } from "./usePlaces";
 import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
@@ -60,8 +61,8 @@ const linesOf = (title) => {
 // The trending albums, or the day's top songs, from number one down, each with its whole cover.
 export default function DiscoverHero({ preview }) {
   // The last album stays underneath while the next one slides over it. A flick is a clean cut instead.
-  const [{ current, last, isFlicked }, setSlide] = useState({ current: 0, last: albums[0].image });
-  const number = useRef(0); // So it rolls on from one album to the next
+  // `from` is where the small cover was that grows into it, and `isBack` comes in from the left.
+  const [{ current, last, isFlicked, from, isBack }, setSlide] = useState({ current: 0, last: albums[0].image });
   const [isSongs, setSongs] = useState(false);
   const [region, setRegion] = useState("global");
   const [isWanted, setWanted] = useState(false);
@@ -73,34 +74,63 @@ export default function DiscoverHero({ preview }) {
   const item = items[current];
   const { song, move } = item;
   const show = (index) => setSlide({ current: index, last: item.image });
-  const flick = useFlick(items, item, (next) => next !== item && setSlide({ current: items.indexOf(next), last: next.image, isFlicked: true }));
+  const { isHeld, stop, area, button } = useSlideshow(item.id);
+  const flick = useFlick(items, item, (next) => {
+    if (next === item) return;
+    stop();
+    setSlide({ current: items.indexOf(next), last: next.image, isFlicked: true });
+  });
   const choose = (wantsSongs, where = region) => {
     setWanted(true);
     setSongs(wantsSongs);
     setRegion(where);
+    stop();
     show(0);
   };
   const isPlaying = !!song && preview.url === song.preview;
-  const { isHeld, area, button } = useSlideshow(item.id);
   const isPaused = isPlaying || isHeld;
+  const at = (step) => (current + step + items.length) % items.length;
+  const lead = useNextCover({
+    area: area.ref,
+    index: current,
+    next: items[at(1)],
+    previous: items[at(-1)],
+    step: (by, from) => {
+      countSection("used", "top");
+      stop();
+      setSlide({ current: at(by), last: item.image, isBack: by < 0, from: by > 0 ? from : null });
+    },
+  });
+
+  // The small cover grows into the big one.
+  const cover = useRef(null);
+  useLayoutEffect(() => {
+    if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const { left, top, width, height } = cover.current.parentElement.getBoundingClientRect();
+    const start = `translate(${from.left - left}px, ${from.top - top}px) scale(${from.width / width}, ${from.height / height})`;
+    const duration = 400;
+    cover.current.animate([{ transform: start }, { transform: "none" }], { duration, easing: "cubic-bezier(0.3, 0.9, 0.25, 1)" });
+    cover.current.parentElement.animate([{ zIndex: 2 }, { zIndex: 2 }], duration); // Over the words on its way
+  }, [from]);
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
   const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart });
   const daily = useDaily()[item.id];
   const scale = chart ? place.lines[current]?.(item.day) : counted && albumLine(current, counted.tracks, item.date);
 
-  // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, and fetches the next cover halfway through.
+  // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, until they pick one themselves.
   useEffect(() => {
     if (isPaused) return;
-    const next = (current + 1) % items.length;
-    const preload = setTimeout(() => {
-      new Image().src = heroCover(items[next].image);
-    }, 5000);
-    const advance = setTimeout(() => show(next), 10000);
-    return () => {
-      clearTimeout(preload);
-      clearTimeout(advance);
-    };
+    const advance = setTimeout(() => show((current + 1) % items.length), 10000);
+    return () => clearTimeout(advance);
   }, [current, items, isPaused]);
+
+  // The next cover is ready before a click asks for it.
+  useEffect(() => {
+    const preload = setTimeout(() => {
+      new Image().src = heroCover(items[(current + 1) % items.length].image);
+    }, 700);
+    return () => clearTimeout(preload);
+  }, [current, items]);
 
   // The covers a flick away
   useEffect(() => {
@@ -108,12 +138,12 @@ export default function DiscoverHero({ preview }) {
   }, [current, items]);
 
   return (
-    <div className={`dh ${isFlicked ? "is-flicked" : ""}`} {...area}>
+    <div className={`dh ${isFlicked ? "is-flicked" : ""} ${from ? "is-grown" : ""} ${isBack ? "is-back" : ""}`} {...area}>
       <AlbumLink {...item.album} className="dh-cover" {...flick}>
         {() => (
           <>
             <img src={isFlicked ? last : heroCover(last)} alt="" />
-            <img key={item.id} className="hp-slide" src={heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
+            <img key={item.id} ref={cover} className="hp-slide" style={{ backgroundImage: `url("${item.image}")` }} src={heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
             <Place count={items.length} index={current} />
           </>
         )}
@@ -149,8 +179,9 @@ export default function DiscoverHero({ preview }) {
               )}
             </p>
             <div className="dh-count">
+              <span className="dh-spot" aria-hidden="true" />
               <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
-              <CountUp value={chart ? item.day : counted?.total || item.streams} last={number} />
+              <strong className="hp-number">{(chart ? item.day : counted?.total || item.streams).toLocaleString()}</strong>
               {chart ? (
                 <p className="ap-from">Spotify streams {place.where}</p>
               ) : (
@@ -179,6 +210,8 @@ export default function DiscoverHero({ preview }) {
           </div>
         </div>
 
+        {lead}
+
         <section className="dh-next">
           <div key={item.id} className="hp-progress" style={isPaused ? { animation: "none" } : undefined} />
           <div className="hp-upnext">
@@ -192,7 +225,7 @@ export default function DiscoverHero({ preview }) {
               return (
                 <li key={other.id}>
                   <img src={other.image} alt="" loading="lazy" />
-                  <button type="button" className="ap-open" onClick={() => show(index)}><span className="line">{other.name}</span></button>
+                  <button type="button" className="ap-open" onClick={() => { stop(); show(index); }}><span className="line">{other.name}</span></button>
                   <span className="dh-by">{other.artist}</span>
                 </li>
               );
