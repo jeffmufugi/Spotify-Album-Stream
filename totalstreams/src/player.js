@@ -14,7 +14,8 @@ const savedVolume = () => {
   }
 };
 // How they like to listen stays the same from song to song: `repeat` is "off", "all" or "one".
-let state = { ...EMPTY, isShuffled: false, repeat: "off", volume: savedVolume(), isMuted: false };
+// `secret` is the preview that plays without saying what it is (see Mix.jsx).
+let state = { ...EMPTY, secret: null, isShuffled: false, repeat: "off", volume: savedVolume(), isMuted: false };
 let order = []; // The queue before shuffling
 const listeners = new Set();
 const change = (more) => {
@@ -70,15 +71,25 @@ const addKeys = () => {
     }
   }
 };
+const introduceTo = (song) => {
+  if (!("mediaSession" in navigator && "MediaMetadata" in window)) return;
+  const shown = state.secret === song.preview ? { name: "Who is this?" } : song;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: shown.name, artist: shown.artist ?? "", artwork: shown.image ? [{ src: shown.image }] : [] });
+};
 const start = (song) => {
   const player = getAudio();
-  if ("mediaSession" in navigator && "MediaMetadata" in window) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: song.name, artist: song.artist, artwork: song.image ? [{ src: song.image }] : [] });
-  }
+  introduceTo(song);
   player.src = song.preview;
   player.dataset.isNew = "yes";
   change({ song, progress: 0 });
   run();
+};
+
+// The player doesn't say what this preview is until another one, or none, is the secret.
+export const keepSecret = (preview) => {
+  if (state.secret === preview) return;
+  change({ secret: preview });
+  if (state.song) introduceTo(state.song);
 };
 
 export const pause = () => {

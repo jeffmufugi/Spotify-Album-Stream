@@ -27,3 +27,13 @@ export const comebackLine = ({ name, year, where, days, date }) => {
     ? `${name} was a hit in ${year}. ${age} years later, it just had its first day ever on ${chart}.`
     : `${name} was a hit in ${year}. ${age} years later, it's on ${chart}, where it has only ever spent ${days} days.`;
 };
+
+export const decadeOf = (year) => Math.floor(year / 10) * 10;
+
+// How close a guessed decade was.
+export const guessLine = (guess, year) => {
+  const off = Math.abs(guess - decadeOf(year)) / 10;
+  if (off === 0) return "You got it.";
+  const way = guess > year ? "older" : "newer";
+  return off === 1 ? `Close. It's ${way} than that.` : `It's ${off} decades ${way} than you said.`;
+};

@@ -4,8 +4,8 @@ const SLOP = 8; // Less than this is a tap
 
 // Follows a finger sideways, from its first few pixels. Spread the result on an element with `touch-action: pan-y`, so
 // up and down still scrolls the page. Gives onMove(x) and, when it lifts, onEnd(x, speed) in pixels per millisecond.
-// `onEnd` gets 0 when the browser takes over.
-export default function useSwipe({ onStart, onMove, onEnd }) {
+// `onEnd` gets 0 when the browser takes over. `withMouse` follows a mouse that drags, too.
+export default function useSwipe({ onStart, onMove, onEnd, withMouse }) {
   const drag = useRef(null);
   const justSwiped = useRef(false);
   const finish = (event, isDone) => {
@@ -17,7 +17,7 @@ export default function useSwipe({ onStart, onMove, onEnd }) {
   return {
     onPointerDown: (event) => {
       justSwiped.current = false;
-      if (event.pointerType === "mouse" || !event.isPrimary) return;
+      if ((event.pointerType === "mouse" && (!withMouse || event.button !== 0)) || !event.isPrimary) return;
       drag.current = { id: event.pointerId, x: event.clientX, lastX: event.clientX, lastAt: event.timeStamp, speed: 0, isMoving: false };
     },
     onPointerMove: (event) => {

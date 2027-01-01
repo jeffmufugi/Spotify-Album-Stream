@@ -132,6 +132,14 @@
   background: #ddd;
 }
 
+.now .now-secret {
+  font-size: 18px;
+}
+
+:is(.now-dock, .bp) .now-cover:disabled {
+  opacity: 1;
+}
+
 .now-cover img {
   display: block;
   width: 100%;

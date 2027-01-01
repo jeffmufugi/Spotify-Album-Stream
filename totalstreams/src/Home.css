@@ -32,8 +32,7 @@
   padding-top: var(--gap);
 }
 
-.hp-hero .ap-title,
-.hp-float .ap-title {
+.hp-hero .ap-title {
   font-size: clamp(30px, 3.1vw, 56px);
 }
 
@@ -676,113 +675,6 @@
   }
 }
 
-.hp .hp-float {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  margin-top: 24px;
-  border-top: 1px solid var(--rule);
-}
-
-.hp-float .ap-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.hp-covers {
-  container-type: size;
-  position: relative;
-  aspect-ratio: 77 / 45;
-  overflow: hidden;
-  background: #e9e9eb;
-}
-
-/* As tall as the text beside it. */
-@media (min-width: 761px) {
-  .hp-float .ap-cover {
-    display: grid;
-  }
-
-  .hp-covers {
-    aspect-ratio: auto;
-    min-height: 480px;
-  }
-}
-
-/* Wider than the picture, so covers drift past its edges, and always tall enough to fill it. */
-.hp-floating {
-  --unit: max(1.14cqw, 1.18cqh);
-  position: absolute;
-  top: 0;
-  left: calc(50% - var(--unit) * 50);
-  width: calc(var(--unit) * 100);
-  height: calc(var(--unit) * 200);
-  animation: hp-float-by 80s linear infinite;
-}
-
-@keyframes hp-float-by {
-  to {
-    transform: translateY(-50%);
-  }
-}
-
-.hp-covers button {
-  position: absolute;
-  aspect-ratio: 1;
-}
-
-.hp .hp-covers img {
-  position: static;
-  height: 100%;
-  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
-}
-
-/* The rest fade back while one plays. */
-.hp-covers.is-playing img {
-  filter: grayscale(1) contrast(0.7) brightness(1.2);
-}
-
-.hp-covers button:hover {
-  z-index: 1;
-}
-
-/* The song that's playing, in the middle of the others. */
-.hp-covers .hp-mix-cover {
-  z-index: 2;
-  inset: 0;
-  height: 64%;
-  margin: auto;
-  box-shadow: 0 24px 70px rgb(0 0 0 / 0.45);
-  animation: hp-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.hp-covers.is-playing .hp-mix-cover img {
-  filter: none;
-  scale: none;
-}
-
-@keyframes hp-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-}
-
-@media (hover: hover) {
-  /* They hold still to be tapped. */
-  .hp-covers:hover .hp-floating {
-    animation-play-state: paused;
-  }
-
-  .hp-covers button:hover img {
-    filter: none;
-    scale: 1.08;
-  }
-}
-
-.hp .hp-mix-count {
-  margin-top: 14px;
-}
-
 .hp-reason,
 .hp-mix-hint {
   margin-top: 4px;
@@ -801,26 +693,6 @@
   background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
   transform-origin: left;
   transition: transform 0.3s linear;
-}
-
-.hp-float .ap-info {
-  gap: 20px;
-}
-
-.hp-float .hp-next {
-  margin: auto 0;
-}
-
-.hp-float .ap-links {
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 16px;
-}
-
-.hp .hp-float .ap-links button:not(.fb) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .hp-mark,
@@ -873,8 +745,6 @@
 
 /* Two copies of the covers follow each other, one full loop apart. */
 @media (prefers-reduced-motion: reduce) {
-  .hp-floating,
-  .hp-covers .hp-mix-cover,
   .hp-progress,
   .hp-slide,
   .hp-current {
@@ -898,24 +768,6 @@
 
   .hp-hero .ap-title {
     min-height: 2em;
-  }
-
-  .hp .hp-float {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .hp-float .ap-cover {
-    order: 0;
-    padding: 0;
-  }
-
-  .hp-covers {
-    aspect-ratio: 1;
-  }
-
-  .hp-float .hp-next li:nth-child(n + 4) {
-    display: none;
   }
 }
 
