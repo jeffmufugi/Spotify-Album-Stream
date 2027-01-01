@@ -7,12 +7,17 @@ import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import ShareButton from "./ShareButton";
 import useNear from "./useNear";
+import useSwipe from "./useSwipe";
 import { callVideo, fetchCalls, pickToday, readToday, startToday } from "./videoCalls";
 import { shareOf, whyWatch, winnerOf } from "./fiveVideos";
 import { useFollowed } from "./yourArtists";
 import { withPicture } from "./youtube";
 import "./WorthWatch.css";
 
+const FAR = 80; // Pixels to swipe a video away, or less when it's quick
+const FAST = 0.4; // Pixels per millisecond
+const NUDGE = 40; // Pixels that never count
+const AWAY = 160; // Milliseconds
 const WAIT = 2800; // To read what everyone said, before the next one comes in
 
 const fetchToday = async () => {
@@ -78,11 +83,13 @@ export default function WorthWatch({ onPlay }) {
     return () => clearTimeout(timer);
   }, [waits]);
   const latest = useRef(null);
-  const call = async (isWorth) => {
+  // `isSwiped`: the next one is there at once, without what everyone said.
+  const call = async (isWorth, isSwiped = false) => {
     const { id } = current;
     latest.current = id;
     setMade((before) => ({ ...before, [id]: isWorth }));
-    setVerdict({ id });
+    setPlaying(isSwiped ? null : playing);
+    setVerdict(isSwiped ? null : { id });
     const found = await callVideo(id, isWorth);
     if (latest.current === id) setVerdict((now) => now && { id, votes: found });
   };
@@ -97,6 +104,34 @@ export default function WorthWatch({ onPlay }) {
     setAgain(null);
   };
 
+  // On phones a video follows the finger: right is worth it, left skips it. One that's called already just goes.
+  const card = useRef(null);
+  const put = (x, isMoving) => {
+    const { current: element } = card;
+    if (!element) return;
+    element.style.animation = "none"; // Even while it's still coming in
+    element.style.transition = isMoving ? "none" : `transform ${AWAY}ms ease-out`;
+    element.style.transform = x ? `translateX(${x}px) rotate(${x / 60}deg)` : "";
+    const isCall = !again && !verdict && Math.abs(x) > 24;
+    element.dataset.way = !isCall ? "" : x > 0 ? "worth it" : "skip it";
+  };
+  const isLeaving = useRef(false);
+  const swipe = useSwipe({
+    onMove: (x) => !isLeaving.current && put(x, true),
+    onEnd: (x, speed) => {
+      if (isLeaving.current) return;
+      const isGone = Math.abs(x) > FAR || (Math.abs(x) > NUDGE && Math.abs(speed) > FAST && Math.sign(speed) === Math.sign(x));
+      if (!isGone) return put(0);
+      isLeaving.current = true;
+      put(Math.sign(x) * window.innerWidth * 1.1);
+      setTimeout(() => {
+        isLeaving.current = false;
+        if (again || verdict) next();
+        else call(x > 0, true);
+      }, AWAY);
+    },
+  });
+
   if (videos.length === 0) return <div ref={near} />;
   const worth = videos.filter(({ id }) => calls[id]);
   const winner = winnerOf(videos, votes);
@@ -109,7 +144,7 @@ export default function WorthWatch({ onPlay }) {
         </ol>
       </div>
       {current ? (
-        <div key={current.id} className="ww-body">
+        <div key={current.id} ref={card} className="ww-body" {...swipe}>
           <Stage video={current} isOpen={isOpen} onOpen={open} />
           <div className="ww-side">
             <div>
@@ -132,9 +167,9 @@ export default function WorthWatch({ onPlay }) {
                   </div>
                 </>
               ) : (
-                <div className="ww-calls">
-                  <button type="button" className="is-main" onClick={() => call(true)}>worth it</button>
-                  <button type="button" onClick={() => call(false)}>skip it</button>
+                <div className="ww-calls is-choice">
+                  <button type="button" className="is-main" onClick={() => call(true)}>worth it <span className="ww-way">→</span></button>
+                  <button type="button" onClick={() => call(false)}><span className="ww-way">←</span> skip it</button>
                 </div>
               )}
             </div>

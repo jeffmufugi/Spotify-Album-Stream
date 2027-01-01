@@ -87,6 +87,8 @@ struct WorthWatchPart: View {
     @State private var hasAnswer = false
     @State private var again: String? // One of their picks, to watch after all
     @State private var playing: String?
+    @State private var dragged: (id: String, x: CGFloat)? // Under the finger
+    @State private var isLeaving = false
     @Environment(AppModel.self) private var app
     @Environment(Player.self) private var player
 
@@ -125,9 +127,10 @@ struct WorthWatchPart: View {
         VStack(alignment: .leading, spacing: 0) {
             if playing == clip.id { Screen(url: YouTube.player(clip.id), still: clip.image, isOn: true) } else {
                 Button { player.makeWay(); playing = clip.id } label: {
-                    Picture(url: clip.image).aspectRatio(16 / 9, contentMode: .fit).overlay(alignment: .bottomLeading) { PlayBadge(size: 64).padding(16) }.contentShape(.rect)
+                    Picture(url: clip.image).aspectRatio(16 / 9, contentMode: .fit).overlay(alignment: .bottomLeading) { PlayBadge(size: 64).padding(16) }
+                        .overlay { if let way = way(clip) { Color.black.opacity(0.45).overlay { Text(way).font(.inter(44)).tracking(-2.4).foregroundStyle(.white) } } }.contentShape(.rect)
                 }
-                .buttonStyle(Pressed()).accessibilityLabel("Play \(clip.title)")
+                .buttonStyle(Pressed()).accessibilityLabel("Play \(clip.title)").gesture(swipe(clip))
             }
             VStack(alignment: .leading, spacing: 8) {
                 if isYours(clip) { RainbowText("You follow them") }
@@ -144,14 +147,16 @@ struct WorthWatchPart: View {
                         Button(left.isEmpty ? "see your picks" : "next video", action: next).buttonStyle(Pill(isOn: true))
                         KeepButton(item: .clip(clip), isPill: true)
                     } else {
-                        Button("worth it") { call(clip, true) }.buttonStyle(Pill(isOn: true))
-                        Button("skip it") { call(clip, false) }.buttonStyle(Pill())
+                        Button("← skip it") { call(clip, false) }.buttonStyle(Pill()).accessibilityLabel("Skip it")
+                        Button("worth it →") { call(clip, true) }.buttonStyle(Pill(isOn: true)).accessibilityLabel("Worth it")
                     }
                 }
                 .padding(.top, 10)
             }
-            .padding(.horizontal, 16).padding(.top, 18)
+            .padding(.horizontal, 16).padding(.top, 18).frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect).gesture(swipe(clip))
         }
+        .rotationEffect(.degrees(offset(clip) / 60)).offset(x: offset(clip))
         .sensoryFeedback(.success, trigger: verdict) { $1 != nil }
     }
 
@@ -187,10 +192,40 @@ struct WorthWatchPart: View {
         .padding(.horizontal, 16)
     }
 
+    private func offset(_ clip: Clip) -> CGFloat { dragged?.id == clip.id ? dragged?.x ?? 0 : 0 }
+    // What letting go would say
+    private func way(_ clip: Clip) -> String? {
+        let x = offset(clip)
+        return again == nil && verdict == nil && abs(x) > 24 ? (x > 0 ? "worth it" : "skip it") : nil
+    }
+
+    // The video follows the finger: right is worth it, left skips it, and the next one is there at once. One that's called
+    // already just goes.
+    private func swipe(_ clip: Clip) -> Swipe {
+        Swipe { x in
+            if !isLeaving { dragged = (clip.id, x) }
+        } onEnd: { x, speed in
+            guard !isLeaving else { return }
+            guard abs(x) > 80 || abs(x) > 40 && abs(speed) > 400 && (speed > 0) == (x > 0) else { return withAnimation(.spring(duration: 0.3)) { dragged = (clip.id, 0) } }
+            isLeaving = true
+            withAnimation(.easeOut(duration: 0.16)) { dragged = (clip.id, x > 0 ? 500 : -500) } completion: {
+                isLeaving = false
+                if again != nil || verdict != nil { next() } else { call(clip, x > 0, isSwiped: true) }
+                dragged = nil
+            }
+        }
+    }
+
     private func said(_ clip: Clip) -> String { FiveVideos.share(votes[clip.id]).map { "\($0)% say it’s worth it." } ?? "You’re one of the first to call it." }
 
-    private func call(_ clip: Clip, _ isWorth: Bool) {
-        withAnimation(.easeOut(duration: 0.25)) { today.calls[clip.id] = isWorth; verdict = clip.id; hasAnswer = false }
+    private func call(_ clip: Clip, _ isWorth: Bool, isSwiped: Bool = false) {
+        guard isSwiped || !isLeaving && dragged?.x ?? 0 == 0 else { return } // Lifting the finger isn't a tap
+        withAnimation(.easeOut(duration: 0.25)) {
+            today.calls[clip.id] = isWorth
+            verdict = isSwiped ? nil : clip.id
+            if isSwiped { playing = nil }
+            hasAnswer = false
+        }
         Task {
             let found = await VideoCalls.call(clip.id, isWorth, app.account)
             if let found { votes[clip.id] = found }

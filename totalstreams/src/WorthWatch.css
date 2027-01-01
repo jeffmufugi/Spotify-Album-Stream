@@ -148,6 +148,10 @@
   }
 }
 
+.ww-way {
+  display: none;
+}
+
 .ww-end {
   padding-top: 14px;
   display: grid;
@@ -211,8 +215,48 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .np .ww {
+    overflow-x: clip;
+    margin: 0 calc(-1 * var(--gap));
+    padding-right: var(--gap);
+    padding-left: var(--gap);
+  }
+
   .ww-stage {
     margin: 0 calc(-1 * var(--gap));
+  }
+
+  .ww-body {
+    touch-action: pan-y; /* Sideways calls it */
+    will-change: transform;
+  }
+
+  /* What letting go would say. */
+  .ww-body:is([data-way="worth it"], [data-way="skip it"]) .ww-stage::after {
+    content: "worth it";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 45%);
+    color: #f2f2f2;
+    font-family: Inter, sans-serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+  }
+
+  .ww-body[data-way="skip it"] .ww-stage::after {
+    content: "skip it";
+  }
+
+  /* On the side they swipe to. */
+  .ww-calls.is-choice {
+    flex-direction: row-reverse;
+  }
+
+  .ww-way {
+    display: inline;
   }
 
   .ww-end li img {

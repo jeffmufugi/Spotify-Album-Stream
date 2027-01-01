@@ -8,6 +8,9 @@ struct CultureView: View {
     @State private var songs: [SongStory] = [] // One a day
     @State private var songsDay: Date?
     @State private var showsAll = false // Of the headlines
+    @State private var lead: String? // The top story in the picture
+    @State private var startedOn = 0 // Where a swipe began
+    @State private var isSwiping = false
     private static let firstHeadlines = 5
     @Environment(AppModel.self) private var app
 
@@ -73,9 +76,28 @@ struct CultureView: View {
         .section(name)
     }
 
+    // A finger flicks through the top stories, picture and headline at once.
+    private var flick: Swipe {
+        let stories = culture.topStories, step: CGFloat = 56 // How far from one to the next
+        return Swipe(isOn: !isOpen) {
+            startedOn = stories.firstIndex { $0.id == lead } ?? 0
+            isSwiping = true
+        } onMove: { x in
+            let steps = Int((abs(x) + step / 2) / step) * (x < 0 ? 1 : -1) // The first one comes sooner
+            guard !stories.isEmpty else { return }
+            let next = stories[(((startedOn + steps) % stories.count) + stories.count) % stories.count].id
+            if lead != next { lead = next }
+        } onEnd: { _, _ in
+            Task { isSwiping = false } // Lifting the finger isn't a tap
+        }
+    }
+
     // One picture from edge to edge over its own story, which is larger than the rest.
     private var topStories: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let stories = culture.topStories
+        let first = stories.first { $0.id == lead } ?? stories.first
+        let inOrder = [first].compactMap { $0 } + stories.filter { $0.id != first?.id }
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text("WHAT EVERYONE’S TALKING ABOUT").headline(32).accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -98,12 +120,15 @@ struct CultureView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 6)
             VStack(spacing: 0) {
-                ForEach(Array(culture.topStories.enumerated()), id: \.element.id) { place, story in
+                ForEach(Array(inOrder.enumerated()), id: \.element.id) { place, story in
                     if place == 0 {
                         SeenPicture(story: story, isResting: app.tab == .culture && reading == nil) { isOpen = $0 } photo: { Picture(url: story.image).aspectRatio(1, contentMode: .fit) }
                             .overlay(alignment: .bottomLeading) { if !isOpen { HearIt(story: story).padding(12) } }
+                            .overlay(alignment: .bottom) {
+                                if !isOpen { HStack(spacing: 3) { ForEach(stories) { ($0.id == story.id ? Color.ink : .white.opacity(0.5)).frame(height: 4) } }.accessibilityHidden(true) }
+                            }
                     }
-                    Button { read(story) } label: {
+                    Button { if !isSwiping { read(story) } } label: {
                         VStack(alignment: .leading, spacing: 0) {
                             if place > 0 { Rule().padding(.horizontal, 16) }
                             VStack(alignment: .leading, spacing: 8) {
@@ -113,12 +138,15 @@ struct CultureView: View {
                             .multilineTextAlignment(.leading)
                             .padding(.horizontal, 16).padding(.vertical, 18)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                        .frame(maxWidth: .infinity, minHeight: place == 0 ? 190 : nil, alignment: .topLeading) // So the rest hold still.contentShape(.rect)
                     }
                     .buttonStyle(Pressed())
                 }
             }
+            .contentShape(.rect).gesture(flick) // On all of them, as the picture itself changes under the finger
             .id(culture.set).transition(.opacity)
+            .sensoryFeedback(.selection, trigger: lead)
+            .onChange(of: culture.set) { lead = nil }
         }
     }
 
