@@ -4,6 +4,7 @@
 }
 
 .dh {
+  --lead: 60px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--side);
   column-gap: var(--gap);
@@ -42,6 +43,127 @@
 
 .dh-info {
   position: relative;
+  z-index: 1; /* The small cover can hang over the big one's edge */
+  cursor: pointer; /* Anything blank leads to the next one */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Up to the edge of the page and the cover. */
+.dh-info::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--gap));
+  content: "";
+}
+
+/* The next cover, small. It waits beside the number, and comes along with the mouse (see useNextCover.jsx). */
+.dh-spot {
+  position: absolute;
+  top: 16px;
+  right: 0;
+  width: var(--lead);
+}
+
+.dh .dh-lead {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: var(--lead);
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--text-small);
+  text-align: left;
+  will-change: transform;
+}
+
+.dh-lead.is-along {
+  pointer-events: none;
+}
+
+.dh-lead-cover {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #ddd;
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+}
+
+.dh-lead:is(.is-along, :hover) .dh-lead-cover {
+  box-shadow: 0 8px 22px -6px rgb(0 0 0 / 35%);
+  scale: 1.08;
+}
+
+/* The next one is dealt as this one leaves. */
+.dh-lead-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: dh-dealt 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes dh-dealt {
+  from {
+    opacity: 0;
+    transform: translateX(45%);
+  }
+}
+
+.dh-lead-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  line-height: 1;
+}
+
+/* Beside the mouse there can be words behind it. */
+.is-along .dh-lead-word {
+  width: max-content;
+  min-width: 100%;
+  margin-top: 8px;
+  padding: 4px 6px;
+  gap: 8px;
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.dh-lead svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+}
+
+.dh-lead.is-back svg {
+  order: -1;
+  rotate: 180deg;
+}
+
+/* The big cover grows out of the small one. */
+.is-grown .dh-cover {
+  overflow: visible;
+}
+
+.is-grown .hp-slide {
+  animation: none;
+  transform-origin: 0 0;
+}
+
+.dh-cover .hp-slide {
+  background: #ddd center / cover; /* The small picture, until the big one is in */
+}
+
+/* Going back, it comes from the other side. */
+.dh.is-back .hp-slide {
+  animation-name: dh-back;
+}
+
+@keyframes dh-back {
+  from {
+    transform: translateX(-100%);
+  }
 }
 
 /* Beside "Trending #1": albums or songs, and where the songs are popular. */
@@ -150,6 +272,7 @@
 }
 
 .dh-count {
+  position: relative;
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
@@ -171,6 +294,8 @@
 
 .dh-links {
   display: flex;
+  width: fit-content; /* Beside them is blank */
+  max-width: 100%;
   gap: 10px;
   padding-top: 18px;
 }
@@ -328,6 +453,31 @@
     animation: none;
   }
 
+  /* Beside its word, in line with the number. */
+  .dh {
+    --lead: 102px;
+  }
+
+  .dh-spot {
+    top: 12px;
+  }
+
+  .dh .dh-lead {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dh-lead-cover {
+    width: 44px;
+  }
+
+  .dh-lead-word {
+    gap: 6px;
+    margin: 0;
+  }
+
   /* Every title takes the same room, so the page below stays still. */
   .dh .ap-title {
     --tall: 76px;
@@ -376,6 +526,17 @@
   }
 }
 
+/* Small phones only have room for the small cover. */
+@media (max-width: 359px) {
+  .dh {
+    --lead: 44px;
+  }
+
+  .dh-lead-word {
+    display: none;
+  }
+}
+
 /* The smallest phones only have room for its icon. */
 @media (max-width: 350px) {
   .dh .dh-short {
@@ -415,7 +576,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dh-album,
-  .dh-regions {
+  .dh-regions,
+  .dh .hp-slide,
+  .dh-lead-cover img {
     animation: none;
   }
 }
