@@ -1,6 +1,6 @@
 import { getCache } from "@vercel/functions";
 import { SPARE } from "./_limits.js";
-import { albumParams, askSpotify, keepAlbum, keptAlbum } from "./_spotify.js";
+import { albumParams, askSpotify, keepAlbum, keptAlbum, knownLookups } from "./_spotify.js";
 
 // The latest day's streams of an album that Kworb doesn't list yet: its Spotify total, checked once a day at most,
 // against the check before. Each check is one lookup, so only one album gets this.
@@ -30,7 +30,7 @@ export default async function ownDaily(id, now = Date.now()) {
     // Only the live site checks, so previews and localhost don't use up lookups.
     if (process.env.VERCEL_ENV !== "production" || !process.env.RAPIDAPI_KEY) return known.daily ?? null;
     if (now - known.tried < WAIT) return known.daily ?? null;
-    const lookups = await cache.get("lookups");
+    const lookups = await knownLookups();
     if (lookups && lookups.left <= SPARE && !(lookups.resets < now)) return known.daily ?? null;
 
     if (!known.base) {

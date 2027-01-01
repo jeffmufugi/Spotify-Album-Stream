@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
 import { getCache } from "@vercel/functions";
 
 // Asks RapidAPI, which has a monthly limit. The key stays on the server.
 const HOST = "spotify23.p.rapidapi.com";
+
+// Each key has its own count, so a new one doesn't wait for the old one's month to end. Only a scrambled bit of it is kept.
+export const lookupsKey = () => `lookups-${createHash("sha256").update(process.env.RAPIDAPI_KEY ?? "").digest("hex").slice(0, 12)}`;
+export const knownLookups = () => getCache().get(lookupsKey()).catch(() => null);
 
 // RapidAPI says with each answer how many lookups are left. Kept for the admin page (see usage.js).
 const keepLookups = async ({ headers }) => {
@@ -9,7 +14,7 @@ const keepLookups = async ({ headers }) => {
   if (!Number.isFinite(left)) return;
   const at = Date.now();
   const lookups = { left, limit: Number.isFinite(limit) ? limit : null, resets: Number.isFinite(seconds) ? at + seconds * 1000 : null, at };
-  await getCache().set("lookups", lookups, { ttl: 40 * 24 * 60 * 60 }).catch(() => {});
+  await getCache().set(lookupsKey(), lookups, { ttl: 40 * 24 * 60 * 60 }).catch(() => {});
 };
 
 export const askSpotify = async (endpoint, params) => {
