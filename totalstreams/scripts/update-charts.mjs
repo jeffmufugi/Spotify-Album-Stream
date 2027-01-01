@@ -55,9 +55,10 @@ const key =
 const isDaily = process.argv.includes("--daily");
 if (!key && !isDaily) throw new Error("Set RAPIDAPI_KEY in .env.local first");
 
-let remaining;
+let remaining; // Unknown until the first answer
 const get = async (path) => {
   if (isDaily) throw new Error(`${path}: the daily update uses no lookups`);
+  if (Number(remaining) <= 0) throw new Error(`${path}: no lookups left this month`); // Extra ones cost money
   const res = await fetch(`https://${HOST}/${path}`, {
     headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
     signal: AbortSignal.timeout(15000),

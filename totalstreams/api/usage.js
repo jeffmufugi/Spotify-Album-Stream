@@ -1,4 +1,4 @@
-import { getCache } from "@vercel/functions";
+import { knownLookups } from "./_spotify.js";
 
 // How many Spotify lookups are left this month, for the admin page only. The database says whether whoever
 // is asking is an admin. Both values are public by design (see .env.production).
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(6000),
     });
     if (!answer.ok || (await answer.json()) !== true) return res.status(403).json({ error: "Admins only" });
-    return res.status(200).json({ lookups: (await getCache().get("lookups").catch(() => null)) ?? null });
+    return res.status(200).json({ lookups: (await knownLookups()) ?? null });
   } catch (error) {
     console.error(`usage: ${error.message}`);
     return res.status(502).json({ error: "Couldn't check" });

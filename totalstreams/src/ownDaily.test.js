@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getCache } from "@vercel/functions";
 import ownDaily, { compare } from "../api/_ownDaily.js";
+import { knownLookups } from "../api/_spotify.js";
 
 const HOUR = 3600000;
 const now = Date.parse("2026-12-31T12:00:00Z");
@@ -53,5 +53,5 @@ test("asks once a day at most, only on the live site, and leaves some lookups", 
   await ownDaily("a", start + 72 * HOUR);
   await ownDaily("a", start + 96 * HOUR);
   assert.equal(asked, 4);
-  assert.equal((await getCache().get("lookups")).left, 15);
+  assert.equal((await knownLookups()).left, 15);
 });

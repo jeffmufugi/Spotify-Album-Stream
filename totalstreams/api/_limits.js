@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { getCache } from "@vercel/functions";
+import { knownLookups } from "./_spotify.js";
 
 // Keeps a script from using up the month's Spotify lookups. Only new lookups count, not saved answers.
 const HOUR = 60 * 60; // Seconds
@@ -31,7 +32,7 @@ const visitorKey = (headers, hour) => {
 export const takeLookup = async (headers, now = Date.now()) => {
   const visitor = visitorKey(headers, Math.floor(now / (HOUR * 1000)));
   const day = `lookups-${new Date(now).toISOString().slice(0, 10)}`;
-  const [mine, today, lookups] = await Promise.all([visitor ? readCount(visitor) : 0, readCount(day), getCache().get("lookups").catch(() => null)]);
+  const [mine, today, lookups] = await Promise.all([visitor ? readCount(visitor) : 0, readCount(day), knownLookups()]);
   if (mine >= PER_VISITOR) return false;
   if (today >= (lookups?.limit ? Math.max(FEWEST, Math.ceil(lookups.limit / SHARE)) : UNKNOWN)) return false;
   if (lookups && lookups.left <= SPARE && !(lookups.resets < now)) return false;
