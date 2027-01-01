@@ -7,10 +7,27 @@ const SWIPE = 40; // How far two fingers go on a trackpad for one step
 const QUIET = 120; // A trackpad glides on after the fingers lift. This long without a move, and it's over.
 const TAKEN = "a, button, input, select, ol, .dh-links, .dh-lists"; // Not blank, and neither is the space between them
 
+const ROOM = 12; // Kept free between the cover and the words
+
+// Whether the cover would touch words or buttons, with its corner at `x`, `y` on the screen.
+function isInTheWay(box, cover, x, y) {
+  const right = x + cover.offsetWidth + ROOM;
+  const bottom = y + cover.offsetHeight + ROOM;
+  const touches = (rect) => rect.width > 0 && rect.left < right && rect.right > x - ROOM && rect.top < bottom && rect.bottom > y - ROOM;
+  if ([...box.querySelectorAll(".dh-lists, .dh-links, .dh-next")].some((part) => touches(part.getBoundingClientRect()))) return true;
+  const walker = document.createTreeWalker(box.querySelector(".dh-flick"), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    range.selectNodeContents(walker.currentNode);
+    if ([...range.getClientRects()].some(touches)) return true;
+  }
+  return false;
+}
+
 const isStill = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The next cover, small, waits in the blank part of a slideshow. It comes along with the mouse over anything blank,
-// where a click brings it in. So do a swipe on a trackpad and the arrow keys, and those go back too.
+// The next cover, small, waits in the blank part of a slideshow. It comes along with the mouse where it has room, and
+// never covers words. A click on anything blank, or on plain words, brings it in. So do a swipe on a trackpad and the arrow keys, and those go back too.
 // `area` is the ref of the slideshow, `.dh-info` in it holds the blank part, and `.dh-spot` is where the cover waits.
 // `step` gets 1 or -1, and where the small cover is. Put the result in `.dh-info`.
 export default function useNextCover({ area, index, next, previous, step }) {
@@ -19,6 +36,8 @@ export default function useNextCover({ area, index, next, previous, step }) {
   const [isLeft, setBack] = useState(false);
   const isBack = isLeft && index > 0;
   const latest = useRef();
+  const last = useRef(null); // The mouse's last move over something blank
+  const again = useRef(null);
   const place = useRef({ x: 0, y: 0, mouse: null, frame: 0, isPlaced: false });
   const go = (by) => step(by, picture.current.getBoundingClientRect());
   useLayoutEffect(() => {
@@ -65,7 +84,10 @@ export default function useNextCover({ area, index, next, previous, step }) {
   }, [area, glide]);
 
   // Another slide can have a longer title.
-  useEffect(glide, [index, glide]);
+  useEffect(() => {
+    glide();
+    again.current?.(); // Its words can be where the cover hangs
+  }, [index, glide]);
 
   useEffect(() => {
     const box = area.current;
@@ -78,18 +100,26 @@ export default function useNextCover({ area, index, next, previous, step }) {
     };
 
     const rest = () => {
+      last.current = null;
       place.current.mouse = null;
       button.current.classList.remove("is-along");
+      info.classList.remove("leads-back");
       setBack(false);
       glide();
     };
     const follow = (event) => {
       if (event.pointerType !== "mouse") return;
       if (isStill() || event.buttons || !isBlank(event)) return rest();
+      last.current = event;
       const { left, top } = info.getBoundingClientRect();
-      place.current.mouse = { x: event.clientX - left + OFF, y: event.clientY - top + OFF };
-      button.current.classList.add("is-along");
-      setBack(leadsBack(event));
+      const x = event.clientX + OFF;
+      const y = event.clientY + OFF;
+      const hasRoom = !isInTheWay(info, button.current, x, y);
+      place.current.mouse = hasRoom ? { x: x - left, y: y - top } : null;
+      button.current.classList.toggle("is-along", hasRoom);
+      const isBack = leadsBack(event);
+      info.classList.toggle("leads-back", isBack);
+      setBack(isBack);
       glide();
     };
 
@@ -127,6 +157,12 @@ export default function useNextCover({ area, index, next, previous, step }) {
       latest.current.go(by);
     };
 
+    // What was under the mouse left with the slide before.
+    again.current = () => {
+      if (!last.current) return;
+      const { clientX, clientY } = last.current;
+      follow({ clientX, clientY, pointerType: "mouse", buttons: 0, target: document.elementFromPoint(clientX, clientY) ?? document.body });
+    };
     box.addEventListener("pointermove", follow);
     box.addEventListener("pointerleave", rest);
     box.addEventListener("mousedown", press);

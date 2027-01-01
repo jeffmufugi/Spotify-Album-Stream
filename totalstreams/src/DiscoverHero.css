@@ -81,6 +81,11 @@
   pointer-events: none;
 }
 
+/* Over words the small cover keeps away, so the pointer says it. */
+.dh-info.leads-back {
+  cursor: w-resize;
+}
+
 .dh-lead-cover {
   display: block;
   aspect-ratio: 1;
@@ -100,7 +105,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: dh-dealt 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: dh-dealt 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes dh-dealt {
@@ -246,8 +251,20 @@
   }
 }
 
+/* Short, so the words can be read right away. */
 .dh-album {
-  animation: ap-slide 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: dh-words 0.25s ease-out;
+}
+
+@keyframes dh-words {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+.dh .hp-slide {
+  animation-duration: 0.45s;
 }
 
 .dh-all {

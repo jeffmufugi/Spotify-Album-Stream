@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import PlayMark from "./PlayMark";
 
 // Holds a slideshow while the pointer, a finger or the keyboard is on it, and lets the visitor stop it. For
-// visitors who asked for less motion it starts stopped. `current` is the slide it shows.
+// visitors who asked for less motion, and on phones, it starts stopped. `current` is the slide it shows.
+// Call `stop` when they pick a slide themselves, so the next one doesn't come before they're done with it.
 // Spread `area` on the slideshow's element, and put the button inside.
+const STILL = "(prefers-reduced-motion: reduce), (max-width: 760px), (max-width: 1000px) and (orientation: portrait)";
+
 export default function useSlideshow(current) {
   const ref = useRef(null);
-  const [isStopped, setStopped] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [isStopped, setStopped] = useState(() => matchMedia(STILL).matches);
   const [isOver, setOver] = useState(false);
   const [isFocused, setFocused] = useState(false);
 
@@ -17,6 +20,7 @@ export default function useSlideshow(current) {
 
   return {
     isHeld: isStopped || isOver || isFocused,
+    stop: () => setStopped(true),
     area: {
       ref,
       onPointerEnter: () => setOver(true), // A finger enters when it touches, and leaves when it lifts
