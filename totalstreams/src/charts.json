@@ -5041,5 +5041,151 @@
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/a6/81/0fa681ef-af42-7b3f-7f62-9a43c2d8c222/mzaf_5126272821207786596.plus.aac.p.m4a"
       }
     }
+  ],
+  "comebacks": [
+    {
+      "id": "3PzsbWSQdLCKDLxn7YZfkM",
+      "name": "I'm on Fire",
+      "artist": "Bruce Springsteen",
+      "artistId": "3eqjTLE0HfPfh78zjh6TqT",
+      "year": 1985,
+      "where": "in the UK",
+      "days": 1,
+      "day": 71325,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e02a43a6482e327d623bb0c0f77",
+      "apple": {
+        "url": "https://music.apple.com/us/album/im-on-fire/203708420?i=203708893&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c0/fd/13/c0fd13c2-b5de-7641-8876-83e32e562916/mzaf_4663906010691812455.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "7k6IzwMGpxnRghE7YosnXT",
+      "name": "Me & U",
+      "artist": "Cassie",
+      "artistId": "27FGXRNruFoOdf1vP8dqcH",
+      "year": 2006,
+      "where": "in the US",
+      "days": 5,
+      "day": 330260,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f4c4ee507c2558262869f415",
+      "apple": {
+        "url": "https://music.apple.com/us/album/me-u/171980142?i=171980163&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/ed/33/3aed3375-b4e3-6cb3-c5aa-183ea2290d3f/mzaf_9039677844241740563.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "56KqaFSGTb7ifpt16t5Y1N",
+      "name": "Rock the Casbah",
+      "artist": "The Clash",
+      "artistId": "3RGLhK1IP9jnYFH4BRFJBS",
+      "year": 1983,
+      "where": "in the UK",
+      "days": 6,
+      "day": 101756,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e02280b72ca76b4734debfc190e",
+      "apple": {
+        "url": "https://music.apple.com/us/album/rock-the-casbah/685585931?i=685585942&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/95/da/0e/95da0e10-252b-04ff-6650-3af8916d8fc9/mzaf_12285926955958875851.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "1jlG3KJ3gdYmhfuySFfpO1",
+      "name": "I'm with You",
+      "artist": "Avril Lavigne",
+      "artistId": "0p4nmQO2msCgU4IF37Wi3j",
+      "year": 2003,
+      "where": "in the UK",
+      "days": 9,
+      "day": 77058,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f7ec724fbf97a30869d06240",
+      "apple": {
+        "url": "https://music.apple.com/us/album/im-with-you/315025768?i=315025828&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ef/1e/54/ef1e5406-eabd-fd30-ba25-cca051608367/mzaf_15345095558424127211.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "40riOy7x9W7GXjyGp4pjAv",
+      "name": "Hotel California",
+      "artist": "Eagles",
+      "artistId": "0ECwFtbIWEVNwjlrfc6xoL",
+      "year": 1977,
+      "where": "worldwide",
+      "days": 12,
+      "day": 1226308,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e024637341b9f507521afa9a778",
+      "apple": {
+        "url": "https://music.apple.com/us/album/hotel-california/635770200?i=635770202&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/7d/84/7b7d84d1-52e9-7fac-0a4b-8fde4dc5acaa/mzaf_3506302354204978680.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "0FLBNqc5oAiTt4J2e3fe3y",
+      "name": "Blurry",
+      "artist": "Puddle Of Mudd",
+      "artistId": "3dXaa6jwM7B52GZpaJEIr5",
+      "year": 2002,
+      "where": "in the US",
+      "days": 18,
+      "day": 319187,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e0253cf4c30b11cf78c7bf6b793",
+      "apple": {
+        "url": "https://music.apple.com/us/album/blurry/1444117177?i=1444117488&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/7f/37/1d7f3748-70f3-9ec2-1c9f-8a51e31e0238/mzaf_13321834818973391780.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "4LI7LqBRuXxLyEZ2fCQnit",
+      "name": "Out of Touch",
+      "artist": "Daryl Hall & John Oates",
+      "artistId": "77tT1kLj6mCWtFNqiOmP9H",
+      "year": 1985,
+      "where": "in the UK",
+      "days": 20,
+      "day": 105438,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e020320feb23e4090969b931fac",
+      "apple": {
+        "url": "https://music.apple.com/us/album/out-of-touch/273750173?i=273750255&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/b6/d2/02b6d23a-156e-f2be-5641-82819c7bd9cd/mzaf_13495677814674132652.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "2uwnP6tZVVmTovzX5ELooy",
+      "name": "Power Trip",
+      "artist": "J. Cole",
+      "artistId": "6l3HvQ5sa6mXTsMTB19rO5",
+      "year": 2013,
+      "where": "in the UK",
+      "days": 22,
+      "day": 74149,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c1bb124f993488cf21b269fc",
+      "apple": {
+        "url": "https://music.apple.com/us/album/power-trip-feat-miguel/1529510479?i=1529510489&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a9/39/bb/a939bb21-8ccd-4d6e-269a-a1f7a459dca0/mzaf_13743459880089508221.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "0ee1DiZF94NSqqpG0XHUzH",
+      "name": "Livin' On A Prayer",
+      "artist": "Bon Jovi",
+      "artistId": "58lV9VcRSjABbAbfWS6skp",
+      "year": 1987,
+      "where": "worldwide",
+      "days": 36,
+      "day": 1166515,
+      "date": "2026-12-30",
+      "image": "https://i.scdn.co/image/ab67616d00001e0249e6168f69625252689c2526",
+      "apple": {
+        "url": "https://music.apple.com/us/album/livin-on-a-prayer/1422954626?i=1422955211&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/15/30/75153020-b7c4-7958-8907-4aa1b965dc24/mzaf_2377504467597068152.plus.aac.p.m4a"
+      }
+    }
   ]
 }

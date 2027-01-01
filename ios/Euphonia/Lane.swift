@@ -26,7 +26,7 @@ enum Heard {
 
 @MainActor
 enum Lane {
-    static func isHit(_ song: Song) -> Bool { (song.streams ?? 0) >= Race.billion } // Everyone knows them, so they aren't a discovery
+    static func isHit(_ song: Song) -> Bool { (song.streams ?? 0) >= 1_000_000_000 } // Everyone knows them, so they aren't a discovery
 
     // Whose songs the listener keeps already
     static func yours(_ library: Library) -> [Artist.Face] {

@@ -14,6 +14,7 @@ import { fetchFreeAlbum } from "../api/_freeAlbum.js";
 import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
+import { fetchComebacks } from "./comebacks.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
@@ -320,6 +321,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     trendingSongs: trendingSongs.map((song) => ({ ...song, apple: withApple([song])[0].apple })),
     topSongs: withApple(topSongs),
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
+    comebacks,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   await saveSimilar(similar);
@@ -328,6 +330,13 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
 
 const albums = await fetchTrending();
 const trending = albums.map(({ songs, ...album }) => album);
+// Old songs that only just reached the daily charts
+const comebacks = await fetchComebacks(previous.comebacks)
+  .then((songs) => addAppleSongs(songs, previous.comebacks))
+  .catch((error) => {
+    console.warn(`Kept last time's comebacks. ${error.message}`);
+    return previous.comebacks ?? [];
+  });
 if (isDaily) {
   const { trendingSongs, topSongs, streamedAlbums } = await freshTotals(previous);
   const known = new Map([...previous.trending.map(({ song }) => song), ...previous.trendingSongs, ...previous.topSongs].filter((song) => song?.apple).map((song) => [song.id, song.apple]));
@@ -343,6 +352,7 @@ if (isDaily) {
     trendingSongs,
     topSongs,
     streamedAlbums,
+    comebacks,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);

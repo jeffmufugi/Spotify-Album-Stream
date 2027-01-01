@@ -9,10 +9,9 @@ struct DiscoverView: View {
                 if let charts = app.charts {
                     VStack(alignment: .leading, spacing: 26) {
                         Hero(charts: charts).id("top")
-                        GamePart(charts: charts).section("Game")
+                        YearPart().section("Your year")
                         LanePart(charts: charts).section("Your lane")
-                        let races = Race.all(charts, app.daily)
-                        if races.count >= 3 { RacePart(races: races).section("Race") }
+                        if charts.comebacks.count >= 3 { ComebacksPart(songs: charts.comebacks).section("Comebacks") }
                         if !charts.nextShows.isEmpty { TourPart(shows: charts.nextShows).section("Tour") }
                         ReleasesPart(charts: charts).section("New")
                         ChartsPart(charts: charts).section("Charts")
@@ -52,6 +51,7 @@ private struct Hero: View {
     @State private var kind = Kind.albums
     @State private var days: [String: Site.Day]?
     @State private var hasFailed = false
+    @State private var tracks: [String: [Song]] = [:] // The albums' songs, for what their numbers mean
     @State private var current: String?
     @State private var region = Kind.global // Where the songs are popular, kept while the albums show
     @State private var isHeld = false
@@ -105,6 +105,7 @@ private struct Hero: View {
         }
         .task(id: "\(current ?? "")\(kind)\(isWaiting)") { await advance(items, from: index) }
         .task(id: "\(current ?? "")\(kind)\(items.count)") { await getReady(items, around: index) }
+        .task(id: "\(current ?? "")\(kind)\(items.count)count") { await count(items, from: index) }
         .onScrollVisibilityChange(threshold: 0.25) { isSeen = $0 }
     }
 
@@ -208,7 +209,8 @@ private struct Hero: View {
             .lineLimit(1).padding(.top, 6)
             Rule().padding(.vertical, 14)
             Text(item.plays == nil ? "TOTAL STREAMS:" : "STREAMS IN ONE DAY\(day):")
-            let streams = item.plays ?? item.album?.streams ?? 0
+            let counted = tracks[item.id].map { $0.reduce(0) { $0 + ($1.streams ?? 0) } }
+            let streams = item.plays ?? counted ?? item.album?.streams ?? 0
             Text(streams.full).figure(38).contentTransition(.numericText(value: Double(streams))).lineLimit(1).minimumScaleFactor(0.7)
                 .animation(.snappy(duration: 0.45), value: streams) // Rolls during a flick too
             HStack(spacing: 0) {
@@ -216,6 +218,8 @@ private struct Hero: View {
                 if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
             }
             .foregroundStyle(.soft).lineLimit(1).minimumScaleFactor(0.8)
+            // Always takes the same room, so nothing below moves between slides
+            Text(meaning(item, rank - 1) ?? " ").font(.mono(15)).lineSpacing(3).lineLimit(4, reservesSpace: true).minimumScaleFactor(0.8).padding(.top, 8)
             HStack(spacing: 8) {
                 if let song = item.song {
                     let isPlaying = player.isOn(song) && player.isPlaying
@@ -231,6 +235,21 @@ private struct Hero: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .animation(isSwiping ? nil : .easeOut(duration: 0.35), value: item.id) // A flick is a clean cut
+    }
+
+    // What the number means
+    private func meaning(_ item: Item, _ index: Int) -> String? {
+        if let plays = item.plays { return plays > 0 ? (kind == .us ? InScale.us(index, plays) : InScale.global(index, plays)) : nil }
+        return tracks[item.id].flatMap { InScale.album(index, $0.map { ($0.streams ?? 0, $0.ms ?? 0) }, out: item.album?.date) }
+    }
+
+    // The songs of the album that's up, and of the next one
+    private func count(_ items: [Item], from index: Int) async {
+        guard kind == .albums, !items.isEmpty else { return }
+        for item in [items[index], items[(index + 1) % items.count]] where tracks[item.id] == nil {
+            guard let album = item.album, let songs = try? await Site.fetchTracks(album) else { continue }
+            tracks[item.id] = songs
+        }
     }
 
     private var day: String {
