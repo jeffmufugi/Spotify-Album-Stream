@@ -156,7 +156,7 @@ struct WorthWatchPart: View {
             .padding(.horizontal, 16).padding(.top, 18).frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect).gesture(swipe(clip))
         }
-        .rotationEffect(.degrees(offset(clip) / 60)).offset(x: offset(clip))
+        .rotationEffect(.degrees(Double(offset(clip)) / 60)).offset(x: offset(clip))
         .sensoryFeedback(.success, trigger: verdict) { $1 != nil }
     }
 

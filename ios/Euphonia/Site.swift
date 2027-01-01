@@ -47,7 +47,7 @@ enum Site {
             streamedAlbums: albums("streamedAlbums"), trendingSongs: trendingSongs, topSongs: songs("topSongs"), mix: songs("mix"),
             albumMoves: Move.all(trending.map(\.id), before: before.albums.list.compactMap(\.text)),
             songMoves: Move.all(trendingSongs.map(\.id), before: before.songs.list.compactMap(\.text)),
-            tours: shows(json.dcShows.list + json.tours.list), known: faces(json.tours.list + json.dcShows.list, songs: songs("topSongs") + trendingSongs + songs("mix"))
+            comebacks: json.comebacks.list.compactMap(comeback), tours: shows(json.dcShows.list + json.tours.list), known: faces(json.tours.list + json.dcShows.list, songs: songs("topSongs") + trendingSongs + songs("mix"))
         )
     }
 
@@ -98,6 +98,33 @@ enum Site {
                      date: json.date.asDate, year: json.year.number, streams: json.streams.number, song: song(json.song))
     }
 
+    // MARK: Songs from years ago
+
+    private static func comeback(_ json: JSON) -> Comeback? {
+        guard let song = song(json), let year = json.year.number, let place = json.where.text, let days = json.days.number, let plays = json.day.number, let date = json.date.text.flatMap(day) else { return nil }
+        return Comeback(song: song, year: year, place: place, days: days, plays: plays, date: date)
+    }
+
+    private static func day(_ text: String) -> Date? { try? Date("\(text)T00:00:00Z", strategy: .iso8601) }
+
+    static func fetchYears() async throws -> (years: [Int: Year], day: Date) {
+        let json = try await fetch(address("/years.json"))
+        let found = json.years.value as? [String: Any] ?? [:]
+        guard let updated = json.updated.text.flatMap(day), !found.isEmpty else { throw Failed() }
+        return (found.reduce(into: [:]) { years, entry in
+            guard let key = Int(entry.key) else { return }
+            let year = JSON(entry.value)
+            let hits = year.songs.list.compactMap { json in
+                song(json).map { song in
+                    var song = song
+                    song.albumName = json.album.text
+                    return Year.Hit(song: song, place: json.place.number ?? 0, daily: json.daily.number ?? 0)
+                }
+            }
+            years[key] = Year(first: (year["first"].name.text ?? "", year["first"].artist.text ?? ""), hits: hits)
+        }, updated)
+    }
+
     // MARK: Songs of the day
 
     struct Day {
@@ -122,7 +149,7 @@ enum Site {
             guard let id = track.uri.uriID, let name = track.name.text else { return nil }
             let artist = track.artists.items.first
             return Song(id: id, name: name, artist: artist.profile.name.text ?? album.artist, artistID: artist.uri.uriID, albumID: album.id,
-                        image: album.image, streams: track.playcount.number ?? 0)
+                        image: album.image, streams: track.playcount.number ?? 0, ms: track.duration.totalMilliseconds.number)
         }
         if songs.isEmpty { throw Failed() }
         return songs

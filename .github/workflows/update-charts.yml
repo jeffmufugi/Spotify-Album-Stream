@@ -38,12 +38,15 @@ jobs:
           npm run charts -- --daily
         env:
           RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+      # The songs of each year, in the order they're played now
+      - run: |
+          if [ "$(date -u +%u)" = 5 ]; then npm run years || echo "Kept last week's years"; fi
       - run: npm run build
       - name: Save the new numbers
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/charts.json src/similar.json
+          git add src/charts.json src/similar.json public/years.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Update charts"
           # Something may have been merged since this started. Then the new numbers go on top of it.

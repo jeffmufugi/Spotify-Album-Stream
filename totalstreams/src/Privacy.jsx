@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <h1 className="ap-title">Privacy</h1>
         <p>Last updated {UPDATED}</p>
         <h2>Without an account</h2>
-        <p>Your name, songs, playlists, artists, shows, history and what you save for later are kept in your browser, not with us.</p>
+        <p>Your name, songs, playlists, artists, shows, history, what you save for later and the year you turned 17 are kept in your browser, not with us.</p>
         <p>To show you new videos, songs and shows, your page looks up the artists you follow, without your name.</p>
         <h2>With an account</h2>
         <p>We keep your email, your name, and the songs, playlists, artists and shows you saved, so your page works on all your devices. Your listening history, and the videos, stories, podcasts and albums you save for later, stay on the device.</p>

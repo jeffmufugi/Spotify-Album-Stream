@@ -11,6 +11,7 @@ struct Song: Identifiable, Hashable {
     var streams: Int?
     var preview: URL?
     var apple: URL?
+    var ms: Int? // How long it lasts, for an album's songs
     var albumName: String? // For songs from Apple Music, which come without a Spotify album
 
     var spotify: URL? { id.count == 22 ? URL(string: "https://open.spotify.com/track/\(id)") : nil }
@@ -83,6 +84,7 @@ struct Charts {
     var mix: [Song]
     var albumMoves: [String: Move]
     var songMoves: [String: Move]
+    var comebacks: [Comeback]
     var tours: [Show]
     var known: [Artist.Face] // Everyone the site has a photo of, the biggest first
 

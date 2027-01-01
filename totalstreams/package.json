@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "charts": "node scripts/update-charts.mjs",
+    "years": "node scripts/songs-of-years.mjs",
     "history": "node scripts/save-history.mjs"
   },
   "dependencies": {
