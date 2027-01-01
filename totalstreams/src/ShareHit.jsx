@@ -2,30 +2,33 @@ import { useEffect, useState } from "react";
 import { bigCover } from "./api";
 import Arrow from "./Arrow";
 import { drawFact } from "./drawCard";
-import { sayFact } from "./yearFacts";
+import { shortCount } from "./shortCount";
 
-// One fact as a picture to post. Phones open their share menu with it, and computers save it.
-export default function ShareFact({ question, item, year }) {
+const MANY = 5;
+
+// An old hit as a picture to post, with the biggest of its year and how much each is played now. Phones open their share menu with it, and computers save it.
+export default function ShareHit({ hit, text, day, songs }) {
   const [file, setFile] = useState(null); // Made ahead, as phones only open their share menu right after a tap
   const [message, setMessage] = useState(null);
-  const text = sayFact(question, item, year);
 
   useEffect(() => {
     let isCurrent = true;
     const canvas = document.createElement("canvas");
+    const biggest = songs.filter(({ id }) => id !== hit.id).sort((a, b) => a.place - b.place).slice(0, MANY - 1);
+    const five = [...biggest, hit].sort((a, b) => a.place - b.place);
     drawFact(canvas, {
-      image: bigCover(item.image),
-      number: question.show(item),
-      unit: [question.label?.(item), question.unit].filter(Boolean).join(" "),
-      name: item.name ?? item.artist,
-      artist: item.name && item.artist,
-      title: `US, ${year}`,
-      list: question.list.map((one) => ({ name: one.name ?? one.artist, number: question.show(one), isThis: one === item })),
-    }).then(() => canvas.toBlob((blob) => isCurrent && blob && setFile(new File([blob], `${year}-in-numbers.png`, { type: "image/png" }))), () => {});
+      image: bigCover(hit.image),
+      number: shortCount(hit.daily),
+      unit: `plays on ${day}`,
+      title: `No. ${hit.place} in ${hit.year}`,
+      name: hit.name,
+      artist: hit.artist,
+      list: five.map((one) => ({ place: one.place, name: one.name, number: shortCount(one.daily), isThis: one.id === hit.id })),
+    }).then(() => canvas.toBlob((blob) => isCurrent && blob && setFile(new File([blob], `${hit.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.png`, { type: "image/png" }))), () => {});
     return () => {
       isCurrent = false;
     };
-  }, [question, item, year]);
+  }, [hit, day, songs]);
 
   const share = async () => {
     try {

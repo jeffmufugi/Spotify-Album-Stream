@@ -1,28 +1,21 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import AddButton from "./AddButton";
 import AlbumLink from "./AlbumLink";
-import { bigCover, getJson } from "./api";
+import { bigCover } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import browserStore from "./browserStore";
 import PlayMark from "./PlayMark";
 import PreviewButton from "./PreviewButton";
 import { RateSong } from "./RateLine";
-import { introduce } from "./recentPlays";
 import { toSong } from "./songPool";
 import { FIRST_YEAR, LAST_YEAR, isYear, pace, storyYear, yearLine } from "./yearWords";
 import useNear from "./useNear";
+import useYears from "./useYears";
 import "./Then.css";
 
 const chosen = browserStore("yourYear", null, isYear); // Never leaves this browser
 const DECADES = [1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const pageOf = ({ name, artist, artistId }) => ({ song: name, artist, artistId });
-
-const fetchYears = async () => {
-  const { updated, years } = await getJson("/years.json");
-  introduce(Object.values(years).flatMap(({ songs }) => songs).map(toSong).filter(({ preview }) => preview));
-  return { years, day: new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) };
-};
 
 // The songs of the year the visitor turned 17, in the order the world plays them now, with where each one was back then.
 // People hold on to the music of their teens more than any other: https://www.jyu.fi/en/news/global-study-shows-why-the-songs-from-our-teens-leave-a-lasting-mark-on-us
@@ -31,7 +24,7 @@ export default function YourYear({ preview }) {
   const [story] = useState(() => storyYear());
   const year = own ?? story;
   const [ref, isNear] = useNear("years");
-  const { data } = useQuery({ queryKey: ["years"], queryFn: fetchYears, enabled: isNear, staleTime: Infinity });
+  const data = useYears(isNear);
   const found = data?.years[year];
   const songs = found?.songs ?? [];
   const [top, ...others] = songs;
@@ -55,7 +48,7 @@ export default function YourYear({ preview }) {
           <div className="th-lead">
             <AlbumLink find={pageOf(top)} className="th-cover" aria-label={`${top.name}: see the album`}>{() => <img src={bigCover(top.image)} alt="" loading="lazy" />}</AlbumLink>
             <div className="th-text">
-              <p className="ap-kind">Most played from {year}</p>
+              <p className="ap-kind">Still played from {year}</p>
               <p className="th-name">{top.name}</p>
               <p><ArtistLinks name={top.artist} id={top.artistId} /></p>
               <p className="th-count">{top.daily.toLocaleString("en-US")}</p>
@@ -73,7 +66,7 @@ export default function YourYear({ preview }) {
             </div>
           </div>
           <div>
-            <p className="th-head"><span>Played most today</span><span>Back then</span></p>
+            <p className="th-head"><span>Still played today</span><span>Back then</span></p>
             <ol className="is-single">
               {others.map((song, index) => (
                 <li key={song.id} className="ap-track">
@@ -90,7 +83,7 @@ export default function YourYear({ preview }) {
                 </li>
               ))}
             </ol>
-            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}, by Spotify streams on {data.day}.</p>
+            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}. Spotify streams on {data.day} by way of Kworb, which doesn&apos;t count every artist.</p>
           </div>
         </div>
       )}

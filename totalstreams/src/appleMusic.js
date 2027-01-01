@@ -56,8 +56,7 @@ const artistList = async (artist, entity) => {
 const albumsFromSongs = (name, artist) =>
   getResults("search", { term: `${withoutEdition(name)} ${artist}`, entity: "song", limit: "50" });
 
-// The album itself, as Apple lists it.
-export const findAlbum = async (name, artist, trackCount) => {
+const findAlbum = async (name, artist, trackCount) => {
   const score = (album) =>
     (plain(album.collectionName) === plain(name) ? 4 : 0) +
     (album.collectionExplicitness === "explicit" ? 2 : 0) +

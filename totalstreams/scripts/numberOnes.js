@@ -1,9 +1,8 @@
-// The parts of chart-year.mjs that only work with what they're given: Wikipedia's lists of what Billboard's US charts did in a year.
+// The parts of number-ones.mjs that only work with what they're given: Wikipedia's lists of what was No. 1 in a year.
 import { keyOf as albumKey } from "../src/albumKey.js";
 import { plain, plainName } from "./years.js";
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-const SIZE = 5;
 
 // Every table on a page, as rows of plain text. A cell that spans rows is in each of them.
 export const readTables = (markup) =>
@@ -25,14 +24,6 @@ export const readTables = (markup) =>
       }
       return [found];
     });
-  });
-
-// The rows of the tables whose headings fit `columns`, as { [column]: text }.
-const rowsOf = (markup, columns) =>
-  readTables(markup).flatMap(([head, ...rows]) => {
-    const places = Object.entries(columns).map(([name, pattern]) => [name, head.findIndex((text) => pattern.test(text))]);
-    if (places.some(([, at]) => at < 0)) return [];
-    return rows.filter((row) => row.length > 1).map((row) => Object.fromEntries(places.map(([name, at]) => [name, row[at] ?? ""])));
   });
 
 const dateIn = (year, text) => {
@@ -63,31 +54,4 @@ export const countWeeks = (weeks) => {
     else found.set(keyOf({ name, artist }), { date, name, artist, units, weeks: 1 });
   }
   return [...found.values()];
-};
-
-// How many songs each artist had in the top ten, which ones, and how many of those came in the same week.
-export const readTopTens = (markup) => {
-  const songs = rowsOf(markup, { date: /entry ?date/i, name: /^single/i, artist: /^artist/i });
-  return rowsOf(markup, { artist: /^artist/i, count: /number/i }).map(({ artist, count }) => {
-    const theirs = songs.filter((song) => plainName(song.artist.split(/ (?:and|featuring|with) |, /)[0]) === plainName(artist));
-    const weeks = new Map();
-    for (const { date } of theirs) weeks.set(date, (weeks.get(date) ?? 0) + 1);
-    return { artist, count: Number(count) || 0, atOnce: Math.max(0, ...weeks.values()), songs: theirs.map(({ name }) => name) };
-  });
-};
-
-// The best five by `by`, or nothing when the first isn't ahead of the second: then there's no one answer.
-export const topFive = (list, by) => {
-  const sorted = list.filter((item) => item[by] > 0).sort((a, b) => b[by] - a[by]).slice(0, SIZE);
-  return sorted.length === SIZE && sorted[0][by] > sorted[1][by] ? sorted : [];
-};
-
-// An album counts as new when it came out at most this long before the date of its first chart.
-const DAY = 24 * 60 * 60 * 1000;
-export const isDebut = ({ date, released }) => !released || Math.abs(Date.parse(date) - Date.parse(released)) < 24 * DAY;
-
-// The No. 1 albums that weren't there the year before, the biggest first. Some are still older, so the best few are looked up.
-export const newAlbums = (albums, before) => {
-  const earlier = new Set(before.map(keyOf));
-  return countWeeks(albums).filter((album) => album.units > 0 && !earlier.has(keyOf(album))).sort((a, b) => b.units - a.units);
 };

@@ -139,7 +139,7 @@ export async function drawScore(canvas, { title, score, note, tiles }) {
   write(pen, `${window.location.host}/game`, WIDTH - EDGE, WIDTH - 48, { size: 24, align: "right" });
 }
 
-// One fact about the year as a picture: who it's about, their number across them, and the five it was between.
+// One fact about a song as a picture: its number across the cover, and five songs by their place on a chart.
 export async function drawFact(canvas, { image, number, unit, name, artist, title, list }) {
   const [main] = await Promise.all([load(image), ...["600 100px Inter", "400 30px 'Roboto Mono'"].map((font) => document.fonts.load(font).catch(() => {}))]); // Another font will do
   canvas.width = WIDTH;
@@ -165,7 +165,7 @@ export async function drawFact(canvas, { image, number, unit, name, artist, titl
   list.forEach((one, index) => {
     const y = 994 + index * 50;
     const color = one.isThis ? "#a5dc4c" : "#fff";
-    write(pen, String(index + 1), EDGE, y, { size: 28, color });
+    write(pen, String(one.place), EDGE, y, { size: 28, color });
     write(pen, one.name, EDGE + 52, y, { ...TITLE, spacing: -0.03, size: 34, width: inside - 52 - 180, color });
     write(pen, one.number, WIDTH - EDGE, y, { size: 32, align: "right", color });
   });

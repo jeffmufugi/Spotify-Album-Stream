@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { countWeeks, isDebut, newAlbums, readTables, readTopTens, readWeeks, topFive } from "../scripts/chartYear.js";
+import { countWeeks, readTables, readWeeks } from "../scripts/numberOnes.js";
 import { findNumberOne, sayNumberOne } from "./numberOnes.js";
-import { questionsOf, sayFact, sayGuess } from "./yearFacts.js";
 
 const ALBUMS = `{| class="wikitable"
 |+Key
@@ -50,66 +49,6 @@ test("No. 1 weeks are counted for each album, and a new recording is its own", (
   const weeks = readWeeks(ALBUMS, 2026);
   assert.deepEqual(weeks[1], { date: "2026-05-30", name: "Iceman", artist: "Drake", units: 463000 });
   assert.deepEqual(countWeeks(weeks).map(({ name, units, weeks }) => [name, units, weeks]), [["1989", 90500, 1], ["Iceman", 463000, 2], ["1989 (Taylor's Version)", 98000, 1]]);
-  assert.deepEqual(newAlbums(weeks, [{ name: "1989 (Deluxe)", artist: "Taylor Swift" }]).map(({ name }) => name), ["Iceman", "1989 (Taylor's Version)"]);
-});
-
-test("a reissue isn't a debut", () => {
-  assert.ok(isDebut({ date: "2026-05-30", released: "2026-05-15" }));
-  assert.ok(!isDebut({ date: "2026-11-07", released: "2006-10-23" }));
-});
-
-test("top tens are counted for each artist, with the most in one week", () => {
-  const markup = `{|
-! Entry date
-! Single
-! Artist(s)
-! Peak
-|-
-| rowspan="2" | May 30
-| "[[One]]"
-| [[Drake (musician)|Drake]]
-| 1
-|-
-| "Two"
-| Drake featuring [[Future (rapper)|Future]]
-| 4
-|-
-| June 6
-| "Three"
-| Drake
-| 9
-|}
-{|
-! Artist
-! Numbers of songs
-|-
-! scope="row"| [[Drake (musician)|Drake]]
-| 3
-|}`;
-  assert.deepEqual(readTopTens(markup), [{ artist: "Drake", count: 3, atOnce: 2, songs: ["One", "Two", "Three"] }]);
-});
-
-test("a question needs five, with one clear answer", () => {
-  const five = (...counts) => counts.map((count) => ({ count }));
-  assert.equal(topFive(five(1, 9, 3, 3, 2, 1), "count")[0].count, 9);
-  assert.deepEqual(topFive(five(9, 9, 3, 2, 1), "count"), []);
-  assert.deepEqual(topFive(five(9, 3, 2), "count"), []);
-});
-
-test("facts read well", () => {
-  const list = [{ artist: "Drake", count: 10, atOnce: 9 }, { artist: "A", count: 7 }, { artist: "B", count: 5 }, { artist: "C", count: 4 }, { artist: "D", count: 3 }];
-  const [question] = questionsOf({ facts: { topTens: list, debuts: [] } });
-  assert.equal(sayFact(question, list[0], 2026), "Drake had 10 songs in the US top 10 in 2026. 9 of them got there in the same week.");
-  assert.deepEqual([0, 1, 4].map((at) => sayGuess(question, list[at])), ["You got it.", "Close. It was Drake.", "No, it was Drake."]);
-  assert.deepEqual(questionsOf(undefined), []);
-});
-
-test("the saved facts can be asked", async () => {
-  const { chartYear } = JSON.parse(await readFile(new URL("./charts.json", import.meta.url), "utf8"));
-  for (const { list, by, key } of questionsOf(chartYear)) {
-    assert.ok(list[0][by] > list[1][by], key);
-    for (const { image, artistId } of list) assert.ok(/^https:/.test(image) && /^\w{22}$/.test(artistId), key);
-  }
 });
 
 test("an album's line adds up its years, and only counts a first week at No. 1", async () => {
