@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import AddButton from "./AddButton";
@@ -61,6 +61,7 @@ const linesOf = (title) => {
 export default function DiscoverHero({ preview }) {
   // The last album stays underneath while the next one slides over it. A flick is a clean cut instead.
   const [{ current, last, isFlicked }, setSlide] = useState({ current: 0, last: albums[0].image });
+  const number = useRef(0); // So it rolls on from one album to the next
   const [isSongs, setSongs] = useState(false);
   const [region, setRegion] = useState("global");
   const [isWanted, setWanted] = useState(false);
@@ -149,7 +150,7 @@ export default function DiscoverHero({ preview }) {
             </p>
             <div className="dh-count">
               <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
-              <CountUp value={chart ? item.day : counted?.total || item.streams} />
+              <CountUp value={chart ? item.day : counted?.total || item.streams} last={number} />
               {chart ? (
                 <p className="ap-from">Spotify streams {place.where}</p>
               ) : (

@@ -56,6 +56,7 @@ private struct Hero: View {
     @State private var region = Kind.global // Where the songs are popular, kept while the albums show
     @State private var isHeld = false
     @State private var isSwiping = false
+    @Namespace private var line
     @State private var progress = 0.0
     @State private var isSeen = true
     @Environment(AppModel.self) private var app
@@ -86,7 +87,7 @@ private struct Hero: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 cover(items, index)
-                picker.padding(.horizontal, 16).padding(.top, 12)
+                picker.padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 6)
                 if items.indices.contains(index) { words(items[index], rank: index + 1, all: items) }
             }
             .modifier(Flick(ids: items.map(\.id), current: items.indices.contains(index) ? items[index].id : nil, isSwiping: $isSwiping) { isHeld = true; current = $0 })
@@ -143,40 +144,41 @@ private struct Hero: View {
         for step in [1, -1, 2, -2] where !Task.isCancelled { _ = await Pictures.load(items[(index + step + items.count * 2) % items.count].image?.cover(.large)) }
     }
 
-    // Albums or songs, and where the songs are popular.
+    // Albums or songs, and where the songs are popular. The menu's line slides under the one that's picked.
     private var picker: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 0) {
-                choice("Albums", isOn: kind == .albums) { kind = .albums }
-                choice("Songs", isOn: kind != .albums) { kind = region }
-            }
-            .padding(3).background(.black.opacity(0.05), in: .capsule)
+        HStack(spacing: 22) {
+            kindButton("Albums", isOn: kind == .albums) { kind = .albums }
+            kindButton("Songs", isOn: kind != .albums) { kind = region }
+            Spacer()
             if kind != .albums {
                 HStack(spacing: 0) {
-                    place("Global", .global)
-                    place("US", .us)
+                    regionButton("Global", .global)
+                    regionButton("US", .us)
                 }
-                .transition(.opacity.combined(with: .offset(x: -8)))
+                .padding(.trailing, -8)
+                .transition(.opacity.combined(with: .offset(x: 8)))
             }
         }
+        .frame(height: 44)
+        .background(alignment: .bottom) { Rule() }
         .buttonStyle(Pressed())
         .sensoryFeedback(.selection, trigger: kind)
     }
 
-    private func choice(_ name: String, isOn: Bool, pick: @escaping () -> Void) -> some View {
-        Button { withAnimation(.easeOut(duration: 0.25), pick) } label: {
-            Text(name).font(.inter(15)).tracking(-0.2).foregroundStyle(isOn ? Color.ink : .soft)
-                .padding(.horizontal, 15).frame(height: 32)
-                .background { if isOn { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 2, y: 1) } }
-                .contentShape(.rect.inset(by: -6))
+    private func kindButton(_ name: String, isOn: Bool, pick: @escaping () -> Void) -> some View {
+        Button { withAnimation(.snappy(duration: 0.4), pick) } label: {
+            Text(name).font(.inter(19)).tracking(-0.7).foregroundStyle(isOn ? Color.ink : .soft)
+                .frame(height: 44)
+                .overlay(alignment: .bottom) { if isOn { Rainbow.line.frame(height: 2).matchedGeometryEffect(id: "line", in: line) } }
+                .contentShape(.rect.inset(by: -8))
         }
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    private func place(_ name: String, _ spot: Kind) -> some View {
+    private func regionButton(_ name: String, _ spot: Kind) -> some View {
         Button { withAnimation(.easeOut(duration: 0.25)) { (region, kind) = (spot, spot) } } label: {
-            Text(name).font(.inter(15)).tracking(-0.2).foregroundStyle(kind == spot ? Color.ink : .soft)
-                .padding(.horizontal, 9).frame(height: 38).contentShape(.rect)
+            Text(name).font(.mono(15, light: kind != spot)).foregroundStyle(kind == spot ? Color.ink : .soft)
+                .padding(.horizontal, 8).frame(height: 44).contentShape(.rect)
         }
         .accessibilityAddTraits(kind == spot ? .isSelected : [])
     }
@@ -206,7 +208,9 @@ private struct Hero: View {
             .lineLimit(1).padding(.top, 6)
             Rule().padding(.vertical, 14)
             Text(item.plays == nil ? "TOTAL STREAMS:" : "STREAMS IN ONE DAY\(day):")
-            Text((item.plays ?? item.album?.streams ?? 0).full).figure(38).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
+            let streams = item.plays ?? item.album?.streams ?? 0
+            Text(streams.full).figure(38).contentTransition(.numericText(value: Double(streams))).lineLimit(1).minimumScaleFactor(0.7)
+                .animation(.snappy(duration: 0.45), value: streams) // Rolls during a flick too
             HStack(spacing: 0) {
                 Text("Spotify streams").font(.mono(13, light: true))
                 if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
