@@ -206,7 +206,9 @@ private struct Hero: View {
             .lineLimit(1).padding(.top, 6)
             Rule().padding(.vertical, 14)
             Text(item.plays == nil ? "TOTAL STREAMS:" : "STREAMS IN ONE DAY\(day):")
-            Text((item.plays ?? item.album?.streams ?? 0).full).figure(38).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
+            let streams = item.plays ?? item.album?.streams ?? 0
+            Text(streams.full).figure(38).contentTransition(.numericText(value: Double(streams))).lineLimit(1).minimumScaleFactor(0.7)
+                .animation(.snappy(duration: 0.45), value: streams) // Rolls during a flick too
             HStack(spacing: 0) {
                 Text("Spotify streams").font(.mono(13, light: true))
                 if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
