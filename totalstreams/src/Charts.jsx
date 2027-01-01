@@ -1,34 +1,41 @@
 import { useState } from "react";
 import { before, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
+import ChartGame from "./ChartGame";
 import { movesOf } from "./chartMoves";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
 
-const SHORT = 10;
 const MOST = 20;
 const knownAlbums = new Map([...trending, ...newReleases].map((album) => [album.albumId, album]));
 const moves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
-const LISTS = ["Trending songs", "Trending videos", "All-time songs", "All-time albums"];
+// The ones with streams can be put in order.
+const LISTS = { "New songs": trendingSongs, "All-time songs": topSongs, "All-time albums": streamedAlbums, Videos: null };
+const [SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(LISTS);
 
-// Every chart in one place, one at a time: ten rows, or twenty.
+// Every chart in one place, one at a time: first five of it to put in order, and then the whole top twenty.
 export default function Charts({ daily, preview }) {
-  const [chosen, setChosen] = useState(LISTS[0]);
-  const [isLong, setLong] = useState(false);
-  const most = isLong ? MOST : SHORT;
+  const [chosen, setChosen] = useState(SONGS);
+  const [isOpen, setOpen] = useState(false);
+  const list = LISTS[chosen];
+  const showsChart = isOpen || !list;
   return (
-    <section className="hp-section ap-tracks hp-songs">
-      <h2 className="tour-title">Charts</h2>
+    <section className="hp-section ap-tracks hp-songs pl">
+      <h2 className="tour-title" data-nav="Charts">Which one is bigger? Put them in order</h2>
       <div className="hp-genres" role="group" aria-label="Chart" style={{ marginTop: 14 }}>
-        {LISTS.map((name) => (
+        {Object.keys(LISTS).map((name) => (
           <button key={name} type="button" aria-pressed={name === chosen} onClick={() => setChosen(name)}>{name}</button>
         ))}
       </div>
-      {chosen === LISTS[0] && <TopSongs key={chosen} songs={trendingSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
-      {chosen === LISTS[1] && <TopVideos most={most} />}
-      {chosen === LISTS[2] && <TopSongs key={chosen} songs={topSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} />}
-      {chosen === LISTS[3] && <TopAlbums albums={streamedAlbums.slice(0, most)} />}
-      <button type="button" className="tour-all" aria-expanded={isLong} onClick={() => setLong(!isLong)}><span className="line">show {isLong ? "less" : `the top ${MOST}`}</span></button>
+      {list && (
+        <ChartGame key={`game ${chosen}`} list={list}>
+          <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}><span>{isOpen ? "hide the chart" : `see the top ${MOST}`}</span></button>
+        </ChartGame>
+      )}
+      {showsChart && chosen === SONGS && <TopSongs key={chosen} songs={trendingSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
+      {showsChart && chosen === ALL_TIME && <TopSongs key={chosen} songs={topSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} />}
+      {showsChart && chosen === ALBUMS && <TopAlbums albums={streamedAlbums.slice(0, MOST)} />}
+      {chosen === VIDEOS && <TopVideos most={MOST} />}
     </section>
   );
 }

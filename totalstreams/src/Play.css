@@ -1,0 +1,469 @@
+/* What Discover's parts share when they ask something: a question, one move, and the answer. */
+.pl-small {
+  color: #6b6b6b;
+  font-size: var(--text-small);
+}
+
+.pl-gap {
+  margin-top: 12px;
+}
+
+.pl-line {
+  max-width: 40ch;
+  line-height: 1.5;
+}
+
+.pl-in {
+  animation: pl-in 0.25s ease-out backwards;
+}
+
+@keyframes pl-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.pl .ap-links {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pl .ap-links button:not(.fb) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A round play button, over a cover */
+.pl-big {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  border-radius: 50%;
+  background: #f2f2f2;
+  box-shadow: 0 1px 10px rgb(0 0 0 / 22%);
+  color: var(--ink);
+}
+
+.pl-big svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* In your lane: heard before it's known */
+.pl-blind {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(1.5 * var(--gap));
+}
+
+.pl-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.pl-answer {
+  min-height: 130px;
+}
+
+.pl-deck {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 520px);
+  margin-bottom: 18px; /* The next card looks out below */
+  aspect-ratio: 1;
+}
+
+.pl-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #ddd;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pl-card.is-held {
+  cursor: grabbing;
+  transition: none;
+}
+
+.pl-card.is-under {
+  transform: translateY(32px) scale(0.93);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.pl-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(44px) saturate(1.5);
+  scale: 1.35; /* Its soft edges stay outside */
+}
+
+.pl-card .pl-clear {
+  filter: none;
+  scale: none;
+  animation: pl-clear 0.4s ease-out;
+}
+
+@keyframes pl-clear {
+  from {
+    opacity: 0;
+  }
+}
+
+.pl-stamp {
+  position: absolute;
+  top: 24px;
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: #f2f2f2;
+  color: var(--ink);
+}
+
+.pl-stamp.is-keep {
+  left: 24px;
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.pl-stamp.is-pass {
+  right: 24px;
+}
+
+.pl-heard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 36px;
+  margin-top: 14px;
+  font-size: var(--text-small);
+}
+
+.pl-heard ul {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+}
+
+.pl-heard img {
+  display: block;
+  object-fit: cover;
+}
+
+.pl-heard li:not(.is-kept) {
+  opacity: 0.35;
+}
+
+/* Old songs: which decade */
+.pl-decades {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.hp .pl-decades button {
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hp .pl-decades button:disabled {
+  border-color: var(--rule);
+  color: #6b6b6b;
+  cursor: default;
+}
+
+.hp .pl-decades .is-right:disabled {
+  border-color: rgb(80 118 0);
+  background: rgb(80 118 0);
+  color: #fff;
+}
+
+.hp .pl-decades .is-wrong:disabled {
+  border-color: var(--ink);
+  color: var(--ink);
+  text-decoration: line-through;
+}
+
+.pl-told {
+  min-height: 150px;
+}
+
+.pl-yes,
+.pl-streams {
+  color: rgb(80 118 0);
+}
+
+/* The line between two columns of songs */
+.hp .pl :is(.pl-wall, .pl-order ol)::before {
+  display: none;
+}
+
+/* Every old song of the day: a question mark, and its cover once it's guessed */
+.pl-score {
+  margin-bottom: 10px;
+}
+
+.hp .pl .pl-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  columns: auto;
+  column-rule: 0;
+  list-style: none;
+}
+
+.pl-wall li {
+  aspect-ratio: 1;
+}
+
+.pl-wall li > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 1px solid var(--rule);
+  color: #6b6b6b;
+  font-family: Inter, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.pl-wall .is-now > span {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.hp .pl-wall button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.pl-wall img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pl-wall button span {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #f2f2f2;
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.pl-wall button .is-right {
+  background: rgb(80 118 0);
+  color: #fff;
+}
+
+/* Charts: five in order */
+.hp .pl-order ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  columns: auto;
+  column-rule: 0;
+  list-style: none;
+}
+
+.hp .pl-order li button {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+.hp .pl-order li button:disabled {
+  color: inherit;
+  cursor: default;
+}
+
+.pl-pic {
+  position: relative;
+  display: block;
+  margin-bottom: 10px;
+  background: #ddd;
+}
+
+.pl-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: opacity 0.2s ease;
+}
+
+.pl-order [aria-pressed="true"]:not(:disabled) img {
+  opacity: 0.45;
+}
+
+.pl-number {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #f2f2f2;
+  font-family: Inter, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pl-number.is-right {
+  background: rgb(80 118 0);
+}
+
+.pl-title,
+.pl-order .pl-small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-title {
+  font-family: Inter, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.pl-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--gap);
+  margin-top: 14px;
+  padding-bottom: 10px;
+}
+
+.pl-result .ap-links {
+  padding: 10px 0;
+}
+
+@media (max-width: 760px) {
+  .pl-blind {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  /* The question, the card, and then what to do with it */
+  .pl-side {
+    display: contents;
+  }
+
+  .hp .pl .pl-wall {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .pl-deck {
+    order: 1;
+    justify-self: center;
+    width: min(100%, 62dvh);
+  }
+
+  .pl-side > :nth-child(2) {
+    order: 2;
+  }
+
+  .pl-side > :nth-child(3) {
+    order: 3;
+  }
+
+  .pl-answer {
+    min-height: 118px;
+  }
+
+  /* One under the other: a small cover beside its name */
+  .hp .pl-order ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hp .pl-order li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hp .pl-order li button {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-content: center;
+    min-width: 0;
+    column-gap: 12px;
+  }
+
+  .pl-pic {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .pl-title {
+    align-self: end;
+  }
+
+  .pl-number {
+    top: 4px;
+    left: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .pl-order li > .pl-small {
+    flex: none;
+    text-align: right;
+  }
+
+  .pl-streams {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-in,
+  .pl-card .pl-clear {
+    animation: none;
+  }
+
+  .pl-card {
+    transition: none;
+  }
+}

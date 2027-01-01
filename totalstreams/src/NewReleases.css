@@ -1,44 +1,54 @@
-/* The latest albums on Discover. Shares its cards with Home.css. */
-.nr ul {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-  list-style: none;
+/* The latest albums on Discover, as a strip to sweep along. Shares its type with Then.css and Play.css. */
+.nr-dial {
+  display: flex;
+  gap: 4px;
+  height: clamp(300px, 32vw, 520px);
+  margin-top: 18px;
+  touch-action: pan-y; /* Sideways sweeps */
+  user-select: none;
 }
 
-.nr .hp-card {
-  width: auto;
-}
-
-.nr-cover {
+.hp .nr-dial button {
   position: relative;
-  display: block;
-  margin-bottom: 10px;
-  background: #ddd;
-}
-
-.nr-cover img {
-  display: block;
-}
-
-/* Over the card's link, so the rest of the cover still opens the album. */
-.nr .nr-cover .pr {
-  top: auto;
-  right: 10px;
-  bottom: 10px;
-  left: auto;
-  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
   padding: 0;
-  border: 0;
-  background: #f2f2f2;
-  box-shadow: 0 1px 10px rgb(0 0 0 / 22%);
-  color: var(--ink);
+  overflow: hidden;
+  background: #ddd;
+  transition: flex-grow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hp .nr-dial .is-open {
+  flex-grow: 7;
+}
+
+.nr-dial img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.5) brightness(0.85);
+  transition: filter 0.3s ease;
+}
+
+.nr-dial .is-open img {
+  filter: none;
+}
+
+.nr .hp-mix-progress {
+  margin-top: 6px;
+}
+
+/* Always as tall, so the page below stays still */
+.nr-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--gap);
+  min-height: 104px;
+  margin-top: 12px;
 }
 
 .nr-rate {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -53,17 +63,24 @@
   width: 76px;
 }
 
-/* Smaller screens: a row to swipe, cut off at the edge to show there is more. */
-@media (max-width: 900px) {
-  .nr ul {
-    display: flex;
-    margin-right: calc(-1 * var(--gap));
-    padding-right: var(--gap);
-    overflow-x: auto;
-    scrollbar-width: none;
+@media (max-width: 760px) {
+  .nr-dial {
+    height: 74vw;
   }
 
-  .nr .hp-card {
-    width: clamp(180px, 46vw, 240px);
+  .hp .nr-dial .is-open {
+    flex-grow: 9;
+  }
+
+  .nr-info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-height: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp .nr-dial button {
+    transition: none;
   }
 }

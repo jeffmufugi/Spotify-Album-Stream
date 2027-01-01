@@ -1,12 +1,14 @@
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { largeCover } from "./api";
+import { bigCover } from "./api";
 import { songKey } from "./appleMusic";
 import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
 import { mix, newReleases, trending, trendingSongs } from "./charts.json";
+import { countSection } from "./count";
 import { findNewSongs } from "./feed";
-import PlayRelease from "./PlayRelease";
+import PlayMark from "./PlayMark";
 import { sayCount } from "./ratingWords";
 import { hasReviews } from "./reviewStore";
 import { useReviews } from "./Reviews";
@@ -14,9 +16,11 @@ import { toSong } from "./songPool";
 import Stars from "./Stars";
 import { showDay } from "./tour";
 import useNear from "./useNear";
+import "./Then.css";
+import "./Play.css";
 import "./NewReleases.css";
 
-const SIZE = 6;
+const SIZE = 8;
 // Without the ones at the top of the page.
 const titleOf = ({ name, artist }) => `${songKey(name)} ${artist}`; // Some albums are out more than once
 const onTop = new Set(trending.map(titleOf));
@@ -37,7 +41,10 @@ const Rating = ({ album, isNear }) => {
   );
 };
 
-// The latest albums that aren't already at the top of Discover, to hear and rate.
+const WAIT = 160; // How long it stays on one before that plays, so a quick sweep doesn't stutter
+
+// The latest albums that aren't already at the top of Discover, side by side like the stations on a radio. The one the mouse
+// or finger is on opens up, and once the music is on, it changes along.
 export default function NewReleases({ preview }) {
   const [near, isNear] = useNear("new-releases");
   const { data: found = {} } = useQuery({
@@ -48,25 +55,77 @@ export default function NewReleases({ preview }) {
     retry: false,
   });
   const songOf = ({ albumId }) => known.get(albumId) ?? found[albumId];
-  const player = preview.from(shown.map(songOf).filter(Boolean));
+  const songs = shown.map(songOf);
+  const player = preview.from(songs.filter(Boolean));
+  const [at, setAt] = useState(0);
+  const waiting = useRef(null);
+  const latest = useRef(null);
+  const album = shown[at];
+  const song = songs[at];
+  const playingAt = preview.url ? songs.findIndex((other) => other?.preview === preview.url) : -1;
+  const isOn = playingAt >= 0;
+  useEffect(() => {
+    latest.current = { player, songs, url: preview.url, isOn };
+  });
+  useEffect(() => () => clearTimeout(waiting.current), []);
+  // The player moves on by itself, or from its own buttons.
+  useEffect(() => {
+    if (playingAt >= 0) setAt(playingAt);
+  }, [playingAt]);
+
+  const open = (index) => {
+    if (index === at) return;
+    countSection("used", "new"); // A sweep isn't a click
+    setAt(index);
+    clearTimeout(waiting.current);
+    waiting.current = setTimeout(() => {
+      const now = latest.current;
+      const wanted = now.songs[index]?.preview;
+      if (now.isOn && wanted && wanted !== now.url) now.player.toggle(wanted);
+    }, WAIT);
+  };
+  // By how far along the strip it is, so the one that's open is always under the pointer.
+  const sweep = (event) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    open(Math.max(0, Math.min(shown.length - 1, Math.floor(((event.clientX - left) / width) * shown.length))));
+  };
+  const tap = (index) => {
+    clearTimeout(waiting.current);
+    setAt(index);
+    if (songs[index]) player.toggle(songs[index].preview);
+  };
+  if (!album) return null;
 
   return (
-    <section className="hp-section nr" ref={near}>
-      <h2 className="tour-title">New releases</h2>
-      <ul>
-        {shown.map((album) => (
-          <li key={album.albumId} className="hp-card">
-            <span className="nr-cover">
-              <img src={largeCover(album.image)} alt="" width="640" height="640" loading="lazy" decoding="async" />
-              <span className="tour-near">{showDay(new Date(album.date).toISOString().slice(0, 10))}</span>
-              {songOf(album) && <PlayRelease song={songOf(album)} preview={player} />}
-            </span>
-            <Link to={`/album?id=${album.albumId}`} state={album} className="tour-name ap-open"><span className="line">{album.name}</span></Link>
-            <span className="hp-by"><ArtistLinks name={album.artist} id={album.artistId} /></span>
-            {hasReviews && <Rating album={album} isNear={isNear} />}
-          </li>
+    <section className="hp-section nr pl" ref={near}>
+      <h2 className="tour-title" data-nav="New">Sweep through what just came out</h2>
+      <div className="nr-dial" role="group" aria-label="New releases" onPointerMove={sweep} onPointerDown={sweep}>
+        {shown.map((other, index) => (
+          <button
+            key={other.albumId}
+            type="button"
+            className={index === at ? "is-open" : undefined}
+            aria-label={`${other.name} by ${other.artist}${songs[index] ? (playingAt === index ? ", pause" : ", play") : ""}`}
+            onFocus={({ target }) => target.matches(":focus-visible") && open(index)}
+            onClick={() => tap(index)}
+          >
+            <img src={bigCover(other.image)} alt="" loading="lazy" decoding="async" draggable="false" />
+            {index === at && songs[index] && <span className="pl-big" aria-hidden="true"><PlayMark isPlaying={playingAt === index} /></span>}
+          </button>
         ))}
-      </ul>
+      </div>
+      <div className="hp-mix-progress" style={{ transform: `scaleX(${playingAt === at ? preview.progress : 0})` }} />
+      <div className="nr-info">
+        <div>
+          <p className="pl-small">{showDay(new Date(album.date).toISOString().slice(0, 10))}{song && ` · ${song.name}`}</p>
+          <p className="th-name"><Link to={`/album?id=${album.albumId}`} state={album}><span className="line">{album.name}</span></Link></p>
+          <p><ArtistLinks name={album.artist} id={album.artistId} /></p>
+        </div>
+        <div>
+          <p className="pl-small">{isOn ? "Keep sweeping, the music follows." : "Tap one to start the music, then sweep."}</p>
+          {hasReviews && <Rating key={album.albumId} album={album} isNear={isNear} />}
+        </div>
+      </div>
     </section>
   );
 }
