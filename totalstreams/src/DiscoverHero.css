@@ -44,25 +44,72 @@
   position: relative;
 }
 
-/* Beside "Trending #1", on its line. */
+/* Beside "Trending #1": albums or songs, and where the songs are popular. */
 .dh-lists {
   position: absolute;
   z-index: 1;
-  top: var(--gap);
+  top: calc(var(--gap) - 6px);
   right: 0;
   display: flex;
-  gap: 16px;
-  font-size: clamp(var(--text-small), 0.94vw, 15px);
+  align-items: center;
+  gap: 14px;
+  font-family: Inter, sans-serif;
+  font-size: var(--text-note);
+  letter-spacing: -0.01em;
+}
+
+.dh-kinds,
+.dh-regions {
+  display: flex;
+}
+
+.dh-kinds {
+  padding: 3px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 5%);
 }
 
 .dh .dh-lists button {
-  margin: -12px 0;
-  padding: 12px 0;
+  position: relative;
+  padding: 5px 13px;
+  border-radius: 99px;
   color: #6b6b6b;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-.dh .dh-lists button[aria-pressed="true"] {
+/* Easier to hit than it looks. */
+.dh .dh-lists button::after {
+  position: absolute;
+  inset: -8px 0;
+  content: "";
+}
+
+.dh .dh-lists button:is(:hover, [aria-pressed="true"]) {
   color: var(--ink);
+}
+
+.dh .dh-kinds button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.dh-regions {
+  animation: dh-regions 0.3s ease;
+}
+
+.dh .dh-regions button {
+  padding: 5px 8px;
+}
+
+.dh .dh-regions button[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+@keyframes dh-regions {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
 }
 
 .dh-album {
@@ -236,7 +283,18 @@
   /* No room beside the place, so it gets a line of its own. */
   .dh-lists {
     position: static;
-    margin-bottom: 4px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+
+  .dh-cover,
+  .dh-flick {
+    touch-action: pan-y; /* Sideways flicks through them */
+  }
+
+  .is-flicked :is(.hp-slide, .dh-album) {
+    animation: none;
   }
 
   /* Every title takes the same room, so the page below stays still. */
@@ -302,7 +360,7 @@
   }
 
   .dh-lists {
-    top: 18px;
+    top: 12px;
   }
 
   .dh .ap-title {
@@ -325,7 +383,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dh-album {
+  .dh-album,
+  .dh-regions {
     animation: none;
   }
 }

@@ -1,0 +1,33 @@
+.np-place {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .np-place {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    gap: 3px;
+  }
+
+  .np-place i {
+    flex: 1;
+    height: 4px;
+    background: rgb(242 242 242 / 50%);
+  }
+
+  .np-place .is-on {
+    background: var(--ink);
+  }
+
+  .np-place.is-line {
+    position: static;
+    margin-bottom: 4px;
+  }
+
+  .np-place.is-line i:not(.is-on) {
+    background: var(--rule);
+  }
+}

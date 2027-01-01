@@ -28,6 +28,7 @@ export default function useSwipe({ onStart, onMove, onEnd }) {
         if (Math.abs(x) < SLOP) return;
         current.isMoving = true;
         justSwiped.current = true;
+        event.currentTarget.setPointerCapture(event.pointerId); // What's under the finger may be swapped for the next one
         onStart?.();
       }
       current.speed = (event.clientX - current.lastX) / Math.max(1, event.timeStamp - current.lastAt);
