@@ -2,6 +2,8 @@
 # they have the day before's numbers (by about 22:30 UTC). Fridays also refresh the trending songs
 # and tour dates, which needs a repository secret named RAPIDAPI_KEY and uses about 10 to 20
 # RapidAPI requests, plus 13 every second week. Without any left, Fridays are like other days.
+# Then it saves the day's streams of every song on about 70 albums in the database, with about 70 more
+# requests. That also needs a secret named SUPABASE_SECRET_KEY, and is skipped without it.
 name: Update charts
 
 on:
@@ -39,3 +41,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/charts.json src/similar.json
           git diff --cached --quiet || { git commit -m "Update charts" && git push; }
+      - name: Save the day's streams
+        if: ${{ !cancelled() }}
+        run: npm run history
+        env:
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
