@@ -32,6 +32,7 @@ struct YouView: View {
                     if app.account.isAdmin {
                         Part { Button { app.show(.web("/admin")) } label: { PillLabel("admin", .arrow) }.buttonStyle(Pill()).padding(.horizontal, 16) }
                     }
+                    PageEnd()
                 }
             }
             .page(isPlain: followed.isEmpty || isPicking) // Its button has that spot
@@ -283,6 +284,7 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(title.uppercased()).headline(44).lineLimit(2).minimumScaleFactor(0.6).padding(.horizontal, 16)
                 content
+                PageEnd()
             }
             .padding(.top, 6)
         }

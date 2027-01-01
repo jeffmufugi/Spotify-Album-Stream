@@ -31,6 +31,7 @@ struct AlbumView: View {
                             Button { app.show(.artist(ArtistRef(id: id, name: album.artist))) } label: { PillLabel("more from \(album.artist)", .arrow) }.buttonStyle(Pill()).padding(.horizontal, 16)
                         }
                     }
+                    PageEnd()
                 }
             }
         }
