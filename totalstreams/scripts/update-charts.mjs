@@ -14,6 +14,7 @@ import { fetchFreeAlbum } from "../api/_freeAlbum.js";
 import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
+import { fetchChartYear } from "./chart-year.mjs";
 import { fetchComebacks } from "./comebacks.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
@@ -322,6 +323,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     topSongs: withApple(topSongs),
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
     comebacks,
+    chartYear,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   await saveSimilar(similar);
@@ -337,6 +339,11 @@ const comebacks = await fetchComebacks(previous.comebacks)
     console.warn(`Kept last time's comebacks. ${error.message}`);
     return previous.comebacks ?? [];
   });
+// What the year did on Billboard's charts
+const chartYear = await fetchChartYear(previous.chartYear).catch((error) => {
+  console.warn(`Kept last time's year in charts. ${error.message}`);
+  return previous.chartYear;
+});
 if (isDaily) {
   const { trendingSongs, topSongs, streamedAlbums } = await freshTotals(previous);
   const known = new Map([...previous.trending.map(({ song }) => song), ...previous.trendingSongs, ...previous.topSongs].filter((song) => song?.apple).map((song) => [song.id, song.apple]));
@@ -353,6 +360,7 @@ if (isDaily) {
     topSongs,
     streamedAlbums,
     comebacks,
+    chartYear,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);

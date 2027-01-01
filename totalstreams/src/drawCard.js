@@ -138,3 +138,42 @@ export async function drawScore(canvas, { title, score, note, tiles }) {
   write(pen, "CAN YOU BEAT IT?", EDGE, WIDTH - 48, { size: 26 });
   write(pen, `${window.location.host}/game`, WIDTH - EDGE, WIDTH - 48, { size: 24, align: "right" });
 }
+
+// One fact about the year as a picture: who it's about, their number across them, and the five it was between.
+export async function drawFact(canvas, { image, number, unit, name, artist, title, list }) {
+  const [main] = await Promise.all([load(image), ...["600 100px Inter", "400 30px 'Roboto Mono'"].map((font) => document.fonts.load(font).catch(() => {}))]); // Another font will do
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const pen = canvas.getContext("2d");
+  pen.fillStyle = "#3a3a3a";
+  pen.fillRect(0, 0, WIDTH, HEIGHT);
+  if (main) fill(pen, main, 0, 0, WIDTH, WIDTH);
+  const shade = pen.createLinearGradient(0, 260, 0, WIDTH);
+  shade.addColorStop(0, "rgb(22 22 22 / 0%)");
+  shade.addColorStop(1, "rgb(22 22 22 / 100%)");
+  pen.fillStyle = shade;
+  pen.fillRect(0, 0, WIDTH, WIDTH);
+  pen.fillStyle = "rgb(22 22 22)";
+  pen.fillRect(0, WIDTH, WIDTH, HEIGHT - WIDTH);
+
+  const inside = WIDTH - 2 * EDGE;
+  write(pen, number, EDGE - 14, 700, { ...TITLE, size: 400, least: 200, width: 600, color: "#fff" });
+  write(pen, `${unit}, ${title}`, EDGE, 764, { size: 34, least: 24, width: inside, color: "#fff" });
+  write(pen, name, EDGE - 3, 866, { ...TITLE, size: 84, least: 48, width: inside, color: "#fff" });
+  if (artist) write(pen, artist, EDGE, 916, { size: 32, width: inside, color: "#d0d0d0" });
+
+  list.forEach((one, index) => {
+    const y = 994 + index * 50;
+    const color = one.isThis ? "#a5dc4c" : "#fff";
+    write(pen, String(index + 1), EDGE, y, { size: 28, color });
+    write(pen, one.name, EDGE + 52, y, { ...TITLE, spacing: -0.03, size: 34, width: inside - 52 - 180, color });
+    write(pen, one.number, WIDTH - EDGE, y, { size: 32, align: "right", color });
+  });
+
+  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
+  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
+  pen.fillStyle = line;
+  pen.fillRect(EDGE, HEIGHT - 104, inside, 4);
+  write(pen, "DID YOU KNOW?", EDGE, HEIGHT - 48, { size: 24, color: "#fff" });
+  write(pen, window.location.host, WIDTH - EDGE, HEIGHT - 48, { size: 24, align: "right", color: "#fff" });
+}

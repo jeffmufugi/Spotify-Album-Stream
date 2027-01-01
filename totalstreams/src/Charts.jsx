@@ -1,46 +1,70 @@
 import { useState } from "react";
-import { before, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
-import ChartGame from "./ChartGame";
+import { useQuery } from "@tanstack/react-query";
+import { songKey } from "./appleMusic";
+import { before, mix, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
 import { movesOf } from "./chartMoves";
+import { findNewSongs } from "./feed";
+import { toSong } from "./songPool";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
+import useNear from "./useNear";
 
+const FEW = 10;
 const MOST = 20;
 const knownAlbums = new Map([...trending, ...newReleases].map((album) => [album.albumId, album]));
 const moves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
-// The ones with streams can be put in order.
-const LISTS = { "New songs": trendingSongs, "All-time songs": topSongs, "All-time albums": streamedAlbums, Videos: null };
-const [SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(LISTS);
 
-// Every chart in one place, one at a time: first five of it to put in order, and then the whole top twenty.
+// The latest albums, without the ones at the top of the page, and a song of each to play.
+const titleOf = ({ name, artist }) => `${songKey(name)} ${artist}`; // Some albums are out more than once
+const onTop = new Set(trending.map(titleOf));
+const latest = newReleases.filter((album) => !onTop.has(titleOf(album))).slice(0, MOST);
+const known = new Map([...mix, ...trendingSongs].filter(({ apple }) => apple?.preview).map((song) => [song.albumId, toSong(song)]));
+
+const NOTES = {
+  "New albums": "Newest first · 30-second previews provided courtesy of iTunes",
+  "Top songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
+  "All-time songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
+  "All-time albums": "Spotify streams, all songs on the album added up",
+  Videos: "Views on YouTube",
+};
+const [NEW, SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(NOTES);
+const SIZES = { [NEW]: latest.length, [SONGS]: trendingSongs.length, [ALL_TIME]: topSongs.length, [ALBUMS]: streamedAlbums.length, [VIDEOS]: MOST };
+
+// What's new and every chart in one quiet list, one at a time: ten of it, and then up to twenty.
 export default function Charts({ daily, preview }) {
-  const [chosen, setChosen] = useState(SONGS);
+  const [chosen, setChosen] = useState(NEW);
   const [isOpen, setOpen] = useState(false);
-  const list = LISTS[chosen];
-  const showsChart = isOpen || !list;
+  const [near, isNear] = useNear("charts");
+  const most = isOpen ? MOST : FEW;
+  const unknown = latest.slice(0, most).filter(({ albumId }) => !known.has(albumId));
+  const { data: found = {} } = useQuery({
+    queryKey: ["newReleaseSongs", unknown.map(({ albumId }) => albumId).join()],
+    queryFn: () => findNewSongs(unknown),
+    enabled: isNear && chosen === NEW && unknown.length > 0,
+    placeholderData: (previous) => previous,
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
   return (
-    <section className="hp-section ap-tracks hp-songs pl">
-      <div className="pl-top">
-        <div>
-          <p className="ap-kind">Charts</p>
-          <h2 className="tour-title" data-nav="Charts">Which one is bigger?</h2>
-        </div>
+    <section className="hp-section ap-tracks hp-songs cl" ref={near}>
+      <div className="cl-top">
+        <h2 className="tour-title" data-nav="Charts">New and charting</h2>
         <div className="hp-genres" role="group" aria-label="Chart">
-          {Object.keys(LISTS).map((name) => (
+          {Object.keys(NOTES).map((name) => (
             <button key={name} type="button" aria-pressed={name === chosen} onClick={() => setChosen(name)}>{name}</button>
           ))}
         </div>
       </div>
-      {list && (
-        <ChartGame key={`game ${chosen}`} list={list}>
-          <button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}><span>{isOpen ? "hide the chart" : `see the top ${MOST}`}</span></button>
-        </ChartGame>
-      )}
-      {showsChart && chosen === SONGS && <TopSongs key={chosen} songs={trendingSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
-      {showsChart && chosen === ALL_TIME && <TopSongs key={chosen} songs={topSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} />}
-      {showsChart && chosen === ALBUMS && <TopAlbums albums={streamedAlbums.slice(0, MOST)} />}
-      {chosen === VIDEOS && <TopVideos most={MOST} />}
+      {chosen === NEW && <TopAlbums albums={latest.slice(0, most)} songOf={({ albumId }) => known.get(albumId) ?? found[albumId]} preview={preview} />}
+      {chosen === SONGS && <TopSongs songs={trendingSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
+      {chosen === ALL_TIME && <TopSongs songs={topSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} />}
+      {chosen === ALBUMS && <TopAlbums albums={streamedAlbums.slice(0, most)} preview={preview} />}
+      {chosen === VIDEOS && <TopVideos most={most} />}
+      <div className="cl-end">
+        {SIZES[chosen] > FEW && <div className="ap-links"><button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}><span>{isOpen ? "show fewer" : `see all ${Math.min(MOST, SIZES[chosen])}`}</span></button></div>}
+        <p className="cl-note">{NOTES[chosen]}</p>
+      </div>
     </section>
   );
 }

@@ -1,25 +1,24 @@
 import { Fragment } from "react";
 import Charts from "./Charts";
-import Comebacks from "./Comebacks";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
 import { dcShows, tours } from "./charts.json";
 import DiscoverHero from "./DiscoverHero";
 import Footer from "./Footer";
 import { SOURCES } from "./inScale";
 import MenuBar from "./Menu";
-import Mix from "./Mix";
-import NewReleases from "./NewReleases";
+import NewToYou from "./NewToYou";
 import OnTour from "./OnTour";
 import Part from "./Part";
 import Today from "./Today";
 import useDaily from "./useDaily";
 import usePageTitle from "./usePageTitle";
 import usePreview from "./usePreview";
+import YearNumbers from "./YearNumbers";
 import YourYear from "./YourYear";
 import "./AlbumPage.css";
 import "./Home.css";
 
-// Each part gives the visitor something to do, and none repeats another. The names are what the admin page counts.
+// Two things to play with, then music to rate and keep. None repeats another. The names are what the admin page counts.
 export default function HomePage() {
   usePageTitle("Discover");
   const preview = usePreview();
@@ -30,10 +29,9 @@ export default function HomePage() {
         <Part name="top"><DiscoverHero preview={preview} /></Part>
         <Part name="artists"><Today /></Part>
         <Part name="year"><YourYear preview={preview} /></Part>
-        <Part name="lane"><Mix preview={preview} /></Part>
-        <Part name="comebacks"><Comebacks preview={preview} /></Part>
+        <Part name="numbers"><YearNumbers preview={preview} /></Part>
+        <Part name="lane"><NewToYou preview={preview} /></Part>
         <Part name="tour"><OnTour tours={tours} local={dcShows} /></Part>
-        <Part name="new"><NewReleases preview={preview} /></Part>
         <Part name="charts"><Charts daily={daily} preview={preview} /></Part>
       </main>
 

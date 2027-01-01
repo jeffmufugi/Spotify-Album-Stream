@@ -1,0 +1,130 @@
+/* New to you, on Discover: four songs side by side on the page's own background. The covers do the talking. */
+.nt-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px calc(2 * var(--gap));
+  margin-bottom: 18px;
+}
+
+.nt-songs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  list-style: none;
+}
+
+.nt-songs li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hp .nt-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #ddd;
+}
+
+.nt-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Small and in the corner, so the picture stays whole */
+.nt-play {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 8%), 0 1px 8px rgb(0 0 0 / 14%); /* White covers */
+  color: var(--ink);
+  transition: scale 0.2s ease;
+}
+
+.nt-along {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #f2f2f2;
+  transform-origin: left;
+}
+
+.nt-why {
+  margin-top: 12px;
+  overflow: hidden;
+  color: #6b6b6b;
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nt-name {
+  margin-top: 6px;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: clamp(18px, 1.45vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nt-by {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nt-do {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 4px;
+}
+
+.nt .ap-links {
+  padding: 14px 0 0;
+}
+
+@media (hover: hover) {
+  .nt-cover:hover .nt-play {
+    scale: 1.1;
+  }
+}
+
+/* Phones: two by two */
+@media (max-width: 760px) {
+  .nt-songs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+
+  .nt-do .rl:not(.is-closed) {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-play {
+    transition: none;
+  }
+}

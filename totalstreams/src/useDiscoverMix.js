@@ -6,7 +6,7 @@ import { notHeard } from "./laneHeard";
 import { usePlaylists } from "./playlistStore";
 import { introduce } from "./recentPlays";
 import { findSimilar } from "./similarArtists";
-import { isHit, makeMix, pool } from "./songPool";
+import { inSeason, isHit, makeMix, pool } from "./songPool";
 import { savedSongs } from "./taste";
 import { knownArtists, savedArtists, useFollowed } from "./yourArtists";
 
@@ -31,7 +31,7 @@ const findNew = async (yours, saved) => {
     const lesser = own.length >= HITS + PER_ARTIST ? own.slice(HITS, BEST_KNOWN) : own;
     const theirs = [...pool.filter((song) => song.artistId === artist.id && !isHit(song)), ...lesser];
     const once = [...new Map(theirs.reverse().map((song) => [songKey(song.name), song])).values()].filter(({ name }) => !savedNames.has(songKey(name)));
-    const left = once.filter(isNew);
+    const left = once.filter((song) => isNew(song) && inSeason(song));
     const like = artist.like.slice(0, 2).join(" and ");
     return shuffled(left.length > 0 ? left : once).slice(0, PER_ARTIST).map((song) => ({ ...song, by: { id: artist.id, name: artist.name, image: artist.image }, reason: `Because you like ${like}` }));
   });

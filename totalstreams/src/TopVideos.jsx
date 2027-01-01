@@ -32,7 +32,6 @@ export default function TopVideos({ most }) {
   const videos = data.slice(0, most);
   return (
     <>
-      <p className="ap-hint">Views on YouTube</p>
       <ol style={{ "--rows": Math.ceil(videos.length / 2) }}>
         {videos.map((video, index) => (
           <li key={video.id} className="ap-track">

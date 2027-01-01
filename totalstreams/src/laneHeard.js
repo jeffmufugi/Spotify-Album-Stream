@@ -1,7 +1,7 @@
 import { songKey } from "./appleMusic";
 import browserStore from "./browserStore";
 
-// The songs "In your lane" already had on, so they don't come back: hearing the same few again is what people
+// The songs "New to you" already showed, so they don't come back: hearing the same few again is what people
 // like least about recommendations. The oldest are forgotten, and may be shown again.
 const MOST = 500;
 const store = browserStore("laneHeard", [], (saved) => Array.isArray(saved) && saved.every((key) => typeof key === "string"));
