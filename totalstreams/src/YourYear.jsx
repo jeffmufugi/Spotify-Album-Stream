@@ -1,21 +1,28 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import AddButton from "./AddButton";
 import AlbumLink from "./AlbumLink";
-import { bigCover } from "./api";
+import { bigCover, getJson } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import browserStore from "./browserStore";
 import PlayMark from "./PlayMark";
 import PreviewButton from "./PreviewButton";
 import { RateSong } from "./RateLine";
+import { introduce } from "./recentPlays";
 import { toSong } from "./songPool";
 import { FIRST_YEAR, LAST_YEAR, isYear, pace, storyYear, yearLine } from "./yearWords";
 import useNear from "./useNear";
-import useYears from "./useYears";
 import "./Then.css";
 
 const chosen = browserStore("yourYear", null, isYear); // Never leaves this browser
 const DECADES = [1960, 1970, 1980, 1990, 2000, 2010, 2020];
 const pageOf = ({ name, artist, artistId }) => ({ song: name, artist, artistId });
+
+const fetchYears = async () => {
+  const { updated, years } = await getJson("/years.json");
+  introduce(Object.values(years).flatMap(({ songs }) => songs).map(toSong).filter(({ preview }) => preview));
+  return { years, day: new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) };
+};
 
 // The songs of the year the visitor turned 17, in the order the world plays them now, with where each one was back then.
 // People hold on to the music of their teens more than any other: https://www.jyu.fi/en/news/global-study-shows-why-the-songs-from-our-teens-leave-a-lasting-mark-on-us
@@ -24,7 +31,7 @@ export default function YourYear({ preview }) {
   const [story] = useState(() => storyYear());
   const year = own ?? story;
   const [ref, isNear] = useNear("years");
-  const data = useYears(isNear);
+  const { data } = useQuery({ queryKey: ["years"], queryFn: fetchYears, enabled: isNear, staleTime: Infinity });
   const found = data?.years[year];
   const songs = found?.songs ?? [];
   const [top, ...others] = songs;

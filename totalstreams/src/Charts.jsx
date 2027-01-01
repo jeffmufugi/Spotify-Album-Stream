@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { songKey } from "./appleMusic";
-import { before, mix, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
+import { albumSales, before, mix, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
 import { movesOf } from "./chartMoves";
 import { findNewSongs } from "./feed";
 import { toSong } from "./songPool";
@@ -22,18 +22,19 @@ const latest = newReleases.filter((album) => !onTop.has(titleOf(album))).slice(0
 const known = new Map([...mix, ...trendingSongs].filter(({ apple }) => apple?.preview).map((song) => [song.albumId, toSong(song)]));
 
 const NOTES = {
+  "Album sales": "First week at No. 1 in the US in the past year, sales and streams counted together · From Billboard, by way of Wikipedia",
   "New albums": "Newest first · 30-second previews provided courtesy of iTunes",
   "Top songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
   "All-time songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
   "All-time albums": "Spotify streams, all songs on the album added up",
   Videos: "Views on YouTube",
 };
-const [NEW, SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(NOTES);
-const SIZES = { [NEW]: latest.length, [SONGS]: trendingSongs.length, [ALL_TIME]: topSongs.length, [ALBUMS]: streamedAlbums.length, [VIDEOS]: MOST };
+const [SALES, NEW, SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(NOTES);
+const SIZES = { [NEW]: latest.length, [SALES]: albumSales.length, [SONGS]: trendingSongs.length, [ALL_TIME]: topSongs.length, [ALBUMS]: streamedAlbums.length, [VIDEOS]: MOST };
 
-// What's new and every chart in one quiet list, one at a time: ten of it, and then up to twenty.
+// What sold, what's new and every chart in one quiet list, one at a time: ten of it, and then up to twenty.
 export default function Charts({ daily, preview }) {
-  const [chosen, setChosen] = useState(NEW);
+  const [chosen, setChosen] = useState(SALES);
   const [isOpen, setOpen] = useState(false);
   const [near, isNear] = useNear("charts");
   const most = isOpen ? MOST : FEW;
@@ -56,6 +57,7 @@ export default function Charts({ daily, preview }) {
           ))}
         </div>
       </div>
+      {chosen === SALES && <TopAlbums albums={albumSales.slice(0, most)} preview={preview} />}
       {chosen === NEW && <TopAlbums albums={latest.slice(0, most)} songOf={({ albumId }) => known.get(albumId) ?? found[albumId]} preview={preview} />}
       {chosen === SONGS && <TopSongs songs={trendingSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
       {chosen === ALL_TIME && <TopSongs songs={topSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} />}

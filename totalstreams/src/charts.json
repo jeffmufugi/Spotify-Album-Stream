@@ -5323,5 +5323,207 @@
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/15/30/75153020-b7c4-7958-8907-4aa1b965dc24/mzaf_2377504467597068152.plus.aac.p.m4a"
       }
     }
+  ],
+  "albumSales": [
+    {
+      "albumId": "53OELuhrBiml1ns99FIfEN",
+      "name": "ARIRANG",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba4fa604f046ff824331f4f4",
+      "artist": "BTS",
+      "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
+      "date": "2026-04-04",
+      "units": 641000,
+      "weeks": 3
+    },
+    {
+      "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+      "name": "you seem pretty sad for a girl so in love",
+      "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+      "artist": "Olivia Rodrigo",
+      "artistId": "1McMsnEElThX1knmY4oliG",
+      "date": "2026-06-27",
+      "units": 485000,
+      "weeks": 6
+    },
+    {
+      "albumId": "0OAv7DCME2AV4q1KPO95HY",
+      "name": "ICEMAN",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "artist": "Drake",
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "date": "2026-05-30",
+      "units": 463000,
+      "weeks": 4
+    },
+    {
+      "albumId": "69BqE1V8Bzb9GCyeP1fFeR",
+      "name": "Kiss All The Time. Disco, Occasionally.",
+      "image": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38",
+      "artist": "Harry Styles",
+      "artistId": "6KImCVD70vtIoJWnq6nGn3",
+      "date": "2026-03-21",
+      "units": 430000,
+      "weeks": 2
+    },
+    {
+      "albumId": "2fnkyn9EybagIoFJ7a13oz",
+      "name": "The Great Divide",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d879855b819250d3d00a1a38",
+      "artist": "Noah Kahan",
+      "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+      "date": "2026-05-09",
+      "units": 389000,
+      "weeks": 3
+    },
+    {
+      "albumId": "46TYlDjLrEsOLFgxfxNiUy",
+      "name": "THIS & THAT",
+      "image": "https://i.scdn.co/image/ab67616d00001e0237f636fa384b48481241cbd3",
+      "artist": "Stray Kids",
+      "artistId": "2dIgFjalVxs4ThymZ67YCE",
+      "date": "2026-08-22",
+      "units": 369000,
+      "weeks": 1
+    },
+    {
+      "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
+      "name": "petal",
+      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+      "artist": "Ariana Grande",
+      "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+      "date": "2026-08-15",
+      "units": 295000,
+      "weeks": 1
+    },
+    {
+      "albumId": "4jI9SU1GmpIVhHMuYZuvX7",
+      "name": "The Fall-Off",
+      "image": "https://i.scdn.co/image/ab67616d00001e0280788f104c780412212e97e3",
+      "artist": "J. Cole",
+      "artistId": "6l3HvQ5sa6mXTsMTB19rO5",
+      "date": "2026-02-21",
+      "units": 280000,
+      "weeks": 1
+    },
+    {
+      "albumId": "6Eg6B1mgGj2dGLBajzsVpV",
+      "name": "GOLDEN HOUR : Part.5",
+      "image": "https://i.scdn.co/image/ab67616d00001e027e77585ffef632e51313b3e0",
+      "artist": "ATEEZ",
+      "artistId": "68KmkJeZGfwe1OUaivBa2L",
+      "date": "2026-07-11",
+      "units": 228000,
+      "weeks": 1
+    },
+    {
+      "albumId": "7x7rZk8fM299wJZSD7yy3n",
+      "name": "NITROUS",
+      "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": "2026-12-19",
+      "units": 207000,
+      "weeks": 1
+    },
+    {
+      "albumId": "5UKj0Dge5ik5jw3JVjoxof",
+      "name": "GOLDEN HOUR : Part.6",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f69b1e29cd8a05310d40da38",
+      "artist": "ATEEZ",
+      "artistId": "68KmkJeZGfwe1OUaivBa2L",
+      "date": "2026-11-28",
+      "units": 195000,
+      "weeks": 1
+    },
+    {
+      "albumId": "5z7kqc5UFmtNfZb2Rw7zHy",
+      "name": "The Romantic",
+      "image": "https://i.scdn.co/image/ab67616d00001e02480a51630372b8399a1491d0",
+      "artist": "Bruno Mars",
+      "artistId": "0du5cEVh5yTK9QJze8zA0C",
+      "date": "2026-03-14",
+      "units": 186000,
+      "weeks": 1
+    },
+    {
+      "albumId": "0qcTG40luCgoKoSzw1YcUL",
+      "name": "WILD",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d0ac8e20d755ec8e64fb8e51",
+      "artist": "KATSEYE",
+      "artistId": "3c0gDdb9lhnHGFtP4prQpn",
+      "date": "2026-08-29",
+      "units": 170000,
+      "weeks": 1
+    },
+    {
+      "albumId": "14l4mGBY4BJYi5TNJk9kV6",
+      "name": "Dandelion",
+      "image": "https://i.scdn.co/image/ab67616d00001e020c20b697b7cc3bfe3eb954bc",
+      "artist": "Ella Langley",
+      "artistId": "6BRxQ8cD3eqnrVj6WKDok8",
+      "date": "2026-04-25",
+      "units": 169000,
+      "weeks": 3
+    },
+    {
+      "albumId": "131x9G87mD0hP0hGZc9qYN",
+      "name": "OCTANE",
+      "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": "2026-02-14",
+      "units": 162000,
+      "weeks": 1
+    },
+    {
+      "albumId": "5jcUel1E0hvk7kay5f3eh1",
+      "name": "Cloud 9",
+      "image": "https://i.scdn.co/image/ab67616d00001e027aaa16a70802d0491ff00929",
+      "artist": "Megan Moroney",
+      "artistId": "5Ppie0uPnbnvGBYRwYmlt0",
+      "date": "2026-03-07",
+      "units": 147000,
+      "weeks": 1
+    },
+    {
+      "albumId": "4NvMwUFmY1dcDEgD8KoQjG",
+      "name": "With Heaven On Top",
+      "image": "https://i.scdn.co/image/ab67616d00001e026addb951ebfd51d72b42123f",
+      "artist": "Zach Bryan",
+      "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+      "date": "2026-01-24",
+      "units": 134000,
+      "weeks": 1
+    },
+    {
+      "albumId": "1CWY6mfnuLlF4BKRLFcUDQ",
+      "name": "CONFESSIONS II",
+      "image": "https://i.scdn.co/image/ab67616d00001e022e45924aa55275c64280cada",
+      "artist": "Madonna",
+      "artistId": "6tbjWDEIzxoDsBA1FuhfPW",
+      "date": "2026-07-18",
+      "units": 134000,
+      "weeks": 1
+    },
+    {
+      "albumId": "0pFlE0rc68RS8f3UHzioQY",
+      "name": "The Real Me",
+      "image": "https://i.scdn.co/image/ab67616d00001e02df594136a4d46f1347159c21",
+      "artist": "Future",
+      "artistId": "1RyvyyTE3xzB2ZywiAwp0i",
+      "date": "2026-07-25",
+      "units": 131000,
+      "weeks": 1
+    },
+    {
+      "albumId": "7hAEgpAEje0obsJ8SrJKg2",
+      "name": "Daughter from Hell (Deluxe)",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba327df7359f933cb8d686e0",
+      "artist": "Gracie Abrams",
+      "artistId": "4tuJ0bMpJh08umKkEXKUI5",
+      "date": "2026-08-01",
+      "units": 124000,
+      "weeks": 1
+    }
   ]
 }
