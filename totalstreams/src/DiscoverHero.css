@@ -48,39 +48,38 @@
 .dh-lists {
   position: absolute;
   z-index: 1;
-  top: calc(var(--gap) - 6px);
+  top: calc(var(--gap) - 9px);
   right: 0;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: Inter, sans-serif;
-  font-size: var(--text-note);
-  letter-spacing: -0.01em;
+  align-items: baseline;
+  gap: 26px;
 }
 
 .dh-kinds,
 .dh-regions {
   display: flex;
+  align-items: baseline;
 }
 
 .dh-kinds {
-  padding: 3px;
-  border-radius: 99px;
-  background: rgb(0 0 0 / 5%);
+  gap: 20px;
+  font-family: Inter, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
 }
 
 .dh .dh-lists button {
   position: relative;
-  padding: 5px 13px;
-  border-radius: 99px;
+  padding: 7px 0;
   color: #6b6b6b;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: color 0.3s ease;
 }
 
 /* Easier to hit than it looks. */
-.dh .dh-lists button::after {
+.dh .dh-lists button::before {
   position: absolute;
-  inset: -8px 0;
+  inset: -6px -10px;
   content: "";
 }
 
@@ -88,21 +87,38 @@
   color: var(--ink);
 }
 
-.dh .dh-kinds button[aria-pressed="true"] {
-  background: #fff;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+/* The menu's line, under the one that's picked. */
+.dh .dh-kinds button::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dh .dh-kinds button[aria-pressed="true"]::after {
+  transform: none;
+}
+
+/* The one that leaves goes the way the new one comes from. */
+.dh .dh-kinds button:first-child::after {
+  transform-origin: 100% 50%;
 }
 
 .dh-regions {
-  animation: dh-regions 0.3s ease;
-}
-
-.dh .dh-regions button {
-  padding: 5px 8px;
+  gap: 10px;
+  font-size: var(--text-note);
+  font-weight: 300;
+  animation: dh-regions 0.4s ease;
 }
 
 .dh .dh-regions button[aria-pressed="true"] {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 @keyframes dh-regions {
@@ -249,6 +265,26 @@
 }
 
 @container (max-width: 560px) {
+  /* No room beside the place, so it gets a line of its own. */
+  .dh-lists {
+    position: static;
+    flex-direction: row-reverse;
+    margin: -8px 0 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .dh-kinds {
+    margin-right: auto;
+  }
+
+  .dh .dh-lists button {
+    padding: 10px 0;
+  }
+
+  .dh .dh-kinds button::after {
+    bottom: -1px; /* On the line */
+  }
+
   .dh-song,
   .dh .dh-links .sb span {
     display: none;
@@ -278,14 +314,6 @@
   .dh-info {
     margin: 0 var(--gap);
     padding-top: 14px;
-  }
-
-  /* No room beside the place, so it gets a line of its own. */
-  .dh-lists {
-    position: static;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    margin-bottom: 6px;
   }
 
   .dh-cover,
@@ -360,7 +388,7 @@
   }
 
   .dh-lists {
-    top: 12px;
+    top: 9px;
   }
 
   .dh .ap-title {
