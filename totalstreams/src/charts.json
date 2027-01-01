@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T00:49:53.788Z",
+  "updated": "2027-01-01T03:55:33.658Z",
   "before": {
     "updated": "2026-12-31T13:36:09.671Z",
     "albums": [
@@ -465,7 +465,7 @@
       "artistId": "6P5NO5hzJbuOqSdyPB7SJM",
       "artist": "Ashe",
       "image": "https://i.scdn.co/image/ab6761610000e5eb1ecbc7955919e10c45604e85",
-      "checked": 1798764622144,
+      "checked": 1798775781313,
       "total": 43,
       "dates": [
         {
@@ -507,7 +507,7 @@
       "artistId": "40ZNYROS4zLfyyBSs2PGe2",
       "artist": "Zach Bryan",
       "image": "https://i.scdn.co/image/ab6761610000e5eb6492861f8e00ecfb8cabea3f",
-      "checked": 1798764619313,
+      "checked": 1798775779143,
       "total": 31,
       "dates": [
         {
@@ -633,7 +633,7 @@
       "artistId": "6hp2uD84OrQ3u3ukmTjLz2",
       "artist": "STELLA LEFTY",
       "image": "https://i.scdn.co/image/ab6761610000e5eb37597ef39468f4fe8fcd9690",
-      "checked": 1798764620667,
+      "checked": 1798775780092,
       "total": 46,
       "dates": [
         {
@@ -759,7 +759,7 @@
       "artistId": "4oUHIQIBe0LHzYfvXNW4QM",
       "artist": "Morgan Wallen",
       "image": "https://i.scdn.co/image/ab6761610000e5eb98a9ee5f9cac5e3efa057f30",
-      "checked": 1798764616623,
+      "checked": 1798775777013,
       "total": 15,
       "dates": [
         {
@@ -843,7 +843,7 @@
       "artistId": "45dkTj5sMRSjrmBSBeiHym",
       "artist": "Tate McRae",
       "image": "https://i.scdn.co/image/ab6761610000e5ebeefdef74a162b2913094ad9c",
-      "checked": 1798764617956,
+      "checked": 1798775778082,
       "total": 0,
       "dates": [],
       "genre": "Pop"
@@ -852,7 +852,7 @@
       "artistId": "5ZS223C6JyBfXasXxrRqOk",
       "artist": "Jhené Aiko",
       "image": "https://i.scdn.co/image/ab6761610000e5eba549c55ea928defc166d971e",
-      "checked": 1798764624781,
+      "checked": 1798775783341,
       "total": 1,
       "dates": [
         {
@@ -879,7 +879,7 @@
       "artistId": "1gR0gsQYfi6joyO1dlp76N",
       "artist": "Justice",
       "image": "https://i.scdn.co/image/ab6761610000e5eb31f6a05c867dce1ef426c2e0",
-      "checked": 1798764627368,
+      "checked": 1798775785344,
       "total": 1,
       "dates": [
         {
@@ -897,7 +897,7 @@
       "artistId": "4Gso3d4CscCijv0lmajZWs",
       "artist": "Don Toliver",
       "image": "https://i.scdn.co/image/ab6761610000e5eb95ef459a84c75fbdc20a070c",
-      "checked": 1798764626065,
+      "checked": 1798775784446,
       "total": 0,
       "dates": [],
       "genre": "Hip-hop"
@@ -950,7 +950,7 @@
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "artist": "Billie Eilish",
       "image": "https://i.scdn.co/image/ab6761610000e5eb4a21b4760d2ecb7b0dcdc8da",
-      "checked": 1798516615902,
+      "checked": 1798775796477,
       "total": 1,
       "dates": [
         {
@@ -968,7 +968,7 @@
       "artistId": "3TVXtAsR1Inumwj472S9r4",
       "artist": "Drake",
       "image": "https://i.scdn.co/image/ab6761610000e5eb4293385d324db8558179afd9",
-      "checked": 1798764615294,
+      "checked": 1798775776042,
       "total": 0,
       "dates": [],
       "genre": "Hip-hop"
@@ -1004,7 +1004,7 @@
       "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
       "artist": "Ariana Grande",
       "image": "https://i.scdn.co/image/ab6761610000e5eb68412f2d0177a9ebc265ff58",
-      "checked": 1798764629956,
+      "checked": 1798775787302,
       "total": 0,
       "dates": [],
       "genre": "Pop"
@@ -1058,7 +1058,7 @@
       "artistId": "5Berubt6ysOy2LCMyqhmXP",
       "artist": "YFN Lucci",
       "image": "https://i.scdn.co/image/ab6761610000e5eb24908bf73993ed0bdcd50370",
-      "checked": 1798516528835,
+      "checked": 1798775796335,
       "total": 1,
       "dates": [
         {
@@ -1076,7 +1076,7 @@
       "artistId": "5f7VJjfbwm532GiveGC0ZK",
       "artist": "Lil Baby",
       "image": "https://i.scdn.co/image/ab6761610000e5eb345f9be864ad543c7597936e",
-      "checked": 1798764623431,
+      "checked": 1798775782279,
       "total": 0,
       "dates": [],
       "genre": "Hip-hop"
@@ -1085,7 +1085,7 @@
       "artistId": "718COspgdWOnwOFpJHRZHS",
       "artist": "Luke Combs",
       "image": "https://i.scdn.co/image/ab6761610000e5eb147f54ed9d9d5f98efdfddd2",
-      "checked": 1798764628599,
+      "checked": 1798775786279,
       "total": 12,
       "dates": [
         {
@@ -1122,6 +1122,142 @@
         }
       ],
       "genre": "Country"
+    },
+    {
+      "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
+      "artist": "BTS",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebf80ec63ea7a0ef0fba60957d",
+      "checked": 1798775794796,
+      "total": 5,
+      "dates": [
+        {
+          "id": "5F52kG6EarDjoXtwR5Zyld",
+          "at": "2027-02-10T17:00+11:00",
+          "city": "Melbourne",
+          "venue": "Docklands Stadium",
+          "lat": -37.82,
+          "lon": 144.95
+        },
+        {
+          "id": "379pQh2ScgOlJXBdYQb2jq",
+          "at": "2027-02-12T17:00+11:00",
+          "city": "Melbourne",
+          "venue": "Docklands Stadium",
+          "lat": -37.82,
+          "lon": 144.95
+        },
+        {
+          "id": "0CXzy8sRryzt5KG6qV97Me",
+          "at": "2027-02-13T17:00+11:00",
+          "city": "Melbourne",
+          "venue": "Docklands Stadium",
+          "lat": -37.82,
+          "lon": 144.95
+        },
+        {
+          "id": "3GyLb6jsoYSic24Gk8Z7sG",
+          "at": "2027-02-20T17:00+11:00",
+          "city": "Sydney Olympic Park",
+          "venue": "Accor Stadium",
+          "lat": -33.85,
+          "lon": 151.06
+        }
+      ],
+      "genre": "Pop"
+    },
+    {
+      "artistId": "2R21vXR83lH98kGeO99Y66",
+      "artist": "Anuel AA",
+      "image": "https://i.scdn.co/image/ab6761610000e5eba23ceb177745632b517cb7b2",
+      "checked": 1798775794829,
+      "total": 2,
+      "dates": [
+        {
+          "id": "3LTjz0RbDjulvat5udSSm4",
+          "at": "2027-04-08T21:00-06:00",
+          "city": "Monterrey",
+          "venue": "Estadio Borregos",
+          "lat": 25.65,
+          "lon": -100.29
+        },
+        {
+          "id": "4Fu1TC7FXrm4nmubF5rDMY",
+          "at": "2027-04-15T21:00-06:00",
+          "city": "Zapopan",
+          "venue": "Estadio 3 De Marzo U.A.G",
+          "lat": 20.69,
+          "lon": -103.42
+        }
+      ],
+      "genre": "Latin"
+    },
+    {
+      "artistId": "3E12tRURRvPfHz0hAMCFYc",
+      "artist": "Omar Courtz",
+      "image": "https://i.scdn.co/image/ab6761610000e5ebd317f301a85fd77964d94b4d",
+      "checked": 1798775795570,
+      "total": 2,
+      "dates": [
+        {
+          "id": "4nZREDedof1GGyfER6V9iu",
+          "at": "2027-01-15T20:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        },
+        {
+          "id": "1emGVNXNHGr3ixfg33C5v9",
+          "at": "2027-01-16T20:00-06:00",
+          "city": "Mexico City",
+          "venue": "Pabellón del Palacio de los Deportes",
+          "lat": 19.4,
+          "lon": -99.1
+        }
+      ],
+      "genre": "Latin"
+    },
+    {
+      "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+      "artist": "Noah Kahan",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb5b141d30d14fb78458dac5ce",
+      "checked": 1798775795592,
+      "total": 32,
+      "dates": [
+        {
+          "id": "3vIZq6HtGNJW00OTAvdUEA",
+          "at": "2027-01-07T17:00-05:00",
+          "city": "Cancun",
+          "venue": "Moon Palace Cancun",
+          "lat": 20.99,
+          "lon": -86.83
+        },
+        {
+          "id": "2GVhopPcbSgUA5cjGVsGH8",
+          "at": "2027-04-27T18:30-05:00",
+          "city": "Birmingham",
+          "venue": "Protective Stadium",
+          "lat": 33.53,
+          "lon": -86.81
+        },
+        {
+          "id": "1N6a5W7yjaWwANnaTC3lSW",
+          "at": "2027-04-29T18:30-04:00",
+          "city": "Tampa",
+          "venue": "Raymond James Stadium",
+          "lat": 27.98,
+          "lon": -82.5
+        },
+        {
+          "id": "4Cwnrf5rcS2W85KlyNGLzG",
+          "at": "2027-05-04T18:30-05:00",
+          "city": "Nashville",
+          "venue": "New Nissan Stadium",
+          "lat": 36.17,
+          "lon": -86.77
+        }
+      ],
+      "genre": "Rock & indie"
     }
   ],
   "dcShows": [
