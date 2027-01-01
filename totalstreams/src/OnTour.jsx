@@ -2,6 +2,7 @@ import { useState } from "react";
 import { tinyPhoto } from "./api";
 import Arrow from "./Arrow";
 import { CITY_CHOICES } from "./bigCities";
+import NearYou from "./NearYou";
 import { PopUpLink } from "./Reader";
 import SaveShow from "./SaveShow";
 import { toShow } from "./savedShows";
@@ -72,9 +73,10 @@ export default function OnTour({ tours, local }) {
   const artists = isLong ? [...nearLeft.sort(bySoonest), ...restLeft] : []; // The list under the posters, once asked for
 
   const { open, popUp } = useShowPopUp([...posters, ...artists].map(showOf));
-  if (everyone.filter(({ next }) => next).length < 4) return null;
+  if (everyone.filter(({ next }) => next).length < 4) return <NearYou area={area} />;
 
   return (
+    <>
     <section className="hp-section ap-tracks hp-songs tour">
       <h2 className="tour-title">On tour</h2>
       <p className="ap-hint">
@@ -165,5 +167,7 @@ export default function OnTour({ tours, local }) {
       )}
       {popUp}
     </section>
+    <NearYou area={area} />
+    </>
   );
 }

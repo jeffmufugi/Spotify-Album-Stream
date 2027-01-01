@@ -39,6 +39,7 @@ export default function PrivacyPage() {
         <p>So nobody can overload the site, we count how many new searches, albums and artists each connection looks up. We keep a scrambled copy of its address for about an hour to do that.</p>
         <h2>Shows near you</h2>
         <p>To offer shows near you, Vercel, which hosts the site, estimates your city from your connection. Only your browser keeps the answer, and we never ask for your exact location. Like any host, Vercel sees your connection&apos;s address when you visit.</p>
+        <p>To list small shows and parties, your browser sends us the name of the closest big city, or the one you chose. Concerts come from Ticketmaster, which only gets the city from us and nothing about you. Opening an event takes you to the site that has it, such as Ticketmaster, Partiful or Posh, which follows its own privacy rules.</p>
         <h2>Match links</h2>
         <p>If you send a friend a match link, the link itself holds your name and up to 24 of your songs. Anyone with the link can see them.</p>
         <h2>Other sites</h2>
