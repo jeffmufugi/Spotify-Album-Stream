@@ -296,15 +296,14 @@
   opacity: 0.35;
 }
 
-/* Old songs: a big cover, and beside it six decades to pick from */
+/* Old songs: the cover and its song, and under them every decade on one line to pick from */
 .pl-quiz {
   display: grid;
   grid-template:
-    "cover song song" auto
-    "cover decades decades" 1fr
-    "cover told next" auto
-    "cover strip strip" auto / minmax(0, 0.75fr) minmax(0, 1fr) 250px;
-  gap: 18px calc(1.5 * var(--gap));
+    "cover song" auto
+    "cover told" 1fr
+    "time time" auto / clamp(260px, 29vw, 520px) minmax(0, 1fr);
+  gap: 20px calc(2 * var(--gap));
 }
 
 .hp .pl-cover {
@@ -324,119 +323,102 @@
 }
 
 .pl-song {
+  container-type: inline-size;
   grid-area: song;
 }
 
-.pl-decades {
-  display: grid;
-  grid-area: decades;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 8px;
-}
-
-.hp .pl-decades button {
-  min-height: clamp(72px, 6.6vw, 128px);
-  padding: 0;
-  background: rgb(70 70 70 / 8%);
-  font-family: Inter, sans-serif;
-  font-size: clamp(30px, 3.7vw, 68px);
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  text-align: center;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
-}
-
-@media (hover: hover) {
-  .hp .pl-decades button:not(:disabled):hover {
-    background: var(--ink);
-    color: #f2f2f2;
-  }
-}
-
-.hp .pl-decades button:disabled {
-  background: rgb(70 70 70 / 4%);
-  color: rgb(70 70 70 / 35%);
-  cursor: default;
-}
-
-.hp .pl-decades .is-right:disabled {
-  background: rgb(80 118 0);
-  color: #fff;
-  transform: scale(1.03);
-}
-
-.hp .pl-decades .is-wrong:disabled {
-  background: rgb(70 70 70 / 12%);
-  color: var(--ink);
-  text-decoration: line-through;
-  text-decoration-thickness: 0.06em;
+.pl-old .pl-name {
+  margin-top: 8px;
+  font-size: clamp(40px, 100cqw / (var(--letters) * 0.58), 11vw); /* One line when it fits, as big as there's room for */
+  line-height: 0.9;
 }
 
 .pl-told {
+  display: flex;
+  flex-direction: column;
   grid-area: told;
-  min-height: 96px;
-  max-width: 78ch;
+  justify-content: flex-end;
+  max-width: 74ch;
   line-height: 1.5;
 }
 
-.pl .pl-next {
-  grid-area: next;
-  align-self: start;
-  justify-content: flex-end;
-  padding: 0;
+/* Always as tall, so nothing moves once they've guessed */
+.pl-rate {
+  min-height: 32px;
+  margin-top: 10px;
 }
 
-.hp .pl .pl-strip {
+.pl .pl-told .ap-links {
+  padding: 12px 0 0;
+}
+
+.pl-time {
+  position: relative;
   display: grid;
-  grid-area: strip;
-  grid-template-rows: none;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  grid-auto-flow: row;
-  gap: 6px;
-  columns: auto;
-  list-style: none;
+  grid-area: time;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 6px;
+  border-bottom: 1px solid var(--ink);
 }
 
-.pl-strip li {
-  aspect-ratio: 1.7;
-  border-bottom: 4px solid transparent;
+.hp .pl-time button {
+  padding: 14px 0 20px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(24px, 6.6vw, 124px);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  text-align: center;
+  opacity: 0.42;
+  transition: opacity 0.25s ease, translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.pl-strip li > span {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  background: rgb(70 70 70 / 6%);
-  color: #6b6b6b;
-  font-size: var(--text-small);
+@media (hover: hover) {
+  .hp .pl-time button:not(:disabled):hover {
+    opacity: 1;
+    translate: 0 -6px;
+  }
 }
 
-.pl-strip .is-now > span {
-  background: var(--ink);
-  color: #f2f2f2;
+.hp .pl-time button:focus-visible {
+  opacity: 1;
 }
 
-.pl-strip li.pl-in {
-  border-color: var(--ink);
+.hp .pl-time button:disabled {
+  cursor: default;
+  opacity: 0.12;
 }
 
-.pl-strip li.is-right {
-  border-color: rgb(80 118 0);
+.hp .pl-time .is-wrong:disabled {
+  opacity: 0.5;
 }
 
-.hp .pl-strip button {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
+.hp .pl-time .is-right:disabled {
+  color: rgb(80 118 0);
+  opacity: 1;
 }
 
-.pl-strip img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* How far off they were, drawn on the line */
+.pl-gap-line {
+  position: absolute;
+  bottom: -2px;
+  left: calc(100% * min(var(--from), var(--to)));
+  width: calc(100% * max(var(--from) - var(--to), var(--to) - var(--from)));
+  height: 3px;
+  background: rgb(80 118 0);
+  animation: pl-clear 0.4s ease-out;
+}
+
+.pl-gap-line::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% * clamp(0, (var(--to) - var(--from)) * 100000, 1));
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: inherit;
+  content: "";
+  transform: translate(-50%, -50%);
 }
 
 .pl-from {
@@ -448,7 +430,7 @@
 }
 
 /* The line between two columns of songs */
-.hp .pl :is(.pl-strip, .pl-order ol)::before {
+.hp .pl .pl-order ol::before {
   display: none;
 }
 
@@ -464,13 +446,13 @@
   list-style: none;
 }
 
-.hp .pl-order li button {
+.hp .pl-order li > button {
   display: block;
   width: 100%;
   padding: 0;
 }
 
-.hp .pl-order li button:disabled {
+.hp .pl-order li > button:disabled {
   color: inherit;
   cursor: default;
 }
@@ -537,6 +519,15 @@
   background: var(--ink);
   transform-origin: left;
   animation: pl-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.pl-do {
+  display: flex;
+  font-size: var(--text-small);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
 }
 
 .pl-bar.is-right {
@@ -612,38 +603,33 @@
 
   .pl-quiz {
     grid-template:
-      "cover song" auto
-      "decades decades" auto
-      "told told" auto
-      "next next" auto
-      "strip strip" auto / 38% minmax(0, 1fr);
-    gap: 14px;
+      "cover" auto
+      "song" auto
+      "time" auto
+      "told" auto / minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .pl-song {
-    align-self: center;
+  .hp .pl-cover {
+    width: auto;
+    margin: 0 calc(-1 * var(--gap));
+    aspect-ratio: 1.15;
   }
 
   .pl-old .pl-name {
-    font-size: 32px;
+    font-size: clamp(36px, 100cqw / (var(--letters) * 0.58), 20vw);
+  }
+
+  .hp .pl-time button {
+    padding: 14px 0 16px;
+    font-size: clamp(20px, 7.4vw, 44px);
+    opacity: 0.6;
   }
 
   .pl-told {
-    min-height: 132px;
-  }
-
-  .pl-strip li {
-    aspect-ratio: 1;
-  }
-
-  .pl .pl-next {
+    min-height: 292px;
+    margin-top: 8px;
     justify-content: flex-start;
-    min-height: 44px;
-  }
-
-  .hp .pl .pl-strip {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 4px;
   }
 
   /* One under the other: a small cover beside its name */
@@ -654,11 +640,12 @@
 
   .hp .pl-order li {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
-  .hp .pl-order li button {
+  .hp .pl-order li > button {
     display: grid;
     flex: 1;
     grid-template-columns: 72px minmax(0, 1fr);
@@ -682,6 +669,12 @@
     width: 28px;
     height: 28px;
     font-size: 14px;
+  }
+
+  .pl-do {
+    width: 100%;
+    margin: -8px 0 4px;
+    padding-left: 84px;
   }
 
   .pl-order li > .pl-small {

@@ -5,7 +5,7 @@ const EASE = 0.2; // How much of the way it goes each frame
 const BACK = 0.16; // This much of the left side leads back
 const SWIPE = 40; // How far two fingers go on a trackpad for one step
 const QUIET = 120; // A trackpad glides on after the fingers lift. This long without a move, and it's over.
-const TAKEN = "a, button, input, select, ol, .dh-links, .dh-lists"; // Not blank, and neither is the space between them
+const TAKEN = "a, button, input, select, ol, .dh-links, .dh-lists, .dh-rate"; // Not blank, and neither is the space between them
 
 const ROOM = 12; // Kept free between the cover and the words
 
@@ -14,7 +14,7 @@ function isInTheWay(box, cover, x, y) {
   const right = x + cover.offsetWidth + ROOM;
   const bottom = y + cover.offsetHeight + ROOM;
   const touches = (rect) => rect.width > 0 && rect.left < right && rect.right > x - ROOM && rect.top < bottom && rect.bottom > y - ROOM;
-  if ([...box.querySelectorAll(".dh-lists, .dh-links, .dh-next")].some((part) => touches(part.getBoundingClientRect()))) return true;
+  if ([...box.querySelectorAll(".dh-lists, .dh-links, .dh-rate, .dh-next")].some((part) => touches(part.getBoundingClientRect()))) return true;
   const walker = document.createTreeWalker(box.querySelector(".dh-flick"), NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {

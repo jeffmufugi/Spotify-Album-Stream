@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import AddButton from "./AddButton";
 import { bigCover, tinyCover } from "./api";
 import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
@@ -7,8 +8,9 @@ import { countSection } from "./count";
 import FollowButton from "./FollowButton";
 import { rememberHeard } from "./laneHeard";
 import { keepSecret } from "./player";
-import { addSong, hasSong, removeSong, usePlaylists } from "./playlistStore";
+import { addSong } from "./playlistStore";
 import PlayMark from "./PlayMark";
+import { RateSong } from "./RateLine";
 import { shortName } from "./songNames";
 import useDiscoverMix from "./useDiscoverMix";
 import useSwipe from "./useSwipe";
@@ -23,7 +25,6 @@ const SHOWN = 8; // Of the ones heard so far
 export default function Mix({ preview }) {
   const [isUsed, setUsed] = useState(false);
   const { songs, isPersonal, hasArtists } = useDiscoverMix(isUsed);
-  const { playlists } = usePlaylists();
   const [at, setAt] = useState(0);
   const [heard, setHeard] = useState([]); // { song, isKept }, the newest first
   const [drag, setDrag] = useState(0);
@@ -33,7 +34,6 @@ export default function Mix({ preview }) {
   const next = songs[(at + 1) % songs.length];
   const verdict = heard[0]?.song.id === song.id ? heard[0] : null;
   const isPlaying = preview.url === song.preview;
-  const savedIn = playlists.find((playlist) => hasSong(playlist, song.id));
 
   // Anywhere else on the page, or later, the song is no secret.
   useEffect(() => () => keepSecret(null), []);
@@ -80,18 +80,19 @@ export default function Mix({ preview }) {
           <p className="ap-kind">{isPersonal ? "In your lane" : "New to you"}</p>
           <h2 className="tour-title">Who is this?</h2>
         </div>
-        <p className="pl-line">Hear it first. Swipe the card, or pick a side, and only then do you see who it was.</p>
+        <p className="pl-line">Hear it first. Keep it and it goes in your library, pass and it&apos;s gone. Then you see who it was.</p>
       </div>
 
       <div className={`pl-stage ${verdict ? "is-known" : ""}`}>
         <img className="pl-light" key={song.id} src={tinyCover(song.image)} alt="" draggable="false" />
         {verdict ? (
           <div key={`who ${song.id}`} className="pl-who pl-in" aria-live="polite">
-            <p>{verdict.isKept ? "You kept" : "You passed on"}</p>
+            <p>{verdict.isKept ? "Added to your library" : "You passed on"}</p>
             <p className="pl-name">{shortName(song.name)}</p>
             <p className="pl-by"><ArtistLinks name={song.artist} id={song.artistId} /></p>
             <p>{song.streams ? `${song.streams.toLocaleString("en-US")} streams` : song.year}</p>
             {isPersonal && <p>{song.reason}</p>}
+            <RateSong song={song} isWanted className="is-light" />
           </div>
         ) : (
           <button type="button" className={`pl-half is-pass ${leaning === "pass" ? "is-near" : ""}`} onClick={() => decide(false)}><span aria-hidden="true">←</span>pass</button>
@@ -129,7 +130,7 @@ export default function Mix({ preview }) {
           <button ref={main} type="button" className="is-main" onClick={() => play(song, !verdict)}>
             <PlayMark isPlaying={isPlaying} /><span>{isPlaying ? "pause" : "play"}</span>
           </button>
-          {verdict && savedIn && <button type="button" onClick={() => removeSong(savedIn.id, song.id)}><span>take it out</span></button>}
+          {verdict && <AddButton song={song} label="library" />}
           {verdict && song.by && <FollowButton key={song.by.id} artist={song.by} />}
         </div>
         {heard.length > 0 ? (
@@ -139,7 +140,7 @@ export default function Mix({ preview }) {
                 <li key={other.id} className={isKept ? "is-kept" : undefined} title={`${other.name} · ${other.artist}`}><img src={tinyCover(other.image)} alt={`${other.name} by ${other.artist}, ${isKept ? "kept" : "passed"}`} width="36" height="36" /></li>
               ))}
             </ul>
-            {kept > 0 && <Link to="/playlists"><span className="line">{kept} kept, in your playlist</span> <Arrow /></Link>}
+            {kept > 0 && <Link to="/you"><span className="line">{kept} added to your library</span> <Arrow /></Link>}
           </div>
         ) : (
           !hasArtists && <p className="hp-mix-hint"><Link to="/you"><span className="line">pick artists you like, to hear more like them</span> <Arrow /></Link></p>

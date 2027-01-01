@@ -288,9 +288,14 @@
   );
 }
 
+/* Right under whose it is, like on the album's own page */
+.dh-rate {
+  margin-top: 10px;
+}
+
 .dh-count {
   position: relative;
-  margin-top: 18px;
+  margin-top: 14px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
@@ -448,7 +453,7 @@
   /* A little shorter than wide on short screens, so what the number means shows above the menu. */
   .dh-cover {
     display: block;
-    height: clamp(80vw, 100dvh - 484px, 100vw);
+    height: clamp(80vw, 100dvh - 528px, 100vw);
     aspect-ratio: auto;
   }
 
@@ -504,8 +509,12 @@
     min-height: 70px;
   }
 
+  .dh-rate {
+    margin-top: 4px;
+  }
+
   .dh-count {
-    margin-top: 8px;
+    margin-top: 4px;
     padding-top: 10px;
   }
 
@@ -577,8 +586,12 @@
     --biggest: 10dvh;
   }
 
+  .dh-rate {
+    margin-top: 4px;
+  }
+
   .dh-count {
-    margin-top: 12px;
+    margin-top: 8px;
     padding-top: 12px;
   }
 

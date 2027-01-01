@@ -7,6 +7,7 @@ import ArtistLinks from "./ArtistLinks";
 import browserStore from "./browserStore";
 import PlayMark from "./PlayMark";
 import PreviewButton from "./PreviewButton";
+import { RateSong } from "./RateLine";
 import { introduce } from "./recentPlays";
 import { toSong } from "./songPool";
 import { FIRST_YEAR, LAST_YEAR, isYear, pace, storyYear, yearLine } from "./yearWords";
@@ -66,8 +67,9 @@ export default function YourYear({ preview }) {
                     <PlayMark isPlaying={isPlaying} /> <span>{isPlaying ? "pause" : `play ${year}`}</span>
                   </button>
                 )}
-                <AddButton song={toSong(top)} label />
+                <AddButton song={toSong(top)} label="library" />
               </div>
+              <RateSong key={top.id} song={top} />
             </div>
           </div>
           <div>

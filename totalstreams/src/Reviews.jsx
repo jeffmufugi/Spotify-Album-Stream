@@ -37,7 +37,7 @@ const scrollTo = (element, block) => element?.scrollIntoView({ block, behavior: 
 
 // The visitor's own rating of an album. Anyone can tap a star: if they still have to sign in or pick a username,
 // their stars wait for it, then save by themselves.
-const useRating = (album) => {
+export const useRating = (album) => {
   const user = useAccount();
   const client = useQueryClient();
   const { data, isPlaceholderData, isError } = useReviews(album);
