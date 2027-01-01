@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "charts": "node scripts/update-charts.mjs"
+    "charts": "node scripts/update-charts.mjs",
+    "history": "node scripts/save-history.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
