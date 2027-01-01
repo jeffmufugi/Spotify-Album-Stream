@@ -4,6 +4,8 @@ import { SIZE, inOrder, orderLine, pickFive, shortCount } from "./chartOrder";
 import { shortName } from "./songNames";
 import "./Play.css";
 
+const ASKS = ["Tap the biggest one.", "Next biggest?", "And then?", "One more.", "Last one."];
+
 // Five from a chart, to tap from the most streamed down. After the fifth they fall into their real order, with their streams.
 export default function ChartGame({ list, children }) {
   const [five, setFive] = useState(() => pickFive(list));
@@ -32,13 +34,17 @@ export default function ChartGame({ list, children }) {
                 <span className="pl-title">{shortName(item.name)}</span>
                 <span className="pl-small">{item.artist}</span>
               </button>
+              {isDone && <span className={`pl-bar ${isRight ? "is-right" : ""}`} style={{ width: `${(100 * item.streams) / shown[0].streams}%`, animationDelay: `${300 + index * 70}ms` }} />}
               {isDone && <p className="pl-small"><strong className="pl-streams">{shortCount(item.streams)}</strong> {isRight ? "you got it" : `you said ${said}`}</p>}
             </li>
           );
         })}
       </ol>
       <div className="pl-result" aria-live="polite">
-        <p>{result ? <><strong>{result.line}</strong> {result.fact}</> : chosen.length === 0 ? "Tap the one with the most streams first, then the next, down to the fewest." : `${chosen.length} of ${SIZE}. Tap one again to take it back.`}</p>
+        <div>
+          <p className="pl-verdict">{result ? result.line : ASKS[chosen.length]}</p>
+          <p>{result ? result.fact : "Put all five in order, from the most streams to the fewest."}</p>
+        </div>
         <div className="ap-links">
           {isDone && <button type="button" className="is-main" onClick={again}><span>another five →</span></button>}
           {children}

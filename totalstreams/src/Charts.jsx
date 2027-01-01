@@ -21,11 +21,16 @@ export default function Charts({ daily, preview }) {
   const showsChart = isOpen || !list;
   return (
     <section className="hp-section ap-tracks hp-songs pl">
-      <h2 className="tour-title" data-nav="Charts">Which one is bigger? Put them in order</h2>
-      <div className="hp-genres" role="group" aria-label="Chart" style={{ marginTop: 14 }}>
-        {Object.keys(LISTS).map((name) => (
-          <button key={name} type="button" aria-pressed={name === chosen} onClick={() => setChosen(name)}>{name}</button>
-        ))}
+      <div className="pl-top">
+        <div>
+          <p className="ap-kind">Charts</p>
+          <h2 className="tour-title" data-nav="Charts">Which one is bigger?</h2>
+        </div>
+        <div className="hp-genres" role="group" aria-label="Chart">
+          {Object.keys(LISTS).map((name) => (
+            <button key={name} type="button" aria-pressed={name === chosen} onClick={() => setChosen(name)}>{name}</button>
+          ))}
+        </div>
       </div>
       {list && (
         <ChartGame key={`game ${chosen}`} list={list}>
