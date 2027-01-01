@@ -53,6 +53,8 @@
   display: flex;
   align-items: baseline;
   gap: 26px;
+  font-size: var(--text-note);
+  font-weight: 300;
 }
 
 .dh-kinds,
@@ -62,11 +64,7 @@
 }
 
 .dh-kinds {
-  gap: 20px;
-  font-family: Inter, sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  gap: 16px;
 }
 
 .dh .dh-lists button {
@@ -93,7 +91,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 1px;
   background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
   content: "";
   transform: scaleX(0);
@@ -112,13 +110,11 @@
 
 .dh-regions {
   gap: 10px;
-  font-size: var(--text-note);
-  font-weight: 300;
   animation: dh-regions 0.4s ease;
 }
 
-.dh .dh-regions button[aria-pressed="true"] {
-  font-weight: 500;
+.dh .dh-lists button[aria-pressed="true"] {
+  font-weight: 400;
 }
 
 @keyframes dh-regions {
