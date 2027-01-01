@@ -89,37 +89,6 @@
   margin: -8px 0 -8px auto;
 }
 
-/* On Culture: beside "watch", and on a podcast's cover. */
-.np-row li {
-  --pad: 18px;
-  position: relative;
-}
-
-.np-row li:first-child {
-  --pad: 36px;
-}
-
-.np-row .sb.sb.is-plain {
-  position: absolute;
-  right: calc(var(--pad) - 13px);
-  bottom: -12px;
-}
-
-.np-row .sb.sb.is-glass {
-  top: 24px;
-  right: calc(var(--pad) + 10px);
-}
-
-@media (max-width: 1000px) {
-  .np-row li {
-    --pad: 14px;
-  }
-
-  .np-row li:first-child {
-    --pad: 28px;
-  }
-}
-
 /* What was kept, on the visitor's page: pictures of one height, each in its own shape. */
 .sv-row {
   --tall: clamp(150px, 14vw, 240px);

@@ -1,0 +1,74 @@
+/* One song a day and its story, on Culture. The rest of the layout is in Race.css. */
+.ss .ms-body,
+.ss .ms-lead {
+  align-items: start;
+}
+
+.ss .ms-name {
+  font-size: clamp(26px, 2.6vw, 46px);
+}
+
+.ss-story {
+  max-width: 56ch;
+  margin-top: 16px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(17px, 1.25vw, 22px);
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.ss .ms-lead {
+  animation: np-turn 0.5s ease;
+}
+
+.np .ss .ss-day {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+  text-align: left;
+}
+
+.np .ss .ss-day[aria-pressed="true"],
+.np .ss .ss-day:hover {
+  color: var(--ink);
+}
+
+.ss-day img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.ss-what {
+  flex: 1;
+  min-width: 0;
+}
+
+.ss-for {
+  display: block;
+  font-family: Inter, sans-serif;
+  font-size: clamp(17px, 1.3vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.ss-by {
+  display: block;
+}
+
+.ss-when {
+  flex: none;
+  font-size: var(--text-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss .ms-lead {
+    animation: none;
+  }
+}

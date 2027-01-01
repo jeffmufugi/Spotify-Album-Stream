@@ -1,9 +1,9 @@
-/* The Culture page: music news, videos and podcasts. The slideshow and type come from the home and album pages. */
+/* The Culture page: what everyone's talking about. The type comes from the home and album pages. */
 .np main {
   flex: 1;
 }
 
-/* For screen readers; the slideshow shows the same words. */
+/* For screen readers; the first heading says it better. */
 .np-heading {
   position: absolute;
   width: 1px;
@@ -12,35 +12,12 @@
   clip-path: inset(50%);
 }
 
-.np .np-hero h2.ap-title {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-/* Thumbnails have words near their edges, so show them whole. */
-.np-hero .hp-slides {
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-}
-
-.np-hero .np-play {
-  top: auto;
-  bottom: 24px;
-  left: 24px;
-  width: clamp(48px, 5vw, 84px);
-}
-
-.np-hero .hp-slides:hover .np-play {
-  transform: scale(1.12);
-}
-
-.np-hero .hp-next .hp-name {
-  margin-bottom: 3px;
-}
-
 .np-section {
   padding-top: clamp(48px, 6vw, 104px);
+}
+
+.np-section.is-first {
+  padding-top: clamp(20px, 2.4vw, 44px);
 }
 
 .np-top {
@@ -127,6 +104,109 @@
   gap: clamp(28px, 4vw, 72px);
 }
 
+.np-lead {
+  position: relative;
+  display: grid;
+}
+
+/* The post or video behind a story, in the picture's place. */
+.np-in-picture {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: np-turn 0.5s ease;
+}
+
+.np-in-picture.is-youtube {
+  background: #000;
+}
+
+.np-in-picture iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.np-in-picture:not(.is-youtube) iframe {
+  left: 50%;
+  width: min(100%, 560px);
+  height: calc(100% - 44px);
+  transform: translateX(-50%);
+}
+
+.np .np-in-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(242 242 242 / 88%);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Room for a whole post on phones. */
+@media (max-width: 760px) {
+  .np-lead.is-open:has(.np-in-picture:not(.is-youtube)) {
+    min-height: min(680px, 86dvh);
+  }
+}
+
+/* Plays the song the story is about. On the same glass as the menu. */
+.np .np-hear {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 32px);
+  padding: 13px 20px 13px 16px;
+  border-radius: 99px;
+  background: rgb(242 242 242 / 88%);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  text-align: left;
+  animation: np-turn 0.5s ease;
+}
+
+.np-hear svg {
+  flex: none;
+}
+
+.np-hear span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.np-hear strong {
+  margin-right: 6px;
+  font-weight: 500;
+}
+
+.np-yours {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.np .np-all {
+  padding: 18px 0;
+}
+
+/* Album covers stay whole on phones too. */
+.np .ms .ms-cover img {
+  aspect-ratio: 1;
+}
+
+.np-place {
+  display: none;
+}
+
 .np-stage {
   position: relative;
   display: block;
@@ -208,157 +288,8 @@
   }
 }
 
-/* Matching cards across, divided by hairlines. */
-.np-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--across, 4), minmax(0, 1fr));
-  row-gap: 56px;
-  border-top: 1px solid var(--ink);
-  list-style: none;
-}
-
-.np-grid li {
-  padding: 14px 18px 0;
-  border-left: 1px solid var(--rule);
-}
-
-.np-grid li:nth-child(4n + 1) {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.np-grid li:nth-child(4n),
-.np-grid li:last-child {
-  padding-right: 0;
-}
-
-.np-grid a {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.np-picture {
-  display: block;
-  aspect-ratio: 1.91; /* The shape news sites cut their photos to, so nothing is cropped */
-  overflow: hidden;
-  background: #ddd;
-}
-
-.np-picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 25%;
-  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.np-grid .np-title {
-  display: -webkit-box;
-  margin: 18px 0 20px;
-  overflow: hidden;
-  font-size: clamp(19px, 1.65vw, 30px);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
-.np-picture + .np-by {
-  margin-top: 14px;
-}
-
-.np-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.np-more .ap-arrow {
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.np-grid a:hover .np-more .ap-arrow {
-  transform: translate(4px, -4px);
-}
-
-/* One row to scroll, cut off at the edge to show there is more. */
-.np-grid.np-row {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--card);
-  margin-right: calc(-1 * var(--gap));
-  padding-right: var(--gap);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.np-grid.np-row li {
-  padding: 14px 18px 0;
-  border-left: 1px solid var(--rule);
-  scroll-snap-align: start;
-}
-
-.np-grid.np-row li:first-child {
-  padding-right: 36px; /* Keeps its picture the same size as the others */
-  padding-left: 0;
-  border-left: 0;
-}
-
 .np-top .hp-arrows {
   margin: auto 24px 0 auto;
-}
-
-.np-row .np-picture {
-  position: relative;
-}
-
-.np-videos {
-  --card: 36vw;
-}
-
-.np-videos .np-picture {
-  aspect-ratio: 16 / 9;
-  margin-top: 14px;
-}
-
-.np-podcasts {
-  --card: 21vw;
-}
-
-.np-podcasts .np-picture {
-  aspect-ratio: 1;
-  margin: 0 0 14px;
-}
-
-.np-podcasts .np-play {
-  top: auto;
-  right: 12px;
-  bottom: 12px;
-  left: auto;
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
-}
-
-.np-podcasts .np-title {
-  margin: 8px 0 0;
-  font-size: clamp(17px, 1.35vw, 24px);
-  -webkit-line-clamp: 3;
-}
-
-.np-row a:hover .np-play {
-  transform: scale(1.12);
-}
-
-@media (hover: hover) {
-  /* Covers have words in every corner, so their button waits for the mouse. */
-  .np-podcasts a:not(:hover, :focus-visible) .np-play {
-    opacity: 0;
-  }
-
-  .np-grid a:hover .np-picture img {
-    transform: scale(1.03);
-  }
 }
 
 /* Stories without a photo: a numbered list of big headlines. */
@@ -406,8 +337,54 @@
     margin: 0 calc(-1 * var(--gap));
   }
 
-  .np-stage img:not(.is-on) {
-    display: none;
+  .np-in-picture {
+    right: calc(-1 * var(--gap));
+    left: calc(-1 * var(--gap));
+  }
+
+  .np-cover-story {
+    touch-action: pan-y; /* Sideways flicks through the stories */
+  }
+
+  /* All there from the start, so a flick is a clean cut. */
+  .np-stage img {
+    transform: none;
+    transition: none;
+  }
+
+  .np-place {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    gap: 3px;
+  }
+
+  .np-place i {
+    flex: 1;
+    height: 4px;
+    background: rgb(242 242 242 / 50%);
+  }
+
+  .np-place .is-on {
+    background: var(--ink);
+  }
+
+  /* The one in the picture comes first. It keeps its height, so the rest hold still. */
+  .np-cover-story li.is-on {
+    flex: none;
+    order: -1;
+    min-height: 200px;
+    border-top: 0;
+  }
+
+  .np-cover-story li.is-on a {
+    align-content: start;
+  }
+
+  .np-cover-story :is(.np-title, .np-by) {
+    transition: none;
   }
 
   .np-cover-story li a {
@@ -419,23 +396,10 @@
     text-align: left;
   }
 
-  .np-cover-story li:first-child {
-    border-top: 0;
-  }
-
-  .np-cover-story li:first-child .np-title {
-    font-size: 32px;
+  .np-cover-story li.is-on .np-title {
+    font-size: 29px;
     letter-spacing: -0.05em;
     line-height: 1.02;
-  }
-
-  .np .np-hero .ap-title {
-    min-height: 0;
-    font-size: 30px;
-  }
-
-  .np-hero .hp-current {
-    min-height: 210px; /* Keeps the page from jumping between short and long headlines */
   }
 
   .np-headlines a {
@@ -451,52 +415,8 @@
 
 /* Tablets and phones: one row to swipe, cut off at the edge to show there is more. */
 @media (max-width: 1000px) {
-  .np-grid {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(72vw, 320px);
-    margin-right: calc(-1 * var(--gap));
-    padding-right: var(--gap);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  .np-grid.np-row {
-    grid-auto-columns: var(--card);
-  }
-
-  .np-videos {
-    --card: min(84vw, 520px);
-  }
-
-  .np-podcasts {
-    --card: min(52vw, 260px);
-  }
 
   .np-top .hp-arrows {
     display: none;
-  }
-
-  .np-grid li,
-  .np-grid.np-row li,
-  .np-grid li:nth-child(4n) {
-    padding: 14px 14px 0;
-    scroll-snap-align: start;
-  }
-
-  .np-grid li:nth-child(4n + 1) {
-    padding-left: 14px;
-    border-left: 1px solid var(--rule);
-  }
-
-  .np-grid li:first-child,
-  .np-grid.np-row li:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .np-grid.np-row li:first-child {
-    padding-right: 28px;
   }
 }

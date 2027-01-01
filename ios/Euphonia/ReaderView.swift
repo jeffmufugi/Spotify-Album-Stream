@@ -150,7 +150,7 @@ private struct ClipPage: View {
 }
 
 // A video's still until its player is there.
-private struct Screen: View {
+struct Screen: View {
     let url: URL
     let still: URL?
     let isOn: Bool
@@ -164,8 +164,9 @@ private struct Screen: View {
 }
 
 // YouTube's, Spotify's or Apple's own player. It's on a small page from the site's address, as YouTube asks who's showing it.
-private struct Embed: UIViewRepresentable {
+struct Embed: UIViewRepresentable {
     let url: URL
+    var post: Story.Post? // Can be scrolled, and links to the original when the site won't show it here
 
     func makeUIView(context: Context) -> WKWebView {
         let setup = WKWebViewConfiguration()
@@ -174,7 +175,7 @@ private struct Embed: UIViewRepresentable {
         let view = WKWebView(frame: .zero, configuration: setup)
         view.isOpaque = false
         view.backgroundColor = .clear
-        view.scrollView.isScrollEnabled = false
+        view.scrollView.isScrollEnabled = post != nil
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
@@ -182,8 +183,25 @@ private struct Embed: UIViewRepresentable {
         view.loadHTMLString("""
         <meta name="viewport" content="width=device-width, initial-scale=1"><style>html, body { margin: 0; height: 100%; } iframe { display: block; border: 0; width: 100%; height: 100%; }</style>
         <iframe src="\(source)" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        \(post.map(Self.fallback) ?? "")
         """, baseURL: Site.home)
         return view
+    }
+
+    // Some people don't let their posts show elsewhere. Instagram's player only says "MOUNTED" when it can.
+    private static func fallback(_ post: Story.Post) -> String {
+        guard post.site == "Instagram" else { return "" }
+        return """
+        <script>
+          let isShown = false;
+          addEventListener('message', ({ data }) => { if (String(data).includes('"MOUNTED"')) isShown = true; });
+          const check = () => {
+            if (!isShown) document.body.innerHTML = '<a href="\(post.url.absoluteString)" style="display: grid; place-items: center; height: 100%; font: 17px -apple-system; color: #262626">See it on Instagram</a>';
+          };
+          document.querySelector('iframe').addEventListener('load', () => setTimeout(check, 4000), { once: true });
+          setTimeout(check, 12000); // Never stays blank
+        </script>
+        """
     }
 
     func updateUIView(_ view: WKWebView, context: Context) {}
@@ -205,6 +223,50 @@ private struct Embed: UIViewRepresentable {
 }
 
 // MARK: Stories
+
+// A story's picture. When there's a post or video behind it, it says so, and a tap opens that in its place.
+struct SeenPicture<Photo: View>: View {
+    let story: Story
+    var isResting = true
+    var onOpen: (Bool) -> Void = { _ in }
+    @ViewBuilder let photo: Photo
+    @State private var isOpen = false
+    @Environment(Player.self) private var player
+
+    private var label: String? {
+        if story.film != nil { return "Watch the video" }
+        return story.post.map { $0.site == "Instagram" ? "\($0.isVideo ? "Watch" : "See") the Instagram post" : "See the post on \($0.site)" }
+    }
+
+    var body: some View {
+        Group {
+            if isOpen {
+                VStack(spacing: 0) {
+                    if let film = story.film { Screen(url: film.player, still: film.still, isOn: true) } else if let post = story.post, let url = post.embed {
+                        Embed(url: url, post: post).frame(height: 600).background(.white)
+                    }
+                    Button { isOpen = false } label: { Text("back to the picture").padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                        .buttonStyle(Pressed())
+                }
+            } else if let label {
+                Button { player.makeWay(); isOpen = true } label: {
+                    photo.overlay(alignment: .topLeading) {
+                        HStack(spacing: 10) {
+                            if story.film != nil || story.post?.isVideo == true { IconView(.play, size: 13) }
+                            Text(label).lineLimit(1)
+                        }
+                        .foregroundStyle(.black).padding(.horizontal, 16).frame(height: 44).background(.white.opacity(0.9), in: .capsule).padding(12)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(Pressed()).accessibilityLabel(label)
+            } else { photo }
+        }
+        .onChange(of: isOpen) { onOpen(isOpen) }
+        .onChange(of: isResting) { if !isResting { isOpen = false } }
+        .onChange(of: player.isPlaying) { if player.isPlaying { isOpen = false } } // Not two sounds at once
+    }
+}
 
 // A story's picture and summary. The publications don't allow their articles inside other apps, so the full one is a link.
 private struct StoryPage: View {
@@ -230,6 +292,7 @@ private struct StoryPage: View {
                         .padding(.leading, 16).overlay(alignment: .leading) { Color.ink.frame(width: 1) }
                 }
                 source
+                if let episode = story.episode { EpisodeRow(episode: episode, isResting: isResting) }
                 if let music { row(music).transition(.opacity) }
                 Flow {
                     Button { Links.open(story.url) } label: { PillLabel("read on \(story.site)", .arrow) }.buttonStyle(Pill(isOn: true))
@@ -262,7 +325,7 @@ private struct StoryPage: View {
                 .buttonStyle(Pressed()).accessibilityLabel("Play \(film.title ?? "the video")")
             }
         } else if let image = story.image ?? story.photo {
-            Picture(url: image).aspectRatio(image.host() == "i.scdn.co" ? 1 : 1.5, contentMode: .fit)
+            SeenPicture(story: story, isResting: isResting) { Picture(url: image).aspectRatio(image.host() == "i.scdn.co" ? 1 : 1.5, contentMode: .fit) }
         }
     }
 
@@ -293,6 +356,26 @@ private struct StoryPage: View {
         .buttonStyle(Pressed())
         .padding(.vertical, 10)
         .overlay(alignment: .top) { Rule() }.overlay(alignment: .bottom) { Rule() }
+    }
+}
+
+// An episode about the same artist, to hear right there. It closes when a song starts.
+private struct EpisodeRow: View {
+    let episode: Story.Episode
+    let isResting: Bool
+    @State private var isOpen = false
+    @Environment(Player.self) private var player
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SourceRow(title: episode.title, note: [episode.show, episode.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " · "), end: isOpen ? "close" : "listen") {
+                if !isOpen { player.makeWay() }
+                isOpen.toggle()
+            }
+            if isOpen { Embed(url: episode.player).frame(height: 175) }
+        }
+        .onChange(of: isResting) { if !isResting { isOpen = false } }
+        .onChange(of: player.isPlaying) { if player.isPlaying { isOpen = false } }
     }
 }
 

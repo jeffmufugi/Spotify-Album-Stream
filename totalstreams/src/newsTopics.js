@@ -1,9 +1,13 @@
 // Controls what the news page shows. Edit these lists to change it.
 
-// Stories are searched for by genre…
-export const GENRES = ["hip hop", "hip-hop", "rapper", "rappers", "rap album", "rap song", "rap music", "mixtape"];
+// Sites that cover more than music are searched for these…
+export const GENRES = [
+  "hip hop", "hip-hop", "rapper", "rappers", "rap album", "rap song", "rap music", "mixtape", "R&B", "pop star", "pop singer", "singer", "singer-songwriter",
+  "rock band", "indie rock", "country music", "country star", "K-pop", "reggaeton", "Latin music", "Afrobeats", "new album", "new song", "music video",
+];
 
-// …and by artist. Naming one of these in the headline moves a story up.
+// …and every site for artists: these, VIDEO_ARTISTS below, and the ones in similar.json with longer names
+// (see api/_interest.js). How popular one is moves a story up.
 export const ARTISTS = [
   "Drake", "Kendrick Lamar", "Travis Scott", "Kanye West", "J. Cole", "Tyler, the Creator", "Playboi Carti", "Metro Boomin", "21 Savage",
   "Lil Baby", "Lil Wayne", "Lil Uzi Vert", "Lil Durk", "Gunna", "Young Thug", "Don Toliver", "A$AP Rocky", "Nicki Minaj", "Cardi B",
@@ -27,32 +31,34 @@ export const MUSIC_WORDS = [
 // Stories with any of these in the headline are left out.
 export const BLOCKED_WORDS = [
   "Masked Singer", "divorce", "wedding", "split", "baby mama", "dating", "girlfriend", "boyfriend", "outfit", "jacket", "Knicks", "net worth", "Broadway",
-  "horoscope", "crossword", "football", "Drake Maye", "Bowl Week", "sex", "hot shots", "birthday", "quiz", "K-pop", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
+  "horoscope", "Kelce", "engaged", "engagement", "fiance", "fiancee", "pregnant", "pregnancy", "honeymoon", "married", "dating rumors", "street fight", "gifts", "crossword", "football", "Drake Maye", "Bowl Week", "sex", "hot shots", "birthday", "quiz", "acting debut", "NFL", "NBA", "sneaker", "sneakers", "Nike", "NOCTA", "Mayweather", "capsule", "lookbook",
   // Gossip and court news, which make the page feel like a tabloid
   "husband", "wife", "ex-wife", "ex-husband", "lawyer", "lawyers", "attorney", "arrest", "arrested", "mugshot", "bodycam", "body cam", "lawsuit", "sues", "sued", "suing",
-  "court", "courtroom", "judge", "prison", "jail", "custody", "indicted", "bail", "pretrial", "prosecutor", "prosecutors", "accuser", "polygraph", "cuts ties", "slams", "claps back",
+  "court", "courtroom", "judge", "prison", "jail", "custody", "indicted", "bail", "bond", "pretrial", "prosecutor", "prosecutors", "accuser", "polygraph", "cuts ties", "slams", "claps back",
 ];
 
 // The only sites stories come from. The ones with `feeds` offer them for free, without limits.
 // The others come through Currents, at a request each per refresh.
-// `hipHop` feeds are only about this music, so their stories need less checking.
+// `isMusic` feeds are only about music, so their stories need less checking.
 export const SITES = {
   "rollingstone.com": {
     name: "Rolling Stone",
+    isMusic: true,
     feeds: ["https://www.rollingstone.com/music/music-news/feed/", "https://www.rollingstone.com/music/music-news/feed/?paged=2"],
   },
   "billboard.com": {
     name: "Billboard",
-    hipHop: true,
-    feeds: ["https://www.billboard.com/c/music/rb-hip-hop/feed/", "https://www.billboard.com/c/music/rb-hip-hop/feed/?paged=2"],
+    isMusic: true,
+    feeds: ["https://www.billboard.com/c/music/feed/", "https://www.billboard.com/c/music/feed/?paged=2", "https://www.billboard.com/c/music/rb-hip-hop/feed/"],
   },
-  "pitchfork.com": { name: "Pitchfork", feeds: ["https://pitchfork.com/feed/feed-news/rss"] },
-  "xxlmag.com": { name: "XXL", hipHop: true, feeds: ["https://www.xxlmag.com/feed/"] },
-  "hypebeast.com": { name: "Hypebeast", feeds: ["https://hypebeast.com/music/feed"] },
-  "variety.com": { name: "Variety", feeds: ["https://variety.com/v/music/feed/"] },
-  "theguardian.com": { name: "The Guardian", hipHop: true, feeds: ["https://www.theguardian.com/music/hip-hop/rss"] },
+  "pitchfork.com": { name: "Pitchfork", isMusic: true, feeds: ["https://pitchfork.com/feed/feed-news/rss"] },
+  "xxlmag.com": { name: "XXL", isMusic: true, feeds: ["https://www.xxlmag.com/feed/"] },
+  "hypebeast.com": { name: "Hypebeast", isMusic: true, feeds: ["https://hypebeast.com/music/feed"] },
+  "variety.com": { name: "Variety", isMusic: true, feeds: ["https://variety.com/v/music/feed/"] },
+  "theguardian.com": { name: "The Guardian", isMusic: true, feeds: ["https://www.theguardian.com/music/rss"] },
+  "nme.com": { name: "NME", isMusic: true, feeds: ["https://www.nme.com/news/music/feed"] },
   "bbc.co.uk": { name: "BBC", feeds: ["https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"] },
-  "nytimes.com": { name: "The New York Times", feeds: ["https://rss.nytimes.com/services/xml/rss/nyt/Music.xml"] },
+  "nytimes.com": { name: "The New York Times", isMusic: true, feeds: ["https://rss.nytimes.com/services/xml/rss/nyt/Music.xml"] },
   "newsroom.spotify.com": { name: "Spotify", feeds: ["https://newsroom.spotify.com/feed/", "https://newsroom.spotify.com/feed/?paged=2"] },
   "complex.com": { name: "Complex" },
   "forbes.com": { name: "Forbes" },
@@ -69,7 +75,8 @@ export const SPOTIFY = {
 };
 
 // Their photos are small, or collages with stickers and circles on them. These stories show a portrait of the artist.
-export const PORTRAIT_SITES = ["theguardian.com", "xxlmag.com"];
+// NME's feed has none.
+export const PORTRAIT_SITES = ["theguardian.com", "xxlmag.com", "nme.com"];
 
 // Tragedies stay in the headlines, without their photo, which can be hard to look at.
 export const SERIOUS_WORDS = [
@@ -154,19 +161,7 @@ export const ARTIST_CHANNELS = [
 // How videos are sorted: who they're about, how much they're being watched, and how new they are.
 export const VIDEO_RANKING = { artist: 0.3, watched: 0.2, fresh: 0.5 };
 
-// The music videos on Discover: the countries whose Apple Music charts they come from, English
-// ones first, and the filters. Charts name genres in their own language. A video joins the first match.
-export const MUSIC_VIDEO_COUNTRIES = ["us", "gb", "ca", "au", "ng", "za", "de", "fr", "nl", "mx", "es", "br", "kr", "jp"];
-export const MUSIC_VIDEO_GENRES = [
-  { name: "K-pop", match: /k-pop|한국/i },
-  { name: "Latin", match: /latin|español|mexicana|urbano|salsa|sertanejo|brasileira|baile funk|mpb|pagode/i },
-  { name: "Afrobeats", match: /afro|african|amapiano|dancehall/i },
-  { name: "Hip-hop", match: /hip.?hop|\brap\b|힙합/i },
-  { name: "R&B", match: /r&b|\bsoul\b/i },
-  { name: "Pop", match: /^(indie )?pop$|^pop \/|^dance$|^(팝|댄스)$/i },
-];
-
-// Podcasts under "Listen", by the number in their Apple Podcasts link. Newest episode each.
+// Podcasts whose episodes show up under stories about the same artist, by the number in their Apple Podcasts link.
 export const PODCASTS = [
   120315823, // Popcast (The New York Times)
   788236947, // Song Exploder
@@ -181,19 +176,7 @@ export const PODCASTS = [
   934552872, // Switched on Pop
 ];
 
-// Where those have full episodes on video: their own YouTube channel, or their show on Spotify when it has
-// video there. The others only make audio, or only put clips on YouTube.
-export const PODCAST_VIDEOS = {
-  120315823: { youtube: "UCuvi5FAcFurbj0U_7rP95MA" }, // Popcast
-  1485250501: { youtube: "UCvSjMQpSM8QvvYj8rCe_l7A" }, // The Questlove Show
-  1143845868: { spotify: "2b025hq3gJ17tQdxS3aV43" }, // Dissect
-  1096830182: { youtube: "UCUseCJIxUbK_WIn0sUvBZVg" }, // Drink Champs
-  1535809341: { youtube: "UC23_r1bpkTWaBltbXsQxysA" }, // The Joe Budden Podcast
-  1232428553: { youtube: "UChi08h4577eFsNXGd3sxYhw" }, // The Breakfast Club
-  1311004083: { youtube: "UCZ8_-dTIxnLOLt3jfH5XHJw" }, // Broken Record
-};
-
-// More artists, for the `artistsOnly` channels.
+// More artists, for the news and the `artistsOnly` channels.
 export const VIDEO_ARTISTS = [
   // Hip hop
   "2 Chainz", "The Alchemist", "Larry June", "Fat Joe", "Mike D", "Vic Mensa", "Ovrkast", "Molly Santana", "Cruel Santino", 
@@ -216,10 +199,17 @@ export const VIDEO_ARTISTS = [
   "Bad Bunny", "Shakira", "Karol G", "Rosalía", "Peso Pluma", "Rauw Alejandro", "J Balvin", "Daddy Yankee", "Burna Boy", "Tems", "Tyla", "Wizkid", "Rema",
   "Ayra Starr", "Asake", "ROSÉ", "LISA", "JENNIE", "BLACKPINK", "BTS", "KATSEYE", "Coldplay", "Post Malone", "Raye", "Lola Young", "Sam Smith", "Madonna",
   "Mariah Carey", "Lauryn Hill", "Michael Jackson", "Prince", "Whitney Houston", "Stevie Wonder", "Elton John", "Gorillaz", "Tame Impala", "Kylie Minogue",
+  // Rock, country and more
+  "The Rolling Stones", "The Beatles", "Paul McCartney", "The Who", "Led Zeppelin", "Pink Floyd", "Fleetwood Mac", "Stevie Nicks", "Bob Dylan", "Neil Young",
+  "Bruce Springsteen", "David Bowie", "Queen", "U2", "Radiohead", "Oasis", "Blur", "Nirvana", "Foo Fighters", "Pearl Jam", "Metallica", "Black Sabbath",
+  "Ozzy Osbourne", "Guns N' Roses", "AC/DC", "Green Day", "Blink-182", "Paramore", "Fall Out Boy", "Linkin Park", "The Cure", "The Strokes", "Arctic Monkeys",
+  "The 1975", "Geese", "Turnstile", "Phoebe Bridgers", "Mitski", "Bon Iver", "Ethel Cain", "Hozier", "Noah Kahan", "Björk", "Patti Smith", "Dolly Parton", "Morgan Wallen",
+  "Zach Bryan", "Luke Combs", "Chris Stapleton", "Lainey Wilson", "Ella Langley", "Megan Moroney", "Kacey Musgraves", "Daft Punk", "Fred again..", "Skrillex", "Calvin Harris",
+  "John Legend", "Janet Jackson", "Solange", "Tinashe", "Robyn", "ADÉLA", "Addison Rae", "PinkPantheress", "sombr", "Stray Kids", "SEVENTEEN", "TWICE", "NewJeans", "aespa",
 ];
 
 // The most stories to show about one artist at a time.
-export const PER_ARTIST = 2;
+export const PER_ARTIST = 1;
 
 // YouTube's own music playlists behind the trending videos on Discover. YouTube keeps them up to date.
 export const TRENDING_LISTS = [
