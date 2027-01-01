@@ -1,7 +1,11 @@
 import { useState } from "react";
+import AddButton from "./AddButton";
 import { bigCover } from "./api";
 import { SIZE, inOrder, orderLine, pickFive, shortCount } from "./chartOrder";
+import RateLine, { RateSong } from "./RateLine";
+import SaveButton from "./SaveButton";
 import { shortName } from "./songNames";
+import { toSong } from "./songPool";
 import "./Play.css";
 
 const ASKS = ["Tap the biggest one.", "Next biggest?", "And then?", "One more.", "Last one."];
@@ -36,6 +40,12 @@ export default function ChartGame({ list, children }) {
               </button>
               {isDone && <span className={`pl-bar ${isRight ? "is-right" : ""}`} style={{ width: `${(100 * item.streams) / shown[0].streams}%`, animationDelay: `${300 + index * 70}ms` }} />}
               {isDone && <p className="pl-small"><strong className="pl-streams">{shortCount(item.streams)}</strong> {isRight ? "you got it" : `you said ${said}`}</p>}
+              {isDone && (
+                <div className="pl-do">
+                  {item.id ? <RateSong song={item} /> : <RateLine album={item} />}
+                  {item.id ? <AddButton song={toSong(item)} className="hp-icon" /> : <SaveButton kind="album" item={item} />}
+                </div>
+              )}
             </li>
           );
         })}

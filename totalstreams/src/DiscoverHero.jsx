@@ -12,6 +12,7 @@ import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
 import PastDay from "./PastDay";
 import Place from "./Place";
 import PlayMark from "./PlayMark";
+import RateLine, { RateSong } from "./RateLine";
 import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
 import useDaily from "./useDaily";
@@ -178,6 +179,7 @@ export default function DiscoverHero({ preview }) {
                 <span className="txtx1 is-plain">{item.artist}</span>
               )}
             </p>
+            {chart ? <RateSong song={item} className="dh-rate" onRate={stop} /> : <RateLine album={trending[current]} className="dh-rate" onRate={stop} />}
             <div className="dh-count">
               <span className="dh-spot" aria-hidden="true" />
               <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>

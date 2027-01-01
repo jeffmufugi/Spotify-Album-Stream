@@ -20,7 +20,7 @@
   flex-grow: 7;
 }
 
-.hp .nr-one button {
+.hp .nr-one > button {
   position: relative;
   display: block;
   width: 100%;
@@ -77,14 +77,17 @@
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 120px 24px 22px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 120px 24px 20px;
   background: linear-gradient(transparent, rgb(0 0 0 / 78%));
   color: #fff;
   pointer-events: none; /* The cover under it still plays */
   animation: pl-clear 0.3s 0.15s ease-out backwards;
 }
 
-.nr-info.is-over a {
+.nr-info.is-over :is(a, button) {
   pointer-events: auto;
 }
 
@@ -105,19 +108,16 @@
   display: none;
 }
 
-.nr-rate {
+.nr-do {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  width: max-content;
   flex: none;
-  padding: 8px 0;
-  font-size: var(--text-small);
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.nr-rate .st {
-  flex: none;
-  width: 76px;
+.nr-info.is-over .sb.is-pill {
+  border-color: #fff;
 }
 
 @media (max-width: 760px) {
@@ -137,8 +137,12 @@
   /* Always as tall, so the page below stays still */
   .nr-info.is-under {
     display: block;
-    min-height: 170px;
+    min-height: 200px;
     margin-top: 12px;
+  }
+
+  .nr-do {
+    margin-top: 8px;
   }
 }
 

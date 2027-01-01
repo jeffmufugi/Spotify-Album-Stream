@@ -1,0 +1,67 @@
+/* Stars to tap, with a few small words beside them */
+.rl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+.rl .st.is-picker {
+  width: 112px;
+}
+
+.rl .st-empty {
+  fill: rgb(70 70 70 / 24%);
+}
+
+.rl-words {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.hp .rl.is-closed {
+  gap: 7px;
+  padding: 0;
+}
+
+.rl.is-closed svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* Over a picture */
+.rl.is-light,
+.rl.is-light .st {
+  color: #fff;
+}
+
+.rl.is-light .st .st-empty,
+.rl.is-light .st.is-picker:hover .st-empty {
+  fill: rgb(255 255 255 / 38%);
+}
+
+.rl-up {
+  display: contents;
+}
+
+@media (max-width: 760px) {
+  .rl {
+    min-height: 40px;
+  }
+
+  .rl .st.is-picker {
+    width: 132px;
+  }
+}

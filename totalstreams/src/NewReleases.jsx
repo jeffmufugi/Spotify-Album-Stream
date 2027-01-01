@@ -3,18 +3,15 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { bigCover } from "./api";
 import { songKey } from "./appleMusic";
-import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
 import { mix, newReleases, trending, trendingSongs } from "./charts.json";
 import { countSection } from "./count";
 import { findNewSongs } from "./feed";
 import PlayMark from "./PlayMark";
-import { sayCount } from "./ratingWords";
-import { hasReviews } from "./reviewStore";
-import { useReviews } from "./Reviews";
+import RateLine from "./RateLine";
+import SaveButton from "./SaveButton";
 import { shortName } from "./songNames";
 import { toSong } from "./songPool";
-import Stars from "./Stars";
 import { showDay } from "./tour";
 import useNear from "./useNear";
 import "./Play.css";
@@ -28,19 +25,7 @@ const shown = newReleases.filter((album) => !onTop.has(titleOf(album))).slice(0,
 const known = new Map([...mix, ...trendingSongs].filter(({ apple }) => apple?.preview).map((song) => [song.albumId, toSong(song)]));
 const unknown = shown.filter(({ albumId }) => !known.has(albumId));
 
-// What everyone gave the album, which leads to where the visitor can rate it.
-const Rating = ({ album, isNear }) => {
-  const { data } = useReviews(isNear ? album : null);
-  const { count = 0, average, mine } = data?.pages[0] ?? {};
-  const stars = mine?.stars ?? (count > 0 ? Math.round(average) : null);
-  return (
-    <Link to={`/album?id=${album.albumId}`} state={album} className="nr-rate" aria-label={`Rate ${album.name}`}>
-      {stars && <Stars stars={stars} />}
-      <span className="line">{mine ? "your rating" : count > 0 ? sayCount(count) : "rate it first"}</span> <Arrow />
-    </Link>
-  );
-};
-
+const OPEN = 7; // How many times as wide as the others the open one is, as in the styles
 const WAIT = 160; // How long it stays on one before that plays, so a quick sweep doesn't stutter
 
 // The latest albums that aren't already at the top of Discover, side by side like the stations on a radio. The one the mouse
@@ -84,10 +69,15 @@ export default function NewReleases({ preview }) {
       if (now.isOn && wanted && wanted !== now.url) now.player.toggle(wanted);
     }, WAIT);
   };
-  // By how far along the strip it is, so the one that's open is always under the pointer.
+  // A finger opens by how far along the strip it is, so that one is always under it. A mouse can stay on the one that's open,
+  // to reach its stars, and opens the next as it leaves.
   const sweep = (event) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
-    open(Math.max(0, Math.min(shown.length - 1, Math.floor(((event.clientX - left) / width) * shown.length))));
+    const along = Math.max(0, Math.min(0.999, (event.clientX - left) / width));
+    if (event.pointerType !== "mouse") return open(Math.floor(along * shown.length));
+    const x = along * (shown.length - 1 + OPEN);
+    if (x < at) open(Math.floor(x));
+    else if (x >= at + OPEN) open(Math.floor(x - OPEN) + 1);
   };
   const tap = (index) => {
     clearTimeout(waiting.current);
@@ -96,14 +86,17 @@ export default function NewReleases({ preview }) {
   };
   if (!album) return null;
   // On the open cover, or below it on a phone, where that's too narrow
-  const info = (
+  const infoOf = (look) => (
     <>
       <div>
         <p>{showDay(new Date(album.date).toISOString().slice(0, 10))}{song && ` · ${song.name}`}</p>
         <p className="pl-name"><Link to={`/album?id=${album.albumId}`} state={album}><span className="line">{shortName(album.name)}</span></Link></p>
         <p className="pl-by"><ArtistLinks name={album.artist} id={album.artistId} /></p>
       </div>
-      {hasReviews && <Rating key={album.albumId} album={album} isNear={isNear} />}
+      <div className="nr-do">
+        <RateLine key={album.albumId} album={isNear ? album : null} className={look} />
+        <SaveButton kind="album" item={album} look="pill" />
+      </div>
     </>
   );
 
@@ -129,12 +122,12 @@ export default function NewReleases({ preview }) {
               {index === at && songs[index] && <span className="pl-big" aria-hidden="true"><PlayMark isPlaying={playingAt === index} /></span>}
               {index !== at && <span className="nr-side" aria-hidden="true">{other.artist}</span>}
             </button>
-            {index === at && <div className="nr-info is-over">{info}</div>}
+            {index === at && <div className="nr-info is-over">{infoOf("is-light")}</div>}
           </div>
         ))}
       </div>
       <div className="hp-mix-progress" style={{ transform: `scaleX(${playingAt === at ? preview.progress : 0})` }} />
-      <div className="nr-info is-under">{info}</div>
+      <div className="nr-info is-under">{infoOf("")}</div>
     </section>
   );
 }
