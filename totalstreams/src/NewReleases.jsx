@@ -12,11 +12,11 @@ import PlayMark from "./PlayMark";
 import { sayCount } from "./ratingWords";
 import { hasReviews } from "./reviewStore";
 import { useReviews } from "./Reviews";
+import { shortName } from "./songNames";
 import { toSong } from "./songPool";
 import Stars from "./Stars";
 import { showDay } from "./tour";
 import useNear from "./useNear";
-import "./Then.css";
 import "./Play.css";
 import "./NewReleases.css";
 
@@ -95,37 +95,46 @@ export default function NewReleases({ preview }) {
     if (songs[index]) player.toggle(songs[index].preview);
   };
   if (!album) return null;
+  // On the open cover, or below it on a phone, where that's too narrow
+  const info = (
+    <>
+      <div>
+        <p>{showDay(new Date(album.date).toISOString().slice(0, 10))}{song && ` · ${song.name}`}</p>
+        <p className="pl-name"><Link to={`/album?id=${album.albumId}`} state={album}><span className="line">{shortName(album.name)}</span></Link></p>
+        <p className="pl-by"><ArtistLinks name={album.artist} id={album.artistId} /></p>
+      </div>
+      {hasReviews && <Rating key={album.albumId} album={album} isNear={isNear} />}
+    </>
+  );
 
   return (
     <section className="hp-section nr pl" ref={near}>
-      <h2 className="tour-title" data-nav="New">Sweep through what just came out</h2>
+      <div className="pl-top">
+        <div>
+          <p className="ap-kind">Just came out</p>
+          <h2 className="tour-title" data-nav="New">Sweep for the next one</h2>
+        </div>
+        <p className="pl-line">{isOn ? "Keep sweeping, the music follows." : "Tap a cover to start the music, then sweep across."}</p>
+      </div>
       <div className="nr-dial" role="group" aria-label="New releases" onPointerMove={sweep} onPointerDown={sweep}>
         {shown.map((other, index) => (
-          <button
-            key={other.albumId}
-            type="button"
-            className={index === at ? "is-open" : undefined}
-            aria-label={`${other.name} by ${other.artist}${songs[index] ? (playingAt === index ? ", pause" : ", play") : ""}`}
-            onFocus={({ target }) => target.matches(":focus-visible") && open(index)}
-            onClick={() => tap(index)}
-          >
-            <img src={bigCover(other.image)} alt="" loading="lazy" decoding="async" draggable="false" />
-            {index === at && songs[index] && <span className="pl-big" aria-hidden="true"><PlayMark isPlaying={playingAt === index} /></span>}
-          </button>
+          <div key={other.albumId} className={`nr-one ${index === at ? "is-open" : ""}`}>
+            <button
+              type="button"
+              aria-label={`${other.name} by ${other.artist}${songs[index] ? (playingAt === index ? ", pause" : ", play") : ""}`}
+              onFocus={({ target }) => target.matches(":focus-visible") && open(index)}
+              onClick={() => tap(index)}
+            >
+              <img src={bigCover(other.image)} alt="" loading="lazy" decoding="async" draggable="false" />
+              {index === at && songs[index] && <span className="pl-big" aria-hidden="true"><PlayMark isPlaying={playingAt === index} /></span>}
+              {index !== at && <span className="nr-side" aria-hidden="true">{other.artist}</span>}
+            </button>
+            {index === at && <div className="nr-info is-over">{info}</div>}
+          </div>
         ))}
       </div>
       <div className="hp-mix-progress" style={{ transform: `scaleX(${playingAt === at ? preview.progress : 0})` }} />
-      <div className="nr-info">
-        <div>
-          <p className="pl-small">{showDay(new Date(album.date).toISOString().slice(0, 10))}{song && ` · ${song.name}`}</p>
-          <p className="th-name"><Link to={`/album?id=${album.albumId}`} state={album}><span className="line">{album.name}</span></Link></p>
-          <p><ArtistLinks name={album.artist} id={album.artistId} /></p>
-        </div>
-        <div>
-          <p className="pl-small">{isOn ? "Keep sweeping, the music follows." : "Tap one to start the music, then sweep."}</p>
-          {hasReviews && <Rating key={album.albumId} album={album} isNear={isNear} />}
-        </div>
-      </div>
+      <div className="nr-info is-under">{info}</div>
     </section>
   );
 }
