@@ -52,7 +52,6 @@ export const SITES = {
     feeds: ["https://www.billboard.com/c/music/feed/", "https://www.billboard.com/c/music/feed/?paged=2", "https://www.billboard.com/c/music/rb-hip-hop/feed/"],
   },
   "pitchfork.com": { name: "Pitchfork", isMusic: true, feeds: ["https://pitchfork.com/feed/feed-news/rss"] },
-  "xxlmag.com": { name: "XXL", isMusic: true, feeds: ["https://www.xxlmag.com/feed/"] },
   "hypebeast.com": { name: "Hypebeast", isMusic: true, feeds: ["https://hypebeast.com/music/feed"] },
   "variety.com": { name: "Variety", isMusic: true, feeds: ["https://variety.com/v/music/feed/"] },
   "theguardian.com": { name: "The Guardian", isMusic: true, feeds: ["https://www.theguardian.com/music/rss"] },
@@ -74,9 +73,8 @@ export const SPOTIFY = {
   not: ["audiobook", "audiobooks", "podcast", "podcasts", "device", "devices", "premium", "subscribers", "earnings", "investors", "app", "feature", "features"],
 };
 
-// Their photos are small, or collages with stickers and circles on them. These stories show a portrait of the artist.
-// NME's feed has none.
-export const PORTRAIT_SITES = ["theguardian.com", "xxlmag.com", "nme.com"];
+// Their photos are small, and NME's feed has none. These stories show a portrait of the artist.
+export const PORTRAIT_SITES = ["theguardian.com", "nme.com"];
 
 // Tragedies stay in the headlines, without their photo, which can be hard to look at.
 export const SERIOUS_WORDS = [

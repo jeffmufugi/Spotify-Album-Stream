@@ -70,7 +70,6 @@ const toImage = (item, domain) => {
   const url = decode(photos[0]?.url ?? decode(inside(item, "description")).match(/<img[^>]*\ssrc="([^"]+)"/)?.[1] ?? "");
   if (domain === "pitchfork.com") return url.replace("/master/pass/", "/16:9/w_1600,c_limit/");
   if (domain === "bbc.co.uk") return url.replace(/\/standard\/\d+\//, "/standard/1024/");
-  if (domain === "xxlmag.com") return url && `${url}&w=1400&q=80`;
   if (domain === "hypebeast.com") return url.replace("?w=800&", "?w=1400&");
   return url;
 };

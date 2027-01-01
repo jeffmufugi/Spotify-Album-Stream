@@ -511,6 +511,10 @@
   border: 0;
 }
 
+:is(.np-in-picture, .np-story-photo) iframe.is-waiting {
+  visibility: hidden;
+}
+
 .np-story-photo:not(.is-youtube) iframe {
   height: calc(100% - 44px);
 }

@@ -117,6 +117,12 @@
   animation: np-turn 0.5s ease;
 }
 
+/* The story's photo stays in view until the post is there. */
+.np-in-picture.is-opening {
+  background: none;
+  animation: none;
+}
+
 .np-in-picture.is-youtube {
   background: #000;
 }
@@ -151,7 +157,7 @@
 
 /* Room for a whole post on phones. */
 @media (max-width: 760px) {
-  .np-lead.is-open:has(.np-in-picture:not(.is-youtube)) {
+  .np-lead.is-open:has(.np-in-picture:not(.is-youtube, .is-opening)) {
     min-height: min(680px, 86dvh);
   }
 }
