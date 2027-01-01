@@ -10,10 +10,12 @@ import { before, trending, updated } from "./charts.json";
 import CountUp from "./CountUp";
 import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
 import PastDay from "./PastDay";
+import Place from "./Place";
 import PlayMark from "./PlayMark";
 import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
 import useDaily from "./useDaily";
+import useFlick from "./useFlick";
 import usePlaces, { dayLabel } from "./usePlaces";
 import useSlideshow from "./useSlideshow";
 import "./DiscoverHero.css";
@@ -23,7 +25,6 @@ const moves = movesOf(trending.map(({ albumId }) => albumId), before?.albums);
 
 // What the section can show, each as { id, image, name, artist, artistId, move, song, album }, from number one down.
 // `song` is what plays, and `album` leads to its page (see AlbumLink.jsx).
-const ALBUMS = "Albums";
 const albums = trending.map((album) => ({
   ...album,
   id: album.albumId,
@@ -31,7 +32,10 @@ const albums = trending.map((album) => ({
   song: songByPreview.get(album.song?.apple?.preview),
   album: { to: `/album?id=${album.albumId}`, state: album },
 }));
-const PLACES = { "Global songs": { key: "global", where: "worldwide", lines: GLOBAL_LINES }, "US songs": { key: "us", where: "in the US", lines: US_LINES } };
+const PLACES = {
+  global: { name: "Global", where: "worldwide", lines: GLOBAL_LINES },
+  us: { name: "US", where: "in the US", lines: US_LINES },
+};
 const toItem = (song) => ({
   ...song,
   song: song.apple?.preview ? toSong(song) : null,
@@ -55,21 +59,24 @@ const linesOf = (title) => {
 
 // The trending albums, or the day's top songs, from number one down, each with its whole cover.
 export default function DiscoverHero({ preview }) {
-  // The last album stays underneath while the next one slides over it.
-  const [{ current, last }, setSlide] = useState({ current: 0, last: albums[0].image });
-  const [chosen, setChosen] = useState(ALBUMS);
+  // The last album stays underneath while the next one slides over it. A flick is a clean cut instead.
+  const [{ current, last, isFlicked }, setSlide] = useState({ current: 0, last: albums[0].image });
+  const [isSongs, setSongs] = useState(false);
+  const [region, setRegion] = useState("global");
   const [isWanted, setWanted] = useState(false);
   const { data: places, isError } = usePlaces(isWanted);
-  const place = PLACES[chosen];
-  const chart = places?.[place?.key]; // The albums stay until it's in
+  const place = PLACES[region];
+  const chart = isSongs ? places?.[region] : null; // The albums stay until it's in
   const items = useMemo(() => chart?.songs.slice(0, albums.length).map(toItem) ?? albums, [chart]);
   const songs = items.map(({ song }) => song).filter(Boolean);
   const item = items[current];
   const { song, move } = item;
   const show = (index) => setSlide({ current: index, last: item.image });
-  const choose = (name) => {
+  const flick = useFlick(items, item, (next) => next !== item && setSlide({ current: items.indexOf(next), last: next.image, isFlicked: true }));
+  const choose = (wantsSongs, where = region) => {
     setWanted(true);
-    setChosen(name);
+    setSongs(wantsSongs);
+    setRegion(where);
     show(0);
   };
   const isPlaying = !!song && preview.url === song.preview;
@@ -94,65 +101,80 @@ export default function DiscoverHero({ preview }) {
     };
   }, [current, items, isPaused]);
 
+  // The covers a flick away
+  useEffect(() => {
+    for (const step of [-2, -1, 1, 2]) new Image().src = items[(current + step + items.length) % items.length].image;
+  }, [current, items]);
+
   return (
-    <div className="dh" {...area}>
-      <AlbumLink {...item.album} className="dh-cover">
+    <div className={`dh ${isFlicked ? "is-flicked" : ""}`} {...area}>
+      <AlbumLink {...item.album} className="dh-cover" {...flick}>
         {() => (
           <>
-            <img src={heroCover(last)} alt="" />
+            <img src={isFlicked ? last : heroCover(last)} alt="" />
             <img key={item.id} className="hp-slide" src={heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
+            <Place count={items.length} index={current} />
           </>
         )}
       </AlbumLink>
 
       <div className="dh-info">
         {!isError && (
-          <div className="dh-lists" role="group" aria-label="What's trending" onPointerEnter={() => setWanted(true)}>
-            {[ALBUMS, ...Object.keys(PLACES)].map((name) => (
-              <button key={name} type="button" aria-pressed={name === chosen} onClick={() => choose(name)}>
-                <span className="line">{name}</span>
-              </button>
-            ))}
+          <div className="dh-lists" onPointerEnter={() => setWanted(true)}>
+            {isSongs && (
+              <div className="dh-regions" role="group" aria-label="Where">
+                {Object.entries(PLACES).map(([key, { name }]) => (
+                  <button key={key} type="button" aria-pressed={key === region} onClick={() => choose(true, key)}>{name}</button>
+                ))}
+              </div>
+            )}
+            <div className="dh-kinds" role="group" aria-label="What's trending">
+              {["Albums", "Songs"].map((name, index) => (
+                <button key={name} type="button" aria-pressed={isSongs === (index === 1)} onClick={() => choose(index === 1)}>{name}</button>
+              ))}
+            </div>
           </div>
         )}
-        <div key={item.id} className="dh-album">
-          <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
-          <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Most streamed new albums worldwide"}</p>
-          <h1 className="ap-title" style={linesOf(item.name)}>{item.name}</h1>
-          <p className="ap-kind">
-            {item.artistId ? (
-              <Link className="txtx1" to={`/artistinfo?id=${item.artistId}`}>{item.artist}</Link>
-            ) : (
-              <span className="txtx1 is-plain">{item.artist}</span>
-            )}
-          </p>
-          <div className="dh-count">
-            <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
-            <CountUp value={chart ? item.day : counted?.total || item.streams} />
-            {chart ? (
-              <p className="ap-from">Spotify streams {place.where}</p>
-            ) : (
-              <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
-            )}
-            <p className="dh-scale">{scale}</p>
-          </div>
-          <div className="dh-links">
-            {song && (
-              <button type="button" className="dh-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)}>
-                <PlayMark isPlaying={isPlaying} />
-                <span className="dh-song">{isPlaying ? "pause" : "play"} {song.name}</span>
-                <span className="dh-short">{isPlaying ? "pause" : "play"}</span>
-              </button>
-            )}
-            <AlbumLink {...item.album} className="dh-see">
-              {(message) => (
-                <>
-                  <span>{message ?? (chart ? "see the album" : "see the streams")}</span>
-                  <Arrow />
-                </>
+        <div className="dh-flick" {...flick}>
+          <div key={item.id} className="dh-album">
+            <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
+            <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Most streamed new albums worldwide"}</p>
+            <h1 className="ap-title" style={linesOf(item.name)}>{item.name}</h1>
+            <p className="ap-kind">
+              {item.artistId ? (
+                <Link className="txtx1" to={`/artistinfo?id=${item.artistId}`}>{item.artist}</Link>
+              ) : (
+                <span className="txtx1 is-plain">{item.artist}</span>
               )}
-            </AlbumLink>
-            {chart ? <AddButton song={toSong(item)} label className="sb is-pill" /> : <SaveButton kind="album" item={trending[current]} look="pill" />}
+            </p>
+            <div className="dh-count">
+              <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
+              <CountUp value={chart ? item.day : counted?.total || item.streams} />
+              {chart ? (
+                <p className="ap-from">Spotify streams {place.where}</p>
+              ) : (
+                <p className="ap-from">Spotify streams{!counted?.total && ` · updated ${updatedLabel}`}{daily && <> · <PastDay daily={daily} /></>}</p>
+              )}
+              <p className="dh-scale">{scale}</p>
+            </div>
+            <div className="dh-links">
+              {song && (
+                <button type="button" className="dh-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)}>
+                  <PlayMark isPlaying={isPlaying} />
+                  <span className="dh-song">{isPlaying ? "pause" : "play"} {song.name}</span>
+                  <span className="dh-short">{isPlaying ? "pause" : "play"}</span>
+                </button>
+              )}
+              <AlbumLink {...item.album} className="dh-see">
+                {(message) => (
+                  <>
+                    <span>{message ?? (chart ? "see the album" : "see the streams")}</span>
+                    <Arrow />
+                  </>
+                )}
+              </AlbumLink>
+              {chart ? <AddButton song={toSong(item)} label className="sb is-pill" /> : <SaveButton kind="album" item={trending[current]} look="pill" />}
+            </div>
           </div>
         </div>
 

@@ -206,27 +206,6 @@ struct Pressed: ButtonStyle {
     }
 }
 
-// A choice in words, underlined when it's on.
-struct WordTabs<Value: Hashable>: View {
-    let choices: [(Value, String)]
-    @Binding var choice: Value
-
-    var body: some View {
-        HStack(spacing: 18) {
-            ForEach(choices, id: \.0) { value, name in
-                Button { withAnimation(.easeOut(duration: 0.3)) { choice = value } } label: {
-                    Text(name).font(.mono(15))
-                        .overlay(alignment: .bottomLeading) { Rectangle().frame(height: 1).scaleEffect(x: choice == value ? 1 : 0, anchor: .leading).offset(y: 1) }
-                        .opacity(choice == value ? 1 : 0.75)
-                        .padding(.vertical, 10).contentShape(.rect)
-                }
-                .buttonStyle(Pressed())
-                .accessibilityAddTraits(choice == value ? .isSelected : [])
-            }
-        }
-    }
-}
-
 // Lays buttons out in lines, as many as fit.
 struct Flow: Layout {
     var gap: CGFloat = 10

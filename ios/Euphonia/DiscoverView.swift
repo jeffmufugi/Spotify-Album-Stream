@@ -32,10 +32,10 @@ struct DiscoverView: View {
     }
 }
 
-// The trending albums, or the latest day's top songs, from number one down, each with its whole cover. It moves on every
-// ten seconds, unless a song plays or a finger was on it.
+// The trending albums, or the latest day's top songs, from number one down, each with its whole cover. A finger flicks through
+// them, cover and words at once. It moves on every ten seconds by itself, unless a song plays or a finger was on it.
 private struct Hero: View {
-    enum Kind: String, CaseIterable { case albums = "Albums", global = "Global songs", us = "US songs" }
+    enum Kind { case albums, global, us }
     struct Item: Identifiable {
         var id: String
         var album: Album?
@@ -53,7 +53,9 @@ private struct Hero: View {
     @State private var days: [String: Site.Day]?
     @State private var hasFailed = false
     @State private var current: String?
+    @State private var region = Kind.global // Where the songs are popular, kept while the albums show
     @State private var isHeld = false
+    @State private var isSwiping = false
     @State private var progress = 0.0
     @State private var isSeen = true
     @Environment(AppModel.self) private var app
@@ -82,10 +84,13 @@ private struct Hero: View {
         let items = items
         let index = items.firstIndex { $0.id == current } ?? 0
         VStack(alignment: .leading, spacing: 0) {
-            covers(items)
-            WordTabs(choices: Kind.allCases.map { ($0, $0.rawValue) }, choice: $kind).padding(.horizontal, 16).padding(.top, 8)
+            VStack(alignment: .leading, spacing: 0) {
+                cover(items, index)
+                picker.padding(.horizontal, 16).padding(.top, 12)
+                if items.indices.contains(index) { words(items[index], rank: index + 1, all: items) }
+            }
+            .modifier(Flick(ids: items.map(\.id), current: items.indices.contains(index) ? items[index].id : nil, isSwiping: $isSwiping) { isHeld = true; current = $0 })
             if items.indices.contains(index) {
-                words(items[index], rank: index + 1, all: items)
                 next(items, after: index)
             } else if hasFailed {
                 Problem(text: "Couldn't load these") { Task { await load() } }
@@ -98,6 +103,7 @@ private struct Hero: View {
             if kind != .albums, days == nil { await load() }
         }
         .task(id: "\(current ?? "")\(kind)\(isWaiting)") { await advance(items, from: index) }
+        .task(id: "\(current ?? "")\(kind)\(items.count)") { await getReady(items, around: index) }
         .onScrollVisibilityChange(threshold: 0.25) { isSeen = $0 }
     }
 
@@ -116,33 +122,69 @@ private struct Hero: View {
         if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.8)) { current = next.id } }
     }
 
-    private func covers(_ items: [Item]) -> some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(items) { item in
-                    Button { open(item) } label: {
-                        Picture(url: item.image?.cover(.hero), first: item.image?.cover(.large)).aspectRatio(1, contentMode: .fill)
-                    }
+    private func cover(_ items: [Item], _ index: Int) -> some View {
+        ZStack {
+            Color(white: 0.867)
+            if items.indices.contains(index) {
+                let item = items[index]
+                Button { open(item) } label: { Picture(url: item.image?.cover(.hero), first: item.image?.cover(.large)) }
                     .buttonStyle(.plain)
-                    .containerRelativeFrame(.horizontal)
+                    .id(item.id).transition(.opacity)
                     .accessibilityLabel("\(item.name) by \(item.artist)")
-                }
             }
-            .scrollTargetLayout()
         }
-        .scrollIndicators(.hidden)
-        .contentMargins(.bottom, 0, for: .scrollContent)
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $current)
-        .onScrollPhaseChange { _, phase in if phase == .interacting { isHeld = true } }
         .aspectRatio(1, contentMode: .fit)
-        .background(Color(white: 0.867))
+        .overlay(alignment: .bottom) { Place(count: items.count, index: index) }
+    }
+
+    // The covers a flick away
+    private func getReady(_ items: [Item], around index: Int) async {
+        guard !items.isEmpty else { return }
+        for step in [1, -1, 2, -2] where !Task.isCancelled { _ = await Pictures.load(items[(index + step + items.count * 2) % items.count].image?.cover(.large)) }
+    }
+
+    // Albums or songs, and where the songs are popular.
+    private var picker: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 0) {
+                choice("Albums", isOn: kind == .albums) { kind = .albums }
+                choice("Songs", isOn: kind != .albums) { kind = region }
+            }
+            .padding(3).background(.black.opacity(0.05), in: .capsule)
+            if kind != .albums {
+                HStack(spacing: 0) {
+                    place("Global", .global)
+                    place("US", .us)
+                }
+                .transition(.opacity.combined(with: .offset(x: -8)))
+            }
+        }
+        .buttonStyle(Pressed())
+        .sensoryFeedback(.selection, trigger: kind)
+    }
+
+    private func choice(_ name: String, isOn: Bool, pick: @escaping () -> Void) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.25), pick) } label: {
+            Text(name).font(.inter(15)).tracking(-0.2).foregroundStyle(isOn ? Color.ink : .soft)
+                .padding(.horizontal, 15).frame(height: 32)
+                .background { if isOn { Capsule().fill(.white).shadow(color: .black.opacity(0.08), radius: 2, y: 1) } }
+                .contentShape(.rect.inset(by: -6))
+        }
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func place(_ name: String, _ spot: Kind) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.25)) { (region, kind) = (spot, spot) } } label: {
+            Text(name).font(.inter(15)).tracking(-0.2).foregroundStyle(kind == spot ? Color.ink : .soft)
+                .padding(.horizontal, 9).frame(height: 38).contentShape(.rect)
+        }
+        .accessibilityAddTraits(kind == spot ? .isSelected : [])
     }
 
     private func album(_ item: Item) -> Album? {
         item.album ?? item.song.flatMap { song in song.albumID.map { app.known($0) ?? Album(id: $0, name: "", artist: song.artist, artistID: song.artistID, image: song.image) } }
     }
-    private func open(_ item: Item) { if let album = album(item) { app.show(.album(album)) } }
+    private func open(_ item: Item) { if !isSwiping, let album = album(item) { app.show(.album(album)) } }
 
     private func words(_ item: Item, rank: Int, all: [Item]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -156,7 +198,7 @@ private struct Hero: View {
                 .padding(.top, 6)
             Group {
                 if let id = item.artistID {
-                    Button { app.show(.artist(ArtistRef(id: id, name: item.artist))) } label: { RainbowText(item.artist) }.buttonStyle(Pressed())
+                    Button { if !isSwiping { app.show(.artist(ArtistRef(id: id, name: item.artist))) } } label: { RainbowText(item.artist) }.buttonStyle(Pressed())
                 } else {
                     RainbowText(item.artist)
                 }
@@ -173,7 +215,7 @@ private struct Hero: View {
             HStack(spacing: 8) {
                 if let song = item.song {
                     let isPlaying = player.isOn(song) && player.isPlaying
-                    Button { player.toggle(song, in: all.compactMap(\.song)) } label: { PillLabel(isPlaying ? "pause" : "play", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
+                    Button { if !isSwiping { player.toggle(song, in: all.compactMap(\.song)) } } label: { PillLabel(isPlaying ? "pause" : "play", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
                 }
                 if album(item) != nil {
                     Button { open(item) } label: { PillLabel(item.plays == nil ? "see the streams" : "see the album", .arrow) }.buttonStyle(Pill())
@@ -184,7 +226,7 @@ private struct Hero: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-        .animation(.easeOut(duration: 0.35), value: item.id)
+        .animation(isSwiping ? nil : .easeOut(duration: 0.35), value: item.id) // A flick is a clean cut
     }
 
     private var day: String {
