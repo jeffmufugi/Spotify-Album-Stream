@@ -1,18 +1,17 @@
 import SwiftUI
 import WebKit
 
-// Stories, videos or episodes to swipe through, opened from Culture.
+// Stories to swipe through, opened from Culture. Videos have a player of their own (VideoPlayer.swift).
 struct Reading: Identifiable {
+    // What can be kept for later
     enum Item: Identifiable, Hashable {
         case story(Story), clip(Clip)
         var id: String { switch self { case .story(let story): story.id; case .clip(let clip): clip.id } }
-        var title: String { switch self { case .story(let story): story.title; case .clip(let clip): clip.title } }
-        var link: URL { switch self { case .story(let story): story.url; case .clip(let clip): clip.url } }
     }
     let id = UUID()
-    let items: [Item]
+    let items: [Story]
     let first: String
-    init(_ items: [Item], first: String) { (self.items, self.first) = (items, first) }
+    init(_ items: [Story], first: String) { (self.items, self.first) = (items, first) }
 }
 
 struct ReaderView: View {
@@ -35,12 +34,9 @@ struct ReaderView: View {
             bar
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
-                    ForEach(reading.items) { item in
+                    ForEach(reading.items) { story in
                         ScrollView {
-                            switch item {
-                            case .story(let story): StoryPage(story: story, isResting: resting == item.id, next: item.id == reading.items.last?.id ? nil : { turn(1) })
-                            case .clip(let clip): ClipPage(clip: clip, isResting: resting == item.id, others: others(after: item)) { show($0) }
-                            }
+                            StoryPage(story: story, isResting: resting == story.id, next: story.id == reading.items.last?.id ? nil : { turn(1) })
                         }
                         .scrollIndicators(.hidden)
                         .containerRelativeFrame(.horizontal)
@@ -56,7 +52,7 @@ struct ReaderView: View {
         .font(.mono(16)).foregroundStyle(.ink).background(Color.paper)
         .presentationBackground(Color.paper).presentationCornerRadius(0).presentationDragIndicator(.hidden)
         .onChange(of: resting, initial: true) {
-            if case .story(let story) = reading.items.first(where: { $0.id == resting }) { app.culture.open(story) } else { app.player.makeWay() }
+            if let story = reading.items.first(where: { $0.id == resting }) { app.culture.open(story) }
         }
     }
 
@@ -66,7 +62,7 @@ struct ReaderView: View {
             Text("\(index + 1)/\(reading.items.count)").monospacedDigit().accessibilityLabel("\(index + 1) of \(reading.items.count)")
             arrow(.next, "Next", step: 1)
             Spacer()
-            ShareLink(item: reading.items[index].link) { IconView(.share, size: 17).frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("Share")
+            ShareLink(item: reading.items[index].url) { IconView(.share, size: 17).frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("Share")
             Button { dismiss() } label: { IconView(.close, size: 18).frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("Close")
         }
         .buttonStyle(Pressed())
@@ -74,7 +70,7 @@ struct ReaderView: View {
         .overlay(alignment: .bottom) { Rule() }
     }
 
-    // Players keep swipes to themselves, so there are arrows too.
+    // Posts and videos keep swipes to themselves, so there are arrows too.
     private func arrow(_ icon: Icon, _ label: String, step: Int) -> some View {
         let isOff = !reading.items.indices.contains(index + step)
         return Button { turn(step) } label: { IconView(step < 0 ? .left : .right, size: 16).frame(width: 44, height: 44).contentShape(.rect) }
@@ -83,71 +79,9 @@ struct ReaderView: View {
 
     private func turn(_ step: Int) { if reading.items.indices.contains(index + step) { show(reading.items[index + step].id) } }
     private func show(_ id: String) { withAnimation(.easeInOut(duration: 0.4)) { current = id } }
-
-    private func others(after item: Reading.Item) -> [Clip] {
-        let place = reading.items.firstIndex(of: item) ?? 0
-        return (reading.items[(place + 1)...] + reading.items[..<place]).prefix(6).compactMap { if case .clip(let clip) = $0 { clip } else { nil } }
-    }
 }
 
-// MARK: Videos and podcasts
-
-private struct ClipPage: View {
-    let clip: Clip
-    let isResting: Bool
-    let others: [Clip]
-    let show: (String) -> Void
-    @State private var isWatching = true // A podcast that's also on video can be either
-
-    private var film: Clip.Film? { clip.isPodcast ? (isWatching ? clip.film : nil) : clip.film16x9 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let film {
-                Screen(url: film.player, still: film.still ?? clip.image, isOn: isResting)
-            } else {
-                Picture(url: clip.image).aspectRatio(1, contentMode: .fit)
-                Group { if isResting { Embed(url: clip.listen) } else { Color.clear } }.frame(height: 175).padding(.top, 12).padding(.horizontal, 16)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text(film?.isOther == true ? [clip.show, film?.published?.ago].compactMap { $0 }.joined(separator: " · ") : clip.byline).font(.mono(15, light: true)).foregroundStyle(.soft)
-                Text(((film?.isOther == true ? film?.title : nil) ?? clip.title).uppercased()).headline(clip.title.count > 60 ? 26 : 32)
-                if clip.isPodcast, let other = clip.film { change(other) }
-                Flow {
-                    KeepButton(item: .clip(clip), isPill: true)
-                    Button { Links.open(clip.url) } label: { PillLabel(clip.isPodcast ? "apple podcasts" : "youtube", .arrow) }.buttonStyle(Pill())
-                }
-                .padding(.top, 8)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 20)
-            Rule().padding(.horizontal, 16)
-            Text("UP NEXT:").padding(16)
-            ForEach(others) { other in
-                Button { show(other.id) } label: {
-                    HStack(spacing: 12) {
-                        Picture(url: other.image).frame(width: other.isPodcast ? 60 : 107, height: 60)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(other.title).lineLimit(2)
-                            Text(other.show).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1)
-                        }
-                        .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 6).padding(.horizontal, 16).contentShape(.rect)
-                }
-                .buttonStyle(Pressed())
-            }
-        }
-        .padding(.bottom, 40)
-        .onAppear { isWatching = clip.film?.isOther == false }
-    }
-
-    private func change(_ film: Clip.Film) -> some View {
-        SourceRow(title: isWatching ? (film.isOther ? clip.title : "Just listen") : film.title ?? "\(clip.show) on video",
-                  note: isWatching ? (film.isOther ? "Back to the audio" : "Without the video") : "\(film.isOther ? "Newest video episode" : "Full episode on video") · \(film.site)",
-                  end: isWatching ? "listen" : "watch") { withAnimation { isWatching.toggle() } }
-    }
-}
+// MARK: Players
 
 // A video's still until its player is there.
 struct Screen: View {

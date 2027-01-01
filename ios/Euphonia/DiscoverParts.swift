@@ -154,7 +154,7 @@ struct ChartsPart: View {
     @State private var isLong = false
     @State private var videos: [(clip: Clip, name: String, artist: String)]?
     @State private var hasFailed = false
-    @State private var reading: Reading?
+    @State private var watching: Watching?
     @Environment(AppModel.self) private var app
 
     var body: some View {
@@ -172,7 +172,7 @@ struct ChartsPart: View {
             .padding(.horizontal, 16)
             MoreButton(text: "show the top 20", isOpen: $isLong)
         }
-        .sheet(item: $reading) { ReaderView(reading: $0) }
+        .sheet(item: $watching) { VideoPlayer($0) }
         .task(id: chosen) { if chosen == Self.lists[1], videos == nil { await load() } }
     }
 
@@ -188,7 +188,7 @@ struct ChartsPart: View {
     @ViewBuilder private func watch(_ most: Int) -> some View {
         if let videos {
             ForEach(Array(videos.prefix(most).enumerated()), id: \.element.clip.id) { place, video in
-                row(place, video.clip.image, video.name, video.artist, video.clip.views, width: 71) { reading = Reading(videos.prefix(most).map { .clip($0.clip) }, first: video.clip.id) }
+                row(place, video.clip.image, video.name, video.artist, video.clip.views, width: 71) { watching = Watching(clips: videos.prefix(most).map(\.clip), first: video.clip.id) }
             }
         } else if hasFailed {
             Button("couldn't load the videos, try again") { Task { await load() } }.buttonStyle(Pressed()).padding(.vertical, 12)

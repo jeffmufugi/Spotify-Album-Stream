@@ -60,7 +60,6 @@ struct Clip: Identifiable, Hashable, Codable {
 
     var film16x9: Film? { isPodcast ? film.flatMap { $0.isOther ? nil : $0 } : Film(site: "YouTube", id: id, title: title) }
     // Apple's own player, for listening
-    var listen: URL { Self.applePlayer(url) }
     static func applePlayer(_ url: URL) -> URL { URL(string: url.absoluteString.replacingOccurrences(of: "//podcasts.", with: "//embed.podcasts.") + (url.query() == nil ? "?" : "&") + "theme=light") ?? url }
     var byline: String {
         [show, published.ago, views.map { "\($0.short) views" }, minutes.map { "\($0) min" }, isPodcast && film?.isOther == false ? "on video" : nil].compactMap { $0 }.joined(separator: " · ")
@@ -69,6 +68,7 @@ struct Clip: Identifiable, Hashable, Codable {
 
 enum YouTube {
     static func still(_ id: String) -> URL { URL(string: "https://i.ytimg.com/vi/\(id)/hq720.jpg")! }
+    static func small(_ id: String) -> URL { URL(string: "https://i.ytimg.com/vi/\(id)/mqdefault.jpg")! }
     static func player(_ id: String) -> URL { URL(string: "https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&rel=0")! }
 }
 
