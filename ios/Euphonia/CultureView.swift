@@ -9,7 +9,7 @@ struct CultureView: View {
     @State private var songsDay: Date?
     @State private var showsAll = false // Of the headlines
     @State private var lead: String? // The top story in the picture
-    @State private var startedOn = 0 // Where a swipe began
+    @State private var headline: String? // The large one
     @State private var isSwiping = false
     private static let firstHeadlines = 5
     @Environment(AppModel.self) private var app
@@ -76,23 +76,7 @@ struct CultureView: View {
         .section(name)
     }
 
-    // A finger flicks through the top stories, picture and headline at once.
-    private var flick: Swipe {
-        let stories = culture.topStories, step: CGFloat = 56 // How far from one to the next
-        return Swipe(isOn: !isOpen) {
-            startedOn = stories.firstIndex { $0.id == lead } ?? 0
-            isSwiping = true
-        } onMove: { x in
-            let steps = Int((abs(x) + step / 2) / step) * (x < 0 ? 1 : -1) // The first one comes sooner
-            guard !stories.isEmpty else { return }
-            let next = stories[(((startedOn + steps) % stories.count) + stories.count) % stories.count].id
-            if lead != next { lead = next }
-        } onEnd: { _, _ in
-            Task { isSwiping = false } // Lifting the finger isn't a tap
-        }
-    }
-
-    // One picture from edge to edge over its own story, which is larger than the rest.
+    // One picture from edge to edge over its own story, which is larger than the rest. A finger flicks through them.
     private var topStories: some View {
         let stories = culture.topStories
         let first = stories.first { $0.id == lead } ?? stories.first
@@ -125,7 +109,7 @@ struct CultureView: View {
                         SeenPicture(story: story, isResting: app.tab == .culture && reading == nil) { isOpen = $0 } photo: { Picture(url: story.image).aspectRatio(1, contentMode: .fit) }
                             .overlay(alignment: .bottomLeading) { if !isOpen { HearIt(story: story).padding(12) } }
                             .overlay(alignment: .bottom) {
-                                if !isOpen { HStack(spacing: 3) { ForEach(stories) { ($0.id == story.id ? Color.ink : .white.opacity(0.5)).frame(height: 4) } }.accessibilityHidden(true) }
+                                if !isOpen { Place(count: stories.count, index: stories.firstIndex { $0.id == story.id } ?? 0) }
                             }
                     }
                     Button { if !isSwiping { read(story) } } label: {
@@ -143,30 +127,34 @@ struct CultureView: View {
                     .buttonStyle(Pressed())
                 }
             }
-            .contentShape(.rect).gesture(flick) // On all of them, as the picture itself changes under the finger
+            .modifier(Flick(ids: stories.map(\.id), current: first?.id, isOn: !isOpen, isSwiping: $isSwiping) { lead = $0 }) // On all of them, as the picture itself changes under the finger
             .id(culture.set).transition(.opacity)
-            .sensoryFeedback(.selection, trigger: lead)
             .onChange(of: culture.set) { lead = nil }
         }
     }
 
+    // The first is large, and the ones after it follow. A finger flicks through them.
     private var headlines: some View {
-        list("Also in the news", name: "Headlines", count: culture.headlines.count, fresh: culture.headlines.filter(culture.isNew).count) {
+        let all = culture.headlines, first = all.firstIndex { $0.id == headline } ?? 0
+        let shown = (all[first...] + all[..<first]).prefix(showsAll ? .max : Self.firstHeadlines)
+        return list("Also in the news", name: "Headlines", count: culture.headlines.count, fresh: culture.headlines.filter(culture.isNew).count) {
             VStack(spacing: 0) {
-                ForEach(Array(culture.headlines.prefix(showsAll ? .max : Self.firstHeadlines).enumerated()), id: \.element.id) { place, story in
+                Place(count: all.count, index: first, rest: .rule)
+                // They stay put while the stories change
+                ForEach(Array(shown.enumerated()), id: \.offset) { place, story in
                     if place > 0 { Rule() }
-                    Button { read(story) } label: {
+                    Button { if !isSwiping { read(story) } } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            Text(String(format: "%02d", place + 1))
+                            Text(String(format: "%02d", (first + place) % all.count + 1))
                             VStack(alignment: .leading, spacing: 7) {
-                                Text(story.title).font(.inter(20)).tracking(-0.6)
+                                Text(story.title).font(.inter(place == 0 ? 29 : 20)).tracking(place == 0 ? -1.1 : -0.6)
                                 Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story.title))
                             }
                             .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             IconView(.arrow, size: 11, weight: 1.2)
                         }
-                        .padding(.vertical, 16).contentShape(.rect)
+                        .padding(.vertical, 16).frame(minHeight: place == 0 ? 200 : nil, alignment: .top).contentShape(.rect)
                     }
                     .buttonStyle(Pressed())
                 }
@@ -175,6 +163,7 @@ struct CultureView: View {
                         .padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).buttonStyle(Pressed())
                 }
             }
+            .modifier(Flick(ids: all.map(\.id), current: all.isEmpty ? nil : all[first].id, isSwiping: $isSwiping) { headline = $0 })
             .padding(.top, -14)
             .padding(.horizontal, 16)
         }

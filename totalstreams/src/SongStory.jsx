@@ -5,10 +5,12 @@ import { getJson } from "./api";
 import { getResults } from "./appleMusic";
 import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
+import Place from "./Place";
 import PlayMark from "./PlayMark";
 import { EpisodePlayer, useEpisode } from "./Episode";
 import { introduce } from "./recentPlays";
 import { pickSongs } from "./songOfDay";
+import useFlick from "./useFlick";
 import useNear from "./useNear";
 import "./Race.css";
 import "./SongStory.css";
@@ -38,7 +40,7 @@ const fetchSongs = async () => {
 
 // A podcast's whole episode about the song, for the ones that have one. Its player opens under the buttons.
 const FullStory = ({ episode, children }) => {
-  const { isOpen, toggle } = useEpisode();
+  const { isOpen, toggle } = useEpisode(true, episode?.url);
   return (
     <>
       <div className="ap-links">
@@ -51,7 +53,7 @@ const FullStory = ({ episode, children }) => {
 };
 
 // One song a day and what was going on in someone's life when it was made, to read while it plays. The days before
-// are beside it, and open in its place.
+// are beside it, and open in its place. On phones a finger flicks through them.
 export default function SongStory({ preview }) {
   const [near, isNear] = useNear("song-story");
   const today = new Date().toLocaleDateString("en-CA");
@@ -59,6 +61,7 @@ export default function SongStory({ preview }) {
   const [chosen, setChosen] = useState(null);
   useEffect(() => introduce(songs), [songs]);
   const song = songs.find(({ id }) => id === chosen) ?? songs[0];
+  const flick = useFlick(songs, song, ({ id }) => setChosen(id));
   if (!song) return <div ref={near} />;
 
   const isPlaying = song.preview === preview.url;
@@ -66,18 +69,21 @@ export default function SongStory({ preview }) {
     <section className="hp-section np-section ap-tracks hp-songs ms ss">
       <div className="np-top"><h2 data-nav="The song">Why this song exists</h2></div>
       <div className="ms-body">
-        <div key={song.id} className="ms-lead" aria-live="polite">
-          <div className="ms-cover"><img src={song.cover} alt="" loading="lazy" /></div>
+        <div className="ms-lead" aria-live="polite" {...flick}>
+          <div className="ms-cover">
+            {songs.map((item) => <img key={item.id} className={item === song ? "is-on" : undefined} src={item.cover} alt="" loading="lazy" />)}
+            <Place count={songs.length} index={songs.indexOf(song)} />
+          </div>
           <div className="ms-text">
             <p className="ap-kind"><span className="txtx1 is-plain">{song.theme}</span></p>
             <h3 className="ms-name">{song.name}</h3>
             <p><ArtistLinks name={song.artist} /> · {song.year}</p>
-            <p className="ss-story">{song.story}</p>
+            <div className="ss-stories">{songs.map((item) => <p key={item.id} className={`ss-story ${item === song ? "is-on" : ""}`}>{item.story}</p>)}</div>
             <FullStory episode={song.hear}>
               <button type="button" className="is-main" onClick={() => preview.toggle(song.preview)}>
                 <PlayMark isPlaying={isPlaying} /> <span>{isPlaying ? "pause" : "play it"}</span>
               </button>
-              <AddButton song={song} label />
+              <AddButton key={song.id} song={song} label />
               <a href={song.source} target="_blank" rel="noreferrer"><span>read more</span> <Arrow /></a>
             </FullStory>
           </div>

@@ -7,6 +7,7 @@ import Footer from "./Footer";
 import MenuBar from "./Menu";
 import { namesArtist } from "./namesArtist";
 import Part from "./Part";
+import Place from "./Place";
 import PlayMark from "./PlayMark";
 import Reader, { Byline, PopUpLink, sharper } from "./Reader";
 import { introduce } from "./recentPlays";
@@ -16,7 +17,7 @@ import { PictureMedia } from "./StoryMedia";
 import { getOpened, isNew, rememberOpened, rememberShown, startVisit, useOpened } from "./seenStories";
 import usePageTitle from "./usePageTitle";
 import usePreview from "./usePreview";
-import useSwipe from "./useSwipe";
+import useFlick from "./useFlick";
 import useStoryMusic from "./useStoryMusic";
 import WorthWatch from "./WorthWatch";
 import { useFollowed } from "./yourArtists";
@@ -99,8 +100,6 @@ const Refresh = ({ index, count, onClick }) => {
   );
 };
 
-const FLICK = 56; // How far a finger goes from one story to the next
-
 // The top stories: one picture, beside a list of headlines. It shows the story the mouse or keyboard is on. On phones a
 // finger flicks through them, picture and headline at once.
 const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
@@ -109,21 +108,13 @@ const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
   const [isOpen, setOpen] = useState(false); // A post or video, in the picture's place. It stays while the mouse moves around
   const [reads, setReads] = useState(0); // Reading a story closes it
   const pick = (story) => !isOpen && setUrl(story.url);
-  const startedOn = useRef(0);
-  const swipe = useSwipe({
-    onStart: () => (startedOn.current = stories.indexOf(current)),
-    onMove: (x) => {
-      const steps = Math.sign(-x) * Math.floor((Math.abs(x) + FLICK / 2) / FLICK); // The first one comes sooner
-      const { length } = stories;
-      pick(stories[(((startedOn.current + steps) % length) + length) % length]);
-    },
-  });
+  const flick = useFlick(stories, current, pick);
   const read = (story) => {
     setReads(reads + 1);
     onRead(story);
   };
   return (
-    <div className="np-turn np-cover-story" {...swipe}>
+    <div className="np-turn np-cover-story" {...flick}>
       <div className={`np-lead ${isOpen ? "is-open" : ""}`}>
       <PopUpLink url={current.url} className="np-stage" tabIndex={-1} aria-hidden="true" onOpen={() => read(current)}>
         {stories.map((story) => (
@@ -138,7 +129,7 @@ const TopStories = ({ stories, isFresh, isYours, onRead, onFail }) => {
             onError={() => onFail(story)}
           />
         ))}
-        <span className="np-place">{stories.map((story) => <i key={story.url} className={story === current ? "is-on" : undefined} />)}</span>
+        <Place count={stories.length} index={stories.indexOf(current)} />
       </PopUpLink>
       {!current.isSerious && <PictureMedia key={`${current.url} ${reads}`} story={current} onOpen={setOpen} />}
       {!current.isSerious && !isOpen && <HearIt key={current.url} story={current} />}
@@ -199,13 +190,18 @@ export default function NewsPage() {
   const photos = sets[setIndex] ?? [];
   const inSets = sets.flat();
   const headlines = openedLast(stories.filter((story) => !inSets.includes(story)));
+  // On phones a finger flicks through the headlines: the first is large, and the ones after it follow.
+  const [headline, setHeadline] = useState(null);
+  const firstHeadline = Math.max(0, headlines.findIndex(({ id }) => id === headline));
+  const flick = useFlick(headlines, headlines[firstHeadline], ({ id }) => setHeadline(id));
+  const shownHeadlines = [...headlines.slice(firstHeadline), ...headlines.slice(0, firstHeadline)].slice(0, showsAll ? headlines.length : FIRST_HEADLINES);
   const refresh = () => {
     const next = (setIndex + 1) % sets.length;
     setRefreshed({ index: next, turn: next === 0 ? null : setTurn });
   };
 
   // Only what was on the page counts as seen, so the other sets can still be new next time.
-  const onPage = [...photos, ...(showsAll ? headlines : headlines.slice(0, FIRST_HEADLINES))];
+  const onPage = [...photos, ...shownHeadlines];
   const shownKey = onPage.map(({ url }) => url).join(" ");
   const nextPicture = sets[(setIndex + 1) % sets.length]?.[0].image;
   useEffect(() => {
@@ -247,11 +243,12 @@ export default function NewsPage() {
           <Part name="headlines">
             <section className="np-section">
               <SectionHeading title="Also in the news" name="Headlines" count={headlines.length} fresh={headlines.filter(isFresh).length} />
-              <ol key={turn} className="np-turn np-headlines">
-                {(showsAll ? headlines : headlines.slice(0, FIRST_HEADLINES)).map((story, index) => (
-                  <li key={story.id}>
+              <Place className="is-line" count={headlines.length} index={firstHeadline} />
+              <ol key={turn} className="np-turn np-headlines" {...flick}>
+                {shownHeadlines.map((story, index) => (
+                  <li key={index}>{/* They stay put, so the finger keeps hold of one */}
                     <PopUpLink url={story.url} onOpen={() => readStory(story)}>
-                      <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="ap-number">{String(headlines.indexOf(story) + 1).padStart(2, "0")}</span>
                       <span className="np-title">{story.title}</span>
                       <Byline story={story} isNew={isFresh(story)} isYours={isYours(story)} />
                       <Arrow />
