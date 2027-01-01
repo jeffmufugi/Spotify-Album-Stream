@@ -38,3 +38,8 @@ test("tells embedded videos from linked ones, and reads posts", () => {
   assert.deepEqual(found.videos, ["ccccccccccc"]);
   assert.deepEqual(found.posts, ["x someone 12345678", "instagram reel Dabcdef"]);
 });
+
+test("finds an Instagram post The Guardian keeps in the page's data", () => {
+  const html = `<gu-island props="{&quot;html&quot;:&quot;&lt;blockquote data-instgrm-permalink=\\&quot;https://www.instagram.com/reel/DhcpXU-Je_I/?utm_source=ig_embed\\&quot;&gt;&quot;}"></gu-island>`;
+  assert.deepEqual(readArticle(html, "Frank Ocean’s first song in six years").posts, ["instagram reel DhcpXU-Je_I"]);
+});

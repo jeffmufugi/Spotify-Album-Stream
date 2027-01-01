@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { countSection } from "./count";
 
-// A part of Discover, which counts whether it's seen and whether anything in it is tapped (see count.js).
+// A part of Discover or Culture, which counts whether it's seen and whether anything in it is tapped (see count.js).
 export default function Part({ name, children }) {
   const part = useRef(null);
   useEffect(() => {

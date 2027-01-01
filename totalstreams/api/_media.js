@@ -57,6 +57,8 @@ const ACTIONS = [
 export const readArticle = (html, title) => {
   const body = html.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, "");
   const embedded = [...body.matchAll(/<(?:iframe|blockquote)\b[^>]*>/g)].map(([tag]) => decode(tag));
+  // The Guardian keeps its posts in the page's data, as text.
+  const kept = [...body.matchAll(/data-instgrm-permalink=[^h]{0,12}(https:\/\/www\.instagram\.com\/[\w./-]+)/g)].map(([, url]) => url);
   const linked = (body.match(/<p[\s>][\s\S]*?<\/p>/g) ?? []).flatMap((paragraph) =>
     [...paragraph.matchAll(/<a\b[^>]*?\shref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, inside]) => ({ url: decode(href).trim(), text: plainText(inside) }))
   );
@@ -79,7 +81,7 @@ export const readArticle = (html, title) => {
     videos: idsIn(urls, YOUTUBE, ([, id]) => id),
     posts: [
       ...idsIn([...quotes, ...urls], TWEET, ([, user, id]) => `x ${user} ${id}`),
-      ...idsIn([...embedded, ...urls], INSTAGRAM, ([, kind, id]) => `instagram ${kind} ${id}`),
+      ...idsIn([...embedded, ...kept, ...urls], INSTAGRAM, ([, kind, id]) => `instagram ${kind} ${id}`),
     ],
     page: pages[0] ? { url: pages[0].url, label: pages[0].label, site: hostOf(pages[0].url) } : null,
   };
@@ -128,8 +130,9 @@ const findMedia = async ({ url, title }, artists) => {
   return { ...(video && { video }), ...(post && { post }), ...(page && { page }) };
 };
 
-const recall = (url) => getCache().get(`media-${url}`).catch(() => null);
-const remember = (url, media) => getCache().set(`media-${url}`, media, { ttl: KEPT }).catch((error) => console.error(`media: ${error.message}`));
+// Change the number when articles should be read again.
+const recall = (url) => getCache().get(`media2-${url}`).catch(() => null);
+const remember = (url, media) => getCache().set(`media2-${url}`, media, { ttl: KEPT }).catch((error) => console.error(`media: ${error.message}`));
 
 // Two sites on the same release: one may have the post or video the other doesn't.
 const isSameRelease = (one, other, artistsOf) => {

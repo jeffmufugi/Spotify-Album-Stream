@@ -24,10 +24,7 @@ const NAMES = [
   ["trending artists", "Artists"],
   ["or jump into one", "Matchups"],
   // Culture
-  ["top stories", "Stories"],
   ["watch", "Watch"],
-  ["listen", "Listen"],
-  ["headlines", "Headlines"],
   // You, playlists and matches
   ["start with these", "Start"],
   ["who do you listen to", "Artists"],

@@ -622,6 +622,40 @@
   outline-offset: -6px;
 }
 
+/* Says there's a post behind a picture. The whole picture opens it. */
+:is(.np, .np-reader) .np-see {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 16px;
+  background: none;
+  color: #262626;
+  text-align: left;
+  cursor: pointer;
+}
+
+.np-see-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border-radius: 99px;
+  background: rgb(242 242 242 / 88%);
+  backdrop-filter: blur(14px);
+  transition: background 0.3s;
+}
+
+.np-see:hover .np-see-label {
+  background: #fff;
+}
+
+:is(.np, .np-reader) .np-see:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+
 .np-story-photo.is-open {
   background: #000;
 }
@@ -638,7 +672,7 @@
   border: 0;
 }
 
-.np-story-photo iframe.is-waiting {
+:is(.np-in-picture, .np-story-photo) iframe.is-waiting {
   visibility: hidden;
 }
 

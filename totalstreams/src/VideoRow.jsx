@@ -6,8 +6,12 @@ import "./Home.css";
 
 // A row of videos to scroll sideways. They open in the pop-up, to swipe through. Without `videos`
 // it shows empty cards. `children` go above the row.
-export default function VideoRow({ title, videos, children }) {
+export default function VideoRow({ title, videos, onPlay, children }) {
   const [playing, setPlaying] = useState(null);
+  const play = (video) => {
+    onPlay?.();
+    setPlaying(video);
+  };
   const row = useRef(null);
   const scroll = (direction) => row.current.scrollBy({ left: direction * row.current.clientWidth * 0.8, behavior: "smooth" });
 
@@ -30,7 +34,7 @@ export default function VideoRow({ title, videos, children }) {
                   <img src={video.image.replace("1600x900", "800x450")} alt="" width="800" height="450" loading="lazy" decoding="async" />
                   <PlayIcon />
                 </span>
-                <VideoLink video={video} onPlay={setPlaying} className="hp-name ap-open"><span className="line">{video.name}</span></VideoLink>
+                <VideoLink video={video} onPlay={play} className="hp-name ap-open"><span className="line">{video.name}</span></VideoLink>
                 {video.views ? (
                   <span className="ap-streams">{video.views.toLocaleString("en-US")} views</span>
                 ) : (

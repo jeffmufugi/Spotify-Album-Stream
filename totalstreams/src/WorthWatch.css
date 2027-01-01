@@ -1,0 +1,277 @@
+/* Five videos a day to call, on Culture. */
+.ww-dots {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  list-style: none;
+}
+
+.ww-dots li {
+  width: 26px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--rule);
+}
+
+.ww-dots .is-on {
+  background: var(--muted);
+}
+
+.ww-dots .is-called {
+  background: var(--ink);
+}
+
+.ww-body {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
+  gap: clamp(24px, 3vw, 56px);
+  animation: ww-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ww-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+.ww-stage {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+
+.np .ww-stage :is(button, img, iframe) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.ww-play {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgb(242 242 242 / 92%);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ww-play svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ww-stage button:hover .ww-play {
+  transform: scale(1.1);
+}
+
+.ww-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.ww-yours {
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.np .ww h3 {
+  margin: 0 0 16px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(32px, 3.6vw, 68px);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.ww-verdict {
+  margin-bottom: 16px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(17px, 1.3vw, 22px);
+  letter-spacing: -0.02em;
+}
+
+.ww-verdict strong {
+  font-weight: 600;
+}
+
+.ww-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.np .ww-calls > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 1px solid var(--ink);
+  border-radius: 99px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.np .ww-calls > button:hover,
+.np .ww-calls > .is-main {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+/* Fills up until the next video comes in. */
+.ww-calls .is-waiting::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #f2f2f2;
+  transform-origin: left;
+  animation: ww-wait 2.8s linear;
+}
+
+@keyframes ww-wait {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ww-way {
+  display: none;
+}
+
+.ww-end {
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 4vw, 72px);
+  animation: np-turn 0.5s ease;
+}
+
+.ww-end ol {
+  list-style: none;
+}
+
+.np .ww-end li button {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+}
+
+.ww-end li img {
+  flex: none;
+  width: 112px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.ww-end .is-skipped :is(img, .ww-name) {
+  opacity: 0.45;
+}
+
+.ww-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ww-said {
+  flex: none;
+  text-align: right;
+}
+
+.ww-said span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 760px) {
+  .ww-dots {
+    gap: 4px;
+  }
+
+  .ww-dots li {
+    width: 12px;
+  }
+
+  .ww-body,
+  .ww-end {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .np .ww {
+    overflow-x: clip;
+    margin: 0 calc(-1 * var(--gap));
+    padding-right: var(--gap);
+    padding-left: var(--gap);
+  }
+
+  .ww-stage {
+    margin: 0 calc(-1 * var(--gap));
+  }
+
+  .ww-body {
+    touch-action: pan-y; /* Sideways calls it */
+    will-change: transform;
+  }
+
+  /* What letting go would say. */
+  .ww-body:is([data-way="worth it"], [data-way="skip it"]) .ww-stage::after {
+    content: "worth it";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 45%);
+    color: #f2f2f2;
+    font-family: Inter, sans-serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+  }
+
+  .ww-body[data-way="skip it"] .ww-stage::after {
+    content: "skip it";
+  }
+
+  /* On the side they swipe to. */
+  .ww-calls.is-choice {
+    flex-direction: row-reverse;
+  }
+
+  .ww-way {
+    display: inline;
+  }
+
+  .ww-end li img {
+    width: 84px;
+  }
+
+  .ww-calls:not(:has(.sb)) > button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ww-body,
+  .ww-end {
+    animation: none;
+  }
+}

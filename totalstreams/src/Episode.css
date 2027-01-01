@@ -1,0 +1,8 @@
+/* Apple's player for a podcast episode, which has its own size. */
+.ep-player {
+  display: block;
+  width: 100%;
+  height: 175px;
+  margin-bottom: 20px;
+  border: 0;
+}

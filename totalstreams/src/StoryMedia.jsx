@@ -18,7 +18,7 @@ const PLAYERS = {
 const WAIT = 3000; // After it loaded
 const LONGEST = 10000;
 const refused = new Set(); // Posts it said no to, so nobody has to wait for them twice
-const Post = ({ post, isReady, hide, onReady, onRefused }) => {
+const Post = ({ post, isReady, hide, onReady, onRefused, back = "Back to the story" }) => {
   const frame = useRef(null);
   const timer = useRef(null);
   const calls = useRef({});
@@ -49,7 +49,7 @@ const Post = ({ post, isReady, hide, onReady, onRefused }) => {
       <iframe ref={frame} src={PLAYERS[post.site](post)} title={`The post on ${post.site}`} className={isReady ? "" : "is-waiting"} onLoad={() => !isReady && refuseIn(WAIT)} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
       {isReady && (
         <div className="np-post-end">
-          <button type="button" onClick={hide}>Back to the story</button>
+          <button type="button" onClick={hide}>{back}</button>
         </div>
       )}
     </>
@@ -79,8 +79,53 @@ export const useStoryMedia = ({ media }, isResting) => {
   return { open, isReady, ready: () => setReady(true), show, hide: () => setOpen(null), refuse, video, post, canOpen, page: media?.page };
 };
 
+const Player = ({ open, ...props }) =>
+  open.site === "YouTube" ? (
+    <iframe src={PLAYERS.YouTube(open)} title={open.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+  ) : (
+    <Post post={open} {...props} />
+  );
+
+// Over a whole picture: says there's a post behind it, and opens it with a tap anywhere. One that can't show here is a link.
+const See = ({ item, canOpen = true, isOpening, show }) => {
+  const isVideo = item.site === "YouTube" || item.kind === "reel";
+  if (isOpening) return <span className="np-see" role="status"><span className="np-see-label">Opening…</span></span>;
+  const words = (
+    <span className="np-see-label">
+      {isVideo && <PlayMark />}
+      <span>{!canOpen ? `${isVideo ? "Watch" : "See"} it on ${item.site}` : item.site === "YouTube" ? "Watch the video" : item.site === "X" ? "See the post on X" : `${isVideo ? "Watch" : "See"} the ${item.site} post`}</span>
+      {!canOpen && <Arrow />}
+    </span>
+  );
+  if (!canOpen) return <a className="np-see" href={item.url} target="_blank" rel="noreferrer">{words}</a>;
+  return <button type="button" className="np-see" onClick={() => show(item)}>{words}</button>;
+};
+
+// On the big picture of the Culture page: the video or post behind the story, which opens right there.
+// `onOpen` hears whether it's open.
+export const PictureMedia = ({ story, onOpen }) => {
+  const { open, isReady, ready, show, hide, refuse, video, post, canOpen } = useStoryMedia(story, true);
+  const isOpen = Boolean(open);
+  useEffect(() => {
+    onOpen(isOpen);
+    return () => onOpen(false);
+  }, [isOpen, onOpen]);
+  const item = video || post;
+  return (
+    <>
+      {open && (
+        <div className={`np-in-picture is-${open.site.toLowerCase()} ${isReady ? "" : "is-opening"}`}>
+          <Player open={open} isReady={isReady} hide={hide} onReady={ready} onRefused={refuse} back="Back to the picture" />
+          {open.site === "YouTube" && <button type="button" className="np-in-close" aria-label="Close the video" onClick={hide}>✕</button>}
+        </div>
+      )}
+      {item && !(open && isReady) && <See item={item} canOpen={Boolean(video) || canOpen} isOpening={Boolean(open)} show={show} />}
+    </>
+  );
+};
+
 // The picture's side of the pop-up: the photo, or the video's still with a way to play it.
-export const StoryStage = ({ photo, isNear, onFail, open, isReady, ready, show, hide, refuse, video }) => {
+export const StoryStage = ({ photo, isNear, onFail, open, isReady, ready, show, hide, refuse, video, post, canOpen }) => {
   const { data: still } = useQuery({ queryKey: ["still", video?.id], queryFn: () => findThumbnail(video.id), enabled: Boolean(video) && isNear, staleTime: Infinity });
   // YouTube's small ones have black bars, so the story's own photo is better than those.
   const picture = still?.includes("maxres") ? still : photo ?? still;
@@ -88,19 +133,15 @@ export const StoryStage = ({ photo, isNear, onFail, open, isReady, ready, show, 
   const look = isShown && `is-open is-${open.site.toLowerCase()} ${open.site === "X" && !open.hasMedia && open.text.length < 90 ? "is-words" : ""}`;
   return (
     <div className={`np-story-photo ${look || ""}`}>
+      {open && <Player open={open} isReady={isReady} hide={hide} onReady={ready} onRefused={refuse} />}
       {!isShown && isNear && picture && <img src={picture} alt="" referrerPolicy="no-referrer" onError={picture === photo ? onFail : undefined} />}
-      {open &&
-        (open.site === "YouTube" ? (
-          <iframe src={PLAYERS.YouTube(open)} title={open.title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
-        ) : (
-          <Post post={open} isReady={isReady} hide={hide} onReady={ready} onRefused={refuse} />
-        ))}
       {video && !open && (
         <button type="button" className="np-watch" aria-label={`Play ${video.title}`} onClick={() => show(video)}>
           <PlayMark />
           <span>{video.title.trim()}</span>
         </button>
       )}
+      {post && picture && !isShown && <See item={post} canOpen={canOpen} isOpening={Boolean(open)} show={show} />}
     </div>
   );
 };
