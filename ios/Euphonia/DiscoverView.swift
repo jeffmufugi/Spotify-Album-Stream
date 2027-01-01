@@ -146,7 +146,7 @@ private struct Hero: View {
 
     // Albums or songs, and where the songs are popular. The menu's line slides under the one that's picked.
     private var picker: some View {
-        HStack(spacing: 22) {
+        HStack(spacing: 18) {
             kindButton("Albums", isOn: kind == .albums) { kind = .albums }
             kindButton("Songs", isOn: kind != .albums) { kind = region }
             Spacer()
@@ -167,9 +167,9 @@ private struct Hero: View {
 
     private func kindButton(_ name: String, isOn: Bool, pick: @escaping () -> Void) -> some View {
         Button { withAnimation(.snappy(duration: 0.4), pick) } label: {
-            Text(name).font(.inter(19)).tracking(-0.7).foregroundStyle(isOn ? Color.ink : .soft)
+            Text(name).font(.mono(15, light: !isOn)).foregroundStyle(isOn ? Color.ink : .soft)
                 .frame(height: 44)
-                .overlay(alignment: .bottom) { if isOn { Rainbow.line.frame(height: 2).matchedGeometryEffect(id: "line", in: line) } }
+                .overlay(alignment: .bottom) { if isOn { Rainbow.line.frame(height: 1).matchedGeometryEffect(id: "line", in: line) } }
                 .contentShape(.rect.inset(by: -8))
         }
         .accessibilityAddTraits(isOn ? .isSelected : [])
