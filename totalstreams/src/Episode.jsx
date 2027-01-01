@@ -3,13 +3,14 @@ import { countCulture } from "./count";
 import { pause, usePlayer } from "./player";
 import "./Episode.css";
 
-// Whether an episode is open. It closes when a song starts, or when `isResting` ends.
-export const useEpisode = (isResting = true) => {
+// Whether an episode is open. It closes when a song starts, when `isResting` ends, or when it's another one.
+export const useEpisode = (isResting = true, url = null) => {
   const [isOpen, setOpen] = useState(false);
   const { isPlaying } = usePlayer();
   useEffect(() => {
     if (!isResting || isPlaying) setOpen(false);
   }, [isResting, isPlaying]);
+  useEffect(() => setOpen(false), [url]);
   const toggle = () => {
     if (!isOpen) {
       pause(); // Not two sounds at once

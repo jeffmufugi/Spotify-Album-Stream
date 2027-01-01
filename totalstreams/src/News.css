@@ -371,6 +371,32 @@
     background: var(--ink);
   }
 
+  .np-place.is-line {
+    position: static;
+    margin-bottom: 4px;
+  }
+
+  .np-place.is-line i:not(.is-on) {
+    background: var(--rule);
+  }
+
+  /* A flick is a clean cut here too. The large one keeps its height, so the rest hold still. */
+  .np-headlines {
+    border-top: 0;
+    touch-action: pan-y;
+  }
+
+  .np-headlines li:first-child a {
+    align-content: start;
+    min-height: 200px;
+  }
+
+  .np-headlines li:first-child .np-title {
+    font-size: 29px;
+    letter-spacing: -0.05em;
+    line-height: 1.06;
+  }
+
   /* The one in the picture comes first. It keeps its height, so the rest hold still. */
   .np-cover-story li.is-on {
     flex: none;

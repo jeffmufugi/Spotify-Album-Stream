@@ -38,12 +38,13 @@ struct SongStory: Identifiable {
     }
 }
 
-// To read while it plays. The days before are below, and open in its place.
+// To read while it plays. The days before are below, and open in its place. A finger flicks through them.
 struct SongStoryPart: View {
     let stories: [SongStory]
     let show: () -> Void // Goes back up to the story
     @State private var chosen: String?
     @State private var isHearing = false // The podcast
+    @State private var isSwiping = false
     @Environment(Player.self) private var player
 
     var body: some View {
@@ -52,15 +53,17 @@ struct SongStoryPart: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("WHY THIS SONG EXISTS").headline(32).accessibilityAddTraits(.isHeader).padding(.bottom, 14)
             VStack(alignment: .leading, spacing: 0) {
-                Picture(url: lead.cover).aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+                Picture(url: lead.cover).id(lead.id).aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+                    .overlay(alignment: .bottom) { Place(count: stories.count, index: stories.firstIndex { $0.id == lead.id } ?? 0) }
                 RainbowText(lead.theme).padding(.top, 16)
                 Text(lead.song.name.uppercased()).headline(24).padding(.top, 4)
                 Text("\(lead.song.artist) · \(String(lead.year))").font(.mono(16, light: true)).foregroundStyle(.soft).padding(.top, 3)
-                Text(lead.story).font(.inter(18)).tracking(-0.3).lineSpacing(5).padding(.top, 14).fixedSize(horizontal: false, vertical: true)
+                // As tall as the longest one, so the rest holds still
+                ZStack(alignment: .topLeading) { ForEach(stories) { words($0.story).opacity($0.id == lead.id ? 1 : 0).accessibilityHidden($0.id != lead.id) } }.padding(.top, 14)
             }
-            .id(lead.id).transition(.opacity)
+            .modifier(Flick(ids: stories.map(\.id), current: lead.id, isSwiping: $isSwiping) { chosen = $0 })
             Flow {
-                Button { if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play([lead.song]) } } label: { PillLabel(isPlaying ? "pause" : "play it", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
+                Button { if isSwiping { return }; if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play([lead.song]) } } label: { PillLabel(isPlaying ? "pause" : "play it", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
                 if let source = lead.source { Button { Links.open(source) } label: { PillLabel("read more", .arrow) }.buttonStyle(Pill()) }
                 if lead.hear != nil {
                     Button(isHearing ? "close" : "hear the full story") {
@@ -84,8 +87,11 @@ struct SongStoryPart: View {
         }
         .padding(.horizontal, 16)
         .onChange(of: lead.id) { isHearing = false }
+        .task(id: stories.map(\.id)) { for story in stories { _ = await Pictures.load(story.cover) } } // So a flick is a clean cut
         .onChange(of: player.isPlaying) { if player.isPlaying { isHearing = false } } // Not two sounds at once
     }
+
+    private func words(_ story: String) -> some View { Text(story).font(.inter(18)).tracking(-0.3).lineSpacing(5).fixedSize(horizontal: false, vertical: true) }
 
     private func row(_ story: SongStory, _ days: Int) -> some View {
         HStack(spacing: 12) {

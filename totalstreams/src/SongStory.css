@@ -18,8 +18,22 @@
   text-wrap: pretty;
 }
 
-.ss .ms-lead {
-  animation: np-turn 0.5s ease;
+/* All there from the start, so another song is a clean cut. */
+.ss .ms-cover {
+  position: relative;
+  display: grid;
+}
+
+.ss .ms-cover img {
+  grid-area: 1 / 1;
+}
+
+.ss .ms-cover img:not(.is-on) {
+  visibility: hidden;
+}
+
+.ss-story:not(.is-on) {
+  display: none;
 }
 
 .np .ss .ss-day {
@@ -67,8 +81,23 @@
   font-size: var(--text-small);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 760px) {
   .ss .ms-lead {
-    animation: none;
+    touch-action: pan-y; /* Sideways flicks through the songs */
+  }
+
+  /* As tall as the longest one, so the rest holds still. */
+  .ss-stories {
+    display: grid;
+  }
+
+  .ss-story,
+  .ss-story:not(.is-on) {
+    display: block;
+    grid-area: 1 / 1;
+  }
+
+  .ss-story:not(.is-on) {
+    visibility: hidden;
   }
 }
