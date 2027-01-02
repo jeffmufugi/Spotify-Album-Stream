@@ -24,9 +24,9 @@ test("every year has its songs, the most played today first", () => {
 
 test("a year's sentence follows its numbers", () => {
   const first = { name: "Believe", artist: "Cher" };
-  assert.equal(yearLine(1999, { first, songs: [{ name: "Iris", place: 94 }] }, 2026), "In 1999 the biggest song in the US was Believe by Cher. Iris was No. 94. 27 years on, it's the one people play most now.");
-  assert.match(yearLine(2026, { first, songs: [{ name: "Iris", place: 4 }] }, 2026), /No\. 4\. It's the one people play most now\.$/);
-  assert.match(yearLine(1999, { first, songs: [{ name: "Believe", place: 1 }] }, 2026), /still the one people play most/);
+  assert.equal(yearLine(1999, { first, songs: [{ name: "Iris", place: 94 }] }, 2026), "In 1999 the biggest song in the US was Believe by Cher. Iris was No. 94. 27 years on, it's one of the most played from that year.");
+  assert.match(yearLine(2026, { first, songs: [{ name: "Iris", place: 4 }] }, 2026), /No\. 4\. It's one of the most played from that year\.$/);
+  assert.match(yearLine(1999, { first, songs: [{ name: "Believe", place: 1 }] }, 2026), /It's still one of the most played from that year\.$/);
   assert.equal(pace(2_300_000), "27 times a second");
   assert.equal(pace(86400), "60 times a minute");
 });

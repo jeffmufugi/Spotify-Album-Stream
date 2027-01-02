@@ -1,4 +1,4 @@
-import { plain } from "./appleMusic";
+import { keyOf } from "./albumKey";
 import { callDatabase, readDatabase } from "./account";
 
 // Album ratings and reviews (see supabase/reviews.sql). They stay off the live site until that has been run
@@ -11,13 +11,8 @@ export const LONGEST_REVIEW = 600;
 export const HANDLE = /^[a-z0-9_]{3,20}$/;
 export const REASONS = { hate: "Hateful", spam: "Spam", other: "Something else" };
 
-// Every edition of an album shares its ratings: "FRESH (Deluxe)" and "FRESH" are one. New recordings, such as
-// "(Taylor's Version)", are their own.
-const EDITION = /\s*[([][^)\]]*\b(deluxe|expanded|edition|remaster(ed)?|bonus|anniversary|reissue|explicit|clean)\b[^)\]]*[)\]]|\s+-\s+(deluxe|expanded|remaster(ed)?)\b.*$/gi;
-export const keyOf = ({ name, artistId }) => {
-  const title = name.replace(EDITION, "").trim() || name;
-  return `${artistId}/${(plain(title) || title.toLowerCase()).slice(0, 120)}`; // Some titles are only a sign, such as "÷"
-};
+// Every edition of an album shares its ratings.
+export { keyOf };
 
 const run = async (call, name, values) => (import.meta.env.DEV && isSample ? (await import("./reviewsSample")).default(name, values) : call(name, values));
 const infoOf = ({ albumId, name, artist, artistId, image }) => ({ albumId, name, artist, artistId, image });

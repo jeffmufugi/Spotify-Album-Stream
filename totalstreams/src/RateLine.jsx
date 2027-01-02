@@ -55,7 +55,8 @@ const findAlbum = async (client, { albumId, album, name, artist, artistId }) => 
 };
 
 // The same for the album a song is on. Looking that up takes a request, so it waits for a tap unless it `isWanted` already.
-export function RateSong({ song, isWanted = false, className = "", onRate }) {
+// `label` is what it says until then.
+export function RateSong({ song, label = "rate the album", isWanted = false, className = "", onRate }) {
   const client = useQueryClient();
   const [isAsked, setAsked] = useState(false);
   const isOn = isWanted || isAsked;
@@ -73,7 +74,7 @@ export function RateSong({ song, isWanted = false, className = "", onRate }) {
         }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" /></svg>
-        <span className="line">rate the album</span>
+        <span className="line">{label}</span>
       </button>
     );
   }

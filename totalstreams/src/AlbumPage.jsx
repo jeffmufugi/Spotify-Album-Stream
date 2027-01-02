@@ -15,6 +15,7 @@ import { refreshCounts } from "./playlistStore";
 import { rememberAlbum } from "./recentAlbums";
 import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
+import ChartLine from "./ChartLine";
 import ArtistVideos from "./ArtistVideos";
 import MoreAlbums from "./MoreAlbums";
 import Reviews, { RateBar } from "./Reviews";
@@ -170,6 +171,7 @@ export default function AlbumPage() {
             )}
             {meta.year && <span> · {releaseLabel(meta)}</span>}
           </p>
+          {artist?.id && date && <ChartLine album={{ name, artistId: artist.id, date }} />}
           {hasReviews && (rated || !tracks) && <RateBar key={`rate-${albumId}`} album={rated} onWrite={() => setWriting(albumId)} />}
 
           <section className="ap-total">

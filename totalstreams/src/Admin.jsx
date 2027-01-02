@@ -132,7 +132,7 @@ const Ranked = ({ title, nav, list = [], to, show = ({ label, item }) => label |
 
 // How many of the visits that saw each part of a page used it, to see whether each earns its place.
 const PARTS = {
-  Discover: { top: "Top of the page", artists: "Your artists", year: "Your year", lane: "In your lane", comebacks: "Old songs, new to the charts", tour: "On tour", new: "New releases", charts: "Charts" },
+  Discover: { top: "Top of the page", artists: "Your artists", year: "Your year", lane: "New to you", tour: "On tour", charts: "New and charting" },
   Culture: { talk: "Top stories", song: "Why this song exists", watch: "Worth the watch?", headlines: "Headlines" },
 };
 const OPENED = { story: "Opened a story", video: "Played a video", podcast: "Played a podcast" };

@@ -55,7 +55,7 @@ export default function YourYear({ preview }) {
           <div className="th-lead">
             <AlbumLink find={pageOf(top)} className="th-cover" aria-label={`${top.name}: see the album`}>{() => <img src={bigCover(top.image)} alt="" loading="lazy" />}</AlbumLink>
             <div className="th-text">
-              <p className="ap-kind">Most played from {year}</p>
+              <p className="ap-kind">Still played from {year}</p>
               <p className="th-name">{top.name}</p>
               <p><ArtistLinks name={top.artist} id={top.artistId} /></p>
               <p className="th-count">{top.daily.toLocaleString("en-US")}</p>
@@ -73,7 +73,7 @@ export default function YourYear({ preview }) {
             </div>
           </div>
           <div>
-            <p className="th-head"><span>Played most today</span><span>Back then</span></p>
+            <p className="th-head"><span>Still played today</span><span>Back then</span></p>
             <ol className="is-single">
               {others.map((song, index) => (
                 <li key={song.id} className="ap-track">
@@ -90,7 +90,7 @@ export default function YourYear({ preview }) {
                 </li>
               ))}
             </ol>
-            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}, by Spotify streams on {data.day}.</p>
+            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}. Spotify streams on {data.day} by way of Kworb, which doesn&apos;t count every artist.</p>
           </div>
         </div>
       )}

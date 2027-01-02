@@ -65,3 +65,35 @@
     width: 132px;
   }
 }
+
+/* In a row of a list: one star, which opens into five where the row's number was */
+.rl-star svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.ap-track:has(.rl) .ap-streams {
+  display: none;
+}
+
+.ap-track > .rl {
+  flex: none;
+  max-width: 62%;
+}
+
+@media (max-width: 760px) {
+  .ap-track:has(.rl) {
+    flex-wrap: wrap;
+  }
+
+  .ap-track > .rl {
+    order: 1;
+    max-width: none;
+    margin: -4px 0 6px 84px;
+  }
+}

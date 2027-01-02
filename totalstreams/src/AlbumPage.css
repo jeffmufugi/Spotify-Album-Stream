@@ -131,6 +131,17 @@
   color: var(--muted);
 }
 
+/* What it did on the US chart, just above the stars */
+.ap .ap-chart {
+  margin-top: 16px;
+  color: var(--ink);
+  font-family: Inter, sans-serif;
+  font-size: clamp(18px, 1.35vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
 /* Whose numbers they are, small and quiet under them. */
 .ap .ap-from {
   display: block;

@@ -82,7 +82,7 @@ export const findAlbum = ({ rows, updated }, name, now = Date.now()) => {
 };
 
 // Its name and cover at Spotify, which needs no key
-const fetchLook = async (albumId) => {
+export const fetchLook = async (albumId) => {
   const { title, thumbnail_url: image } = await (await ask(`https://open.spotify.com/oembed?url=https://open.spotify.com/album/${albumId}`)).json();
   return { name: title, image: `https://i.scdn.co/image/${image.split("/").pop()}` };
 };
