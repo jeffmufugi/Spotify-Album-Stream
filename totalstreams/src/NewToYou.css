@@ -1,0 +1,272 @@
+/* New to you, on Discover: a strip of big artists to pick from, and one smaller artist at a time. */
+.ny-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px calc(2 * var(--gap));
+}
+
+.ny-small {
+  color: #6b6b6b;
+  font-size: var(--text-small);
+}
+
+.hp .ny-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.ny-top .ny-small {
+  margin-left: auto;
+}
+
+.ny-shuffle svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* As tall as it will be, so the page below stays still */
+.ny.is-empty {
+  min-height: 700px;
+}
+
+/* A slice of each photo, and the picked one opens up */
+.ny-body {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 22px calc(2.5 * var(--gap));
+  margin-top: 18px;
+}
+
+/* The slider is in the same place for each of them, over the words */
+.hp .ny-body > .ny-photo {
+  grid-row: 1 / -1;
+  align-self: start;
+}
+
+.is-slid :is(.ny-photo, .ny-photo img, .ny-text > *) {
+  animation: none !important;
+}
+
+.hp .ny-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 1.3;
+  background: #ddd;
+  color: #fff;
+  text-align: left;
+  animation: ny-open 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.ny-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%; /* Faces are near the top */
+  animation: ny-settle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes ny-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ny-settle {
+  from {
+    scale: 1.15;
+  }
+}
+
+.ny-song {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 70px 18px 18px;
+  background: linear-gradient(rgb(0 0 0 / 0%), rgb(0 0 0 / 72%));
+}
+
+.ny-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: var(--ink);
+  transition: scale 0.25s ease;
+}
+
+.ny-track {
+  min-width: 0;
+  font-size: var(--text-small);
+}
+
+.ny-track > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ny-track b {
+  font-family: Inter, sans-serif;
+  font-size: clamp(18px, 1.5vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.ny-text {
+  min-width: 0;
+}
+
+.ny-text > * {
+  animation: ny-in 0.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes ny-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.ny-say {
+  font-family: Inter, sans-serif;
+  font-size: clamp(34px, 4.6vw, 92px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.ny-say > * {
+  display: block;
+  font-weight: inherit;
+}
+
+.ny-say > span {
+  color: #8a8a8a;
+}
+
+.hp .ny-say strong * {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.ny-why {
+  margin-top: 16px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(19px, 1.6vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ny-text .ny-from {
+  margin-top: 14px;
+}
+
+.hp .ny-do {
+  margin: 18px 0 8px;
+  padding: 0;
+}
+
+.ny-do .hp-mark {
+  margin-right: 8px;
+}
+
+@media (hover: hover) {
+  .ny-photo:hover .ny-play {
+    scale: 1.1;
+  }
+}
+
+@media (max-width: 760px) {
+  .ny.is-empty {
+    min-height: 860px;
+  }
+
+  .ny-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .ny-top .ny-small {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .ny-why {
+    margin-top: 12px;
+  }
+
+  .hp .ny-do {
+    flex-wrap: nowrap;
+    margin-top: 14px;
+  }
+
+  .hp .ny-do button {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  .ny-body {
+    grid-template: none / minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .hp .ny-body > .ny-photo {
+    grid-row: auto;
+  }
+
+  .hp .ny-photo {
+    aspect-ratio: 1.25;
+  }
+
+  .ny-text {
+    min-height: 310px; /* So the page below stays where it is */
+  }
+
+  .ny-say {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp .ny-photo,
+  .ny-photo img,
+  .ny-text > * {
+    animation: none;
+  }
+
+  .ny-play {
+    transition: none;
+  }
+}

@@ -99,41 +99,6 @@
   justify-content: space-between;
 }
 
-/* Fills over the 10 seconds each trending album is shown. */
-.hp-progress {
-  height: 2px;
-  margin-bottom: 16px;
-  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
-  transform-origin: left;
-  animation: hp-fill 10s linear;
-}
-
-@keyframes hp-fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-/* The slideshow's pause button, across from "Up next". Taller than it looks, for fingers. */
-.hp-upnext {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hp .hp-pause {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: -12px 0;
-  padding: 12px 0 12px 20px;
-}
-
-.hp .hp-pause:hover span {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .hp-next ol {
   margin-top: 6px;
   list-style: none;
@@ -675,26 +640,6 @@
   }
 }
 
-.hp-reason,
-.hp-mix-hint {
-  margin-top: 4px;
-  font-size: var(--text-small);
-}
-
-.hp-mix-hint {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin-top: 14px;
-}
-
-.hp-mix-progress {
-  height: 2px;
-  background: linear-gradient(90deg, #d68533, #c53b2e, #bb358a, #6e40c2, #2177b8, #21a918);
-  transform-origin: left;
-  transition: transform 0.3s linear;
-}
-
 .hp-mark,
 .hp-playmark {
   flex: none;
@@ -745,7 +690,6 @@
 
 /* Two copies of the covers follow each other, one full loop apart. */
 @media (prefers-reduced-motion: reduce) {
-  .hp-progress,
   .hp-slide,
   .hp-current {
     animation: none;
@@ -821,4 +765,77 @@
 
 .ap-name .chart-move {
   margin-left: 8px;
+}
+
+/* What's new and the charts, in one quiet list */
+.cl-top,
+.cl-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px calc(2 * var(--gap));
+}
+
+.cl-top {
+  margin-bottom: 8px;
+}
+
+.cl-top .hp-genres {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.cl-end {
+  min-height: 50px;
+  margin-top: 12px;
+}
+
+.cl-end .ap-links {
+  padding: 0;
+}
+
+.cl-note {
+  color: #6b6b6b;
+  font-size: var(--text-tiny);
+}
+
+/* One line each, so the rows stay even */
+.cl .ap-name > *,
+.cl .ap-name .ap-by {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl .ap-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl .ap-streams.is-date {
+  color: #6b6b6b;
+}
+
+/* Phones: the count goes under the name, which gets the whole line */
+@media (max-width: 760px) {
+  .cl .ap-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1px 10px;
+  }
+
+  .cl .ap-row > img {
+    grid-row: 1 / 3;
+  }
+
+  .cl .ap-streams {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: flex-start;
+    font-size: var(--text-small);
+  }
 }

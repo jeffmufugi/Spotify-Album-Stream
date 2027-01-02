@@ -1,44 +1,10 @@
 .ae {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px calc(2 * var(--gap));
   padding: 22px 0;
   border-bottom: 1px solid var(--rule);
 }
 
 .ae h2 {
   margin-bottom: 10px;
-}
-
-.ae ol {
-  list-style: none;
-}
-
-/* The faint bar compares each city with the biggest one. */
-.ae li {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.ae li::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px -6px;
-  background: rgb(70 70 70 / 7%);
-  transform: scaleX(var(--share));
-  transform-origin: left;
-}
-
-.ae-city {
-  flex: 1;
-  min-width: 0;
-}
-
-.ae li .ap-streams {
-  font-weight: 400;
 }
 
 .ae-latest {
@@ -81,10 +47,4 @@
   color: #f2f2f2;
   font-size: var(--text-tiny);
   vertical-align: 1px;
-}
-
-@media (max-width: 760px) {
-  .ae {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

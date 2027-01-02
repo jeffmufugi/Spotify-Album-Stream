@@ -1,54 +1,23 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getJson } from "./api";
 import ArtistLinks from "./ArtistLinks";
-import Reader, { VideoLink } from "./Reader";
-import { withoutGuests } from "./youtube";
+import { VideoLink } from "./Reader";
 
-const fetchTrending = async () =>
-  (await getJson("/api/trendingvideos")).videos.map((video) => ({
-    ...video,
-    name: withoutGuests(video.name).replace(/\s*[([]from .*$/i, ""), // Short enough for a list
-    source: "youtube",
-    show: "YouTube",
-    url: `https://www.youtube.com/watch?v=${video.id}`,
-    image: `https://i.ytimg.com/vi/${video.id}/hq720.jpg`,
-  }));
-
-// Trending music videos with their views, like the most streamed songs. They open in the pop-up,
-// to swipe through.
-export default function TopVideos({ most }) {
-  const { data, isError } = useQuery({
-    queryKey: ["trendingvideos"],
-    queryFn: fetchTrending,
-    staleTime: 60 * 60 * 1000,
-    retry: 1,
-  });
-  const [playing, setPlaying] = useState(null);
-
-  if (isError) return <p className="tour-none">Couldn&apos;t load the videos. Try again in a moment.</p>;
-  if (!data) return <p className="tour-none" role="status">Loading…</p>;
-
-  const videos = data.slice(0, most);
+// Trending music videos with their views, like the most streamed songs.
+export default function TopVideos({ videos, onPlay }) {
   return (
-    <>
-      <p className="ap-hint">Views on YouTube</p>
-      <ol style={{ "--rows": Math.ceil(videos.length / 2) }}>
-        {videos.map((video, index) => (
-          <li key={video.id} className="ap-track">
-            <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
-            <div className="ap-row">
-              <img className="hp-thumb" src={video.image.replace("hq720", "mqdefault")} alt="" width="71" height="40" loading="lazy" decoding="async" />
-              <span className="ap-name">
-                <VideoLink video={video} onPlay={setPlaying} className="ap-open line">{video.name}</VideoLink>
-                <ArtistLinks artists={video.artists} name={video.artist} />
-              </span>
-              <span className="ap-streams">{video.views.toLocaleString("en-US")}</span>
-            </div>
-          </li>
-        ))}
-      </ol>
-      {playing && <Reader kind="videos" items={videos} first={playing} onClose={() => setPlaying(null)} />}
-    </>
+    <ol style={{ "--rows": Math.ceil(videos.length / 2) }}>
+      {videos.map((video, index) => (
+        <li key={video.id} className="ap-track">
+          <span className="ap-number">{String(index + 1).padStart(2, "0")}</span>
+          <div className="ap-row">
+            <img className="hp-thumb" src={video.image.replace("hq720", "mqdefault")} alt="" width="71" height="40" loading="lazy" decoding="async" />
+            <span className="ap-name">
+              <VideoLink video={video} onPlay={onPlay} className="ap-open line">{video.name}</VideoLink>
+              <ArtistLinks artists={video.artists} name={video.artist} />
+            </span>
+            <span className="ap-streams">{video.views.toLocaleString("en-US")}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

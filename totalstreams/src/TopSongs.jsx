@@ -9,6 +9,7 @@ import ListenBubble from "./ListenBubble";
 import PastDay from "./PastDay";
 import { toSong } from "./songPool"; // Also introduces these songs to recentPlays.js
 import PreviewButton from "./PreviewButton";
+import RowStar from "./RowStar";
 import tapSpot from "./tapSpot";
 import useArtColors from "./useArtColors";
 
@@ -29,7 +30,6 @@ export default function TopSongs({ songs, knownAlbums, preview, daily, moves }) 
 
   return (
     <>
-      <p className="ap-hint">Spotify streams · 30-second previews provided courtesy of iTunes</p>
       <ol style={{ "--rows": Math.ceil(songs.length / 2) }}>
         {songs.map((song, index) => {
           const number = String(index + 1).padStart(2, "0");
@@ -57,6 +57,7 @@ export default function TopSongs({ songs, knownAlbums, preview, daily, moves }) 
                 </span>
                 <span className="ap-streams">{song.streams.toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
               </div>
+              <RowStar song={song} />
               <AddButton song={toSong(song)} className="hp-icon" />
             </li>
           );

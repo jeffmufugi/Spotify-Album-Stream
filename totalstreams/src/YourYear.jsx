@@ -7,20 +7,24 @@ import ArtistLinks from "./ArtistLinks";
 import browserStore from "./browserStore";
 import PlayMark from "./PlayMark";
 import PreviewButton from "./PreviewButton";
+import { RateSong } from "./RateLine";
 import { introduce } from "./recentPlays";
+import Ruler from "./Ruler";
 import { toSong } from "./songPool";
+import useFollow from "./useFollow";
 import { FIRST_YEAR, LAST_YEAR, isYear, pace, storyYear, yearLine } from "./yearWords";
 import useNear from "./useNear";
 import "./Then.css";
 
 const chosen = browserStore("yourYear", null, isYear); // Never leaves this browser
-const DECADES = [1960, 1970, 1980, 1990, 2000, 2010, 2020];
+const decadeAt = (index) => ((FIRST_YEAR + index) % 10 === 0 ? String(FIRST_YEAR + index) : null);
 const pageOf = ({ name, artist, artistId }) => ({ song: name, artist, artistId });
 
 const fetchYears = async () => {
   const { updated, years } = await getJson("/years.json");
-  introduce(Object.values(years).flatMap(({ songs }) => songs).map(toSong).filter(({ preview }) => preview));
-  return { years, day: new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) };
+  const all = Object.values(years).flatMap(({ songs }) => songs).map(toSong).filter(({ preview }) => preview);
+  introduce(all);
+  return { years, all, day: new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) };
 };
 
 // The songs of the year the visitor turned 17, in the order the world plays them now, with where each one was back then.
@@ -36,17 +40,17 @@ export default function YourYear({ preview }) {
   const [top, ...others] = songs;
   const player = preview.from(songs.map(toSong).filter((song) => song.preview));
   const isPlaying = !!top?.apple && preview.url === top.apple.preview;
+  // Another year's first song takes over from one of these, whichever year that's from
+  const isOfYear = songs.some(({ apple }) => apple?.preview && apple.preview === preview.url);
+  useFollow({ song: top?.apple && !isOfYear ? toSong(top) : null, songs: data?.all ?? [], preview: { ...preview, from: () => player } });
 
   return (
     <section ref={ref} className="hp-section ap-tracks hp-songs th">
       <div className="th-ask">
         <h2 className="tour-title" data-nav="Your year">What was playing when you were 17?</h2>
         <div className="th-pick">
-          <label htmlFor="your-year">The year you turned 17 <strong>{year}</strong></label>
-          <input id="your-year" type="range" min={FIRST_YEAR} max={LAST_YEAR} value={year} onChange={({ target }) => chosen.set(Number(target.value))} />
-          <div className="th-decades" aria-hidden="true">
-            {DECADES.map((decade) => <span key={decade} style={{ left: `${((decade - FIRST_YEAR) / (LAST_YEAR - FIRST_YEAR)) * 100}%` }}>{decade}</span>)}
-          </div>
+          <p className="th-year">The year you turned 17 <strong>{year}</strong></p>
+          <Ruler count={LAST_YEAR - FIRST_YEAR + 1} index={year - FIRST_YEAR} onPick={(index) => chosen.set(FIRST_YEAR + index)} name="The year you turned 17" label={(index) => String(FIRST_YEAR + index)} numberAt={decadeAt} />
         </div>
       </div>
       {top && (
@@ -54,7 +58,7 @@ export default function YourYear({ preview }) {
           <div className="th-lead">
             <AlbumLink find={pageOf(top)} className="th-cover" aria-label={`${top.name}: see the album`}>{() => <img src={bigCover(top.image)} alt="" loading="lazy" />}</AlbumLink>
             <div className="th-text">
-              <p className="ap-kind">Most played from {year}</p>
+              <p className="ap-kind">Still played from {year}</p>
               <p className="th-name">{top.name}</p>
               <p><ArtistLinks name={top.artist} id={top.artistId} /></p>
               <p className="th-count">{top.daily.toLocaleString("en-US")}</p>
@@ -66,12 +70,13 @@ export default function YourYear({ preview }) {
                     <PlayMark isPlaying={isPlaying} /> <span>{isPlaying ? "pause" : `play ${year}`}</span>
                   </button>
                 )}
-                <AddButton song={toSong(top)} label />
+                <AddButton song={toSong(top)} label="library" />
               </div>
+              <RateSong key={top.id} song={top} hasStars />
             </div>
           </div>
           <div>
-            <p className="th-head"><span>Played most today</span><span>Back then</span></p>
+            <p className="th-head"><span>Still played today</span><span>Back then</span></p>
             <ol className="is-single">
               {others.map((song, index) => (
                 <li key={song.id} className="ap-track">
@@ -88,7 +93,7 @@ export default function YourYear({ preview }) {
                 </li>
               ))}
             </ol>
-            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}, by Spotify streams on {data.day}.</p>
+            <p className="th-from">From Billboard&apos;s hundred biggest US songs of {year}. Spotify streams on {data.day} by way of Kworb, which doesn&apos;t count every artist.</p>
           </div>
         </div>
       )}

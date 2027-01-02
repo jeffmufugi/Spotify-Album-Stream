@@ -2,7 +2,7 @@
 import { decode } from "../api/_daily.js";
 
 // Wikipedia's markup as plain text: [[Page|Name]] is Name.
-const plain = (text) =>
+export const plain = (text) =>
   decode(text.replace(/<ref[^>]*\/>|<ref.*?<\/ref>|<!--.*?-->/gs, "").replace(/\{\{(?:sort\|[^|}]*\||sortname\|([^|}]*)\|([^|}]*)[^}]*)([^}]*)\}\}/gi, "$1 $2$3").replace(/\{\{[^}]*\}\}/g, "").replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1").replace(/'{2,}/g, "").replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();

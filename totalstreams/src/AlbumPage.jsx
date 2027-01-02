@@ -8,6 +8,7 @@ import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import SaveButton from "./SaveButton";
+import Stills from "./Stills";
 import PreviewButton from "./PreviewButton";
 import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
@@ -15,6 +16,7 @@ import { refreshCounts } from "./playlistStore";
 import { rememberAlbum } from "./recentAlbums";
 import usePreview from "./usePreview";
 import AlbumStats from "./AlbumStats";
+import ChartLine from "./ChartLine";
 import ArtistVideos from "./ArtistVideos";
 import MoreAlbums from "./MoreAlbums";
 import Reviews, { RateBar } from "./Reviews";
@@ -170,6 +172,7 @@ export default function AlbumPage() {
             )}
             {meta.year && <span> · {releaseLabel(meta)}</span>}
           </p>
+          {artist?.id && date && <ChartLine album={{ name, artistId: artist.id, date }} />}
           {hasReviews && (rated || !tracks) && <RateBar key={`rate-${albumId}`} album={rated} onWrite={() => setWriting(albumId)} />}
 
           <section className="ap-total">
@@ -245,6 +248,7 @@ export default function AlbumPage() {
         />
       )}
       {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}
+      {tracks && artist?.id && <div className="hp"><Stills key={`stills-${albumId}`} artist={artist} /></div>}
       {listening && (
         <ListenBubble
           spot={listening}

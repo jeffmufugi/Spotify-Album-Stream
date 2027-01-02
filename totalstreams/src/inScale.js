@@ -135,6 +135,14 @@ export const ALBUM_LINES = [
   },
 ];
 
+// For an album whose songs haven't been looked up: the lines that only need its total.
+const TOTAL_LINES = [0, 3, 5, 7, 8].map((index) => ALBUM_LINES[index]);
+export const totalLine = (index, total, date) =>
+  total < AVERAGE * 2 ? null : TOTAL_LINES[index % TOTAL_LINES.length]({ total, days: Math.max(2, Math.round((Date.now() - date) / DAY)) });
+
+// Only the day's number one gets the first line. Further down, the others take turns.
+export const songLine = (lines, index, day) => lines[index < lines.length ? index : 1 + ((index - 1) % (lines.length - 1))](day);
+
 export const albumLine = (index, tracks, date) => {
   const total = tracks.reduce((sum, { streams }) => sum + streams, 0);
   if (total < AVERAGE * 2) return null;

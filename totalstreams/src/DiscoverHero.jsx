@@ -6,19 +6,22 @@ import AlbumLink from "./AlbumLink";
 import { fetchAlbum, heroCover } from "./api";
 import Arrow from "./Arrow";
 import { inWords, movesOf } from "./chartMoves";
-import { before, trending, updated } from "./charts.json";
+import { albumLists, before, moreAlbums, trending, updated } from "./charts.json";
 import { countSection } from "./count";
-import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
+import { GLOBAL_LINES, US_LINES, albumLine, songLine, totalLine } from "./inScale";
 import PastDay from "./PastDay";
-import Place from "./Place";
 import PlayMark from "./PlayMark";
+import RateLine, { RateSong } from "./RateLine";
+import Ruler from "./Ruler";
 import SaveButton from "./SaveButton";
+import { openAt, rememberSeen } from "./seenTop";
 import { songByPreview, toSong } from "./songPool";
 import useDaily from "./useDaily";
 import useFlick from "./useFlick";
+import useFollow from "./useFollow";
 import useNextCover from "./useNextCover";
 import usePlaces, { dayLabel } from "./usePlaces";
-import useSlideshow from "./useSlideshow";
+import useRested from "./useRested";
 import "./DiscoverHero.css";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -26,17 +29,25 @@ const moves = movesOf(trending.map(({ albumId }) => albumId), before?.albums);
 
 // What the section can show, each as { id, image, name, artist, artistId, move, song, album }, from number one down.
 // `song` is what plays, and `album` leads to its page (see AlbumLink.jsx).
-const albums = trending.map((album) => ({
+// `raw` is the album as charts.json has it, and `isTop` has its songs counted on its own page too.
+const found = [...trending, ...moreAlbums].map((album, index) => ({
   ...album,
+  raw: album,
+  isTop: index < trending.length,
   id: album.albumId,
   move: moves.get(album.albumId),
   song: songByPreview.get(album.song?.apple?.preview),
   album: { to: `/album?id=${album.albumId}`, state: album },
 }));
+const albumById = new Map(found.map((album) => [album.id, album]));
+const ALBUMS = Object.fromEntries(Object.entries(albumLists).map(([name, ids]) => [name, ids.map((id) => albumById.get(id)).filter(Boolean)]));
 const PLACES = {
-  global: { name: "Global", where: "worldwide", lines: GLOBAL_LINES },
-  us: { name: "US", where: "in the US", lines: US_LINES },
+  global: { name: "Global", where: "worldwide", albums: "Most streamed new albums worldwide", lines: GLOBAL_LINES },
+  us: { name: "US", where: "in the US", albums: "Most played in the US, on Apple Music", lines: US_LINES },
+  new: { name: "Just out", albums: "Most streamed of the past 45 days" }, // Only albums
 };
+const idsOf = (items) => items.map(({ id }) => id);
+const SEEN_AFTER = 700; // Not the ones that only slid past
 const toItem = (song) => ({
   ...song,
   song: song.apple?.preview ? toSong(song) : null,
@@ -58,47 +69,59 @@ const linesOf = (title) => {
   return Object.fromEntries([1, 2, 3, 4].map((count) => [`--line-${count}`, longest(Math.min(count, words.length))]));
 };
 
-// The trending albums, or the day's top songs, from number one down, each with its whole cover.
+// The trending albums, or the day's top songs, from number one down, each with its whole cover. The slider goes through them.
 export default function DiscoverHero({ preview }) {
   // The last album stays underneath while the next one slides over it. A flick is a clean cut instead.
   // `from` is where the small cover was that grows into it, and `isBack` comes in from the left.
-  const [{ current, last, isFlicked, from, isBack }, setSlide] = useState({ current: 0, last: albums[0].image });
+  const [{ current, last, isFlicked, from, isBack }, setSlide] = useState(() => {
+    const current = openAt(idsOf(ALBUMS.global));
+    return { current, last: ALBUMS.global[current].image };
+  });
   const [isSongs, setSongs] = useState(false);
   const [region, setRegion] = useState("global");
   const [isWanted, setWanted] = useState(false);
   const { data: places, isError } = usePlaces(isWanted);
   const place = PLACES[region];
   const chart = isSongs ? places?.[region] : null; // The albums stay until it's in
-  const items = useMemo(() => chart?.songs.slice(0, albums.length).map(toItem) ?? albums, [chart]);
+  const items = useMemo(() => chart?.songs.map(toItem) ?? ALBUMS[region], [chart, region]);
   const songs = items.map(({ song }) => song).filter(Boolean);
-  const item = items[current];
-  const { song, move } = item;
+  const item = items[current] ?? items[0];
+  const { song } = item;
+  const move = chart || region === "global" ? item.move : null; // Albums' moves are on the worldwide list
   const show = (index) => setSlide({ current: index, last: item.image });
-  const { isHeld, stop, area, button } = useSlideshow(item.id);
-  const flick = useFlick(items, item, (next) => {
-    if (next === item) return;
-    stop();
-    setSlide({ current: items.indexOf(next), last: next.image, isFlicked: true });
-  });
+  const area = useRef(null);
+  // A clean cut, from a finger or the slider
+  const cut = (index) => index !== current && setSlide({ current: index, last: items[index].image, isFlicked: true });
+  const flick = useFlick(items, item, (next) => cut(items.indexOf(next)));
+  const rested = useRested(item.image);
+  useFollow({ song, songs, preview, onNext: (next) => cut(items.findIndex((one) => one.song?.preview === next.preview)) });
   const choose = (wantsSongs, where = region) => {
+    const place = wantsSongs && where === "new" ? "global" : where;
     setWanted(true);
     setSongs(wantsSongs);
-    setRegion(where);
-    stop();
-    show(0);
+    setRegion(place);
+    const list = wantsSongs ? places?.[place]?.songs : ALBUMS[place];
+    show(list ? openAt(idsOf(list)) : 0);
   };
+  // The first time, the songs are only in later.
+  const isIn = !!places;
+  useEffect(() => {
+    if (isIn && chart) setSlide(({ last }) => ({ current: openAt(idsOf(chart.songs)), last }));
+  }, [isIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const timer = setTimeout(rememberSeen, SEEN_AFTER, item.id);
+    return () => clearTimeout(timer);
+  }, [item.id]);
   const isPlaying = !!song && preview.url === song.preview;
-  const isPaused = isPlaying || isHeld;
   const at = (step) => (current + step + items.length) % items.length;
   const lead = useNextCover({
-    area: area.ref,
+    area,
     index: current,
     next: items[at(1)],
     previous: items[at(-1)],
     step: (by, from) => {
       countSection("used", "top");
-      stop();
-      setSlide({ current: at(by), last: item.image, isBack: by < 0, from: by > 0 ? from : null });
+      setSlide({ current: at(by), last: item.image, isBack: by < 0, from: by > 0 && from.width > 0 ? from : null });
     },
   });
 
@@ -113,16 +136,12 @@ export default function DiscoverHero({ preview }) {
     cover.current.parentElement.animate([{ zIndex: 2 }, { zIndex: 2 }], duration); // Over the words on its way
   }, [from]);
   // The album page's own answer, so both show the same total. Until it's in, or if it fails, the chart's.
-  const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart });
-  const daily = useDaily()[item.id];
-  const scale = chart ? place.lines[current]?.(item.day) : counted && albumLine(current, counted.tracks, item.date);
-
-  // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, until they pick one themselves.
-  useEffect(() => {
-    if (isPaused) return;
-    const advance = setTimeout(() => show((current + 1) % items.length), 10000);
-    return () => clearTimeout(advance);
-  }, [current, items, isPaused]);
+  const { data: counted } = useQuery({ queryKey: ["album", item.albumId], queryFn: fetchAlbum, enabled: !chart && item.isTop }); // Further down, the chart's own total saves a lookup
+  const days = useDaily();
+  const daily = days[item.id] ?? (item.isTop || chart ? undefined : item.daily);
+  const scale = chart
+    ? songLine(place.lines, current, item.day)
+    : item.isTop ? counted && albumLine(current, counted.tracks, item.date) : totalLine(current, item.streams, item.date);
 
   // The next cover is ready before a click asks for it.
   useEffect(() => {
@@ -132,44 +151,49 @@ export default function DiscoverHero({ preview }) {
     return () => clearTimeout(preload);
   }, [current, items]);
 
-  // The covers a flick away
+  // All of them small, so a quick slide shows every one
   useEffect(() => {
-    for (const step of [-2, -1, 1, 2]) new Image().src = items[(current + step + items.length) % items.length].image;
-  }, [current, items]);
+    const preload = setTimeout(() => items.forEach(({ image }) => (new Image().src = image)), 1200);
+    return () => clearTimeout(preload);
+  }, [items]);
 
   return (
-    <div className={`dh ${isFlicked ? "is-flicked" : ""} ${from ? "is-grown" : ""} ${isBack ? "is-back" : ""}`} {...area}>
+    <div className={`dh ${isFlicked ? "is-flicked" : ""} ${from ? "is-grown" : ""} ${isBack ? "is-back" : ""}`} ref={area}>
       <AlbumLink {...item.album} className="dh-cover" {...flick}>
         {() => (
           <>
             <img src={isFlicked ? last : heroCover(last)} alt="" />
-            <img key={item.id} ref={cover} className="hp-slide" style={{ backgroundImage: `url("${item.image}")` }} src={heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
-            <Place count={items.length} index={current} />
+            <img key={item.id} ref={cover} className="hp-slide" style={{ backgroundImage: `url("${item.image}")` }} src={isFlicked && rested !== item.image ? item.image : heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
           </>
         )}
       </AlbumLink>
+      {song && (
+        <button type="button" className="dh-cover-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)}>
+          <PlayMark isPlaying={isPlaying} />
+        </button>
+      )}
+
+      <Ruler key={`${items.length} ${isSongs} ${region}`} className="dh-ruler" count={items.length} index={current} onPick={cut} name={isSongs ? "Trending songs" : "Trending albums"} label={(index) => `#${index + 1}`} loops />
 
       <div className="dh-info">
-        {!isError && (
-          <div className="dh-lists" onPointerEnter={() => setWanted(true)}>
-            {isSongs && (
-              <div className="dh-regions" role="group" aria-label="Where">
-                {Object.entries(PLACES).map(([key, { name }]) => (
-                  <button key={key} type="button" aria-pressed={key === region} onClick={() => choose(true, key)}>{name}</button>
-                ))}
-              </div>
-            )}
+        <div className="dh-lists" onPointerEnter={() => setWanted(true)}>
+          <div className="dh-regions" role="group" aria-label="Which ones">
+            {Object.entries(PLACES).filter(([, { lines }]) => lines || !isSongs).map(([key, { name }]) => (
+              <button key={key} type="button" aria-pressed={key === region} onClick={() => choose(isSongs, key)}>{name}</button>
+            ))}
+          </div>
+          {!isError && (
             <div className="dh-kinds" role="group" aria-label="What's trending">
               {["Albums", "Songs"].map((name, index) => (
                 <button key={name} type="button" aria-pressed={isSongs === (index === 1)} onClick={() => choose(index === 1)}>{name}</button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </div>
         <div className="dh-flick" {...flick}>
           <div key={item.id} className="dh-album">
-            <p className="ap-kind">Trending #{current + 1}{move && <span className="chart-move">{inWords(move)}</span>}</p>
-            <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : "Most streamed new albums worldwide"}</p>
+            <p className="ap-kind">Trending #{current + 1} of {items.length}{move && <span className="chart-move">{inWords(move)}</span>}</p>
+            <p className="dh-all">{chart ? `Most streamed songs ${place.where}` : place.albums}</p>
             <h1 className="ap-title" style={linesOf(item.name)}>{item.name}</h1>
             <p className="ap-kind">
               {item.artistId ? (
@@ -178,6 +202,7 @@ export default function DiscoverHero({ preview }) {
                 <span className="txtx1 is-plain">{item.artist}</span>
               )}
             </p>
+            {chart ? <RateSong key={item.id} song={item} className="dh-rate" hasStars /> : <RateLine key={item.id} album={item.raw} className="dh-rate" />}
             <div className="dh-count">
               <span className="dh-spot" aria-hidden="true" />
               <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
@@ -205,33 +230,12 @@ export default function DiscoverHero({ preview }) {
                   </>
                 )}
               </AlbumLink>
-              {chart ? <AddButton song={toSong(item)} label className="sb is-pill" /> : <SaveButton kind="album" item={trending[current]} look="pill" />}
+              {chart ? <AddButton song={toSong(item)} label className="sb is-pill" /> : <SaveButton kind="album" item={item.raw} look="pill" />}
             </div>
           </div>
         </div>
 
         {lead}
-
-        <section className="dh-next">
-          <div key={item.id} className="hp-progress" style={isPaused ? { animation: "none" } : undefined} />
-          <div className="hp-upnext">
-            <h2>Up next:</h2>
-            {button}
-          </div>
-          <ol>
-            {items.slice(1).map((_, step) => {
-              const index = (current + step + 1) % items.length;
-              const other = items[index];
-              return (
-                <li key={other.id}>
-                  <img src={other.image} alt="" loading="lazy" />
-                  <button type="button" className="ap-open" onClick={() => { stop(); show(index); }}><span className="line">{other.name}</span></button>
-                  <span className="dh-by">{other.artist}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
       </div>
     </div>
   );

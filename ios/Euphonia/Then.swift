@@ -28,62 +28,55 @@ struct Year {
     }
 }
 
-// A hit from years ago that only just reached one of Spotify's daily charts.
-struct Comeback: Identifiable {
-    var song: Song
-    var year: Int
-    var place: String // "in the US"
-    var days: Int // Ever on that chart
-    var plays: Int
-    var date: Date
-    var id: String { song.id }
-
-    var line: String {
-        let chart = "Spotify's daily top 200 \(place)", age = Calendar(identifier: .gregorian).component(.year, from: date) - year
-        return days == 1 ? "\(song.name) was a hit in \(year). \(age) years later, it just had its first day ever on \(chart)."
-            : "\(song.name) was a hit in \(year). \(age) years later, it's on \(chart), where it has only ever spent \(days) days."
-    }
-    var short: String {
-        let chart = place == "in the US" ? "US" : place == "in the UK" ? "UK" : "Global"
-        return "Hit in \(year) · \(chart), \(days == 1 ? "first day" : "\(days) days")"
-    }
-}
-
 private extension Date {
     var shortDay: String { formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day()) }
 }
 
-// What was playing when they were 17? The year they pick stays on this phone.
+// What was playing when they were 17? A ruler of years under the year's biggest song: the cover changes as it's dragged, and
+// once the music is on, so does that. The year they pick stays on this phone.
 struct YearPart: View {
     @AppStorage("yourYear") private var own = 0
     @State private var found: (years: [Int: Year], day: Date)?
     @State private var hasFailed = false
+    @State private var started: Set<String> = [] // The songs last played from here
+    @State private var isSwiping = false
+    @State private var picked: String? // One of the year's songs, or else its first
     @Environment(AppModel.self) private var app
+    @Environment(Player.self) private var player
 
     var body: some View {
         let year = Year.all.contains(own) ? own : Year.story
         Part(big: "What was playing when you were 17?") {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("The year you turned 17").font(.mono(15, light: true)).foregroundStyle(.soft)
-                    Spacer()
-                    Text(String(year)).figure(34).contentTransition(.numericText(value: Double(year))).animation(.snappy(duration: 0.25), value: year)
-                }
-                .accessibilityHidden(true)
-                Slider(value: Binding { Double(year) } set: { own = Int($0) }, in: Double(Year.all.lowerBound)...Double(Year.all.upperBound), step: 1) { Text("The year you turned 17") }
-                    .tint(.ink).accessibilityValue(String(year)).sensoryFeedback(.selection, trigger: own)
-                HStack { Text(String(Year.all.lowerBound)); Spacer(); Text(String(Year.all.upperBound)) }.font(.mono(13, light: true)).foregroundStyle(.soft).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 16).padding(.bottom, 18)
             if let found, let hits = found.years[year], let top = hits.hits.first {
-                let list = hits.hits.map(\.song)
-                SongLead(song: top.song, kind: "Most played from \(String(year))", count: top.daily, note: "streams on \(found.day.shortDay), about \(Year.pace(top.daily))", line: hits.line(year), play: "play \(String(year))", list: list)
-                VStack(spacing: 0) { ForEach(hits.hits.dropFirst()) { hit in SongRow(song: hit.song, list: list, note: "No. \(hit.place) then") } }.padding(.horizontal, 16)
-                Text("From Billboard's hundred biggest US songs of \(String(year)), by Spotify streams on \(found.day.shortDay).").font(.mono(13, light: true)).foregroundStyle(.soft).padding(.horizontal, 16).padding(.top, 12)
+                let shown = hits.hits.first { $0.id == picked } ?? top
+                VStack(alignment: .leading, spacing: 0) {
+                    cover(year, shown.song, hits.hits.map(\.song)).padding(.horizontal, 16)
+                    Ruler(values: Array(Year.all), value: year, name: "The year you turned 17") { own = $0 }.padding(.top, 14).padding(.bottom, 6)
+                    row(hits.hits, shown).padding(.top, 8)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(own == 0 ? "Swipe to the year you turned 17" : "Played \(Year.pace(shown.daily)) now").font(.inter(23)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(hits.line(year)).font(.mono(15)).lineSpacing(3).lineLimit(4, reservesSpace: true).minimumScaleFactor(0.85)
+                    }
+                    .padding(.horizontal, 16).padding(.top, 14)
+                    VStack(alignment: .leading, spacing: 4) {
+                        AddButton(song: shown.song)
+                        RateSong(song: shown.song, hasStars: true).id(shown.id).padding(.top, 10)
+                    }
+                    .padding(.horizontal, 16).padding(.top, 12)
+                    Text("From Billboard's hundred biggest US songs of \(String(year)), by Spotify streams on \(found.day.shortDay).").font(.mono(13, light: true)).foregroundStyle(.soft).padding(.horizontal, 16).padding(.top, 14)
+                }
+                .onChange(of: year) { picked = nil }
+                // The player went on to another of these
+                .onChange(of: player.song?.id) { if let next = hits.hits.first(where: { player.isOn($0.song) }) { picked = next.id } }
+                .task(id: year) {
+                    try? await Task.sleep(for: .seconds(0.3)) // Once they stop on a year
+                    if !Task.isCancelled { follow(hits.hits.map(\.song)) }
+                }
+                .task { await getReady(found.years, from: year) }
             } else if hasFailed {
                 Problem(text: "Couldn't load these") { Task { await load() } }
             } else {
-                Waiting().frame(height: 330, alignment: .topLeading)
+                Waiting().frame(height: 560, alignment: .topLeading)
             }
         }
         .task { if found == nil { await load() } }
@@ -93,47 +86,71 @@ struct YearPart: View {
         hasFailed = false
         do { found = try await Site.fetchYears() } catch { hasFailed = !(error is CancellationError) }
     }
-}
 
-struct ComebacksPart: View {
-    let songs: [Comeback]
-
-    var body: some View {
-        // The one most people are playing among the newest leads.
-        let lead = songs.prefix(3).max { $0.plays < $1.plays }!, others = songs.filter { $0.id != lead.id }, list = [lead.song] + others.map(\.song)
-        Part(big: "Old songs, new to the charts") {
-            SongLead(song: lead.song, kind: "A hit in \(String(lead.year))", count: lead.plays, note: "streams \(lead.place) on \(lead.date.shortDay)", line: lead.line, play: "play it", list: list)
-            VStack(spacing: 0) { ForEach(others) { SongRow(song: $0.song, list: list, detail: $0.short) } }.padding(.horizontal, 16)
-            Text("Days each song has ever been in Spotify's daily top 200, as Kworb counts them.").font(.mono(13, light: true)).foregroundStyle(.soft).padding(.horizontal, 16).padding(.top, 12)
-        }
+    // Every year's cover, the closest first, so none is missing while they drag.
+    private func getReady(_ years: [Int: Year], from year: Int) async {
+        for other in years.keys.sorted(by: { abs($0 - year) < abs($1 - year) }) where !Task.isCancelled { _ = await Pictures.load(years[other]?.hits.first?.song.image?.cover(.small)) }
     }
-}
 
-// One song, big, with what its number says.
-private struct SongLead: View {
-    let song: Song
-    let kind: String, count: Int, note: String, line: String, play: String
-    let list: [Song]
-    @Environment(AppModel.self) private var app
-    @Environment(Player.self) private var player
+    private func play(_ song: Song, _ list: [Song]) {
+        started = Set(list.map(\.id))
+        player.toggle(song, in: list)
+    }
 
-    var body: some View {
-        let isPlaying = player.isOn(song) && player.isPlaying, isKept = app.library.hasSong(song.id)
-        VStack(alignment: .leading, spacing: 0) {
-            Button { app.showAlbum(of: song) } label: { Color.clear.aspectRatio(1, contentMode: .fit).overlay { Picture(url: song.image?.cover(.large)) }.clipped().contentShape(.rect) }
-                .buttonStyle(Pressed()).accessibilityLabel("\(song.name) by \(song.artist): see the album")
-            Text(kind.uppercased()).padding(.top, 16)
-            Text(song.name).headline(26).lineLimit(2).padding(.top, 4)
-            Text(song.artist).font(.mono(16, light: true)).foregroundStyle(.soft).padding(.top, 3)
-            Text(count.full).figure(44).foregroundStyle(.streams).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 10)
-            Text(note).font(.mono(13, light: true)).foregroundStyle(.soft)
-            Text(line).font(.mono(15)).lineSpacing(3).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-            HStack(spacing: 8) {
-                Button { player.toggle(song, in: list) } label: { PillLabel(isPlaying ? "pause" : play, isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
-                Button { isKept ? app.library.remove(song.id) : app.library.add(song) } label: { PillLabel(isKept ? "added" : "add", isKept ? .check : .add, isFirst: true) }.buttonStyle(Pill()).sensoryFeedback(.success, trigger: isKept)
+    // The music comes along to another year, if it was on.
+    private func follow(_ list: [Song]) {
+        guard player.isPlaying, let on = player.song, started.contains(on.id), !list.contains(where: player.isOn), let first = list.first else { return }
+        play(first, list)
+    }
+
+    // A small cover with the year and the song beside it. A tap plays it, and a swipe goes to another year.
+    private func cover(_ year: Int, _ song: Song, _ list: [Song]) -> some View {
+        let isPlaying = player.isOn(song) && player.isPlaying
+        return Button { if !isSwiping { play(song, list) } } label: {
+            HStack(spacing: 14) {
+                Picture(url: song.image?.cover(.large), first: song.image?.cover(.small)).id(song.id).frame(width: 136, height: 136)
+                    .overlay(alignment: .bottomTrailing) { GlassPlay(isPlaying: isPlaying, size: 40, hasRing: player.isOn(song)).padding(8) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(String(year)).figure(72).contentTransition(.numericText(value: Double(year))).animation(.snappy(duration: 0.2), value: year).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(SongNames.short(song.name)).font(.inter(21)).tracking(-0.7).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(song.artist).font(.mono(15, light: true)).foregroundStyle(.soft).lineLimit(1)
+                }
+                Spacer(minLength: 0)
             }
-            .padding(.top, 14).padding(.bottom, 14)
+            .contentShape(.rect)
         }
-        .padding(.horizontal, 16)
+        .buttonStyle(Pressed()).contextMenu { SongMenu(song: song) }
+        .modifier(Flick(ids: Year.all.map(String.init), current: String(year), isSwiping: $isSwiping) { if let next = Int($0), abs(next - year) < 20 { own = next } }) // Not from the last year around to the first
+        .accessibilityLabel("\(isPlaying ? "Pause" : "Play") \(song.name) by \(song.artist), from \(String(year))")
+    }
+
+    // The year's songs. A tap plays one, and puts it next to the year.
+    private func row(_ hits: [Year.Hit], _ shown: Year.Hit) -> some View {
+        ScrollViewReader { place in
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(hits) { hit in
+                        let isShown = hit.id == shown.id, isPlaying = player.isOn(hit.song) && player.isPlaying
+                        Button { picked = hit.id; play(hit.song, hits.map(\.song)) } label: {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Picture(url: hit.song.image?.cover(.small)).frame(width: 92, height: 92)
+                                    .overlay(alignment: .bottomTrailing) { if isPlaying { GlassPlay(isPlaying: true, size: 28).padding(5) } }
+                                    .overlay { if isShown { Rectangle().strokeBorder(Color.ink, lineWidth: 2) } }
+                                Text(SongNames.short(hit.song.name)).font(.mono(13, light: !isShown)).lineLimit(1)
+                            }
+                            .frame(width: 92, alignment: .leading).contentShape(.rect)
+                        }
+                        .buttonStyle(Pressed()).contextMenu { SongMenu(song: hit.song) }.id(hit.id)
+                        .accessibilityLabel("\(isPlaying ? "Pause" : "Play") \(hit.song.name) by \(hit.song.artist), number \(hit.place) then").accessibilityAddTraits(isShown ? .isSelected : [])
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .contentMargins(.bottom, 0, for: .scrollContent)
+            .onChange(of: shown.id) { withAnimation(.snappy(duration: 0.35)) { place.scrollTo(shown.id, anchor: shown.id == hits.first?.id ? .leading : .center) } }
+        }
+        .frame(height: 118)
+        .sensoryFeedback(.selection, trigger: picked) { _, new in new != nil }
     }
 }

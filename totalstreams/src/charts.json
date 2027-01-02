@@ -1,34 +1,34 @@
 {
-  "updated": "2027-01-01T03:55:33.658Z",
+  "updated": "2027-01-02T07:44:08.632Z",
   "before": {
-    "updated": "2026-12-31T13:36:09.671Z",
+    "updated": "2027-01-01T03:55:33.658Z",
     "albums": [
       "3WZZF72ihlKPZBS4zSsNHl",
       "4Gqg391dMB9BA7pPW331Ag",
       "53OELuhrBiml1ns99FIfEN",
       "2EAbXVmQUrylFiXVSQp6TJ",
-      "7x7rZk8fM299wJZSD7yy3n",
       "2yDFVH9CeOHt0sc9eI0aBs",
+      "7x7rZk8fM299wJZSD7yy3n",
+      "7ohb6ZBhMJDQy97UgWdoJz",
       "0TSynllAnze7KMhv6J7W18",
       "7a0lnWtCz0eW15WsWu3dHQ",
-      "46usMaMchiqRsPqLEVrriB",
       "6A7uWpBb4nHbiBHWRlZi5f"
     ],
     "songs": [
       "55pBIZO1cqoldeqpp5WR7H",
+      "3iy2QuCtCzpWnR6tia39AB",
       "3h5T5JypYU7huFiVYhv1dr",
       "4LfCY65LvojKjWEnU7fNN4",
       "514joG57v4yKTsfQmz7stz",
       "3B4cjvGlPvyBLNG3AzEgkZ",
-      "70cHKK8bHAfJrOGVnfRG9J",
       "7MOO89Qv9AV7VZkt5mcqA8",
-      "7ujApz6iFP3PmKIDGcaGbe",
+      "70cHKK8bHAfJrOGVnfRG9J",
       "2QihEF7BIfPCJjkB0c4Rrv",
       "2sFepQNyl1WjpROruP8bJ0",
       "0WEuqfPZ0VKCcvywq4BVEd",
-      "1OWBh1eVxUdA1Z6UA8r4nh",
+      "67Ar9BnEeB5FU5vQBYhbGe",
       "3xwMjQriBVW0OGEvNKo9c0",
-      "1ocAsfxgtBJ6OYu5Y1Ksoa",
+      "0yHEZVk1wSTRITJBsqSCkX",
       "4EVSMqqVEehvyyOBmjNTlA",
       "5qGziX9216V8hKJjGg8RtH",
       "4IAWZw00ZI9DLKDjesx86u",
@@ -247,7 +247,7 @@
       "artist": "Bad Bunny",
       "artistId": "4q3ewBCX7sLwd24euuV69X",
       "image": "https://i.scdn.co/image/ab67616d00001e0249d694203245f241a1bcaa72",
-      "streams": 25080534503
+      "streams": 25098969659
     },
     {
       "albumId": "35dut3ICqF3NEDkjxfzJJ1",
@@ -255,7 +255,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e028ad8f5243d6534e03b656c8b",
-      "streams": 20577012751
+      "streams": 20589837227
     },
     {
       "albumId": "3T4tUhGYeRNVUGevb0wThu",
@@ -263,7 +263,7 @@
       "artist": "Ed Sheeran",
       "artistId": "6eUKZXaKkcviH0Ku9w2n3V",
       "image": "https://i.scdn.co/image/ab67616d00001e02ba5db46f4b838ef6027e6f96",
-      "streams": 19070591708
+      "streams": 19078980543
     },
     {
       "albumId": "6s84u2TUpR3wdUv4NgKA2j",
@@ -271,7 +271,7 @@
       "artist": "Olivia Rodrigo",
       "artistId": "1McMsnEElThX1knmY4oliG",
       "image": "https://i.scdn.co/image/ab67616d00001e02a91c10fe9472d9bd89802e5a",
-      "streams": 18623410496
+      "streams": 18640339699
     },
     {
       "albumId": "1Q5WON8dw2JFLP5JVQXu1e",
@@ -279,7 +279,7 @@
       "artist": "SZA",
       "artistId": "7tYKF4w9nC0nq9CsPZTHyP",
       "image": "https://i.scdn.co/image/ab67616d00001e025623d454ad0ffa8d0ebfd4ad",
-      "streams": 17612101741
+      "streams": 17625934152
     },
     {
       "albumId": "4ZyeHIgdujClXSjC2cSqSb",
@@ -287,7 +287,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e02b5097b81179824803664aaaf",
-      "streams": 17407342819
+      "streams": 17418872120
     },
     {
       "albumId": "4g1ZRSobMefqF6nelkgibi",
@@ -295,7 +295,7 @@
       "artist": "Post Malone",
       "artistId": "246dkjvS1zLTtiykXe5h60",
       "image": "https://i.scdn.co/image/ab67616d00001e029478c87599550dd73bfa7e02",
-      "streams": 16365237922
+      "streams": 16372640928
     },
     {
       "albumId": "0JeyP8r2hBxYIoxXv11XiX",
@@ -303,7 +303,7 @@
       "artist": "Dua Lipa",
       "artistId": "6M2wZ9GZgrQXHCFfjv46we",
       "image": "https://i.scdn.co/image/ab67616d00001e02d85ec490b441a6444a736cc3",
-      "streams": 16203837351
+      "streams": 16211965032
     },
     {
       "albumId": "2wKlXxlwYDByrGY1aAUh6o",
@@ -311,7 +311,7 @@
       "artist": "Dua Lipa",
       "artistId": "6M2wZ9GZgrQXHCFfjv46we",
       "image": "https://i.scdn.co/image/ab67616d00001e027833c9a792ad032d788d4011",
-      "streams": 16031208002
+      "streams": 16039406552
     },
     {
       "albumId": "78bpIziExqiI9qztvNFlQu",
@@ -319,7 +319,7 @@
       "artist": "Arctic Monkeys",
       "artistId": "7Ln80lUS6He07XvHI8qqHH",
       "image": "https://i.scdn.co/image/ab67616d00001e024ae1c4c5c45aabe565499163",
-      "streams": 15862313647
+      "streams": 15879881318
     },
     {
       "albumId": "1NAmidJlEaVgA3MpcPFYGq",
@@ -327,7 +327,7 @@
       "artist": "Taylor Swift",
       "artistId": "06HL4z0CvFAxyc27GXpf02",
       "image": "https://i.scdn.co/image/ab67616d00001e02e787cffec20aa2a396a61647",
-      "streams": 15302365849
+      "streams": 15308387038
     },
     {
       "albumId": "5K79FLRUCSysQnVESLcTdb",
@@ -335,7 +335,7 @@
       "artist": "Bad Bunny",
       "artistId": "4q3ewBCX7sLwd24euuV69X",
       "image": "https://i.scdn.co/image/ab67616d00001e02bbd45c8d36e0e045ef640411",
-      "streams": 14480467028
+      "streams": 14506288103
     },
     {
       "albumId": "0S0KGZnfBGSIssfF54WSJh",
@@ -343,7 +343,7 @@
       "artist": "Billie Eilish",
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "image": "https://i.scdn.co/image/ab67616d00001e0250a3147b4edd7701a876c6ce",
-      "streams": 14373213434
+      "streams": 14377699045
     },
     {
       "albumId": "6Fr2rQkZ383FcMqFyT7yPr",
@@ -351,7 +351,7 @@
       "artist": "Justin Bieber",
       "artistId": "1uNFoZAHBGtllmzznpCI3s",
       "image": "https://i.scdn.co/image/ab67616d00001e02f46b9d202509a8f7384b90de",
-      "streams": 14126995447
+      "streams": 14135704650
     },
     {
       "albumId": "6i0YN36lXSSBWOzLE7Na6c",
@@ -359,7 +359,7 @@
       "artist": "Bruno Mars",
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
       "image": "https://i.scdn.co/image/ab67616d00001e0239745621c00acfd747c29bea",
-      "streams": 13938853056
+      "streams": 13950999107
     },
     {
       "albumId": "6trNtQUgC8cgbWcqoMYkOR",
@@ -367,7 +367,7 @@
       "artist": "Post Malone",
       "artistId": "246dkjvS1zLTtiykXe5h60",
       "image": "https://i.scdn.co/image/ab67616d00001e02b1c4b76e23414c9f20242268",
-      "streams": 13670635919
+      "streams": 13674392229
     },
     {
       "albumId": "2c6s84YTwR9cfncPmB9fNW",
@@ -375,7 +375,7 @@
       "artist": "XXXTENTACION",
       "artistId": "15UsOTVnJzReFVN1VCnxy4",
       "image": "https://i.scdn.co/image/ab67616d00001e02970ce512c6e443586d0be229",
-      "streams": 13592254207
+      "streams": 13597004599
     },
     {
       "albumId": "5YCdlD3eREt72lTZxNL7id",
@@ -383,7 +383,7 @@
       "artist": "Billie Eilish",
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "image": "https://i.scdn.co/image/ab67616d00001e029c05fec02bd9b81ee1246b2f",
-      "streams": 13383078165
+      "streams": 13389536757
     },
     {
       "albumId": "6NoBzYmh5gUusGPCfg0pct",
@@ -391,7 +391,7 @@
       "artist": "Ed Sheeran",
       "artistId": "6eUKZXaKkcviH0Ku9w2n3V",
       "image": "https://i.scdn.co/image/ab67616d00001e02d08209944468440145f01524",
-      "streams": 13356348202
+      "streams": 13361178283
     },
     {
       "albumId": "16HVR99NpuRONFToq3hEET",
@@ -399,7 +399,7 @@
       "artist": "Sam Smith",
       "artistId": "2wY79sveU1sp5g7SokKOiI",
       "image": "https://i.scdn.co/image/ab67616d00001e025e60a64996930d640cf44a42",
-      "streams": 13291076794
+      "streams": 13294236175
     },
     {
       "albumId": "40GMAhriYJRO1rsY4YdrZb",
@@ -407,7 +407,7 @@
       "artist": "Drake",
       "artistId": "3TVXtAsR1Inumwj472S9r4",
       "image": "https://i.scdn.co/image/ab67616d00001e029416ed64daf84936d89e671c",
-      "streams": 13276937571
+      "streams": 13285908915
     },
     {
       "albumId": "5lJqux7orBlA1QzyiBGti1",
@@ -415,7 +415,7 @@
       "artist": "Bad Bunny",
       "artistId": "4q3ewBCX7sLwd24euuV69X",
       "image": "https://i.scdn.co/image/ab67616d00001e02548f7ec52da7313de0c5e4a0",
-      "streams": 13270383064
+      "streams": 13277584130
     }
   ],
   "tours": [
@@ -3243,37 +3243,6 @@
   ],
   "trending": [
     {
-      "appleId": "1889992111",
-      "country": "us",
-      "albumId": "3WZZF72ihlKPZBS4zSsNHl",
-      "name": "you seem pretty sad for a girl so in love",
-      "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
-      "artist": "Olivia Rodrigo",
-      "artistId": "1McMsnEElThX1knmY4oliG",
-      "date": 1781222400000,
-      "year": 2026,
-      "streams": 4382280296,
-      "song": {
-        "id": "55pBIZO1cqoldeqpp5WR7H",
-        "albumId": "3WZZF72ihlKPZBS4zSsNHl",
-        "name": "the cure",
-        "artist": "Olivia Rodrigo",
-        "artistId": "1McMsnEElThX1knmY4oliG",
-        "artists": [
-          {
-            "name": "Olivia Rodrigo",
-            "id": "1McMsnEElThX1knmY4oliG"
-          }
-        ],
-        "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
-        "streams": 780143911,
-        "apple": {
-          "url": "https://music.apple.com/us/album/the-cure/1889992111?i=1889992123&uo=4",
-          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bc/1e/a5bc1e73-55d7-3835-4020-cb005f8a3b3d/mzaf_15167349291907334066.plus.aac.p.m4a"
-        }
-      }
-    },
-    {
       "appleId": "6839341139",
       "country": "us",
       "albumId": "4Gqg391dMB9BA7pPW331Ag",
@@ -3283,7 +3252,7 @@
       "artistId": "2R21vXR83lH98kGeO99Y66",
       "date": 1795651200000,
       "year": 2026,
-      "streams": 3804031255,
+      "streams": 3819308893,
       "song": {
         "id": "1LiN0Z98FkR1t0m8KmLcAH",
         "albumId": "4Gqg391dMB9BA7pPW331Ag",
@@ -3291,10 +3260,35 @@
         "artist": "Anuel AA",
         "artistId": "2R21vXR83lH98kGeO99Y66",
         "image": "https://i.scdn.co/image/ab67616d00001e02b7a7358892930f2e6f92aca2",
-        "streams": 1406981213,
+        "streams": 1408477305,
         "apple": {
           "url": "https://music.apple.com/us/album/amanece/1445474496?i=1445474682&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/08/ec/e208ec22-a00d-77ed-fd69-b5c509d24474/mzaf_16750913515271302694.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "appleId": "1889992111",
+      "country": "us",
+      "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+      "name": "you seem pretty sad for a girl so in love",
+      "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+      "artist": "Olivia Rodrigo",
+      "artistId": "1McMsnEElThX1knmY4oliG",
+      "date": 1781222400000,
+      "year": 2026,
+      "streams": 4396869355,
+      "song": {
+        "id": "55pBIZO1cqoldeqpp5WR7H",
+        "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+        "name": "the cure",
+        "artist": "Olivia Rodrigo",
+        "artistId": "1McMsnEElThX1knmY4oliG",
+        "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+        "streams": 783413416,
+        "apple": {
+          "url": "https://music.apple.com/us/album/the-cure/1889992111?i=1889992123&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bc/1e/a5bc1e73-55d7-3835-4020-cb005f8a3b3d/mzaf_15167349291907334066.plus.aac.p.m4a"
         }
       }
     },
@@ -3308,7 +3302,7 @@
       "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
       "date": 1773964800000,
       "year": 2026,
-      "streams": 5931493119,
+      "streams": 5942238014,
       "song": {
         "id": "4g5eopb54XIaV2ciooY3St",
         "albumId": "53OELuhrBiml1ns99FIfEN",
@@ -3316,7 +3310,7 @@
         "artist": "BTS",
         "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
         "image": "https://i.scdn.co/image/ab67616d00001e02ba4fa604f046ff824331f4f4",
-        "streams": 1161791871,
+        "streams": 1163833825,
         "apple": {
           "url": "https://music.apple.com/us/album/swim/1868481904?i=1868482073&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e7/ce/b3/e7ceb389-cb23-f708-cbdb-ff874be51365/mzaf_3407006493764005509.plus.aac.p.m4a"
@@ -3324,33 +3318,8 @@
       }
     },
     {
-      "appleId": "6769552402",
-      "country": "gb",
-      "albumId": "2EAbXVmQUrylFiXVSQp6TJ",
-      "name": "Visitor (Deluxe)",
-      "image": "https://i.scdn.co/image/ab67616d00001e0231990a335ce5d02dc159e5c4",
-      "artist": "SIENNA SPIRO",
-      "artistId": "02gSuSAWEdWa5UOvqzjX6v",
-      "date": 1783036800000,
-      "year": 2026,
-      "streams": 2486753506,
-      "song": {
-        "id": "0l72HGRQkAR0imHxvpLi8a",
-        "albumId": "2EAbXVmQUrylFiXVSQp6TJ",
-        "name": "Die On This Hill",
-        "artist": "SIENNA SPIRO",
-        "artistId": "02gSuSAWEdWa5UOvqzjX6v",
-        "image": "https://i.scdn.co/image/ab67616d00001e0231990a335ce5d02dc159e5c4",
-        "streams": 789037006,
-        "apple": {
-          "url": "https://music.apple.com/us/album/die-on-this-hill/1841769601?i=1841769602&uo=4",
-          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/23/52/cf/2352cf4b-ba6b-093d-4e93-87e0c93fa85f/mzaf_8444733662699596132.plus.aac.p.m4a"
-        }
-      }
-    },
-    {
       "appleId": "6792883860",
-      "country": "ca",
+      "country": "us",
       "albumId": "2yDFVH9CeOHt0sc9eI0aBs",
       "name": "PRIMA",
       "image": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
@@ -3358,7 +3327,7 @@
       "artistId": "2qanRMyA5bNuTvz1dK45OP",
       "date": 1788480000000,
       "year": 2026,
-      "streams": 1174502999,
+      "streams": 1182603747,
       "song": {
         "id": "02HyFYmpzt02VJ8k0CqxKj",
         "albumId": "2yDFVH9CeOHt0sc9eI0aBs",
@@ -3366,7 +3335,7 @@
         "artist": "ADÉLA",
         "artistId": "2qanRMyA5bNuTvz1dK45OP",
         "image": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
-        "streams": 469583728,
+        "streams": 473058992,
         "apple": {
           "url": "https://music.apple.com/us/album/aint-in-la/6792883860?i=6792884101&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a5/1c/db/a51cdb2c-4d28-3aea-feb2-44b7d0f1c05b/mzaf_11945853055580460496.plus.aac.p.m4a"
@@ -3374,33 +3343,27 @@
       }
     },
     {
-      "appleId": "6842594048",
+      "appleId": "6769552402",
       "country": "us",
-      "albumId": "7x7rZk8fM299wJZSD7yy3n",
-      "name": "NITROUS",
-      "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
-      "artist": "Don Toliver",
-      "artistId": "4Gso3d4CscCijv0lmajZWs",
-      "date": 1796342400000,
+      "albumId": "2EAbXVmQUrylFiXVSQp6TJ",
+      "name": "Visitor (Deluxe)",
+      "image": "https://i.scdn.co/image/ab67616d00001e0231990a335ce5d02dc159e5c4",
+      "artist": "SIENNA SPIRO",
+      "artistId": "02gSuSAWEdWa5UOvqzjX6v",
+      "date": 1783036800000,
       "year": 2026,
-      "streams": 356101190,
+      "streams": 2494713086,
       "song": {
-        "id": "0KZi2EIPlUGzm75Mcp9MGo",
-        "albumId": "7x7rZk8fM299wJZSD7yy3n",
-        "name": "VOGUE (feat. Tame Impala & FKA twigs)",
-        "artist": "Don Toliver",
-        "artistId": "4Gso3d4CscCijv0lmajZWs",
-        "artists": [
-          {
-            "name": "Don Toliver",
-            "id": "4Gso3d4CscCijv0lmajZWs"
-          }
-        ],
-        "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
-        "streams": 63524682,
+        "id": "0l72HGRQkAR0imHxvpLi8a",
+        "albumId": "2EAbXVmQUrylFiXVSQp6TJ",
+        "name": "Die On This Hill",
+        "artist": "SIENNA SPIRO",
+        "artistId": "02gSuSAWEdWa5UOvqzjX6v",
+        "image": "https://i.scdn.co/image/ab67616d00001e0231990a335ce5d02dc159e5c4",
+        "streams": 790642183,
         "apple": {
-          "url": "https://music.apple.com/us/album/vogue-feat-tame-impala-fka-twigs/6842594048?i=6842594052&uo=4",
-          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/eb/c0/58ebc056-29b3-6730-25f4-74fe6fe3cba2/mzaf_14048131015687696632.plus.aac.p.m4a"
+          "url": "https://music.apple.com/us/album/die-on-this-hill/1841769601?i=1841769602&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/23/52/cf/2352cf4b-ba6b-093d-4e93-87e0c93fa85f/mzaf_8444733662699596132.plus.aac.p.m4a"
         }
       }
     },
@@ -3414,7 +3377,7 @@
       "artistId": "0ys2OFYzWYB5hRDLCsBqxt",
       "date": 1796256000000,
       "year": 2026,
-      "streams": 251776679,
+      "streams": 259007895,
       "song": {
         "id": "4lh30MftWdQVNMQLS4ohlf",
         "albumId": "7ohb6ZBhMJDQy97UgWdoJz",
@@ -3422,35 +3385,10 @@
         "artist": "Fuerza Regida",
         "artistId": "0ys2OFYzWYB5hRDLCsBqxt",
         "image": "https://i.scdn.co/image/ab67616d00001e0298e607cf3e7bc95be8771daf",
-        "streams": 36047823,
+        "streams": 37146844,
         "apple": {
           "url": "https://music.apple.com/us/album/la-noche-perfecta/6847755966?i=6847756142&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/95/d2/6d95d213-e190-d899-6340-302ce7b0009c/mzaf_4777887810765750548.plus.aac.p.m4a"
-        }
-      }
-    },
-    {
-      "appleId": "1894997820",
-      "country": "us",
-      "albumId": "0TSynllAnze7KMhv6J7W18",
-      "name": "The Great Divide: The Last Of The Bugs",
-      "image": "https://i.scdn.co/image/ab67616d00001e02c39789e2dbdad5af5736e07a",
-      "artist": "Noah Kahan",
-      "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
-      "date": 1777075200000,
-      "year": 2026,
-      "streams": 2638566896,
-      "song": {
-        "id": "77fL8ATR0dpUDLI0XLmDBV",
-        "albumId": "0TSynllAnze7KMhv6J7W18",
-        "name": "Orbiter",
-        "artist": "Noah Kahan",
-        "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
-        "image": "https://i.scdn.co/image/ab67616d00001e02c39789e2dbdad5af5736e07a",
-        "streams": 308270155,
-        "apple": {
-          "url": "https://music.apple.com/us/album/orbiter/1894997820?i=6762757958&uo=4",
-          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/a9/34/62a93491-136b-4396-cacc-390f5e24f0a0/mzaf_16199650500860119333.plus.aac.p.m4a"
         }
       }
     },
@@ -3464,21 +3402,15 @@
       "artistId": "790FomKkXshlbRYZFtlgla",
       "date": 1786060800000,
       "year": 2026,
-      "streams": 1398772685,
+      "streams": 1405921730,
       "song": {
         "id": "3h5T5JypYU7huFiVYhv1dr",
         "albumId": "7a0lnWtCz0eW15WsWu3dHQ",
         "name": "BbY WOW",
         "artist": "KAROL G",
         "artistId": "790FomKkXshlbRYZFtlgla",
-        "artists": [
-          {
-            "name": "KAROL G",
-            "id": "790FomKkXshlbRYZFtlgla"
-          }
-        ],
         "image": "https://i.scdn.co/image/ab67616d00001e0221deb742375f88edfb2e7368",
-        "streams": 674516673,
+        "streams": 678985912,
         "apple": {
           "url": "https://music.apple.com/us/album/bby-wow/6796864741?i=6796864754&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f3/08/da/f308da3d-00cc-7682-7be9-87cb882f4ea5/mzaf_129115212197250565.plus.aac.p.m4a"
@@ -3495,7 +3427,7 @@
       "artistId": "3E12tRURRvPfHz0hAMCFYc",
       "date": 1771459200000,
       "year": 2026,
-      "streams": 2445856957,
+      "streams": 2452675680,
       "song": {
         "id": "1tz7RZirwiuaJw2p0jbdHb",
         "albumId": "6A7uWpBb4nHbiBHWRlZi5f",
@@ -3503,10 +3435,60 @@
         "artist": "Omar Courtz",
         "artistId": "3E12tRURRvPfHz0hAMCFYc",
         "image": "https://i.scdn.co/image/ab67616d00001e0290af5246adcaa93acb721c17",
-        "streams": 397807475,
+        "streams": 398998667,
         "apple": {
           "url": "https://music.apple.com/us/album/koko/1877481995?i=1877482633&uo=4",
           "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/28/53/79/28537946-243b-1a52-6afa-099ae8730b6b/mzaf_8167427104880936555.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "appleId": "6842594048",
+      "country": "us",
+      "albumId": "7x7rZk8fM299wJZSD7yy3n",
+      "name": "NITROUS",
+      "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 362751200,
+      "song": {
+        "id": "0KZi2EIPlUGzm75Mcp9MGo",
+        "albumId": "7x7rZk8fM299wJZSD7yy3n",
+        "name": "VOGUE (feat. Tame Impala & FKA twigs)",
+        "artist": "Don Toliver",
+        "artistId": "4Gso3d4CscCijv0lmajZWs",
+        "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
+        "streams": 65405257,
+        "apple": {
+          "url": "https://music.apple.com/us/album/vogue-feat-tame-impala-fka-twigs/6842594048?i=6842594052&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/eb/c0/58ebc056-29b3-6730-25f4-74fe6fe3cba2/mzaf_14048131015687696632.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "appleId": "6814997249",
+      "country": "us",
+      "albumId": "4hF2gTGuPYlykYuphDxi8J",
+      "name": "The Life of a Showgirl: The Encore",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cf3de6b538d8b1ed73a4d5d1",
+      "artist": "Taylor Swift",
+      "artistId": "06HL4z0CvFAxyc27GXpf02",
+      "date": 1790208000000,
+      "year": 2026,
+      "streams": 6331239410,
+      "song": {
+        "id": "0Gms8M0f1kJxAA2pXuLdtI",
+        "albumId": "4hF2gTGuPYlykYuphDxi8J",
+        "name": "The Fate of Ophelia",
+        "artist": "Taylor Swift",
+        "artistId": "06HL4z0CvFAxyc27GXpf02",
+        "image": "https://i.scdn.co/image/ab67616d00001e02cf3de6b538d8b1ed73a4d5d1",
+        "streams": 1862861532,
+        "apple": {
+          "url": "https://music.apple.com/us/album/the-fate-of-ophelia/1838810949?i=1838810951&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/ca/29/58ca29ec-4854-b775-438c-a0020ac521ac/mzaf_9238080333727224352.plus.aac.p.m4a"
         }
       }
     }
@@ -3525,7 +3507,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
-      "streams": 780143911,
+      "streams": 783413416,
       "apple": {
         "url": "https://music.apple.com/us/album/the-cure/1889992111?i=1889992123&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/bc/1e/a5bc1e73-55d7-3835-4020-cb005f8a3b3d/mzaf_15167349291907334066.plus.aac.p.m4a"
@@ -3544,7 +3526,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
-      "streams": 705701204,
+      "streams": 707718436,
       "apple": {
         "url": "https://music.apple.com/us/album/hate-that-i-made-you-love-me/1895420989?i=6763656876&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/41/f3/0241f307-2ec2-f817-3953-78df5f80f63d/mzaf_525670659940588152.plus.aac.p.m4a"
@@ -3563,7 +3545,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e0221deb742375f88edfb2e7368",
-      "streams": 674516673,
+      "streams": 678985912,
       "apple": {
         "url": "https://music.apple.com/us/album/bby-wow/6796864741?i=6796864754&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f3/08/da/f308da3d-00cc-7682-7be9-87cb882f4ea5/mzaf_129115212197250565.plus.aac.p.m4a"
@@ -3582,7 +3564,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
-      "streams": 605776814,
+      "streams": 608104922,
       "apple": {
         "url": "https://music.apple.com/us/album/stupid-song/1889992111?i=1889992115&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/d6/78/abd678a1-bf4e-7ee9-d0b2-ba8afee10914/mzaf_3280183609788906841.plus.aac.p.m4a"
@@ -3601,7 +3583,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
-      "streams": 467401555,
+      "streams": 468694619,
       "apple": {
         "url": "https://music.apple.com/us/album/janice-stfu/6769568449?i=6769568596&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/a3/18/a2a31893-76db-627e-0985-6c720be140b4/mzaf_4732841734320991384.plus.aac.p.m4a"
@@ -3620,7 +3602,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619",
-      "streams": 447316066,
+      "streams": 448341454,
       "apple": {
         "url": "https://music.apple.com/us/album/e85/1871258329?i=1871258330&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/22/b1/6222b1cd-8d2b-f310-4529-aed80063d877/mzaf_13809479701156828516.plus.aac.p.m4a"
@@ -3639,7 +3621,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02efe09b635b15763133198101",
-      "streams": 422111354,
+      "streams": 426887244,
       "apple": {
         "url": "https://music.apple.com/us/album/stop-the-wedding/6795697684?i=6795697687&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f2/5b/f7/f25bf72b-3eaa-4f4e-76bd-00d5fd9ea2b9/mzaf_15368875546218592546.plus.aac.p.m4a"
@@ -3658,7 +3640,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02ac9d5d5263e9f03802d6864c",
-      "streams": 417263523,
+      "streams": 420662702,
       "apple": {
         "url": "https://music.apple.com/us/album/nicole-kidman/6792883860?i=6792884088&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/76/bf/8b/76bf8bad-7dff-5adc-7a2f-05c4b03e1e86/mzaf_11974986281424556101.plus.aac.p.m4a"
@@ -3696,7 +3678,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02f2d3185e46b03c243f60ce53",
-      "streams": 332814389,
+      "streams": 337226365,
       "apple": {
         "url": "https://music.apple.com/us/album/housewife/6822497770?i=6822497774&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/27/d4/0527d4f3-f6af-1ef8-6a32-25477b7b00ba/mzaf_18270786579537755861.plus.aac.p.m4a"
@@ -3731,7 +3713,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02f5c39659ecbfe9caadcd00b5",
-      "streams": 220627018,
+      "streams": 224040030,
       "apple": {
         "url": "https://music.apple.com/us/album/flower-in-a-hurricane/6844984231?i=6844987233&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/41/1e/2b411e02-7f17-4c6c-e2fa-2cea1ad8d24d/mzaf_18415194819770605476.plus.aac.p.m4a"
@@ -3750,7 +3732,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02e07986c3e184a30283b94d61",
-      "streams": 186474138,
+      "streams": 186855618,
       "apple": {
         "url": "https://music.apple.com/us/album/be-by-you/1862634688?i=1862634805&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a1/3a/eb/a13aeb88-1a04-0f07-c062-02f1b18b8392/mzaf_7787513642053136740.plus.aac.p.m4a"
@@ -3769,7 +3751,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02349f6c0133abbfca063891c1",
-      "streams": 125889440,
+      "streams": 126406706,
       "apple": {
         "url": "https://music.apple.com/us/album/been-by-now/6792676858?i=6792676860&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d4/8e/e7/d48ee7e8-0c76-ca27-7222-aa4d2b048dc2/mzaf_11704984347411785772.plus.aac.p.m4a"
@@ -3788,7 +3770,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02c965434565e419d6d8f7ef3a",
-      "streams": 120072965,
+      "streams": 120546029,
       "apple": {
         "url": "https://music.apple.com/us/album/dead-fresh/6790569132?i=6790569133&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/af/cd/bcafcda2-80cb-d6e0-eae2-f7fc0cd5eec1/mzaf_14248251972507839184.plus.aac.p.m4a"
@@ -3811,7 +3793,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e026c6962d2073c0378348cac37",
-      "streams": 82916265,
+      "streams": 83585121,
       "apple": {
         "url": "https://music.apple.com/us/album/lies-feat-lana-del-rey/6822944288?i=6822944296&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/e2/a4/91e2a43b-9724-fd7f-94ed-52ec2c3897a2/mzaf_12439316399550841263.plus.aac.p.m4a"
@@ -3834,7 +3816,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e02322b8ded39dc108536090089",
-      "streams": 79888657,
+      "streams": 80613118,
       "apple": {
         "url": "https://music.apple.com/us/album/last-thing-you-need/6812476961?i=6812477290&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/60/58/1760580d-0628-04e9-53d3-28d4ae5d9920/mzaf_12125293753992336654.plus.aac.p.m4a"
@@ -3857,7 +3839,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a",
-      "streams": 70673046,
+      "streams": 71125171,
       "apple": {
         "url": "https://music.apple.com/us/album/solar-eclipse/6818059268?i=6818059593&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9f/d3/6f/9fd36f93-027f-aef8-67cc-e9701f8cf4f5/mzaf_4702287322687146814.plus.aac.p.m4a"
@@ -3876,7 +3858,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
-      "streams": 63524682,
+      "streams": 65405257,
       "apple": {
         "url": "https://music.apple.com/us/album/vogue-feat-tame-impala-fka-twigs/6842594048?i=6842594052&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/58/eb/c0/58ebc056-29b3-6730-25f4-74fe6fe3cba2/mzaf_14048131015687696632.plus.aac.p.m4a"
@@ -3918,7 +3900,7 @@
         }
       ],
       "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
-      "streams": 26124513,
+      "streams": 26598693,
       "apple": {
         "url": "https://music.apple.com/us/album/msg-feat-sza/6842594048?i=6842594061&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e6/a4/84/e6a484da-f628-ee65-6cea-7630225c9dc7/mzaf_10794947979015188082.plus.aac.p.m4a"
@@ -3933,7 +3915,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e028863bc11d2aa12b54f5aeb36",
-      "streams": 5740991415,
+      "streams": 5747167201,
       "apple": {
         "url": "https://music.apple.com/us/album/blinding-lights/1499378108?i=1499378607&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/19/d6/60/19d660ff-e3a9-8377-15a3-ce4b28e89cac/mzaf_18422426156481158187.plus.aac.p.m4a"
@@ -3946,7 +3928,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e024718e2b124f79258be7bc452",
-      "streams": 4945306664,
+      "streams": 4952657486,
       "apple": {
         "url": "https://music.apple.com/us/album/starboy-feat-daft-punk/1440871397?i=1440871420&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/1e/a1/8d1ea1da-faff-463e-291e-22648a76b1b6/mzaf_9649528915640930914.plus.aac.p.m4a"
@@ -3959,7 +3941,7 @@
       "artist": "Drake",
       "artistId": "3TVXtAsR1Inumwj472S9r4",
       "image": "https://i.scdn.co/image/ab67616d00001e029416ed64daf84936d89e671c",
-      "streams": 4637935479,
+      "streams": 4644808598,
       "apple": {
         "url": "https://music.apple.com/us/album/one-dance-feat-wizkid-kyla/1440841363?i=1440841384&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/99/c9/02/99c90261-eee2-f9a5-f143-7496dca1583b/mzaf_3576977620384404770.plus.aac.p.m4a"
@@ -3972,7 +3954,7 @@
       "artist": "Lady Gaga",
       "artistId": "1HY2Jd0NmPuamShAr6KMms",
       "image": "https://i.scdn.co/image/ab67616d00001e02b0860cf0a98e09663c82290c",
-      "streams": 4248958075,
+      "streams": 4259185283,
       "apple": {
         "url": "https://music.apple.com/us/album/die-with-a-smile/1762656724?i=1762656732&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/07/6a/99/076a99ed-b946-431b-6f1f-54fa187ca5bd/mzaf_8102882277995122875.plus.aac.p.m4a"
@@ -3985,7 +3967,7 @@
       "artist": "Billie Eilish",
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "image": "https://i.scdn.co/image/ab67616d00001e0271d62ea7ea8a5be92d3c1f62",
-      "streams": 4188490791,
+      "streams": 4196676815,
       "apple": {
         "url": "https://music.apple.com/us/album/birds-of-a-feather/1739659134?i=1739659142&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/31/d3/3431d34e-847f-5d66-df83-0bce688d997e/mzaf_18106743962423782018.plus.aac.p.m4a"
@@ -3998,7 +3980,7 @@
       "artist": "Billie Eilish",
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "image": "https://i.scdn.co/image/ab67616d00001e028a3f0a3ca7929dea23cd274c",
-      "streams": 3979906189,
+      "streams": 3983751622,
       "apple": {
         "url": "https://music.apple.com/us/album/lovely/1369379667?i=1369380479&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1e/d8/8d/1ed88d91-fb06-b3f2-5391-afd732cc2ff9/mzaf_18444937225262929488.plus.aac.p.m4a"
@@ -4011,7 +3993,7 @@
       "artist": "Bruno Mars",
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
       "image": "https://i.scdn.co/image/ab67616d00001e02926f43e7cce571e62720fd46",
-      "streams": 3684324685,
+      "streams": 3691355059,
       "apple": {
         "url": "https://music.apple.com/us/album/locked-out-of-heaven/573962245?i=573962551&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/05/04/d5050434-1278-6b8e-9cd8-6261ea319fd1/mzaf_9746689865251353718.plus.aac.p.m4a"
@@ -4024,7 +4006,7 @@
       "artist": "Bruno Mars",
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
       "image": "https://i.scdn.co/image/ab67616d00001e027039c1c841fc3dfa2ad8a0d8",
-      "streams": 3630468079,
+      "streams": 3636097510,
       "apple": {
         "url": "https://music.apple.com/us/album/just-the-way-you-are/576654788?i=576655095&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/04/c9/ee/04c9eeea-24ca-2198-17ea-c1c1436cb953/mzaf_16637738980836746910.plus.aac.p.m4a"
@@ -4037,7 +4019,7 @@
       "artist": "Taylor Swift",
       "artistId": "06HL4z0CvFAxyc27GXpf02",
       "image": "https://i.scdn.co/image/ab67616d00001e02e787cffec20aa2a396a61647",
-      "streams": 3568923287,
+      "streams": 3572048604,
       "apple": {
         "url": "https://music.apple.com/us/album/cruel-summer/1468058165?i=1468058171&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/af/81/44af8168-9609-1b85-5048-ada08dceacf3/mzaf_1341699644335558812.plus.aac.p.m4a"
@@ -4050,7 +4032,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e02a048415db06a5b6fa7ec4e1a",
-      "streams": 3566158696,
+      "streams": 3571732186,
       "apple": {
         "url": "https://music.apple.com/us/album/die-for-you/1440871397?i=1440872304&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/50/50/1a/50501a86-bd74-e90d-8a56-68c9b5e6e7d6/mzaf_4588197682084244913.plus.aac.p.m4a"
@@ -4063,7 +4045,7 @@
       "artist": "Bruno Mars",
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
       "image": "https://i.scdn.co/image/ab67616d00001e02232711f7d66a1e19e89e28c5",
-      "streams": 3533398269,
+      "streams": 3538185817,
       "apple": {
         "url": "https://music.apple.com/us/album/thats-what-i-like/1161503945?i=1161504043&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0f/a6/81/0fa681ef-af42-7b3f-7f62-9a43c2d8c222/mzaf_5126272821207786596.plus.aac.p.m4a"
@@ -4076,7 +4058,7 @@
       "artist": "Bruno Mars",
       "artistId": "0du5cEVh5yTK9QJze8zA0C",
       "image": "https://i.scdn.co/image/ab67616d00001e02926f43e7cce571e62720fd46",
-      "streams": 3415625123,
+      "streams": 3417697214,
       "apple": {
         "url": "https://music.apple.com/us/album/when-i-was-your-man/573962245?i=573962555&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6b/86/81/6b868187-1d8c-a6c1-51ca-f1f0fbd4a7ac/mzaf_4398730586437868651.plus.aac.p.m4a"
@@ -4089,7 +4071,7 @@
       "artist": "Kendrick Lamar",
       "artistId": "2YZyLoL8N0Wb9xBt1NhZWg",
       "image": "https://i.scdn.co/image/ab67616d00001e02c027ad28821777b00dcaa888",
-      "streams": 3313036237,
+      "streams": 3319506285,
       "apple": {
         "url": "https://music.apple.com/us/album/all-the-stars/1440906927?i=1440906939&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/ff/91/a4ff913f-8378-1b3a-aa9d-fd540ac61fb8/mzaf_16272451002902333394.plus.aac.p.m4a"
@@ -4102,7 +4084,7 @@
       "artist": "Drake",
       "artistId": "3TVXtAsR1Inumwj472S9r4",
       "image": "https://i.scdn.co/image/ab67616d00001e02f907de96b9a4fbc04accc0d5",
-      "streams": 3277812086,
+      "streams": 3282363158,
       "apple": {
         "url": "https://music.apple.com/us/album/gods-plan/1418213110?i=1418213269&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/de/77/ecde7774-eb39-2e47-06e4-dbd911be7b75/mzaf_5914483064715703001.plus.aac.p.m4a"
@@ -4115,7 +4097,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e027fcead687e99583072cc217b",
-      "streams": 3263259705,
+      "streams": 3267623381,
       "apple": {
         "url": "https://music.apple.com/us/album/the-hills/1440826239?i=1440826383&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/c0/57/5ec057de-f005-6235-49e0-685995c9e016/mzaf_12436354896756929883.plus.aac.p.m4a"
@@ -4128,7 +4110,7 @@
       "artist": "Tyler, The Creator",
       "artistId": "4V8LLVI7PbaPR0K2TGSxFF",
       "image": "https://i.scdn.co/image/ab67616d00001e028940ac99f49e44f59e6f7fb3",
-      "streams": 3254657760,
+      "streams": 3260355049,
       "apple": {
         "url": "https://music.apple.com/us/album/see-you-again-feat-kali-uchis/1254572564?i=1254572572&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/31/02/74/31027419-5368-a447-5fbd-d052d9d3cbc4/mzaf_11445750342311530033.plus.aac.p.m4a"
@@ -4154,7 +4136,7 @@
       "artist": "The Weeknd",
       "artistId": "1Xyo4u8uXC1ZmMpatF05PJ",
       "image": "https://i.scdn.co/image/ab67616d00001e02b0dd6a5cd1dec96c4119c262",
-      "streams": 3044105490,
+      "streams": 3051358467,
       "apple": {
         "url": "https://music.apple.com/us/album/one-of-the-girls/1693891133?i=1693891139&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9e/2f/1f/9e2f1f11-20a8-767a-0e33-9029028a7024/mzaf_1603981766065362477.plus.aac.p.m4a"
@@ -4167,7 +4149,7 @@
       "artist": "Kendrick Lamar",
       "artistId": "2YZyLoL8N0Wb9xBt1NhZWg",
       "image": "https://i.scdn.co/image/ab67616d00001e028b52c6b9bc4e43d873869699",
-      "streams": 3045577870,
+      "streams": 3047676611,
       "apple": {
         "url": "https://music.apple.com/us/album/humble/1440881047?i=1440881684&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bb/5f/fd/bb5ffd24-738f-282a-1cad-68a87e43c3d5/mzaf_6241831141599885883.plus.aac.p.m4a"
@@ -4180,7 +4162,7 @@
       "artist": "Billie Eilish",
       "artistId": "6qqNVTkY8uBg9cP3Jd7DAH",
       "image": "https://i.scdn.co/image/ab67616d00001e0250a3147b4edd7701a876c6ce",
-      "streams": 3023552156,
+      "streams": 3024374618,
       "apple": {
         "url": "https://music.apple.com/us/album/bad-guy/1450695723?i=1450695739&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/87/1f/c3871f7e-3260-d615-1c66-5fdca2c3a48f/mzaf_10721331211699880949.plus.aac.p.m4a"
@@ -5180,19 +5162,35 @@
   ],
   "comebacks": [
     {
-      "id": "3PzsbWSQdLCKDLxn7YZfkM",
-      "name": "I'm on Fire",
-      "artist": "Bruce Springsteen",
-      "artistId": "3eqjTLE0HfPfh78zjh6TqT",
-      "year": 1985,
-      "where": "in the UK",
+      "id": "1ulXmqjktxSdrdT1bzc69H",
+      "name": "Hot N Cold",
+      "artist": "Katy Perry",
+      "artistId": "6jJ0s89eD6GaHleKKya26X",
+      "year": 2008,
+      "where": "worldwide",
       "days": 1,
-      "day": 71325,
-      "date": "2026-12-30",
-      "image": "https://i.scdn.co/image/ab67616d00001e02a43a6482e327d623bb0c0f77",
+      "day": 1537282,
+      "date": "2026-12-31",
+      "image": "https://i.scdn.co/image/ab67616d00001e0231cc26681b0164332fa26634",
       "apple": {
-        "url": "https://music.apple.com/us/album/im-on-fire/203708420?i=203708893&uo=4",
-        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c0/fd/13/c0fd13c2-b5de-7641-8876-83e32e562916/mzaf_4663906010691812455.plus.aac.p.m4a"
+        "url": "https://music.apple.com/us/album/hot-n-cold/715891425?i=715891658&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e2/4e/9b/e24e9b91-647c-8ffd-25c1-10d03dbad1b8/mzaf_11247937394420766584.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "3F9ByoUqu31xU0I3G5xfVg",
+      "name": "Meet Me Halfway",
+      "artist": "Black Eyed Peas",
+      "artistId": "1yxSLGMDHlW21z4YXirZDS",
+      "year": 2010,
+      "where": "worldwide",
+      "days": 4,
+      "day": 1356267,
+      "date": "2026-12-31",
+      "image": "https://i.scdn.co/image/ab67616d00001e020bd44f5ff9ecc99f7770acc5",
+      "apple": {
+        "url": "https://music.apple.com/us/album/meet-me-halfway/1440768902?i=1440769131&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/66/16/77/66167790-baa0-5023-fb5d-e9adb365aaf1/mzaf_14321187790280755105.plus.aac.p.m4a"
       }
     },
     {
@@ -5202,9 +5200,9 @@
       "artistId": "27FGXRNruFoOdf1vP8dqcH",
       "year": 2006,
       "where": "in the US",
-      "days": 5,
-      "day": 330260,
-      "date": "2026-12-30",
+      "days": 6,
+      "day": 379688,
+      "date": "2026-12-31",
       "image": "https://i.scdn.co/image/ab67616d00001e02f4c4ee507c2558262869f415",
       "apple": {
         "url": "https://music.apple.com/us/album/me-u/171980142?i=171980163&uo=4",
@@ -5218,13 +5216,45 @@
       "artistId": "3RGLhK1IP9jnYFH4BRFJBS",
       "year": 1983,
       "where": "in the UK",
-      "days": 6,
-      "day": 101756,
-      "date": "2026-12-30",
+      "days": 7,
+      "day": 148369,
+      "date": "2026-12-31",
       "image": "https://i.scdn.co/image/ab67616d00001e02280b72ca76b4734debfc190e",
       "apple": {
         "url": "https://music.apple.com/us/album/rock-the-casbah/685585931?i=685585942&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/95/da/0e/95da0e10-252b-04ff-6650-3af8916d8fc9/mzaf_12285926955958875851.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "6JY1IdkZGeIcPegKxjSKeb",
+      "name": "Since U Been Gone",
+      "artist": "Kelly Clarkson",
+      "artistId": "3BmGtnKgCSGYIUhmivXKWX",
+      "year": 2005,
+      "where": "in the US",
+      "days": 9,
+      "day": 319939,
+      "date": "2026-12-31",
+      "image": "https://i.scdn.co/image/ab67616d00001e02158c72ad0003cb37ca0c9eff",
+      "apple": {
+        "url": "https://music.apple.com/us/album/since-u-been-gone/275765354?i=275765380&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8d/e7/24/8de72427-cabf-27c4-563f-5be2e83da122/mzaf_8282882240981789361.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "4kLLWz7srcuLKA7Et40PQR",
+      "name": "I Gotta Feeling",
+      "artist": "Black Eyed Peas",
+      "artistId": "1yxSLGMDHlW21z4YXirZDS",
+      "year": 2009,
+      "where": "in the US",
+      "days": 10,
+      "day": 294416,
+      "date": "2026-12-31",
+      "image": "https://i.scdn.co/image/ab67616d00001e020bd44f5ff9ecc99f7770acc5",
+      "apple": {
+        "url": "https://music.apple.com/us/album/i-gotta-feeling/1440768902?i=1440769310&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/88/5e/6a/885e6adb-f307-d849-a3e0-47280088b5a4/mzaf_12588254824919596992.plus.aac.p.m4a"
       }
     },
     {
@@ -5234,13 +5264,29 @@
       "artistId": "0p4nmQO2msCgU4IF37Wi3j",
       "year": 2003,
       "where": "in the UK",
-      "days": 9,
-      "day": 77058,
-      "date": "2026-12-30",
+      "days": 10,
+      "day": 86274,
+      "date": "2026-12-31",
       "image": "https://i.scdn.co/image/ab67616d00001e02f7ec724fbf97a30869d06240",
       "apple": {
         "url": "https://music.apple.com/us/album/im-with-you/315025768?i=315025828&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ef/1e/54/ef1e5406-eabd-fd30-ba25-cca051608367/mzaf_15345095558424127211.plus.aac.p.m4a"
+      }
+    },
+    {
+      "id": "20I6sIOMTCkB6w7ryavxtO",
+      "name": "Call Me Maybe",
+      "artist": "Carly Rae Jepsen",
+      "artistId": "6sFIWsNpZYqfjUpaCgueju",
+      "year": 2012,
+      "where": "worldwide",
+      "days": 12,
+      "day": 1360693,
+      "date": "2026-12-31",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d3ee4bf67c2ac2154006ad72",
+      "apple": {
+        "url": "https://music.apple.com/us/album/call-me-maybe/1442997662?i=1442997912&uo=4",
+        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/33/25/213325eb-dd81-d4a9-930c-ccf50b302b5f/mzaf_5834608989797619743.plus.aac.p.m4a"
       }
     },
     {
@@ -5250,77 +5296,2112 @@
       "artistId": "0ECwFtbIWEVNwjlrfc6xoL",
       "year": 1977,
       "where": "worldwide",
-      "days": 12,
-      "day": 1226308,
-      "date": "2026-12-30",
+      "days": 13,
+      "day": 1399218,
+      "date": "2026-12-31",
       "image": "https://i.scdn.co/image/ab67616d00001e024637341b9f507521afa9a778",
       "apple": {
         "url": "https://music.apple.com/us/album/hotel-california/635770200?i=635770202&uo=4",
         "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/7d/84/7b7d84d1-52e9-7fac-0a4b-8fde4dc5acaa/mzaf_3506302354204978680.plus.aac.p.m4a"
       }
-    },
+    }
+  ],
+  "albumSales": [
     {
-      "id": "0FLBNqc5oAiTt4J2e3fe3y",
-      "name": "Blurry",
-      "artist": "Puddle Of Mudd",
-      "artistId": "3dXaa6jwM7B52GZpaJEIr5",
-      "year": 2002,
-      "where": "in the US",
-      "days": 18,
-      "day": 319187,
-      "date": "2026-12-30",
-      "image": "https://i.scdn.co/image/ab67616d00001e0253cf4c30b11cf78c7bf6b793",
-      "apple": {
-        "url": "https://music.apple.com/us/album/blurry/1444117177?i=1444117488&uo=4",
-        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/7f/37/1d7f3748-70f3-9ec2-1c9f-8a51e31e0238/mzaf_13321834818973391780.plus.aac.p.m4a"
+      "albumId": "53OELuhrBiml1ns99FIfEN",
+      "name": "ARIRANG",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba4fa604f046ff824331f4f4",
+      "artist": "BTS",
+      "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
+      "date": "2026-04-04",
+      "units": 641000,
+      "weeks": 3,
+      "song": {
+        "id": "4g5eopb54XIaV2ciooY3St",
+        "albumId": "53OELuhrBiml1ns99FIfEN",
+        "name": "SWIM",
+        "artist": "BTS",
+        "artistId": "3Nrfpe0tUJi4K4DXYWgMUX",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ba4fa604f046ff824331f4f4",
+        "streams": 1161791871,
+        "apple": {
+          "url": "https://music.apple.com/us/album/swim/1885720384?i=1885720396&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c4/71/86/c47186f5-ac52-2be6-50e8-c78a056d6e58/mzaf_11269360122016579563.plus.aac.p.m4a"
+        }
       }
     },
     {
-      "id": "4LI7LqBRuXxLyEZ2fCQnit",
-      "name": "Out of Touch",
-      "artist": "Daryl Hall & John Oates",
-      "artistId": "77tT1kLj6mCWtFNqiOmP9H",
-      "year": 1985,
-      "where": "in the UK",
-      "days": 20,
-      "day": 105438,
-      "date": "2026-12-30",
-      "image": "https://i.scdn.co/image/ab67616d00001e020320feb23e4090969b931fac",
-      "apple": {
-        "url": "https://music.apple.com/us/album/out-of-touch/273750173?i=273750255&uo=4",
-        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/b6/d2/02b6d23a-156e-f2be-5641-82819c7bd9cd/mzaf_13495677814674132652.plus.aac.p.m4a"
+      "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+      "name": "you seem pretty sad for a girl so in love",
+      "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+      "artist": "Olivia Rodrigo",
+      "artistId": "1McMsnEElThX1knmY4oliG",
+      "date": "2026-06-27",
+      "units": 485000,
+      "weeks": 6,
+      "song": {
+        "id": "55pBIZO1cqoldeqpp5WR7H",
+        "albumId": "3WZZF72ihlKPZBS4zSsNHl",
+        "name": "the cure",
+        "artist": "Olivia Rodrigo",
+        "artistId": "1McMsnEElThX1knmY4oliG",
+        "image": "https://i.scdn.co/image/ab67616d00001e025cf234eeb7a2edf44bf64a46",
+        "streams": 780143911,
+        "apple": {
+          "url": "https://music.apple.com/us/album/the-cure/6779097512?i=6779097756&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fe/10/4b/fe104b51-350e-0d09-1293-e8b1bb35c4a0/mzaf_12526264002329817464.plus.aac.p.m4a"
+        }
       }
     },
     {
-      "id": "2uwnP6tZVVmTovzX5ELooy",
-      "name": "Power Trip",
+      "albumId": "0OAv7DCME2AV4q1KPO95HY",
+      "name": "ICEMAN",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "artist": "Drake",
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "date": "2026-05-30",
+      "units": 463000,
+      "weeks": 4,
+      "song": {
+        "id": "514joG57v4yKTsfQmz7stz",
+        "albumId": "0OAv7DCME2AV4q1KPO95HY",
+        "name": "Janice STFU",
+        "artist": "Drake",
+        "artistId": "3TVXtAsR1Inumwj472S9r4",
+        "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+        "streams": 467401555,
+        "apple": {
+          "url": "https://music.apple.com/us/album/janice-stfu/6769649287?i=6769649576&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c6/d7/d1/c6d7d1ec-84e6-ef8a-e02a-70d0ebb556be/mzaf_12941739828801829931.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "69BqE1V8Bzb9GCyeP1fFeR",
+      "name": "Kiss All The Time. Disco, Occasionally.",
+      "image": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38",
+      "artist": "Harry Styles",
+      "artistId": "6KImCVD70vtIoJWnq6nGn3",
+      "date": "2026-03-21",
+      "units": 430000,
+      "weeks": 2,
+      "song": {
+        "id": "7gtG45ieyQzKtNKobfLd49",
+        "albumId": "69BqE1V8Bzb9GCyeP1fFeR",
+        "name": "American Girls",
+        "artist": "Harry Styles",
+        "artistId": "6KImCVD70vtIoJWnq6nGn3",
+        "image": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38",
+        "streams": 381541199,
+        "apple": {
+          "url": "https://music.apple.com/us/album/american-girls/1870984032?i=1870984036&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/25/41/ca/2541ca67-332b-8491-2110-a8d1f6645640/mzaf_3738225504365022653.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "2fnkyn9EybagIoFJ7a13oz",
+      "name": "The Great Divide",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d879855b819250d3d00a1a38",
+      "artist": "Noah Kahan",
+      "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+      "date": "2026-05-09",
+      "units": 389000,
+      "weeks": 3,
+      "song": {
+        "id": "4ck9vo0gEmjVHWUb5q2rYe",
+        "albumId": "2fnkyn9EybagIoFJ7a13oz",
+        "name": "The Great Divide",
+        "artist": "Noah Kahan",
+        "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d879855b819250d3d00a1a38",
+        "streams": 285018103,
+        "apple": {
+          "url": "https://music.apple.com/us/album/the-great-divide/1872241079?i=1872241462&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d8/e7/df/d8e7df91-5127-a92d-4795-8798b73739d7/mzaf_10907213803260428535.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "46TYlDjLrEsOLFgxfxNiUy",
+      "name": "THIS & THAT",
+      "image": "https://i.scdn.co/image/ab67616d00001e0237f636fa384b48481241cbd3",
+      "artist": "Stray Kids",
+      "artistId": "2dIgFjalVxs4ThymZ67YCE",
+      "date": "2026-08-22",
+      "units": 369000,
+      "weeks": 1,
+      "song": {
+        "id": "7AN7dJCtHqbL7f76QGyraa",
+        "albumId": "46TYlDjLrEsOLFgxfxNiUy",
+        "name": "This & That",
+        "artist": "Stray Kids",
+        "artistId": "2dIgFjalVxs4ThymZ67YCE",
+        "image": "https://i.scdn.co/image/ab67616d00001e0237f636fa384b48481241cbd3",
+        "streams": 89435393,
+        "apple": {
+          "url": "https://music.apple.com/us/album/this-that/6781751949?i=6781751957&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/f5/b8/8df5b8a3-fe55-d7c7-3fae-2204f3d0c3b2/mzaf_5363118532112498639.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
+      "name": "petal",
+      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+      "artist": "Ariana Grande",
+      "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+      "date": "2026-08-15",
+      "units": 295000,
+      "weeks": 1,
+      "song": {
+        "id": "20jbSiX29FDX4oQxBXyUEi",
+        "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
+        "name": "hate that i made you love me",
+        "artist": "Ariana Grande",
+        "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+        "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+        "streams": 705701204,
+        "apple": {
+          "url": "https://music.apple.com/us/album/hate-that-i-made-you-love-me/1895420874?i=6763656725&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/cd/fb/65/cdfb65fe-7d80-abde-0153-d698d1e7bde1/mzaf_14991009929085569283.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "4jI9SU1GmpIVhHMuYZuvX7",
+      "name": "The Fall-Off",
+      "image": "https://i.scdn.co/image/ab67616d00001e0280788f104c780412212e97e3",
       "artist": "J. Cole",
       "artistId": "6l3HvQ5sa6mXTsMTB19rO5",
-      "year": 2013,
-      "where": "in the UK",
-      "days": 22,
-      "day": 74149,
-      "date": "2026-12-30",
-      "image": "https://i.scdn.co/image/ab67616d00001e02c1bb124f993488cf21b269fc",
-      "apple": {
-        "url": "https://music.apple.com/us/album/power-trip-feat-miguel/1529510479?i=1529510489&uo=4",
-        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a9/39/bb/a939bb21-8ccd-4d6e-269a-a1f7a459dca0/mzaf_13743459880089508221.plus.aac.p.m4a"
+      "date": "2026-02-21",
+      "units": 280000,
+      "weeks": 1,
+      "song": {
+        "id": "57ENogEkvFsU7Wmt3lvQMG",
+        "albumId": "4jI9SU1GmpIVhHMuYZuvX7",
+        "name": "Two Six",
+        "artist": "J. Cole",
+        "artistId": "6l3HvQ5sa6mXTsMTB19rO5",
+        "image": "https://i.scdn.co/image/ab67616d00001e0280788f104c780412212e97e3",
+        "streams": 78664591,
+        "apple": {
+          "url": "https://music.apple.com/us/album/two-six/1876341626?i=1876341629&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ce/5d/6c/ce5d6cde-7550-232d-f66f-ac28868f153b/mzaf_9313163297131305581.plus.aac.p.m4a"
+        }
       }
     },
     {
-      "id": "0ee1DiZF94NSqqpG0XHUzH",
-      "name": "Livin' On A Prayer",
-      "artist": "Bon Jovi",
-      "artistId": "58lV9VcRSjABbAbfWS6skp",
-      "year": 1987,
-      "where": "worldwide",
-      "days": 36,
-      "day": 1166515,
-      "date": "2026-12-30",
-      "image": "https://i.scdn.co/image/ab67616d00001e0249e6168f69625252689c2526",
-      "apple": {
-        "url": "https://music.apple.com/us/album/livin-on-a-prayer/1422954626?i=1422955211&uo=4",
-        "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/15/30/75153020-b7c4-7958-8907-4aa1b965dc24/mzaf_2377504467597068152.plus.aac.p.m4a"
+      "albumId": "6Eg6B1mgGj2dGLBajzsVpV",
+      "name": "GOLDEN HOUR : Part.5",
+      "image": "https://i.scdn.co/image/ab67616d00001e027e77585ffef632e51313b3e0",
+      "artist": "ATEEZ",
+      "artistId": "68KmkJeZGfwe1OUaivBa2L",
+      "date": "2026-07-11",
+      "units": 228000,
+      "weeks": 1,
+      "song": {
+        "id": "55UDXtbNJBAdTdUdbRu8T3",
+        "albumId": "6Eg6B1mgGj2dGLBajzsVpV",
+        "name": "BAD",
+        "artist": "ATEEZ",
+        "artistId": "68KmkJeZGfwe1OUaivBa2L",
+        "image": "https://i.scdn.co/image/ab67616d00001e027e77585ffef632e51313b3e0",
+        "streams": 139865094,
+        "apple": {
+          "url": "https://music.apple.com/us/album/bad/6770401924?i=6770401926&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ed/1e/3e/ed1e3e69-c85a-eeda-fb06-bc0146d71aad/mzaf_15637797788600386546.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "7x7rZk8fM299wJZSD7yy3n",
+      "name": "NITROUS",
+      "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": "2026-12-19",
+      "units": 207000,
+      "weeks": 1,
+      "song": {
+        "id": "0KZi2EIPlUGzm75Mcp9MGo",
+        "albumId": "7x7rZk8fM299wJZSD7yy3n",
+        "name": "VOGUE (feat. Tame Impala & FKA Twigs)",
+        "artist": "Don Toliver",
+        "artistId": "4Gso3d4CscCijv0lmajZWs",
+        "image": "https://i.scdn.co/image/ab67616d00001e027daa0908e25a26eb577f6f26",
+        "streams": 63524682,
+        "apple": {
+          "url": "https://music.apple.com/us/album/vogue-feat-tame-impala-fka-twigs/6844289979?i=6844289988&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/5b/56/265b567e-9913-a9ab-779d-500cc37ef82f/mzaf_54686034254126712.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "5UKj0Dge5ik5jw3JVjoxof",
+      "name": "GOLDEN HOUR : Part.6",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f69b1e29cd8a05310d40da38",
+      "artist": "ATEEZ",
+      "artistId": "68KmkJeZGfwe1OUaivBa2L",
+      "date": "2026-11-28",
+      "units": 195000,
+      "weeks": 1,
+      "song": {
+        "id": "19nXYWGmcxlCAEB9QUDKBu",
+        "albumId": "5UKj0Dge5ik5jw3JVjoxof",
+        "name": "Drip",
+        "artist": "ATEEZ",
+        "artistId": "68KmkJeZGfwe1OUaivBa2L",
+        "image": "https://i.scdn.co/image/ab67616d00001e02f69b1e29cd8a05310d40da38",
+        "streams": 37064361,
+        "apple": {
+          "url": "https://music.apple.com/us/album/drip/6819932396?i=6819932403&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3c/ed/7c/3ced7c5b-e640-5036-6aa9-32a6c91215e7/mzaf_3998516705617440073.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "5z7kqc5UFmtNfZb2Rw7zHy",
+      "name": "The Romantic",
+      "image": "https://i.scdn.co/image/ab67616d00001e02480a51630372b8399a1491d0",
+      "artist": "Bruno Mars",
+      "artistId": "0du5cEVh5yTK9QJze8zA0C",
+      "date": "2026-03-14",
+      "units": 186000,
+      "weeks": 1,
+      "song": {
+        "id": "6skX6In6VpLzev9epAUnpp",
+        "albumId": "5z7kqc5UFmtNfZb2Rw7zHy",
+        "name": "Risk It All",
+        "artist": "Bruno Mars",
+        "artistId": "0du5cEVh5yTK9QJze8zA0C",
+        "image": "https://i.scdn.co/image/ab67616d00001e02480a51630372b8399a1491d0",
+        "streams": 804478536,
+        "apple": {
+          "url": "https://music.apple.com/us/album/risk-it-all/1866732792?i=1866732797&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/61/fc/d7/61fcd7e8-ea20-2f90-3672-09516cd050e6/mzaf_12696195794831485731.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "0qcTG40luCgoKoSzw1YcUL",
+      "name": "WILD",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d0ac8e20d755ec8e64fb8e51",
+      "artist": "KATSEYE",
+      "artistId": "3c0gDdb9lhnHGFtP4prQpn",
+      "date": "2026-08-29",
+      "units": 170000,
+      "weeks": 1,
+      "song": {
+        "id": "3ouNEk0tv5TTi8VWMe1xbX",
+        "albumId": "0qcTG40luCgoKoSzw1YcUL",
+        "name": "Animal",
+        "artist": "KATSEYE",
+        "artistId": "3c0gDdb9lhnHGFtP4prQpn",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d0ac8e20d755ec8e64fb8e51",
+        "streams": 305413800,
+        "apple": {
+          "url": "https://music.apple.com/us/album/animal/6819456031?i=6819456043&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/42/2e/a5/422ea5fd-3b74-80c3-ea77-24f7588f20f0/mzaf_12106907367391966024.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "14l4mGBY4BJYi5TNJk9kV6",
+      "name": "Dandelion",
+      "image": "https://i.scdn.co/image/ab67616d00001e020c20b697b7cc3bfe3eb954bc",
+      "artist": "Ella Langley",
+      "artistId": "6BRxQ8cD3eqnrVj6WKDok8",
+      "date": "2026-04-25",
+      "units": 169000,
+      "weeks": 3,
+      "song": {
+        "id": "1REy2Bm9XrSoRMBKNXW69l",
+        "albumId": "14l4mGBY4BJYi5TNJk9kV6",
+        "name": "Choosin' Texas",
+        "artist": "Ella Langley",
+        "artistId": "6BRxQ8cD3eqnrVj6WKDok8",
+        "image": "https://i.scdn.co/image/ab67616d00001e020c20b697b7cc3bfe3eb954bc",
+        "streams": 938236081,
+        "apple": {
+          "url": "https://music.apple.com/us/album/choosin-texas/1895159736?i=6763094066&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6e/96/ae/6e96ae8d-68d9-e94d-f4d4-c03257caa658/mzaf_3951727552307418768.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "131x9G87mD0hP0hGZc9qYN",
+      "name": "OCTANE",
+      "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": "2026-02-14",
+      "units": 162000,
+      "weeks": 1,
+      "song": {
+        "id": "3B4cjvGlPvyBLNG3AzEgkZ",
+        "albumId": "131x9G87mD0hP0hGZc9qYN",
+        "name": "E85",
+        "artist": "Don Toliver",
+        "artistId": "4Gso3d4CscCijv0lmajZWs",
+        "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619",
+        "streams": 447316066,
+        "apple": {
+          "url": "https://music.apple.com/us/album/e85/1873328276?i=1873328279&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/17/68/e1/1768e109-c034-115d-affc-01a97c427142/mzaf_4718121937950048317.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "5jcUel1E0hvk7kay5f3eh1",
+      "name": "Cloud 9",
+      "image": "https://i.scdn.co/image/ab67616d00001e027aaa16a70802d0491ff00929",
+      "artist": "Megan Moroney",
+      "artistId": "5Ppie0uPnbnvGBYRwYmlt0",
+      "date": "2026-03-07",
+      "units": 147000,
+      "weeks": 1,
+      "song": {
+        "id": "0Jhn0GcdfZC8tNmy8AECz9",
+        "albumId": "5jcUel1E0hvk7kay5f3eh1",
+        "name": "6 Months Later",
+        "artist": "Megan Moroney",
+        "artistId": "5Ppie0uPnbnvGBYRwYmlt0",
+        "image": "https://i.scdn.co/image/ab67616d00001e027aaa16a70802d0491ff00929",
+        "streams": 125067453,
+        "apple": {
+          "url": "https://music.apple.com/us/album/6-months-later/1880181535?i=1880181811&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a9/e4/8b/a9e48b47-a50e-b041-f38b-05538da3c2fa/mzaf_4611026161429438557.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "4NvMwUFmY1dcDEgD8KoQjG",
+      "name": "With Heaven On Top",
+      "image": "https://i.scdn.co/image/ab67616d00001e026addb951ebfd51d72b42123f",
+      "artist": "Zach Bryan",
+      "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+      "date": "2026-01-24",
+      "units": 134000,
+      "weeks": 1,
+      "song": {
+        "id": "2jCJjRc9mz6VYBMhLy3H9i",
+        "albumId": "4NvMwUFmY1dcDEgD8KoQjG",
+        "name": "Plastic Cigarette",
+        "artist": "Zach Bryan",
+        "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+        "image": "https://i.scdn.co/image/ab67616d00001e026addb951ebfd51d72b42123f",
+        "streams": 139398727,
+        "apple": {
+          "url": "https://music.apple.com/us/album/plastic-cigarette/1867889943?i=1867890813&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/77/5f/28/775f289b-96a6-3481-193c-e6b769e2bae4/mzaf_10846248525460426384.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "1CWY6mfnuLlF4BKRLFcUDQ",
+      "name": "CONFESSIONS II",
+      "image": "https://i.scdn.co/image/ab67616d00001e022e45924aa55275c64280cada",
+      "artist": "Madonna",
+      "artistId": "6tbjWDEIzxoDsBA1FuhfPW",
+      "date": "2026-07-18",
+      "units": 134000,
+      "weeks": 1,
+      "song": {
+        "id": "1N9TjfdGlhVfmMSvWzoxy3",
+        "albumId": "1CWY6mfnuLlF4BKRLFcUDQ",
+        "name": "Bring Your Love",
+        "artist": "Madonna",
+        "artistId": "6tbjWDEIzxoDsBA1FuhfPW",
+        "image": "https://i.scdn.co/image/ab67616d00001e022e45924aa55275c64280cada",
+        "streams": 80015024,
+        "apple": {
+          "url": "https://music.apple.com/us/album/bring-your-love/1892545087?i=1892545227&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b4/7d/13/b47d131a-9ee7-048c-f3bb-daa916926b89/mzaf_4703301010996557634.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "0pFlE0rc68RS8f3UHzioQY",
+      "name": "The Real Me",
+      "image": "https://i.scdn.co/image/ab67616d00001e02df594136a4d46f1347159c21",
+      "artist": "Future",
+      "artistId": "1RyvyyTE3xzB2ZywiAwp0i",
+      "date": "2026-07-25",
+      "units": 131000,
+      "weeks": 1,
+      "song": {
+        "id": "5Rv0O0Bv90IqC97T68zesG",
+        "albumId": "0pFlE0rc68RS8f3UHzioQY",
+        "name": "California Girls",
+        "artist": "Future",
+        "artistId": "1RyvyyTE3xzB2ZywiAwp0i",
+        "image": "https://i.scdn.co/image/ab67616d00001e02df594136a4d46f1347159c21",
+        "streams": 28277209,
+        "apple": {
+          "url": "https://music.apple.com/us/album/california-girls/6790487991?i=6790488184&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/99/c7/0b99c7ab-09aa-e214-d4d5-87b3f6d4a8b8/mzaf_488498308014177763.plus.aac.p.m4a"
+        }
+      }
+    },
+    {
+      "albumId": "7hAEgpAEje0obsJ8SrJKg2",
+      "name": "Daughter from Hell (Deluxe)",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba327df7359f933cb8d686e0",
+      "artist": "Gracie Abrams",
+      "artistId": "4tuJ0bMpJh08umKkEXKUI5",
+      "date": "2026-08-01",
+      "units": 124000,
+      "weeks": 1,
+      "song": {
+        "id": "61Oyg0lrAOMjBpEStqfOZ1",
+        "albumId": "7hAEgpAEje0obsJ8SrJKg2",
+        "name": "Hit the Wall",
+        "artist": "Gracie Abrams",
+        "artistId": "4tuJ0bMpJh08umKkEXKUI5",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ba327df7359f933cb8d686e0",
+        "streams": 159942381,
+        "apple": {
+          "url": "https://music.apple.com/us/album/hit-the-wall/6827357170?i=6827357172&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/c4/5a/bac45a46-e0fe-a500-79b7-02bbe3467c96/mzaf_9764121017013093062.plus.aac.p.m4a"
+        }
+      }
+    }
+  ],
+  "albumLists": {
+    "global": [
+      "4Gqg391dMB9BA7pPW331Ag",
+      "3WZZF72ihlKPZBS4zSsNHl",
+      "53OELuhrBiml1ns99FIfEN",
+      "2yDFVH9CeOHt0sc9eI0aBs",
+      "2EAbXVmQUrylFiXVSQp6TJ",
+      "7ohb6ZBhMJDQy97UgWdoJz",
+      "7a0lnWtCz0eW15WsWu3dHQ",
+      "6A7uWpBb4nHbiBHWRlZi5f",
+      "7x7rZk8fM299wJZSD7yy3n",
+      "4hF2gTGuPYlykYuphDxi8J",
+      "0TSynllAnze7KMhv6J7W18",
+      "4Snp23EanbkhgtzUbrS0qF",
+      "14l4mGBY4BJYi5TNJk9kV6",
+      "3SAqWv4ugmAemxbnFemoXz",
+      "0OAv7DCME2AV4q1KPO95HY",
+      "131x9G87mD0hP0hGZc9qYN",
+      "69BqE1V8Bzb9GCyeP1fFeR",
+      "289GZwycrFReuNB706obBx",
+      "7aTDbTfkSxsYEipu8Z4TNl",
+      "2k4FmEtXR0WiDW0Ac2QArT",
+      "5z7kqc5UFmtNfZb2Rw7zHy",
+      "7l3EzPIUl4oaDr77IGQp7T",
+      "18ZBkv7H9aGiDhHVWeuuKv",
+      "7u2puM5UcBisapXsAMG5jA",
+      "0N2N0fNmfFL9PGIL67ziRw",
+      "0gWJ1CcNLmXTdlgT8e9QRp",
+      "3VVqkkiUqVklgPcC4dnYos",
+      "7a8QhNYgKmcaulK82zQjR5",
+      "4gvyJRNQPBb1kOWqwZjUYI",
+      "3ZN01xzenGMhWHdC5kfAe9"
+    ],
+    "us": [
+      "7x7rZk8fM299wJZSD7yy3n",
+      "1RijzUXg1jg93ghalGG7TP",
+      "0OAv7DCME2AV4q1KPO95HY",
+      "3WZZF72ihlKPZBS4zSsNHl",
+      "4gvyJRNQPBb1kOWqwZjUYI",
+      "7zpGwx2CIFkr5Ac54Htiw0",
+      "0TSynllAnze7KMhv6J7W18",
+      "7ohb6ZBhMJDQy97UgWdoJz",
+      "4Gqg391dMB9BA7pPW331Ag",
+      "1aTbw1kHvPGTPWratpM5io",
+      "131x9G87mD0hP0hGZc9qYN",
+      "14l4mGBY4BJYi5TNJk9kV6",
+      "3MG7Ev1JFfrwXKNCMxD5IK",
+      "6mk3WjnTzQ7MB8EpMU62ee",
+      "4hF2gTGuPYlykYuphDxi8J",
+      "7a0lnWtCz0eW15WsWu3dHQ",
+      "289GZwycrFReuNB706obBx",
+      "22sKPJ4HaJbLghwRQXac1u",
+      "2k4FmEtXR0WiDW0Ac2QArT",
+      "6BnsEGulWjyl063nGUQh9L",
+      "19cvoEE5d3pMkxLFL5TsAG",
+      "49Cx6ll4BOruqwiHoPVcIj",
+      "69BqE1V8Bzb9GCyeP1fFeR",
+      "0eLV4Eynr72vqdBRIhpoty",
+      "2EAbXVmQUrylFiXVSQp6TJ",
+      "2yDFVH9CeOHt0sc9eI0aBs",
+      "6Vl0W9hhq2weIuqYbUZJJE",
+      "71yBvOeRZ9os9LYFEy9eOk",
+      "0QM1NGOJHTmglnHriAsYzQ",
+      "7hAEgpAEje0obsJ8SrJKg2"
+    ],
+    "new": [
+      "4Gqg391dMB9BA7pPW331Ag",
+      "7ohb6ZBhMJDQy97UgWdoJz",
+      "7x7rZk8fM299wJZSD7yy3n",
+      "4Snp23EanbkhgtzUbrS0qF",
+      "3SAqWv4ugmAemxbnFemoXz",
+      "7l3EzPIUl4oaDr77IGQp7T",
+      "7u2puM5UcBisapXsAMG5jA",
+      "0N2N0fNmfFL9PGIL67ziRw",
+      "7hAEgpAEje0obsJ8SrJKg2",
+      "0xbUJSj0z43fgIUCEr3cmJ",
+      "6kHBJWK7kTEN7rAEygNtRw",
+      "6SdBkQwpmfVDUXBlQCDR2g",
+      "1RijzUXg1jg93ghalGG7TP",
+      "4r6kHpL8Ql8O6FvfvdjVwg",
+      "75RssKh5YwmTkNsgpnqZb2",
+      "1vr3ksphBtGJqiYQW1B9D9",
+      "7xrlTzov5hHcNG5czqyU3j",
+      "70wLpYzErK6NsJUhrJlh6o",
+      "2dYzdvprtQxTjRERTd4XsD",
+      "5KRoyDBAT9stJPcQiWesRW",
+      "6K8nnPXddVSTdHMsktYopP",
+      "3qlvAeKLG1MTdXSrHF2ktU",
+      "5U33S9N6sGJmMrtApJjulD",
+      "4laOetg1u38o933USAziuB",
+      "5zatWqIoVTwT3HzHvf1olD",
+      "642aznE6EwcuwiQM7Ja1gk",
+      "63hQRvjhWETTrfggl2B47g",
+      "49Cx6ll4BOruqwiHoPVcIj",
+      "0p8ffjfUhti3FSuXSMKmyb",
+      "0CuX5fFA0Pebt18mfRmQFy"
+    ]
+  },
+  "moreAlbums": [
+    {
+      "appleId": "1894997820",
+      "country": "us",
+      "albumId": "0TSynllAnze7KMhv6J7W18",
+      "name": "The Great Divide: The Last Of The Bugs",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c39789e2dbdad5af5736e07a",
+      "artist": "Noah Kahan",
+      "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+      "date": 1777075200000,
+      "year": 2026,
+      "streams": 2644860360,
+      "daily": {
+        "streams": 6293464,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Orbiter",
+        "apple": {
+          "url": "https://music.apple.com/us/album/orbiter/1894997820?i=6762757958&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/a9/34/62a93491-136b-4396-cacc-390f5e24f0a0/mzaf_16199650500860119333.plus.aac.p.m4a"
+        },
+        "id": "77fL8ATR0dpUDLI0XLmDBV",
+        "streams": 309358482,
+        "albumId": "0TSynllAnze7KMhv6J7W18",
+        "artist": "Noah Kahan",
+        "artistId": "2RQXRUsr4IW1f3mKyKsy4B",
+        "image": "https://i.scdn.co/image/ab67616d00001e02c39789e2dbdad5af5736e07a"
+      }
+    },
+    {
+      "appleId": "6844984231",
+      "country": "de",
+      "albumId": "4Snp23EanbkhgtzUbrS0qF",
+      "name": "Grand Theft Auto VI: Original Score",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f5c39659ecbfe9caadcd00b5",
+      "artist": "Justice",
+      "artistId": "1gR0gsQYfi6joyO1dlp76N",
+      "date": 1796947200000,
+      "year": 2026,
+      "streams": 323567462,
+      "daily": {
+        "streams": 5804882,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Flower In A Hurricane",
+        "apple": {
+          "url": "https://music.apple.com/de/album/flower-in-a-hurricane/6844984231?i=6844987233&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/41/1e/2b411e02-7f17-4c6c-e2fa-2cea1ad8d24d/mzaf_18415194819770605476.plus.aac.p.m4a"
+        },
+        "id": "0WEuqfPZ0VKCcvywq4BVEd",
+        "streams": 224040030,
+        "albumId": "4Snp23EanbkhgtzUbrS0qF",
+        "artist": "Justice",
+        "artistId": "1gR0gsQYfi6joyO1dlp76N",
+        "image": "https://i.scdn.co/image/ab67616d00001e02f5c39659ecbfe9caadcd00b5"
+      }
+    },
+    {
+      "appleId": "1895159736",
+      "country": "us",
+      "albumId": "14l4mGBY4BJYi5TNJk9kV6",
+      "name": "Dandelion",
+      "image": "https://i.scdn.co/image/ab67616d00001e020c20b697b7cc3bfe3eb954bc",
+      "artist": "Ella Langley",
+      "artistId": "6BRxQ8cD3eqnrVj6WKDok8",
+      "date": 1775779200000,
+      "year": 2026,
+      "streams": 2143082449,
+      "daily": {
+        "streams": 5470681,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Choosin' Texas",
+        "apple": {
+          "url": "https://music.apple.com/us/album/choosin-texas/1895159736?i=6763094066&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6e/96/ae/6e96ae8d-68d9-e94d-f4d4-c03257caa658/mzaf_3951727552307418768.plus.aac.p.m4a"
+        },
+        "id": "1REy2Bm9XrSoRMBKNXW69l",
+        "streams": 941061699,
+        "albumId": "14l4mGBY4BJYi5TNJk9kV6",
+        "artist": "Ella Langley",
+        "artistId": "6BRxQ8cD3eqnrVj6WKDok8",
+        "image": "https://i.scdn.co/image/ab67616d00001e020c20b697b7cc3bfe3eb954bc"
+      }
+    },
+    {
+      "appleId": "6842631346",
+      "country": "br",
+      "albumId": "3SAqWv4ugmAemxbnFemoXz",
+      "name": "No Sentimento em Brasília Vol. 2 (Ao Vivo)",
+      "image": "https://i.scdn.co/image/ab67616d00001e026df025801dd952d8b20bdeae",
+      "artist": "Felipe e Rodrigo",
+      "artistId": "7gZu6kPnY9enEi5FvgTO4F",
+      "date": 1797465600000,
+      "year": 2026,
+      "streams": 322625889,
+      "daily": {
+        "streams": 5454677,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Pós (Ao Vivo)",
+        "apple": {
+          "url": "https://music.apple.com/br/album/p%C3%B3s-ao-vivo/6842631346?i=6842631702&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/32/bd/9e/32bd9e43-18b9-6711-94c8-53b5c026eaba/mzaf_6795922141215959469.plus.aac.p.m4a"
+        },
+        "id": "2XCT6boK7AFba6av4NOIj7",
+        "streams": 172439063,
+        "albumId": "3SAqWv4ugmAemxbnFemoXz",
+        "artist": "Felipe e Rodrigo",
+        "artistId": "7gZu6kPnY9enEi5FvgTO4F",
+        "image": "https://i.scdn.co/image/ab67616d00001e026df025801dd952d8b20bdeae"
+      }
+    },
+    {
+      "appleId": "6769568449",
+      "country": "us",
+      "albumId": "0OAv7DCME2AV4q1KPO95HY",
+      "name": "ICEMAN",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c",
+      "artist": "Drake",
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "date": 1778803200000,
+      "year": 2026,
+      "streams": 2585799347,
+      "daily": {
+        "streams": 4770277,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Janice STFU",
+        "apple": {
+          "url": "https://music.apple.com/us/album/janice-stfu/6769568449?i=6769568596&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/a3/18/a2a31893-76db-627e-0985-6c720be140b4/mzaf_4732841734320991384.plus.aac.p.m4a"
+        },
+        "id": "514joG57v4yKTsfQmz7stz",
+        "streams": 468694619,
+        "albumId": "0OAv7DCME2AV4q1KPO95HY",
+        "artist": "Drake",
+        "artistId": "3TVXtAsR1Inumwj472S9r4",
+        "image": "https://i.scdn.co/image/ab67616d00001e02fe9d3ab9adb1d3b59835b81c"
+      }
+    },
+    {
+      "appleId": "1871258329",
+      "country": "us",
+      "albumId": "131x9G87mD0hP0hGZc9qYN",
+      "name": "OCTANE",
+      "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619",
+      "artist": "Don Toliver",
+      "artistId": "4Gso3d4CscCijv0lmajZWs",
+      "date": 1769731200000,
+      "year": 2026,
+      "streams": 2329792454,
+      "daily": {
+        "streams": 4529009,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "E85",
+        "apple": {
+          "url": "https://music.apple.com/us/album/e85/1871258329?i=1871258330&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/62/22/b1/6222b1cd-8d2b-f310-4529-aed80063d877/mzaf_13809479701156828516.plus.aac.p.m4a"
+        },
+        "id": "3B4cjvGlPvyBLNG3AzEgkZ",
+        "streams": 448341454,
+        "albumId": "131x9G87mD0hP0hGZc9qYN",
+        "artist": "Don Toliver",
+        "artistId": "4Gso3d4CscCijv0lmajZWs",
+        "image": "https://i.scdn.co/image/ab67616d00001e0225c28f3c9fbdbab1a88dd619"
+      }
+    },
+    {
+      "appleId": "1870984032",
+      "country": "us",
+      "albumId": "69BqE1V8Bzb9GCyeP1fFeR",
+      "name": "Kiss All The Time. Disco, Occasionally.",
+      "image": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38",
+      "artist": "Harry Styles",
+      "artistId": "6KImCVD70vtIoJWnq6nGn3",
+      "date": 1772755200000,
+      "year": 2026,
+      "streams": 1938019945,
+      "daily": {
+        "streams": 4365293,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "American Girls",
+        "apple": {
+          "url": "https://music.apple.com/us/album/american-girls/1870984032?i=1870984036&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/25/41/ca/2541ca67-332b-8491-2110-a8d1f6645640/mzaf_3738225504365022653.plus.aac.p.m4a"
+        },
+        "id": "7gtG45ieyQzKtNKobfLd49",
+        "streams": 382210950,
+        "albumId": "69BqE1V8Bzb9GCyeP1fFeR",
+        "artist": "Harry Styles",
+        "artistId": "6KImCVD70vtIoJWnq6nGn3",
+        "image": "https://i.scdn.co/image/ab67616d00001e0274959140f550b11049c18a38"
+      }
+    },
+    {
+      "appleId": "6773775032",
+      "country": "us",
+      "albumId": "289GZwycrFReuNB706obBx",
+      "name": "Oh yeah?",
+      "image": "https://i.scdn.co/image/ab67616d00001e024ea9ba86cd9506a004bab042",
+      "artist": "Steve Lacy",
+      "artistId": "57vWImR43h4CaDao012Ofp",
+      "date": 1784246400000,
+      "year": 2026,
+      "streams": 740477298,
+      "daily": {
+        "streams": 4315314,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "oh yeah?",
+        "apple": {
+          "url": "https://music.apple.com/us/album/oh-yeah/6773775032?i=6773775282&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3d/f4/e2/3df4e2b3-c8ec-5484-fdd1-5fe8a943014d/mzaf_5036834163941053775.plus.aac.p.m4a"
+        },
+        "id": "22NHkFYbgxB2Zirj29Gbp8",
+        "streams": 258152101,
+        "albumId": "289GZwycrFReuNB706obBx",
+        "artist": "Steve Lacy",
+        "artistId": "57vWImR43h4CaDao012Ofp",
+        "image": "https://i.scdn.co/image/ab67616d00001e024ea9ba86cd9506a004bab042"
+      }
+    },
+    {
+      "appleId": "1879902711",
+      "country": "mx",
+      "albumId": "7aTDbTfkSxsYEipu8Z4TNl",
+      "name": "DINASTÍA (DELUXE)",
+      "image": "https://i.scdn.co/image/ab67616d00001e028ff0dc6e03af2b4b83e9e274",
+      "artist": "Peso Pluma & Tito Double P",
+      "artistId": "12GqGscKJx3aE4t07u7eVZ",
+      "date": 1772064000000,
+      "year": 2026,
+      "streams": 3032401954,
+      "daily": {
+        "streams": 4254276,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "daño",
+        "apple": {
+          "url": "https://music.apple.com/mx/album/da%C3%B1o/1879902711?i=1879902733&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a5/a8/85/a5a88583-5f94-f48a-873b-80c184fc5583/mzaf_5454867634859125564.plus.aac.p.m4a"
+        },
+        "id": "136BeIIoBGrrU9fI1jbcDR",
+        "streams": 490987098,
+        "albumId": "7aTDbTfkSxsYEipu8Z4TNl",
+        "artist": "Peso Pluma & Tito Double P",
+        "artistId": "12GqGscKJx3aE4t07u7eVZ",
+        "image": "https://i.scdn.co/image/ab67616d00001e028ff0dc6e03af2b4b83e9e274"
+      }
+    },
+    {
+      "appleId": "1895420989",
+      "country": "us",
+      "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
+      "name": "petal",
+      "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7",
+      "artist": "Ariana Grande",
+      "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+      "date": 1785456000000,
+      "year": 2026,
+      "streams": 1580709290,
+      "daily": {
+        "streams": 4061017,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "hate that i made you love me",
+        "apple": {
+          "url": "https://music.apple.com/us/album/hate-that-i-made-you-love-me/1895420989?i=6763656876&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/41/f3/0241f307-2ec2-f817-3953-78df5f80f63d/mzaf_525670659940588152.plus.aac.p.m4a"
+        },
+        "id": "20jbSiX29FDX4oQxBXyUEi",
+        "streams": 707718436,
+        "albumId": "2k4FmEtXR0WiDW0Ac2QArT",
+        "artist": "Ariana Grande",
+        "artistId": "66CXWjxzNUsdJxJ2JdwvnR",
+        "image": "https://i.scdn.co/image/ab67616d00001e028baf677ee2d8dda6cc9fcbd7"
+      }
+    },
+    {
+      "appleId": "1866732792",
+      "country": "ph",
+      "albumId": "5z7kqc5UFmtNfZb2Rw7zHy",
+      "name": "The Romantic",
+      "image": "https://i.scdn.co/image/ab67616d00001e02480a51630372b8399a1491d0",
+      "artist": "Bruno Mars",
+      "artistId": "0du5cEVh5yTK9QJze8zA0C",
+      "date": 1772150400000,
+      "year": 2026,
+      "streams": 2202648905,
+      "daily": {
+        "streams": 3995511,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Risk It All",
+        "apple": {
+          "url": "https://music.apple.com/ph/album/risk-it-all/1866732792?i=1866732797&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/61/fc/d7/61fcd7e8-ea20-2f90-3672-09516cd050e6/mzaf_12696195794831485731.plus.aac.p.m4a"
+        },
+        "id": "6skX6In6VpLzev9epAUnpp",
+        "streams": 806172629,
+        "albumId": "5z7kqc5UFmtNfZb2Rw7zHy",
+        "artist": "Bruno Mars",
+        "artistId": "0du5cEVh5yTK9QJze8zA0C",
+        "image": "https://i.scdn.co/image/ab67616d00001e02480a51630372b8399a1491d0"
+      }
+    },
+    {
+      "appleId": "6838218688",
+      "country": "in",
+      "albumId": "7l3EzPIUl4oaDr77IGQp7T",
+      "name": "O.M: Operation Mole (Original Motion Picture Soundtrack)",
+      "image": "https://i.scdn.co/image/ab67616d00001e0245fb81a71a4d14daf94751d4",
+      "artist": "Sai Abhyankkar",
+      "artistId": "5jJrJU7VVmxQQLcLAmmxXc",
+      "date": 1795392000000,
+      "year": 2026,
+      "streams": 265908003,
+      "daily": {
+        "streams": 3830773,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Veezha Veera (From \"O.M: Operation Mole\")",
+        "apple": {
+          "url": "https://music.apple.com/in/album/veezha-veera-from-o-m-operation-mole/6838218688?i=6838218698&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/36/dd/a9/36dda928-1659-b048-a6ee-049b1b0bbe9c/mzaf_17564124432221102492.plus.aac.p.m4a"
+        },
+        "id": "2ch1SJBrQ4Q4j6kGDJfbPz",
+        "streams": 76240168,
+        "albumId": "7l3EzPIUl4oaDr77IGQp7T",
+        "artist": "Sai Abhyankkar",
+        "artistId": "5jJrJU7VVmxQQLcLAmmxXc",
+        "image": "https://i.scdn.co/image/ab67616d00001e0245fb81a71a4d14daf94751d4"
+      }
+    },
+    {
+      "appleId": "6769567568",
+      "country": "mx",
+      "albumId": "18ZBkv7H9aGiDhHVWeuuKv",
+      "name": "ACOMODO",
+      "image": "https://i.scdn.co/image/ab67616d00001e028cd8ee17cdc2cabc79d172b3",
+      "artist": "Tito Double P",
+      "artistId": "5eumcnUkdmGvkvcsx1WFNG",
+      "date": 1779926400000,
+      "year": 2026,
+      "streams": 2970300401,
+      "daily": {
+        "streams": 3436993,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "NADIE",
+        "apple": {
+          "url": "https://music.apple.com/mx/album/nadie/6769567568?i=6769568294&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/27/c7/c0/27c7c024-0cd6-3abf-ee7a-67347bb5d989/mzaf_1797354452798916820.plus.aac.p.m4a"
+        },
+        "id": "0NUJCxhbKt9l26312PZ3oD",
+        "streams": 612287784,
+        "albumId": "18ZBkv7H9aGiDhHVWeuuKv",
+        "artist": "Tito Double P",
+        "artistId": "5eumcnUkdmGvkvcsx1WFNG",
+        "image": "https://i.scdn.co/image/ab67616d00001e028cd8ee17cdc2cabc79d172b3"
+      }
+    },
+    {
+      "appleId": "6818244685",
+      "country": "gb",
+      "albumId": "7u2puM5UcBisapXsAMG5jA",
+      "name": "WOR$T GIRL IN AMERICA / wor$t man in america",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ae88eba898aaa0458dc2806b",
+      "artist": "Slayyyter",
+      "artistId": "4QM5QCHicznALtX885CnZC",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 626234269,
+      "daily": {
+        "streams": 3423088,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "DANCE...",
+        "apple": {
+          "url": "https://music.apple.com/gb/album/dance/6818244685?i=6818244706&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/50/6a/e4/506ae42d-fe10-cb02-23af-c786fff5b4b3/mzaf_1380139765429092407.plus.aac.p.m4a"
+        },
+        "id": "6Xp2Zm2sJLdODReZWBBifO",
+        "streams": 127412789,
+        "albumId": "7u2puM5UcBisapXsAMG5jA",
+        "artist": "Slayyyter",
+        "artistId": "4QM5QCHicznALtX885CnZC",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ae88eba898aaa0458dc2806b"
+      }
+    },
+    {
+      "appleId": "6830348828",
+      "country": "mx",
+      "albumId": "0N2N0fNmfFL9PGIL67ziRw",
+      "name": "ATRAVESAO",
+      "image": "https://i.scdn.co/image/ab67616d00001e020b70237f762198c2ae219fa9",
+      "artist": "Rey Quinto",
+      "artistId": "7EpdzasUopr1eDw9i66Of0",
+      "date": 1795046400000,
+      "year": 2026,
+      "streams": 135279869,
+      "daily": {
+        "streams": 3379504,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "ATRAVESAO",
+        "apple": {
+          "url": "https://music.apple.com/mx/album/atravesao/6830348828?i=6830348841&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/da/ec/ebdaecef-542e-2e19-3c09-fd0877d239e5/mzaf_4837223240115706821.plus.aac.p.m4a"
+        },
+        "id": "6U7pLc5fR5ksO2Ljl7Bgjo",
+        "streams": 63524841,
+        "albumId": "0N2N0fNmfFL9PGIL67ziRw",
+        "artist": "Rey Quinto",
+        "artistId": "7EpdzasUopr1eDw9i66Of0",
+        "image": "https://i.scdn.co/image/ab67616d00001e020b70237f762198c2ae219fa9"
+      }
+    },
+    {
+      "appleId": "6773420726",
+      "country": "de",
+      "albumId": "0gWJ1CcNLmXTdlgT8e9QRp",
+      "name": "KAYIP PERSONA",
+      "image": "https://i.scdn.co/image/ab67616d00001e0229728fe23025da14d5695ddb",
+      "artist": "BLOK3",
+      "artistId": "1GMwSpFzrLd12jUX15bHB6",
+      "date": 1780617600000,
+      "year": 2026,
+      "streams": 1362250866,
+      "daily": {
+        "streams": 3302062,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "KUSURA BAKMA",
+        "apple": {
+          "url": "https://music.apple.com/de/album/kusura-bakma/6773420726?i=6773421394&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e7/17/35/e7173579-2541-6bd0-7d08-00eefd7764a9/mzaf_2910705269148382834.plus.aac.p.m4a"
+        },
+        "id": "1mgoLJV5W6JSWanT5bgf3o",
+        "streams": 237641089,
+        "albumId": "0gWJ1CcNLmXTdlgT8e9QRp",
+        "artist": "BLOK3",
+        "artistId": "1GMwSpFzrLd12jUX15bHB6",
+        "image": "https://i.scdn.co/image/ab67616d00001e0229728fe23025da14d5695ddb"
+      }
+    },
+    {
+      "appleId": "1876715320",
+      "country": "mx",
+      "albumId": "3VVqkkiUqVklgPcC4dnYos",
+      "name": "DEPR</3$$ED MFKZ",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f1b7ee109bd8626cad94f478",
+      "artist": "Junior H & Gael Valenzuela",
+      "artistId": "7Gi6gjaWy3DxyilpF1a8Is",
+      "date": 1770854400000,
+      "year": 2026,
+      "streams": 1219638411,
+      "daily": {
+        "streams": 3001554,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "DEMENCIA",
+        "apple": {
+          "url": "https://music.apple.com/mx/album/demencia/1876715320?i=1876715333&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/99/1e/a7/991ea72d-c11a-9800-4a2d-39189c81b49a/mzaf_15756228915802612265.plus.aac.p.m4a"
+        },
+        "id": "3BAtCOv7easPy9xoZ4h9Ng",
+        "streams": 267273175,
+        "albumId": "3VVqkkiUqVklgPcC4dnYos",
+        "artist": "Junior H & Gael Valenzuela",
+        "artistId": "7Gi6gjaWy3DxyilpF1a8Is",
+        "image": "https://i.scdn.co/image/ab67616d00001e02f1b7ee109bd8626cad94f478"
+      }
+    },
+    {
+      "appleId": "1894271358",
+      "country": "es",
+      "albumId": "7a8QhNYgKmcaulK82zQjR5",
+      "name": "EL BAIFO",
+      "image": "https://i.scdn.co/image/ab67616d00001e027b84b5d956376cb8e55425f5",
+      "artist": "Quevedo",
+      "artistId": "52iwsT98xCoGgiGntTiR7K",
+      "date": 1776902400000,
+      "year": 2026,
+      "streams": 981460720,
+      "daily": {
+        "streams": 2894388,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "LA GRACIOSA",
+        "apple": {
+          "url": "https://music.apple.com/es/album/la-graciosa/1894271358?i=1894272112&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6a/2d/c2/6a2dc234-d6ae-cc90-66d4-f783bea14f5e/mzaf_2192027966791797708.plus.aac.p.m4a"
+        },
+        "id": "0TJYJrUDKQ1btt4g0Xwklw",
+        "streams": 237828096,
+        "albumId": "7a8QhNYgKmcaulK82zQjR5",
+        "artist": "Quevedo",
+        "artistId": "52iwsT98xCoGgiGntTiR7K",
+        "image": "https://i.scdn.co/image/ab67616d00001e027b84b5d956376cb8e55425f5"
+      }
+    },
+    {
+      "appleId": "6818209777",
+      "country": "us",
+      "albumId": "4gvyJRNQPBb1kOWqwZjUYI",
+      "name": "HABIBTI (FOMO)",
+      "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a",
+      "artist": "Drake",
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "date": 1790899200000,
+      "year": 2026,
+      "streams": 697074388,
+      "daily": {
+        "streams": 2350179,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "WNBA",
+        "apple": {
+          "url": "https://music.apple.com/us/album/wnba/6818209777?i=6818209784&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7c/8f/53/7c8f5394-dc26-95ed-3bb0-ca0df22034a9/mzaf_4170462674210180849.plus.aac.p.m4a"
+        },
+        "id": "5kuhuKFtFU0PXLN05ojJRW",
+        "streams": 81227251,
+        "albumId": "4gvyJRNQPBb1kOWqwZjUYI",
+        "artist": "Drake",
+        "artistId": "3TVXtAsR1Inumwj472S9r4",
+        "image": "https://i.scdn.co/image/ab67616d00001e022685b70af798b4f272c00d8a"
+      }
+    },
+    {
+      "appleId": "1871085677",
+      "country": "gb",
+      "albumId": "3ZN01xzenGMhWHdC5kfAe9",
+      "name": "THIS MUSIC MAY CONTAIN HOPE.",
+      "image": "https://i.scdn.co/image/ab67616d00001e0297c0928704e5a2bd8d4c5b90",
+      "artist": "RAYE",
+      "artistId": "5KKpBU5eC2tJDzf0wmlRp2",
+      "date": 1774569600000,
+      "year": 2026,
+      "streams": 1669961706,
+      "daily": {
+        "streams": 2266427,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "WHERE IS MY HUSBAND!",
+        "apple": {
+          "url": "https://music.apple.com/gb/album/where-is-my-husband/1871085677?i=1871085734&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/f9/4c/f2f94ca8-03eb-1283-42a3-d011a96ccd39/mzaf_9601548674983344066.plus.aac.p.m4a"
+        },
+        "id": "67m9nhQFZcgd0NaVHWpVLS",
+        "streams": 1185187403,
+        "albumId": "3ZN01xzenGMhWHdC5kfAe9",
+        "artist": "RAYE",
+        "artistId": "5KKpBU5eC2tJDzf0wmlRp2",
+        "image": "https://i.scdn.co/image/ab67616d00001e0297c0928704e5a2bd8d4c5b90"
+      }
+    },
+    {
+      "appleId": "6827357170",
+      "country": "us",
+      "albumId": "7hAEgpAEje0obsJ8SrJKg2",
+      "name": "Daughter from Hell (Deluxe)",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba327df7359f933cb8d686e0",
+      "artist": "Gracie Abrams",
+      "artistId": "4tuJ0bMpJh08umKkEXKUI5",
+      "date": 1795132800000,
+      "year": 2026,
+      "streams": 626921084,
+      "daily": {
+        "streams": 1883621,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Hit the Wall",
+        "apple": {
+          "url": "https://music.apple.com/us/album/hit-the-wall/6827357170?i=6827357172&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ba/c4/5a/bac45a46-e0fe-a500-79b7-02bbe3467c96/mzaf_9764121017013093062.plus.aac.p.m4a"
+        },
+        "id": "61Oyg0lrAOMjBpEStqfOZ1",
+        "streams": 160305634,
+        "albumId": "7hAEgpAEje0obsJ8SrJKg2",
+        "artist": "Gracie Abrams",
+        "artistId": "4tuJ0bMpJh08umKkEXKUI5",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ba327df7359f933cb8d686e0"
+      }
+    },
+    {
+      "appleId": "6838298907",
+      "country": "ca",
+      "albumId": "0xbUJSj0z43fgIUCEr3cmJ",
+      "name": "Area 51",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d5a957eac4e9a4aeb12f6c5c",
+      "artist": "Cheema Y & Gur Sidhu",
+      "artistId": "0uOUeC51AxGnP6hB8gurwt",
+      "date": 1795737600000,
+      "year": 2026,
+      "streams": 94357981,
+      "daily": {
+        "streams": 1838016,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Luxury",
+        "apple": {
+          "url": "https://music.apple.com/ca/album/luxury/6838298907?i=6838298913&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/30/49/e4/3049e409-8724-20ce-9f8e-36d704cdfc11/mzaf_1160221507768938598.plus.aac.p.m4a"
+        },
+        "id": "24FgmsNKBlFSke2I0odf5s",
+        "streams": 18122078,
+        "albumId": "0xbUJSj0z43fgIUCEr3cmJ",
+        "artist": "Cheema Y & Gur Sidhu",
+        "artistId": "0uOUeC51AxGnP6hB8gurwt",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d5a957eac4e9a4aeb12f6c5c"
+      }
+    },
+    {
+      "appleId": "6835544984",
+      "country": "it",
+      "albumId": "6kHBJWK7kTEN7rAEygNtRw",
+      "name": "PUROSANGUE",
+      "image": "https://i.scdn.co/image/ab67616d00001e02f7f95b53d9ce62ec31a29eec",
+      "artist": "Sfera Ebbasta",
+      "artistId": "23TFHmajVfBtlRx5MXqgoz",
+      "date": 1795132800000,
+      "year": 2026,
+      "streams": 117364291,
+      "daily": {
+        "streams": 1463977,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Lontano",
+        "apple": {
+          "url": "https://music.apple.com/it/album/lontano/6835544984?i=6835545171&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/de/8b/d5de8bd1-acb8-403f-5f7b-07276145bde9/mzaf_3300633916551667752.plus.aac.p.m4a"
+        },
+        "id": "4N2JequQMXHzZnJh0chyRj",
+        "streams": 29085104,
+        "albumId": "6kHBJWK7kTEN7rAEygNtRw",
+        "artist": "Sfera Ebbasta",
+        "artistId": "23TFHmajVfBtlRx5MXqgoz",
+        "image": "https://i.scdn.co/image/ab67616d00001e02f7f95b53d9ce62ec31a29eec"
+      }
+    },
+    {
+      "appleId": "6822944288",
+      "country": "us",
+      "albumId": "22sKPJ4HaJbLghwRQXac1u",
+      "name": "Young Manhood and Other Donatable Organs",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ba70a696fe52aadc49d9d63b",
+      "artist": "Zach Bryan",
+      "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+      "date": 1792108800000,
+      "year": 2026,
+      "streams": 205137087,
+      "daily": {
+        "streams": 1380309,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Lies (feat. Lana Del Rey)",
+        "apple": {
+          "url": "https://music.apple.com/us/album/lies-feat-lana-del-rey/6822944288?i=6822944296&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/91/e2/a4/91e2a43b-9724-fd7f-94ed-52ec2c3897a2/mzaf_12439316399550841263.plus.aac.p.m4a"
+        },
+        "id": "2T8ZVV7QlRrsCtXUiAoBuK",
+        "streams": 83585121,
+        "albumId": "22sKPJ4HaJbLghwRQXac1u",
+        "artist": "Zach Bryan",
+        "artistId": "40ZNYROS4zLfyyBSs2PGe2",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ba70a696fe52aadc49d9d63b"
+      }
+    },
+    {
+      "appleId": "1862634688",
+      "country": "us",
+      "albumId": "0QM1NGOJHTmglnHriAsYzQ",
+      "name": "The Way I Am",
+      "image": "https://i.scdn.co/image/ab67616d00001e02e07986c3e184a30283b94d61",
+      "artist": "Luke Combs",
+      "artistId": "718COspgdWOnwOFpJHRZHS",
+      "date": 1773964800000,
+      "year": 2026,
+      "streams": 822047779,
+      "daily": {
+        "streams": 1359135,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Be By You",
+        "apple": {
+          "url": "https://music.apple.com/us/album/be-by-you/1862634688?i=1862634805&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a1/3a/eb/a13aeb88-1a04-0f07-c062-02f1b18b8392/mzaf_7787513642053136740.plus.aac.p.m4a"
+        },
+        "id": "7aLndReanHBzpTGE5Am9H8",
+        "streams": 186855618,
+        "albumId": "0QM1NGOJHTmglnHriAsYzQ",
+        "artist": "Luke Combs",
+        "artistId": "718COspgdWOnwOFpJHRZHS",
+        "image": "https://i.scdn.co/image/ab67616d00001e02e07986c3e184a30283b94d61"
+      }
+    },
+    {
+      "appleId": "6842632023",
+      "country": "br",
+      "albumId": "6SdBkQwpmfVDUXBlQCDR2g",
+      "name": "Colecionando Momentos 💠 Vol. 1 (Ao Vivo)",
+      "image": "https://i.scdn.co/image/ab67616d00001e02da70204b0a6e5fa661c8ae24",
+      "artist": "Hugo & Guilherme",
+      "artistId": "1LIuN7ov1IBQDdLsU83ojl",
+      "date": 1797465600000,
+      "year": 2026,
+      "streams": 119256625,
+      "daily": {
+        "streams": 1304833,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "Flash (Ao Vivo)",
+        "apple": {
+          "url": "https://music.apple.com/br/album/flash-ao-vivo/6842632023?i=6842632037&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dc/9e/3b/dc9e3ba3-7a3d-0e8d-003f-51e036311ba3/mzaf_13143573775830130516.plus.aac.p.m4a"
+        },
+        "id": "23lz5DuHlrPLCs704va06z",
+        "streams": 87709546,
+        "albumId": "6SdBkQwpmfVDUXBlQCDR2g",
+        "artist": "Hugo & Guilherme",
+        "artistId": "1LIuN7ov1IBQDdLsU83ojl",
+        "image": "https://i.scdn.co/image/ab67616d00001e02da70204b0a6e5fa661c8ae24"
+      }
+    },
+    {
+      "appleId": "6827763091",
+      "country": "us",
+      "albumId": "6mk3WjnTzQ7MB8EpMU62ee",
+      "name": "BETTER OVER TIME",
+      "image": "https://i.scdn.co/image/ab67616d00001e02e21567d172db2bfc6d36e6a2",
+      "artist": "BigXthaPlug",
+      "artistId": "6qxpnaukVayrQn6ViNvu9I",
+      "date": 1793577600000,
+      "year": 2026,
+      "streams": 95666581,
+      "daily": {
+        "streams": 1193221,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "GIVE IT ALL",
+        "apple": {
+          "url": "https://music.apple.com/us/album/give-it-all/6827763091?i=6827763112&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/b7/6c/00b76c5c-43a7-fc76-722a-965d762d39fd/mzaf_12001723616121148819.plus.aac.p.m4a"
+        },
+        "id": "6MbhjBsn3wSrJpXow9OUSp",
+        "streams": 17567605,
+        "albumId": "6mk3WjnTzQ7MB8EpMU62ee",
+        "artist": "BigXthaPlug",
+        "artistId": "6qxpnaukVayrQn6ViNvu9I",
+        "image": "https://i.scdn.co/image/ab67616d00001e02e21567d172db2bfc6d36e6a2"
+      }
+    },
+    {
+      "appleId": "6800467151",
+      "country": "us",
+      "albumId": "19cvoEE5d3pMkxLFL5TsAG",
+      "name": "Mud",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fa3db827a24dd8dbaa1bf245",
+      "artist": "Remi Wolf",
+      "artistId": "0NB5HROxc8dDBXpkIi1v3d",
+      "date": 1791504000000,
+      "year": 2026,
+      "streams": 141826773,
+      "daily": {
+        "streams": 1063986,
+        "updated": "2026-12-28"
+      },
+      "song": {
+        "name": "Bottle",
+        "apple": {
+          "url": "https://music.apple.com/us/album/bottle/6800467151?i=6800467167&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2a/92/8c/2a928c95-cd00-80cc-fe17-5e2a62edad34/mzaf_16073099531074565950.plus.aac.p.m4a"
+        },
+        "id": "46qTAm0OtOb9xhXoftlyCT",
+        "streams": 28689203,
+        "albumId": "19cvoEE5d3pMkxLFL5TsAG",
+        "artist": "Remi Wolf",
+        "artistId": "0NB5HROxc8dDBXpkIi1v3d",
+        "image": "https://i.scdn.co/image/ab67616d00001e02fa3db827a24dd8dbaa1bf245"
+      }
+    },
+    {
+      "appleId": "6839383557",
+      "country": "us",
+      "albumId": "1RijzUXg1jg93ghalGG7TP",
+      "name": "FRESH",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c965434565e419d6d8f7ef3a",
+      "artist": "Lil Baby",
+      "artistId": "5f7VJjfbwm532GiveGC0ZK",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 172186108,
+      "daily": {
+        "streams": 908291,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Dead Fresh",
+        "apple": {
+          "url": "https://music.apple.com/us/album/dead-fresh/6839383557?i=6839383578&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e4/10/a2/e410a28f-6b17-74fe-2815-9b38521c26c8/mzaf_2274278128044382810.plus.aac.p.m4a"
+        },
+        "id": "5ZAMlvo6ZUjVRZOGu2bJib",
+        "streams": 120546029,
+        "albumId": "1RijzUXg1jg93ghalGG7TP",
+        "artist": "Lil Baby",
+        "artistId": "5f7VJjfbwm532GiveGC0ZK",
+        "image": "https://i.scdn.co/image/ab67616d00001e02c965434565e419d6d8f7ef3a"
+      }
+    },
+    {
+      "appleId": "6831560084",
+      "country": "ng",
+      "albumId": "4r6kHpL8Ql8O6FvfvdjVwg",
+      "name": "E-Mortal Boy",
+      "image": "https://i.scdn.co/image/ab67616d00001e02782a7a03d4e6ee8f27bf76fb",
+      "artist": "Rema",
+      "artistId": "46pWGuE3dSwY3bMMXGBvVS",
+      "date": 1795132800000,
+      "year": 2026,
+      "streams": 104862663,
+      "daily": {
+        "streams": 901044,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Oh No",
+        "apple": {
+          "url": "https://music.apple.com/ng/album/oh-no/6831560084?i=6831560102&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9f/8c/e0/9f8ce0e8-7a11-f629-01fb-2751532f3c9d/mzaf_3298224016595394809.plus.aac.p.m4a"
+        },
+        "id": "0LaEwjETwpdRaFoi6QXLZp",
+        "streams": 39070347,
+        "albumId": "4r6kHpL8Ql8O6FvfvdjVwg",
+        "artist": "Rema",
+        "artistId": "46pWGuE3dSwY3bMMXGBvVS",
+        "image": "https://i.scdn.co/image/ab67616d00001e02782a7a03d4e6ee8f27bf76fb"
+      }
+    },
+    {
+      "appleId": "6845812459",
+      "country": "pl",
+      "albumId": "75RssKh5YwmTkNsgpnqZb2",
+      "name": "Lost Media",
+      "image": "https://i.scdn.co/image/ab67616d00001e02b3a51d34b92181d0e0ac9e1f",
+      "artist": "Young Multi",
+      "artistId": "5CkZIA3WpaEFxp0wSjMzRI",
+      "date": 1796947200000,
+      "year": 2026,
+      "streams": 134413519,
+      "daily": {
+        "streams": 842009,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "Młody Manson",
+        "apple": {
+          "url": "https://music.apple.com/pl/album/m%C5%82ody-manson/6845812459?i=6845812801&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5e/e2/7d/5ee27d63-fd14-29ad-6230-c01482d17f29/mzaf_17009875562462471692.plus.aac.p.m4a"
+        },
+        "id": "2khnj1kS7t2uNoMGB44c3X",
+        "streams": 44035510,
+        "albumId": "75RssKh5YwmTkNsgpnqZb2",
+        "artist": "Young Multi",
+        "artistId": "5CkZIA3WpaEFxp0wSjMzRI",
+        "image": "https://i.scdn.co/image/ab67616d00001e02b3a51d34b92181d0e0ac9e1f"
+      }
+    },
+    {
+      "appleId": "6769556940",
+      "country": "us",
+      "albumId": "71yBvOeRZ9os9LYFEy9eOk",
+      "name": "MAID OF HONOUR",
+      "image": "https://i.scdn.co/image/ab67616d00001e02539bb112d7c970545dd971e3",
+      "artist": "Drake",
+      "artistId": "3TVXtAsR1Inumwj472S9r4",
+      "date": 1778803200000,
+      "year": 2026,
+      "streams": 631954951,
+      "daily": {
+        "streams": 784723,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Which One",
+        "apple": {
+          "url": "https://music.apple.com/us/album/which-one/6769556940?i=6769557056&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3a/be/72/3abe723d-b057-c9ef-3489-749e8508b322/mzaf_17455449590639538332.plus.aac.p.m4a"
+        },
+        "id": "5FMyXeZ0reYloRTiCkPprT",
+        "streams": 275256351,
+        "albumId": "71yBvOeRZ9os9LYFEy9eOk",
+        "artist": "Drake",
+        "artistId": "3TVXtAsR1Inumwj472S9r4",
+        "image": "https://i.scdn.co/image/ab67616d00001e02539bb112d7c970545dd971e3"
+      }
+    },
+    {
+      "appleId": "6781873059",
+      "country": "us",
+      "albumId": "1aTbw1kHvPGTPWratpM5io",
+      "name": "Don't Look Down",
+      "image": "https://i.scdn.co/image/ab67616d00001e028ff144c503dbe70a948ae5c3",
+      "artist": "Rod Wave",
+      "artistId": "45TgXXqMDdF8BkjA83OM7z",
+      "date": 1787875200000,
+      "year": 2026,
+      "streams": 182832787,
+      "daily": {
+        "streams": 747832,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Feed The Streets",
+        "apple": {
+          "url": "https://music.apple.com/us/album/feed-the-streets/6781873059?i=6781873309&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6f/79/b0/6f79b006-7177-173b-8190-3fa5e363ca1d/mzaf_2594752056593956937.plus.aac.p.m4a"
+        },
+        "id": "4As8AZygpYgp6Cu0IEx3VZ",
+        "streams": 23449239,
+        "albumId": "1aTbw1kHvPGTPWratpM5io",
+        "artist": "Rod Wave",
+        "artistId": "45TgXXqMDdF8BkjA83OM7z",
+        "image": "https://i.scdn.co/image/ab67616d00001e028ff144c503dbe70a948ae5c3"
+      }
+    },
+    {
+      "appleId": "6838294898",
+      "country": "fr",
+      "albumId": "1vr3ksphBtGJqiYQW1B9D9",
+      "name": "Rien à prouver",
+      "image": "https://i.scdn.co/image/ab67616d00001e02a3fd3672cd284a9eec06e1d6",
+      "artist": "Jul",
+      "artistId": "3IW7ScrzXmPvZhB27hmfgy",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 37959101,
+      "daily": {
+        "streams": 638608,
+        "updated": "2027-01-01"
+      },
+      "song": {
+        "name": "Ma préférée",
+        "apple": {
+          "url": "https://music.apple.com/fr/album/ma-pr%C3%A9f%C3%A9r%C3%A9e/6838294898?i=6838295334&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/e9/14/2fe914da-9600-2d34-1d9f-997f37aba3ef/mzaf_1605733434852230937.plus.aac.p.m4a"
+        },
+        "id": "3AwCviyAGjYBjeCYz5vWep",
+        "streams": 6919383,
+        "albumId": "1vr3ksphBtGJqiYQW1B9D9",
+        "artist": "Jul",
+        "artistId": "3IW7ScrzXmPvZhB27hmfgy",
+        "image": "https://i.scdn.co/image/ab67616d00001e02a3fd3672cd284a9eec06e1d6"
+      }
+    },
+    {
+      "appleId": "6841846828",
+      "country": "de",
+      "albumId": "7xrlTzov5hHcNG5czqyU3j",
+      "name": "Palmen aus Plastik 10",
+      "image": "https://i.scdn.co/image/ab67616d00001e025599bcb63ebed78ec3dece11",
+      "artist": "Bonez MC & RAF Camora",
+      "artistId": "1aS5tqEs9ci5P9KD9tZWa6",
+      "date": 1796601600000,
+      "year": 2026,
+      "streams": 23930109,
+      "daily": {
+        "streams": 599473,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Eines Tages",
+        "apple": {
+          "url": "https://music.apple.com/de/album/eines-tages/6841846828?i=6841847140&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/70/3f/70703f64-ec39-e660-9827-6fa72511aa95/mzaf_8043520788499722310.plus.aac.p.m4a"
+        },
+        "id": "4t0mOxeMPqr8DyJ5pMwum4",
+        "streams": 3814669,
+        "albumId": "7xrlTzov5hHcNG5czqyU3j",
+        "artist": "Bonez MC & RAF Camora",
+        "artistId": "1aS5tqEs9ci5P9KD9tZWa6",
+        "image": "https://i.scdn.co/image/ab67616d00001e025599bcb63ebed78ec3dece11"
+      }
+    },
+    {
+      "appleId": "6810715695",
+      "country": "us",
+      "albumId": "3MG7Ev1JFfrwXKNCMxD5IK",
+      "name": "Westside Whimsy",
+      "image": "https://i.scdn.co/image/ab67616d00001e0249bd89da3bd906d2f8406875",
+      "artist": "Jhené Aiko",
+      "artistId": "5ZS223C6JyBfXasXxrRqOk",
+      "date": 1789084800000,
+      "year": 2026,
+      "streams": 159517497,
+      "daily": {
+        "streams": 592879,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "So Good (feat. Kendrick Lamar)",
+        "apple": {
+          "url": "https://music.apple.com/us/album/so-good-feat-kendrick-lamar/6810715695?i=6810716062&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/20/78/dd/2078ddf0-de7d-f534-a4fd-476382ae012b/mzaf_13935165721871139669.plus.aac.p.m4a"
+        },
+        "id": "3Yd3J42s3GZaYty4Iy4ewT",
+        "streams": 49123313,
+        "albumId": "3MG7Ev1JFfrwXKNCMxD5IK",
+        "artist": "Jhené Aiko",
+        "artistId": "5ZS223C6JyBfXasXxrRqOk",
+        "image": "https://i.scdn.co/image/ab67616d00001e0249bd89da3bd906d2f8406875"
+      }
+    },
+    {
+      "appleId": "6824513570",
+      "country": "de",
+      "albumId": "70wLpYzErK6NsJUhrJlh6o",
+      "name": "WIR",
+      "image": "https://i.scdn.co/image/ab67616d00001e0297702f483912e125848da621",
+      "artist": "Helene Fischer",
+      "artistId": "7MzHPIXAqIOCnvK0sVY72W",
+      "date": 1796256000000,
+      "year": 2026,
+      "streams": 41051932,
+      "daily": {
+        "streams": 583314,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "WAS HAST DU MIT MIR GEMACHT",
+        "apple": {
+          "url": "https://music.apple.com/de/album/was-hast-du-mit-mir-gemacht/6824513570?i=6824513842&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/3d/12/e9/3d12e94d-febb-0ed2-5365-3702982a6518/mzaf_15703728775678995334.plus.aac.p.m4a"
+        },
+        "id": "6NhhZcnTA8ThjUfc1BPZY7",
+        "streams": 11194754,
+        "albumId": "70wLpYzErK6NsJUhrJlh6o",
+        "artist": "Helene Fischer",
+        "artistId": "7MzHPIXAqIOCnvK0sVY72W",
+        "image": "https://i.scdn.co/image/ab67616d00001e0297702f483912e125848da621"
+      }
+    },
+    {
+      "appleId": "6830737440",
+      "country": "fr",
+      "albumId": "2dYzdvprtQxTjRERTd4XsD",
+      "name": "M.I.L.S 4 (Deluxe Edition)",
+      "image": "https://i.scdn.co/image/ab67616d00001e0257a9b78bcbd7a14c909ac30b",
+      "artist": "Ninho",
+      "artistId": "6Te49r3A6f5BiIgBRxH7FH",
+      "date": 1795046400000,
+      "year": 2026,
+      "streams": 257692649,
+      "daily": {
+        "streams": 581160,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "LES DIAMANTS DE BOKASSA",
+        "apple": {
+          "url": "https://music.apple.com/fr/album/les-diamants-de-bokassa/6830737440?i=6830737809&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a9/9f/82/a99f82b9-4e6f-1432-71bb-3b816bcd2f77/mzaf_10693945123203795258.plus.aac.p.m4a"
+        },
+        "id": "6yXmg1fbFMNZCMIx69GRjN",
+        "streams": 69432479,
+        "albumId": "2dYzdvprtQxTjRERTd4XsD",
+        "artist": "Ninho",
+        "artistId": "6Te49r3A6f5BiIgBRxH7FH",
+        "image": "https://i.scdn.co/image/ab67616d00001e0257a9b78bcbd7a14c909ac30b"
+      }
+    },
+    {
+      "appleId": "6837477329",
+      "country": "ng",
+      "albumId": "5KRoyDBAT9stJPcQiWesRW",
+      "name": "Euphoria",
+      "image": "https://i.scdn.co/image/ab67616d00001e021085087833d95fabd9db53c9",
+      "artist": "Zinoleesky",
+      "artistId": "6Kp3KWPiVgi33DkJqo9T4g",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 43087812,
+      "daily": {
+        "streams": 537129,
+        "updated": "2026-12-29"
+      },
+      "song": {
+        "name": "Dantata",
+        "apple": {
+          "url": "https://music.apple.com/ng/album/dantata/6837477329?i=6837477335&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/29/89/812989f5-82f1-b500-49b4-6ae1db1c8a6e/mzaf_9062392558726190503.plus.aac.p.m4a"
+        },
+        "id": "10K0C7jyJTa14gQ15KsvFc",
+        "streams": 9168825,
+        "albumId": "5KRoyDBAT9stJPcQiWesRW",
+        "artist": "Zinoleesky",
+        "artistId": "6Kp3KWPiVgi33DkJqo9T4g",
+        "image": "https://i.scdn.co/image/ab67616d00001e021085087833d95fabd9db53c9"
+      }
+    },
+    {
+      "appleId": "6818133439",
+      "country": "de",
+      "albumId": "6K8nnPXddVSTdHMsktYopP",
+      "name": "FRIEDEN",
+      "image": "https://i.scdn.co/image/ab67616d00001e02e964b4a0485a5b131c2074d3",
+      "artist": "Sido",
+      "artistId": "4Yttlv9ndGjCDCVLqM7ACq",
+      "date": 1795651200000,
+      "year": 2026,
+      "streams": 73685654,
+      "daily": {
+        "streams": 525744,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "ISSA",
+        "apple": {
+          "url": "https://music.apple.com/de/album/issa/6818133439?i=6818133853&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/45/e3/81/45e381a9-5263-5a56-8c24-90213f4d232e/mzaf_2754825707459780682.plus.aac.p.m4a"
+        },
+        "id": "0vcaOLKvvJQgs6BCIShH6q",
+        "streams": 26567860,
+        "albumId": "6K8nnPXddVSTdHMsktYopP",
+        "artist": "Sido",
+        "artistId": "4Yttlv9ndGjCDCVLqM7ACq",
+        "image": "https://i.scdn.co/image/ab67616d00001e02e964b4a0485a5b131c2074d3"
+      }
+    },
+    {
+      "appleId": "6847547122",
+      "country": "pl",
+      "albumId": "3qlvAeKLG1MTdXSrHF2ktU",
+      "name": "I AM 2",
+      "image": "https://i.scdn.co/image/ab67616d00001e020b10e5a94902faf615a66bf4",
+      "artist": "MACAN",
+      "artistId": "5VKufGMVAZ6fs111xYNKnU",
+      "date": 1797552000000,
+      "year": 2026,
+      "streams": 7047847,
+      "daily": {
+        "streams": 517926,
+        "updated": "2026-12-28"
+      },
+      "song": {
+        "name": "Нас укроет ночь",
+        "apple": {
+          "url": "https://music.apple.com/pl/album/%D0%BD%D0%B0%D1%81-%D1%83%D0%BA%D1%80%D0%BE%D0%B5%D1%82-%D0%BD%D0%BE%D1%87%D1%8C/6847547122?i=6847547351&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cd/2e/5d/cd2e5d42-1580-591b-c4a7-6a6b5d045f4f/mzaf_11272816429267777940.plus.aac.p.m4a"
+        },
+        "id": "5TEH5CbkyeHzPYrtsKIS04",
+        "streams": 690303,
+        "albumId": "3qlvAeKLG1MTdXSrHF2ktU",
+        "artist": "MACAN",
+        "artistId": "5VKufGMVAZ6fs111xYNKnU",
+        "image": "https://i.scdn.co/image/ab67616d00001e020b10e5a94902faf615a66bf4"
+      }
+    },
+    {
+      "appleId": "6839169118",
+      "country": "tr",
+      "albumId": "5U33S9N6sGJmMrtApJjulD",
+      "name": "HER ŞEYE RAĞMEN GÜLÜMSE",
+      "image": "https://i.scdn.co/image/ab67616d00001e023944ef4e80a6625917f5b38e",
+      "artist": "Lvbel C5 & AKDO",
+      "artistId": "0V2oXYR7DtrZAEFeILRW2r",
+      "date": 1795737600000,
+      "year": 2026,
+      "streams": 27279729,
+      "daily": {
+        "streams": 507286,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "SALDIR SALDIR",
+        "apple": {
+          "url": "https://music.apple.com/tr/album/saldir-saldir/6839169118?i=6839169134&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9c/ab/ac/9cabacd5-d993-7a0e-d636-f130b668fbdc/mzaf_8127212374914544265.plus.aac.p.m4a"
+        },
+        "id": "5XRwp5CUoxLeL2ymbXEI7N",
+        "streams": 8042725,
+        "albumId": "5U33S9N6sGJmMrtApJjulD",
+        "artist": "Lvbel C5 & AKDO",
+        "artistId": "0V2oXYR7DtrZAEFeILRW2r",
+        "image": "https://i.scdn.co/image/ab67616d00001e023944ef4e80a6625917f5b38e"
+      }
+    },
+    {
+      "appleId": "6829839283",
+      "country": "it",
+      "albumId": "4laOetg1u38o933USAziuB",
+      "name": "Replay",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d7a28615046bb32106523f1d",
+      "artist": "Pinguini Tattici Nucleari",
+      "artistId": "6RdcIWVKYYzNzjQRd3oyHS",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 48714115,
+      "daily": {
+        "streams": 492767,
+        "updated": "2026-12-26"
+      },
+      "song": {
+        "name": "Sorry Scusa Lo Siento",
+        "apple": {
+          "url": "https://music.apple.com/it/album/sorry-scusa-lo-siento/6829839283?i=6829839293&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/16/76/b6/1676b6ca-bd01-4897-ab59-891527cb6b41/mzaf_8733596717953873016.plus.aac.p.m4a"
+        },
+        "id": "6Y1SibRCnVlbaa7dS8slzr",
+        "streams": 31831344,
+        "albumId": "4laOetg1u38o933USAziuB",
+        "artist": "Pinguini Tattici Nucleari",
+        "artistId": "6RdcIWVKYYzNzjQRd3oyHS",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d7a28615046bb32106523f1d"
+      }
+    },
+    {
+      "appleId": "6803703672",
+      "country": "us",
+      "albumId": "6BnsEGulWjyl063nGUQh9L",
+      "name": "All Eyes on Shiest",
+      "image": "https://i.scdn.co/image/ab67616d00001e02fa663110f1510b6db7767f5c",
+      "artist": "Pooh Shiesty",
+      "artistId": "5F1aAS1duwlzExnPs3l2Xe",
+      "date": 1787270400000,
+      "year": 2026,
+      "streams": 180137421,
+      "daily": {
+        "streams": 461200,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "FDO (Bonus)",
+        "apple": {
+          "url": "https://music.apple.com/us/album/fdo-bonus/6803703672?i=6803703943&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/eb/0e/11/eb0e112c-f08e-c231-ceba-6d3534e7b34b/mzaf_12890975668904112690.plus.aac.p.m4a"
+        },
+        "id": "6JBfPAlnz4nAjkTSKinOZ2",
+        "streams": 108623701,
+        "albumId": "6BnsEGulWjyl063nGUQh9L",
+        "artist": "Pooh Shiesty",
+        "artistId": "5F1aAS1duwlzExnPs3l2Xe",
+        "image": "https://i.scdn.co/image/ab67616d00001e02fa663110f1510b6db7767f5c"
+      }
+    },
+    {
+      "appleId": "6836010676",
+      "country": "it",
+      "albumId": "5zatWqIoVTwT3HzHvf1olD",
+      "name": "SANGHA",
+      "image": "https://i.scdn.co/image/ab67616d00001e02c83a00a622e6d3f74e6a7955",
+      "artist": "MACE",
+      "artistId": "7gjqZ8coFZimZDtdk04WP1",
+      "date": 1795737600000,
+      "year": 2026,
+      "streams": 33214098,
+      "daily": {
+        "streams": 443098,
+        "updated": "2026-12-27"
+      },
+      "song": {
+        "name": "Cattive abitudini 𑿠 (con Salmo, Colapesce)",
+        "apple": {
+          "url": "https://music.apple.com/it/album/cattive-abitudini-%F0%91%BF%A0-con-salmo-colapesce/6836010676?i=6836012807&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ee/91/db/ee91db26-8a90-c3a7-cf04-3185ba705ee9/mzaf_12672343706551164481.plus.aac.p.m4a"
+        },
+        "id": "7DE2ngDnQgLQM43PeKrAoG",
+        "streams": 4335754,
+        "albumId": "5zatWqIoVTwT3HzHvf1olD",
+        "artist": "MACE",
+        "artistId": "7gjqZ8coFZimZDtdk04WP1",
+        "image": "https://i.scdn.co/image/ab67616d00001e02c83a00a622e6d3f74e6a7955"
+      }
+    },
+    {
+      "appleId": "6842044292",
+      "country": "fr",
+      "albumId": "642aznE6EwcuwiQM7Ja1gk",
+      "name": "Intense",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cd367a4ad6c55ed16a72c263",
+      "artist": "Laylow",
+      "artistId": "0LnhY2fzptb0QEs5Q5gM7S",
+      "date": 1796342400000,
+      "year": 2026,
+      "streams": 21833892,
+      "daily": {
+        "streams": 380849,
+        "updated": "2026-12-27"
+      },
+      "song": {
+        "name": "INTENSE",
+        "apple": {
+          "url": "https://music.apple.com/fr/album/intense/6842044292?i=6842044307&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ef/60/5e/ef605e91-a23e-99e9-5bbe-b062316fcb71/mzaf_10730034559823341719.plus.aac.p.m4a"
+        },
+        "id": "0cfOjOqkcjZh4N61tKSyxp",
+        "streams": 2698821,
+        "albumId": "642aznE6EwcuwiQM7Ja1gk",
+        "artist": "Laylow",
+        "artistId": "0LnhY2fzptb0QEs5Q5gM7S",
+        "image": "https://i.scdn.co/image/ab67616d00001e02cd367a4ad6c55ed16a72c263"
+      }
+    },
+    {
+      "appleId": "6842982882",
+      "country": "de",
+      "albumId": "63hQRvjhWETTrfggl2B47g",
+      "name": "Gottlos",
+      "image": "https://i.scdn.co/image/ab67616d00001e02d14e77eb53495a24930f6277",
+      "artist": "Haftbefehl",
+      "artistId": "6ynopZPMBXcIGBI9M02Un5",
+      "date": 1797465600000,
+      "year": 2026,
+      "streams": 6659308,
+      "daily": {
+        "streams": 297108,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Bete für mich",
+        "apple": {
+          "url": "https://music.apple.com/de/album/bete-f%C3%BCr-mich/6842982882?i=6842983452&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/4a/c8/654ac831-e898-b15b-ed40-a896d78fbfb4/mzaf_16695607394425907480.plus.aac.p.m4a"
+        },
+        "id": "1gh1JndQsoiRxMr11fTm38",
+        "streams": 1275727,
+        "albumId": "63hQRvjhWETTrfggl2B47g",
+        "artist": "Haftbefehl",
+        "artistId": "6ynopZPMBXcIGBI9M02Un5",
+        "image": "https://i.scdn.co/image/ab67616d00001e02d14e77eb53495a24930f6277"
+      }
+    },
+    {
+      "appleId": "6848826140",
+      "country": "us",
+      "albumId": "49Cx6ll4BOruqwiHoPVcIj",
+      "name": "everything i said i am. / everything she said she is.",
+      "image": "https://i.scdn.co/image/ab67616d00001e02a5e8257968b743d278ee145b",
+      "artist": "YFN Lucci",
+      "artistId": "5Berubt6ysOy2LCMyqhmXP",
+      "date": 1797552000000,
+      "year": 2026,
+      "streams": 19698373,
+      "daily": {
+        "streams": 280459,
+        "updated": "2026-12-27"
+      },
+      "song": {
+        "name": "EXPOSED. (feat. Quavo)",
+        "apple": {
+          "url": "https://music.apple.com/us/album/exposed-feat-quavo/6848826140?i=6848827385&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/15/69/4f/15694fd0-887e-88e0-a572-6d23071415e5/mzaf_15732905613744271817.plus.aac.p.m4a"
+        },
+        "id": "3le7Bh75Gbow7Cg1xTAMuf",
+        "streams": 2649057,
+        "albumId": "49Cx6ll4BOruqwiHoPVcIj",
+        "artist": "YFN Lucci",
+        "artistId": "5Berubt6ysOy2LCMyqhmXP",
+        "image": "https://i.scdn.co/image/ab67616d00001e02a5e8257968b743d278ee145b"
+      }
+    },
+    {
+      "appleId": "6822764881",
+      "country": "de",
+      "albumId": "0p8ffjfUhti3FSuXSMKmyb",
+      "name": "Blüte 2",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ea831b16012125fa864ee2eb",
+      "artist": "Shindy",
+      "artistId": "5j21TGkrNEAJe3gG9VlS34",
+      "date": 1796256000000,
+      "year": 2026,
+      "streams": 62222792,
+      "daily": {
+        "streams": 253757,
+        "updated": "2026-12-28"
+      },
+      "song": {
+        "name": "40 Tage",
+        "apple": {
+          "url": "https://music.apple.com/de/album/40-tage/6822764881?i=6822765273&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2c/7b/09/2c7b096d-81dc-1e75-264b-704fd0095065/mzaf_14531768197001674238.plus.aac.p.m4a"
+        },
+        "id": "1Bds1PSumHSeVQFqIWc77p",
+        "streams": 22746321,
+        "albumId": "0p8ffjfUhti3FSuXSMKmyb",
+        "artist": "Shindy",
+        "artistId": "5j21TGkrNEAJe3gG9VlS34",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ea831b16012125fa864ee2eb"
+      }
+    },
+    {
+      "appleId": "6812744463",
+      "country": "es",
+      "albumId": "0CuX5fFA0Pebt18mfRmQFy",
+      "name": "LAPSUS",
+      "image": "https://i.scdn.co/image/ab67616d00001e02cf3f50065915bec6c9881738",
+      "artist": "Ultraligera",
+      "artistId": "5Vv5llyiK1nlME2UNDzPBB",
+      "date": 1795651200000,
+      "year": 2026,
+      "streams": 41686152,
+      "daily": {
+        "streams": 237451,
+        "updated": "2026-12-27"
+      },
+      "song": {
+        "name": "LAPSUS",
+        "apple": {
+          "url": "https://music.apple.com/es/album/lapsus/6812744463?i=6812744465&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a3/41/2b/a3412be1-597a-17a5-bd69-59ef6c21a609/mzaf_18279015349984734824.plus.aac.p.m4a"
+        },
+        "id": "5gaHUShVDYB2kn5s0xzIAi",
+        "streams": 14717197,
+        "albumId": "0CuX5fFA0Pebt18mfRmQFy",
+        "artist": "Ultraligera",
+        "artistId": "5Vv5llyiK1nlME2UNDzPBB",
+        "image": "https://i.scdn.co/image/ab67616d00001e02cf3f50065915bec6c9881738"
+      }
+    },
+    {
+      "appleId": "6774372200",
+      "country": "us",
+      "albumId": "0eLV4Eynr72vqdBRIhpoty",
+      "name": "Big Mama",
+      "image": "https://i.scdn.co/image/ab67616d00001e02bec305e102dfe43acb69c72f",
+      "artist": "Latto",
+      "artistId": "3MdXrJWsbVzdn6fe5JYkSQ",
+      "date": 1780012800000,
+      "year": 2026,
+      "streams": 164978445,
+      "daily": {
+        "streams": 232287,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Somebody",
+        "apple": {
+          "url": "https://music.apple.com/us/album/somebody/6774372200?i=6774372304&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/26/49/6e/26496e46-de09-c5f3-a75c-fbb271d2f5bb/mzaf_16969278025116322238.plus.aac.p.m4a"
+        },
+        "id": "1C6SEO2WKj3ud175hHAxKs",
+        "streams": 79685973,
+        "albumId": "0eLV4Eynr72vqdBRIhpoty",
+        "artist": "Latto",
+        "artistId": "3MdXrJWsbVzdn6fe5JYkSQ",
+        "image": "https://i.scdn.co/image/ab67616d00001e02bec305e102dfe43acb69c72f"
+      }
+    },
+    {
+      "appleId": "6848496869",
+      "country": "us",
+      "albumId": "7zpGwx2CIFkr5Ac54Htiw0",
+      "name": "Abominable",
+      "image": "https://i.scdn.co/image/ab67616d00001e02ad42e4ef4eff241161545ce1",
+      "artist": "Jeezy",
+      "artistId": "4yBK75WVCQXej1p04GWqxH",
+      "date": 1797552000000,
+      "year": 2026,
+      "streams": 4051541,
+      "daily": {
+        "streams": 191398,
+        "updated": "2026-12-30"
+      },
+      "song": {
+        "name": "Black N Blue",
+        "apple": {
+          "url": "https://music.apple.com/us/album/black-n-blue/6848496869?i=6848496873&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/20/7e/1a207e01-67f0-b108-2a96-7a641329ca98/mzaf_6868267472508107694.plus.aac.p.m4a"
+        },
+        "id": "5J5OH0Fy6RR8XTPxyhJ3If",
+        "streams": 940273,
+        "albumId": "7zpGwx2CIFkr5Ac54Htiw0",
+        "artist": "Jeezy",
+        "artistId": "4yBK75WVCQXej1p04GWqxH",
+        "image": "https://i.scdn.co/image/ab67616d00001e02ad42e4ef4eff241161545ce1"
+      }
+    },
+    {
+      "appleId": "6776432217",
+      "country": "us",
+      "albumId": "6Vl0W9hhq2weIuqYbUZJJE",
+      "name": "Heaven on Mars",
+      "image": "https://i.scdn.co/image/ab67616d00001e026003717c499ec27e0014dc40",
+      "artist": "NoCap",
+      "artistId": "4PNHuWkk4ee6R8WEhFVPf5",
+      "date": 1790899200000,
+      "year": 2026,
+      "streams": 20358484,
+      "daily": {
+        "streams": 115134,
+        "updated": "2026-12-31"
+      },
+      "song": {
+        "name": "Basic Burner",
+        "apple": {
+          "url": "https://music.apple.com/us/album/basic-burner/6776432217?i=6776432221&uo=4",
+          "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/cc/fd/1accfd32-91cd-abc3-5965-d3fe6a5377af/mzaf_2859530915404638638.plus.aac.p.m4a"
+        },
+        "id": "6hgy1ePsBparPtXwJyVzLI",
+        "streams": 3532967,
+        "albumId": "6Vl0W9hhq2weIuqYbUZJJE",
+        "artist": "NoCap",
+        "artistId": "4PNHuWkk4ee6R8WEhFVPf5",
+        "image": "https://i.scdn.co/image/ab67616d00001e026003717c499ec27e0014dc40"
       }
     }
   ]

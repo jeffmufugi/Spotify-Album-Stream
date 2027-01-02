@@ -186,7 +186,7 @@ struct Poster: View {
                     .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.45), .init(color: .black.opacity(0.62), location: 1)], startPoint: .top, endPoint: .bottom) }
                     .overlay(alignment: .bottomLeading) { Text(show.dayText.uppercased()).headline(32).foregroundStyle(.white).padding(14) }
                     .overlay(alignment: .topLeading) {
-                        if show.isNear { Text("DC / DMV").font(.mono(14)).foregroundStyle(.black).padding(.horizontal, 9).padding(.vertical, 5).background(.white.opacity(0.88), in: .capsule).padding(12) }
+                        if show.isNear { Text("DC / DMV").font(.mono(14)).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5).modifier(OnPicture(shape: Capsule())).padding(12) }
                     }
             }
             .accessibilityLabel("\(show.artist), \(show.dayText)")

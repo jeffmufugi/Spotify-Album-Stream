@@ -104,7 +104,7 @@ struct YouView: View {
                         Button { Links.open(video.url) } label: {
                             VStack(alignment: .leading, spacing: 1) {
                                 Picture(url: video.image).frame(width: 280, height: 157.5)
-                                    .overlay(alignment: .bottomTrailing) { IconView(.play, size: 14).frame(width: 40, height: 40).background(.white.opacity(0.9), in: .circle).padding(12) }
+                                    .overlay(alignment: .bottomTrailing) { GlassPlay(isPlaying: false, size: 34).padding(10) }
                                     .padding(.bottom, 8)
                                 Text(video.title).lineLimit(2).multilineTextAlignment(.leading)
                                 Text(video.artist).font(.mono(16, light: true)).foregroundStyle(.soft)

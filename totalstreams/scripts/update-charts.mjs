@@ -14,13 +14,15 @@ import { fetchFreeAlbum } from "../api/_freeAlbum.js";
 import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
 import { addAppleSongs, addFromAlbums } from "./apple-songs.mjs";
+import { fetchAlbumSales } from "./album-sales.mjs";
+import { updateNumberOnes } from "./number-ones.mjs";
 import { fetchComebacks } from "./comebacks.mjs";
 import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
 import { steady, steadyFetch } from "./steady.js";
 import { freshTotals } from "./totals.mjs";
-import { fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
+import { fetchAlbumLists, fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
@@ -322,6 +324,8 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     topSongs: withApple(topSongs),
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
     comebacks,
+    albumSales,
+    ...wider,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   await saveSimilar(similar);
@@ -330,6 +334,12 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
 
 const albums = await fetchTrending();
 const trending = albums.map(({ songs, ...album }) => album);
+// More of them to look through, worldwide, in the US and just out
+const wider = await fetchAlbumLists(trending).catch((error) => {
+  console.warn(`Kept last time's album lists. ${error.message}`);
+  const { albumLists, moreAlbums } = previous;
+  return { albumLists, moreAlbums };
+});
 // Old songs that only just reached the daily charts
 const comebacks = await fetchComebacks(previous.comebacks)
   .then((songs) => addAppleSongs(songs, previous.comebacks))
@@ -337,6 +347,12 @@ const comebacks = await fetchComebacks(previous.comebacks)
     console.warn(`Kept last time's comebacks. ${error.message}`);
     return previous.comebacks ?? [];
   });
+// The No. 1 albums, for album pages and the charts
+await updateNumberOnes().catch((error) => console.warn(`Kept last time's No. 1 albums. ${error.message}`));
+const albumSales = await fetchAlbumSales(previous.albumSales).catch((error) => {
+  console.warn(`Kept last time's album sales. ${error.message}`);
+  return previous.albumSales ?? [];
+});
 if (isDaily) {
   const { trendingSongs, topSongs, streamedAlbums } = await freshTotals(previous);
   const known = new Map([...previous.trending.map(({ song }) => song), ...previous.trendingSongs, ...previous.topSongs].filter((song) => song?.apple).map((song) => [song.id, song.apple]));
@@ -353,6 +369,8 @@ if (isDaily) {
     topSongs,
     streamedAlbums,
     comebacks,
+    albumSales,
+    ...wider,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);

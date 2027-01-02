@@ -13,7 +13,6 @@ const NAMES = [
   ["biggest song", "Stats"],
   ["more from", "More albums"],
   ["top songs", "Top songs"],
-  ["most listeners in", "Cities"],
   ["latest release", "Latest"],
   ["on tour", "Tour"],
   ["upcoming shows", "Tour"],
@@ -23,8 +22,6 @@ const NAMES = [
   ["albums", "Albums"],
   ["trending artists", "Artists"],
   ["or jump into one", "Matchups"],
-  // Culture
-  ["watch", "Watch"],
   // You, playlists and matches
   ["start with these", "Start"],
   ["who do you listen to", "Artists"],

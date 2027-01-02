@@ -10,7 +10,7 @@ const DAY = 24 * 60 * 60; // Seconds
 
 const isId = (id) => typeof id === "string" && /^[A-Za-z0-9]{22}$/.test(id);
 const escape = (text) => String(text).replace(/[&<>"']/g, (letter) => `&#${letter.charCodeAt(0)};`);
-const albums = new Map([...charts.newReleases, ...charts.topAlbums, ...charts.streamedAlbums, ...charts.trending].map((album) => [album.albumId, album]));
+const albums = new Map([...charts.newReleases, ...charts.topAlbums, ...charts.streamedAlbums, ...(charts.moreAlbums ?? []), ...charts.trending].map((album) => [album.albumId, album]));
 
 const ask = async (type, id) => {
   if (!isId(id)) throw new Error("Not an id");
