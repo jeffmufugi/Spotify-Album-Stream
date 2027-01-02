@@ -7,7 +7,7 @@ import { fetchVideos } from "./_youtube.js";
 // Vercel function behind /api/trendingvideos: this year's videos from YouTube's own music charts,
 // the most viewed first. It needs no key.
 const MAX_DAYS = 365; // Leaves out the classics, such as Christmas songs in December
-const MOST = 20;
+const MOST = 50;
 const PER_ARTIST = 2;
 const KEEP = 14 * 24 * 60 * 60; // Seconds
 

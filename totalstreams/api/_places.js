@@ -6,7 +6,7 @@ import { readChart } from "../src/dailyChart.js";
 // Spotify's daily top songs, worldwide and in the US, from Kworb. Covers come from Spotify's link previews, and
 // 30-second previews from Apple Music. All free, and part of [route].js, as /api/places.
 const PLACES = { global: "global", us: "us" };
-const MOST = 10;
+const MOST = 30;
 const APPLE_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/most-played/100/songs.json";
 const HEADERS = { "User-Agent": "music-stats-site/1.0" };
 const DAY = 24 * 60 * 60; // Seconds

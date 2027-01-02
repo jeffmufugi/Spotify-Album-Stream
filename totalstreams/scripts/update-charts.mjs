@@ -22,7 +22,7 @@ import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
 import { steady, steadyFetch } from "./steady.js";
 import { freshTotals } from "./totals.mjs";
-import { fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
+import { fetchAlbumLists, fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
 const HOST = "spotify23.p.rapidapi.com";
 const OUT = new URL("../src/charts.json", import.meta.url);
@@ -325,6 +325,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
     mix: withApple(mix).filter(({ apple }) => apple?.preview), // These are for playing
     comebacks,
     albumSales,
+    ...wider,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   await saveSimilar(similar);
@@ -333,6 +334,12 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
 
 const albums = await fetchTrending();
 const trending = albums.map(({ songs, ...album }) => album);
+// More of them to look through, worldwide, in the US and just out
+const wider = await fetchAlbumLists(trending).catch((error) => {
+  console.warn(`Kept last time's album lists. ${error.message}`);
+  const { albumLists, moreAlbums } = previous;
+  return { albumLists, moreAlbums };
+});
 // Old songs that only just reached the daily charts
 const comebacks = await fetchComebacks(previous.comebacks)
   .then((songs) => addAppleSongs(songs, previous.comebacks))
@@ -363,6 +370,7 @@ if (isDaily) {
     streamedAlbums,
     comebacks,
     albumSales,
+    ...wider,
   };
   await writeFile(OUT, JSON.stringify(next, null, 2) + "\n");
   console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);

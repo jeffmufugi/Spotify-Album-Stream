@@ -2,7 +2,8 @@
 // out in the past year, ranked by how many Spotify streams they get a day. Uses no RapidAPI requests, except for
 // albums too new for Kworb to list (see `count`).
 import { findByKey, findByName } from "../api/_artists.js";
-import { readList } from "../api/_daily.js";
+import { decode, readList } from "../api/_daily.js";
+import { matchSongs } from "../api/_freeAlbum.js";
 import { readChart } from "../src/dailyChart.js";
 import { steady, steadyFetch } from "./steady.js";
 
@@ -15,6 +16,9 @@ const FRESH = 8 * DAY;
 const UNLISTED = 2;
 const LEAST_COUNTRIES = 4;
 const AT_ONCE = 5;
+const LIST_SIZE = 30; // In each of the lists people can look through
+const NEW_WITHIN = 45 * DAY;
+const LOOKUPS = 10; // Albums in one request to Apple
 
 export const simplify = (text) =>
   text
@@ -48,11 +52,11 @@ const each = async (list, run) => {
 // Every recent album on the charts, with how many countries it's in.
 const fetchCandidates = async () => {
   const charts = await each(COUNTRIES, (country) =>
-    orNothing(ask(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/50/albums.json`).then((res) => res.json()))
+    orNothing(ask(`https://rss.marketingtools.apple.com/api/v2/${country}/music/most-played/${country === "us" ? 100 : 50}/albums.json`).then((res) => res.json()))
   );
   if (charts.filter(Boolean).length < COUNTRIES.length / 2) throw new Error("Most album charts didn't answer");
   const albums = new Map();
-  for (const entry of charts.flatMap((chart, index) => chart?.feed.results.map((entry) => ({ ...entry, country: COUNTRIES[index] })) ?? [])) {
+  for (const entry of charts.flatMap((chart, index) => chart?.feed.results.map((entry, place) => ({ ...entry, country: COUNTRIES[index], usPlace: COUNTRIES[index] === "us" ? place : undefined })) ?? [])) {
     if (!entry.artistId || Date.now() - Date.parse(entry.releaseDate) > MAX_AGE) continue;
     const album = albums.get(entry.id) ?? { ...entry, countries: 0 };
     album.countries += 1;
@@ -97,6 +101,8 @@ const findOnApple = async ({ id, country, name, artistName }) => {
   return other ? { appleId: String(other.collectionId), country: "us" } : { appleId: id, country };
 };
 
+let latest = []; // Every ranked album of the last fetchTrendingAlbums, for fetchAlbumLists
+
 // `count` finds an album Kworb doesn't list yet, with its streams so far, as { albumId, streams }.
 export const fetchTrendingAlbums = async (size, count) => {
   const candidates = await fetchCandidates();
@@ -117,7 +123,7 @@ export const fetchTrendingAlbums = async (size, count) => {
   for (const entry of candidates) {
     const artistId = artists.get(entry.id);
     const row = lists.has(artistId) && findAlbum(lists.get(artistId), entry.name);
-    if (row) ranked.push({ entry, artistId, albumId: row.id, daily: row.daily });
+    if (row) ranked.push({ entry, artistId, albumId: row.id, daily: row.daily, total: row.total, updated: lists.get(artistId).updated });
     else unlisted.push({ entry, artistId });
   }
 
@@ -133,8 +139,8 @@ export const fetchTrendingAlbums = async (size, count) => {
   }
 
   // An album can have more than one ID at Apple. The one in the most countries is kept.
-  const top = [...new Map(ranked.sort((a, b) => a.daily - b.daily || a.entry.countries - b.entry.countries).map((album) => [album.albumId, album])).values()].reverse().slice(0, size);
-  const albums = await each(top, async ({ entry, artistId, albumId, daily }) => {
+  latest = [...new Map(ranked.sort((a, b) => a.daily - b.daily || a.entry.countries - b.entry.countries).map((album) => [album.albumId, album])).values()].reverse();
+  const albums = await each(latest.slice(0, size), async ({ entry, artistId, albumId, daily }) => {
     const look = await orNothing(fetchLook(albumId));
     if (!look) return null; // Better one album short than no update
     return {
@@ -149,4 +155,72 @@ export const fetchTrendingAlbums = async (size, count) => {
     };
   });
   return albums.filter(Boolean);
+};
+
+// The IDs in each list, from number one down: the most streamed worldwide, what's played most in the US (Apple's
+// own order), and the most streamed of what just came out.
+export const pickLists = (ranked, now = Date.now()) => {
+  const idsOf = (albums) => albums.slice(0, LIST_SIZE).map(({ albumId }) => albumId);
+  return {
+    global: idsOf(ranked),
+    us: idsOf(ranked.filter(({ entry }) => entry.usPlace !== undefined).sort((a, b) => a.entry.usPlace - b.entry.usPlace)),
+    new: idsOf(ranked.filter(({ entry }) => now - Date.parse(entry.releaseDate) < NEW_WITHIN)),
+  };
+};
+
+// Each album's most streamed song that has a preview, by the album's ID. One request to Apple for every few albums.
+const findHits = async (albums) => {
+  const groups = Object.values(Object.groupBy(albums, ({ entry }) => entry.country)).flatMap((same) =>
+    Array.from({ length: Math.ceil(same.length / LOOKUPS) }, (_, index) => same.slice(index * LOOKUPS, (index + 1) * LOOKUPS))
+  );
+  const tracks = [];
+  for (const group of groups) {
+    const params = new URLSearchParams({ id: group.map(({ entry }) => entry.id).join(), entity: "song", limit: "200", country: group[0].entry.country });
+    const answer = await orNothing(ask(`https://itunes.apple.com/lookup?${params}`).then((res) => res.json()));
+    tracks.push(...(answer?.results ?? []).filter(({ kind, previewUrl }) => kind === "song" && previewUrl));
+  }
+  const pages = new Map(await each([...new Set(albums.map(({ artistId }) => artistId))], async (id) => [
+    id,
+    await orNothing(ask(`https://kworb.net/spotify/artist/${id}_songs.html`).then((res) => res.text()).then(readList)),
+  ]));
+  return new Map(albums.flatMap(({ entry, artistId, albumId }) => {
+    const songs = tracks
+      .filter(({ collectionId }) => String(collectionId) === entry.id)
+      .map(({ trackName, trackViewUrl, previewUrl }) => ({ name: trackName, apple: { url: trackViewUrl, preview: previewUrl } }));
+    const [hit] = matchSongs(songs, pages.get(artistId)?.rows ?? []).sort((a, b) => b.streams - a.streams);
+    return hit ? [[albumId, hit]] : [];
+  }));
+};
+
+// More albums than the top ones, to look through by place: { albumLists, moreAlbums }, without the ones in `trending`.
+// Call it after fetchTrendingAlbums. Albums nobody can hear are left out.
+export const fetchAlbumLists = async (trending) => {
+  const known = new Set(trending.map(({ albumId }) => albumId));
+  const lists = pickLists(latest);
+  const wanted = new Set(Object.values(lists).flat());
+  const more = latest.filter(({ albumId, total }) => wanted.has(albumId) && !known.has(albumId) && total);
+  const hits = await findHits(more);
+  const moreAlbums = (await each(more.filter(({ albumId }) => hits.has(albumId)), async ({ entry, artistId, albumId, daily, total, updated }) => {
+    const look = await orNothing(fetchLook(albumId));
+    if (!look) return null;
+    const artist = entry.artistName;
+    return {
+      appleId: entry.id,
+      country: entry.country,
+      albumId,
+      ...look,
+      name: decode(look.name),
+      artist,
+      artistId,
+      date: Date.parse(entry.releaseDate),
+      year: Number(entry.releaseDate.slice(0, 4)),
+      streams: total,
+      daily: { streams: daily, updated },
+      song: { ...hits.get(albumId), albumId, artist, artistId, image: look.image },
+    };
+  })).filter(Boolean);
+  for (const { albumId } of moreAlbums) known.add(albumId);
+  const albumLists = Object.fromEntries(Object.entries(lists).map(([name, ids]) => [name, ids.filter((id) => known.has(id))]));
+  if (albumLists.global.length < 15 || albumLists.us.length < 10) throw new Error("Too few albums for the lists");
+  return { albumLists, moreAlbums };
 };

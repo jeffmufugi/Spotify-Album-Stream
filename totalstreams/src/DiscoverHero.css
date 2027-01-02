@@ -375,6 +375,40 @@
   list-style: none;
 }
 
+/* Back and on, beside the pause button. */
+.dh-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dh .dh-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dh .dh-step:hover {
+  background: var(--ink);
+  color: #f2f2f2;
+}
+
+.dh .dh-step svg {
+  rotate: 45deg;
+}
+
+.dh .dh-step.is-back svg {
+  rotate: 225deg;
+}
+
+.dh .hp-pause {
+  margin: 0 6px 0 0;
+}
+
 .dh-next .hp-progress {
   margin-bottom: 12px;
 }
