@@ -4,7 +4,7 @@ import AddButton from "./AddButton";
 import { getJson } from "./api";
 import ArtistLinks from "./ArtistLinks";
 import browserStore from "./browserStore";
-import { alsoOf, lineUp, nextFrom, randomFrom } from "./meetArtists.js";
+import { alsoLiked, lineUp, nextFrom, randomFrom } from "./meetArtists.js";
 import PlayMark from "./PlayMark";
 import { usePlaylists } from "./playlistStore";
 import { RateSong } from "./RateLine";
@@ -26,7 +26,7 @@ const fetchNew = async () => {
   return data;
 };
 
-// Smaller artists, one at a time, by way of a big one the visitor already likes: who they are, why them, and a song. Keeping the
+// Smaller artists, one at a time, by way of a big one the visitor already likes: who they are and a song. Keeping the
 // song asks for a rating, and steers who comes next. Anyone they've met doesn't come back.
 export default function NewToYou({ preview }) {
   const [near, isNear] = useNear("new");
@@ -58,8 +58,7 @@ export default function NewToYou({ preview }) {
   const { guide, id } = now;
   const artist = data.artists[id];
   const song = toSong(artist.song);
-  const also = alsoOf(id, guide, guides);
-  const star = guide.past?.[id];
+  const also = alsoLiked(id, guide, guides, new Set(mine));
   const isPlaying = preview.url === song.preview;
   const isKept = saved.some((one) => one.id === song.id);
   const go = (next) => {
@@ -114,10 +113,7 @@ export default function NewToYou({ preview }) {
           </span>
         </button>
         <div className="ny-text">
-          <p className="ny-say" aria-live="polite"><span>You like {guide.name}?</span> <strong>Hear <ArtistLinks name={artist.name} id={id} />.</strong></p>
-          <p className="ny-why">
-            {star ? <>Closer to {guide.name} than <b>{star}</b> is.</> : also ? <>Fans of <b>{also.name}</b> play them too.</> : <>Fans of {guide.name} play them too.</>}
-          </p>
+          <p className="ny-say" aria-live="polite"><span>You like {guide.name}{also && ` and ${also.name}`}?</span> <strong>Hear <ArtistLinks name={artist.name} id={id} />.</strong></p>
           <div className="ap-links ny-do">
             <AddButton song={song} label="library" className="is-main" onAdd={() => go(now)} />
             <button type="button" onClick={move}><span>{isKept ? "who's next" : "not for me"}</span> <span aria-hidden="true">→</span></button>
