@@ -1,0 +1,361 @@
+/* New to you, on Discover: a strip of big artists to pick from, and one smaller artist at a time. */
+.ny-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px calc(2 * var(--gap));
+}
+
+.ny-small {
+  color: #6b6b6b;
+  font-size: var(--text-small);
+}
+
+.hp .ny-shuffle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  color: var(--ink);
+  font-size: var(--text-small);
+}
+
+.ny-top .ny-small {
+  margin-left: auto;
+}
+
+.ny-shuffle svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* As tall as it will be, so the page below stays still */
+.ny.is-empty {
+  min-height: 700px;
+}
+
+/* A slice of each photo, and the picked one opens up */
+.ny-strip {
+  display: flex;
+  gap: 4px;
+  height: 168px;
+  margin-top: 20px;
+}
+
+.hp .ny-strip button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: #222;
+  color: #fff;
+  text-align: left;
+  transition: flex-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: ny-in 0.45s var(--wait, 0ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.hp .ny-strip [aria-pressed="true"] {
+  flex-grow: 3.6;
+}
+
+.ny-strip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  filter: grayscale(1) brightness(0.62);
+  transition: filter 0.4s ease;
+}
+
+.ny-strip [aria-pressed="true"] img {
+  filter: brightness(0.85);
+}
+
+/* Written up the slice, and across once it's open */
+.ny-strip span {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  max-height: calc(100% - 24px);
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 50%);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+.ny-strip [aria-pressed="true"] span {
+  right: 12px;
+  left: 14px;
+  font-size: 22px;
+  writing-mode: horizontal-tb;
+  transform: none;
+  animation: ny-in 0.4s 0.2s backwards;
+}
+
+.ny-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: calc(2.5 * var(--gap));
+  align-items: center;
+  margin-top: 18px;
+}
+
+.hp .ny-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 1.3;
+  background: #ddd;
+  color: #fff;
+  text-align: left;
+  animation: ny-open 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.ny-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%; /* Faces are near the top */
+  animation: ny-settle 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes ny-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ny-settle {
+  from {
+    scale: 1.15;
+  }
+}
+
+.ny-song {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 70px 18px 18px;
+  background: linear-gradient(rgb(0 0 0 / 0%), rgb(0 0 0 / 72%));
+}
+
+.ny-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: var(--ink);
+  transition: scale 0.25s ease;
+}
+
+.ny-track {
+  min-width: 0;
+  font-size: var(--text-small);
+}
+
+.ny-track > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ny-track b {
+  font-family: Inter, sans-serif;
+  font-size: clamp(18px, 1.5vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.ny-text {
+  min-width: 0;
+}
+
+.ny-text > * {
+  animation: ny-in 0.5s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes ny-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.ny-say {
+  font-family: Inter, sans-serif;
+  font-size: clamp(34px, 4.6vw, 92px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.ny-say > * {
+  display: block;
+  font-weight: inherit;
+}
+
+.ny-say > span {
+  color: #8a8a8a;
+}
+
+.hp .ny-say strong * {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.ny-why {
+  margin-top: 16px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(19px, 1.6vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ny-why b {
+  color: rgb(80 118 0);
+  font-weight: inherit;
+}
+
+.ny-text .ny-from {
+  margin-top: 14px;
+}
+
+.hp .ny-do {
+  margin: 18px 0 8px;
+  padding: 0;
+}
+
+.ny-do .hp-mark {
+  margin-right: 8px;
+}
+
+@media (hover: hover) {
+  .ny-photo:hover .ny-play {
+    scale: 1.1;
+  }
+
+  .ny-strip button:hover img {
+    filter: brightness(0.85);
+  }
+}
+
+@media (max-width: 760px) {
+  .ny.is-empty {
+    min-height: 860px;
+  }
+
+  .ny-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .ny-top .ny-small {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .ny-strip {
+    height: 132px;
+    margin: 12px calc(-1 * var(--gap)) 0;
+    padding: 0 var(--gap);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ny-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hp .ny-strip button {
+    flex: 0 0 50px;
+    transition: flex-basis 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .hp .ny-strip [aria-pressed="true"] {
+    flex-basis: 168px;
+  }
+
+  .ny-why {
+    margin-top: 12px;
+  }
+
+  .hp .ny-do {
+    flex-wrap: nowrap;
+    margin-top: 14px;
+  }
+
+  .hp .ny-do button {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  .ny-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 12px;
+  }
+
+  .hp .ny-photo {
+    aspect-ratio: 1.4;
+  }
+
+  .ny-text {
+    min-height: 310px; /* So the page below stays where it is */
+  }
+
+  .ny-say {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp .ny-photo,
+  .ny-photo img,
+  .hp .ny-strip button,
+  .ny-text > *,
+  .ny-strip [aria-pressed="true"] span {
+    animation: none;
+  }
+
+  .hp .ny-strip button,
+  .ny-strip img,
+  .ny-play {
+    transition: none;
+  }
+}

@@ -1,17 +1,4 @@
-/* The year's biggest No. 1s, on Discover: a wall of covers, each as big as what it sold, and the chosen one's story beside it. */
-.bw-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px calc(2 * var(--gap));
-}
-
-.bw-small {
-  color: #6b6b6b;
-  font-size: var(--text-small);
-}
-
+/* The year's biggest No. 1s, in Discover's charts: a wall of covers, each as big as what it sold, and the chosen one's story beside it. */
 .bw-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
@@ -144,11 +131,6 @@
     z-index: 3;
     scale: 1.05;
   }
-}
-
-.bw-from {
-  margin-top: 14px;
-  font-size: var(--text-tiny);
 }
 
 @media (max-width: 760px) {

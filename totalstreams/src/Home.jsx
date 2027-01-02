@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import BigWeeks from "./BigWeeks";
 import Charts from "./Charts";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
 import { dcShows, tours } from "./charts.json";
@@ -7,6 +6,7 @@ import DiscoverHero from "./DiscoverHero";
 import Footer from "./Footer";
 import { SOURCES } from "./inScale";
 import MenuBar from "./Menu";
+import NewToYou from "./NewToYou";
 import OnTour from "./OnTour";
 import Part from "./Part";
 import Today from "./Today";
@@ -17,7 +17,7 @@ import YourYear from "./YourYear";
 import "./AlbumPage.css";
 import "./Home.css";
 
-// One look back, and then what's on now to rate and keep. None repeats another. The names are what the admin page counts.
+// Each has one job: what's on now, what they grew up with, who they haven't heard yet, who's in town, and every chart. The names are what the admin page counts.
 export default function HomePage() {
   usePageTitle("Discover");
   const preview = usePreview();
@@ -28,7 +28,7 @@ export default function HomePage() {
         <Part name="top"><DiscoverHero preview={preview} /></Part>
         <Part name="artists"><Today /></Part>
         <Part name="year"><YourYear preview={preview} /></Part>
-        <Part name="race"><BigWeeks preview={preview} /></Part>
+        <Part name="lane"><NewToYou preview={preview} /></Part>
         <Part name="tour"><OnTour tours={tours} local={dcShows} /></Part>
         <Part name="charts"><Charts daily={daily} preview={preview} /></Part>
       </main>
