@@ -5,21 +5,20 @@ import { getJson } from "./api";
 import { getResults } from "./appleMusic";
 import Arrow from "./Arrow";
 import ArtistLinks from "./ArtistLinks";
-import Place from "./Place";
 import PlayMark from "./PlayMark";
 import { EpisodePlayer, useEpisode } from "./Episode";
 import { introduce } from "./recentPlays";
+import Ruler from "./Ruler";
 import { pickSongs } from "./songOfDay";
 import useFlick from "./useFlick";
+import useFollow from "./useFollow";
 import useNear from "./useNear";
-import "./Race.css";
+import useRested from "./useRested";
 import "./SongStory.css";
-
-const SHOWN = 5; // Today's and the days before
 
 // With their covers and previews, from one free lookup at Apple. The ones it doesn't have are left out.
 const fetchSongs = async () => {
-  const picked = pickSongs(await getJson("/songstories.json"), SHOWN);
+  const picked = pickSongs(await getJson("/songstories.json"), Infinity);
   const results = await getResults("lookup", { id: picked.map(({ apple }) => apple).join(",") });
   return picked.flatMap((song) => {
     const found = results.find(({ trackId }) => String(trackId) === song.apple);
@@ -52,8 +51,8 @@ const FullStory = ({ episode, children }) => {
   );
 };
 
-// One song a day and what was going on in someone's life when it was made, to read while it plays. The days before
-// are beside it, and open in its place. On phones a finger flicks through them.
+// Songs and what was going on in someone's life when they were made, to read while they play. Today's comes first, and the slider goes through
+// all the others.
 export default function SongStory({ preview }) {
   const [near, isNear] = useNear("song-story");
   const today = new Date().toLocaleDateString("en-CA");
@@ -62,46 +61,40 @@ export default function SongStory({ preview }) {
   useEffect(() => introduce(songs), [songs]);
   const song = songs.find(({ id }) => id === chosen) ?? songs[0];
   const flick = useFlick(songs, song, ({ id }) => setChosen(id));
+  const rested = useRested(song?.id);
+  useFollow({ song, songs, preview, onNext: (next) => setChosen(songs.find((one) => one.preview === next.preview).id) });
+  const at = songs.indexOf(song);
+  useEffect(() => {
+    if (songs.length === 0) return;
+    const timer = setTimeout(() => {
+      for (let step = -4; step <= 8; step += 1) new Image().src = songs[(at + step + songs.length) % songs.length].image;
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [songs, at]);
   if (!song) return <div ref={near} />;
 
   const isPlaying = song.preview === preview.url;
   return (
-    <section className="hp-section np-section ap-tracks hp-songs ms ss">
+    <section className="hp-section np-section ap-tracks hp-songs ss">
       <div className="np-top"><h2 data-nav="The song">Why this song exists</h2></div>
-      <div className="ms-body">
-        <div className="ms-lead" aria-live="polite" {...flick}>
-          <div className="ms-cover">
-            {songs.map((item) => <img key={item.id} className={item === song ? "is-on" : undefined} src={item.cover} alt="" loading="lazy" />)}
-            <Place count={songs.length} index={songs.indexOf(song)} />
-          </div>
-          <div className="ms-text">
+      <div className="rz-pair ss-body">
+          <button type="button" className="ss-cover" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)} {...flick}>
+            <img src={rested === song.id ? song.cover : song.image} style={{ backgroundImage: `url("${song.image}")` }} alt="" />
+          </button>
+          <Ruler count={songs.length} index={at} onPick={(index) => setChosen(songs[index].id)} name="Song" label={(index) => (index === 0 ? "today's song" : `${index + 1} of ${songs.length}`)} loops />
+          <div className="ss-text">
             <p className="ap-kind"><span className="txtx1 is-plain">{song.theme}</span></p>
-            <h3 className="ms-name">{song.name}</h3>
+            <h3 className="ss-name">{song.name}</h3>
             <p><ArtistLinks name={song.artist} /> · {song.year}</p>
             <div className="ss-stories">{songs.map((item) => <p key={item.id} className={`ss-story ${item === song ? "is-on" : ""}`}>{item.story}</p>)}</div>
             <FullStory episode={song.hear}>
-              <button type="button" className="is-main" onClick={() => preview.toggle(song.preview)}>
+              <button type="button" className="is-main" onClick={() => preview.from(songs).toggle(song.preview)}>
                 <PlayMark isPlaying={isPlaying} /> <span>{isPlaying ? "pause" : "play it"}</span>
               </button>
               <AddButton key={song.id} song={song} label />
               <a href={song.source} target="_blank" rel="noreferrer"><span>read more</span> <Arrow /></a>
             </FullStory>
           </div>
-        </div>
-        <ol className="is-single" aria-label="From the last few days">
-          {songs.map((item, index) => (
-            <li key={item.id}>
-              <button type="button" className="ss-day" aria-pressed={item === song} onClick={() => setChosen(item.id)}>
-                <img src={item.image} alt="" width="56" height="56" loading="lazy" />
-                <span className="ss-what">
-                  <span className="ss-for">{item.theme}</span>
-                  <span className="ss-by">{item.name} · {item.artist}</span>
-                </span>
-                <span className="ss-when">{index === 0 ? "today" : index === 1 ? "yesterday" : `${index} days ago`}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

@@ -1,0 +1,86 @@
+/* Culture's stories and videos, one at a time. The player over the picture is in News.css. */
+.so {
+  --picture: 7.4fr;
+}
+
+.so-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #ddd;
+  touch-action: pan-y;
+}
+
+.so-stage > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%; /* Faces are near the top */
+}
+
+/* Room for a whole post. */
+.so-stage.is-open:has(.np-in-picture:not(.is-youtube, .is-opening)) {
+  height: min(720px, 86dvh);
+  aspect-ratio: auto;
+}
+
+.so-words {
+  min-width: 0;
+}
+
+.so-words .np-by {
+  color: #6b6b6b;
+}
+
+.so-title {
+  display: -webkit-box;
+  margin-top: 10px;
+  padding-bottom: 0.08em;
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: clamp(26px, 2.7vw, 50px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.so-more {
+  display: -webkit-box;
+  max-width: 54ch;
+  margin-top: 14px;
+  overflow: hidden;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.so .ap-links {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 18px 0 0;
+}
+
+@media (max-width: 760px) {
+  .so-stage {
+    aspect-ratio: 4 / 3;
+    margin: 0 calc(-1 * var(--gap));
+  }
+
+  .so-words {
+    min-height: 300px; /* So the page below stays where it is */
+  }
+
+  .so-title {
+    font-size: 28px;
+    -webkit-line-clamp: 4;
+  }
+
+  .so-more {
+    -webkit-line-clamp: 3;
+  }
+}

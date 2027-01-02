@@ -4,6 +4,20 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
   gap: calc(2 * var(--gap));
   margin-top: 22px;
+  row-gap: 24px;
+}
+
+.bw-body > .rz {
+  grid-column: 1 / -1;
+}
+
+.is-slid .bw-one {
+  animation: none;
+}
+
+/* The slider lights them up one by one */
+.is-slid .bw-tile:not([aria-pressed="true"]) img {
+  opacity: 0.5;
 }
 
 .bw-one {
@@ -141,8 +155,12 @@
   }
 
   .bw-one {
-    order: 1; /* Under the wall, and close to a thumb on it */
+    order: 2; /* Under the wall, and close to a thumb on it */
     min-height: 336px; /* So the page below stays where it is */
+  }
+
+  .bw-body > .rz {
+    order: 1;
   }
 
   .bw-count {

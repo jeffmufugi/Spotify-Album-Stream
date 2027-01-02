@@ -6,8 +6,10 @@ import ArtistLinks from "./ArtistLinks";
 import { albumSales } from "./charts.json";
 import PlayMark from "./PlayMark";
 import RateLine from "./RateLine";
+import Ruler from "./Ruler";
 import SaveButton from "./SaveButton";
 import { toSong } from "./songPool";
+import useFollow from "./useFollow";
 import { bestWall } from "./wall";
 import "./CoverWall.css";
 
@@ -20,10 +22,11 @@ const placeOf = (index) =>
 const withoutEdition = (name) => name.replace(/\s*\([^)]*(deluxe|edition)[^)]*\)$/i, "");
 const songs = albumSales.map(({ song }) => song && toSong(song)).filter((song) => song?.preview);
 
-// The past year's No. 1 albums by what they sold in their first week there, as one wall of covers, each as big as what it sold. A tap brings one
-// forward and plays it, and another tap pauses it.
+// The past year's No. 1 albums by what they sold in their first week there, as one wall of covers, each as big as what it sold. The slider goes
+// from the biggest down. A tap brings one forward and plays it, and another tap pauses it.
 export default function CoverWall({ preview }) {
   const [picked, setPicked] = useState(0);
+  const [isSlid, setSlid] = useState(false); // By the slider, which is a clean cut
   const player = preview.from(songs);
   const album = albumSales[picked];
   const beaten = beatsTogether(album, albumSales);
@@ -31,12 +34,19 @@ export default function CoverWall({ preview }) {
   const isPlaying = ({ song }) => !!song?.apple?.preview && preview.url === song.apple.preview;
   const pick = (index) => {
     const next = albumSales[index];
+    setSlid(false);
     setPicked(index);
     // One that's already on from elsewhere only comes forward
     if (urlOf(next) && (index === picked || !isPlaying(next))) player.toggle(urlOf(next));
   };
+  const slide = (index) => {
+    setSlid(true);
+    setPicked(index);
+  };
+  useFollow({ song: songs.find(({ preview }) => preview === urlOf(album)), songs, preview, onNext: (next) => slide(albumSales.findIndex((one) => urlOf(one) === next.preview)) });
   return (
-    <div className="bw-body">
+    <div className={`bw-body ${isSlid ? "is-slid" : ""}`}>
+      <Ruler count={albumSales.length} index={picked} onPick={slide} name="Biggest weeks" label={(index) => `#${index + 1}`} loops />
       <div key={album.albumId} className="bw-one" aria-live="polite">
         <p className="bw-count">{album.units.toLocaleString("en-US")}</p>
         <p className="bw-weeks">in a week. {album.weeks} week{album.weeks === 1 ? "" : "s"} at No. 1.</p>

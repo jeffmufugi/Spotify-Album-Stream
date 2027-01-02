@@ -14,7 +14,7 @@ function isInTheWay(box, cover, x, y) {
   const right = x + cover.offsetWidth + ROOM;
   const bottom = y + cover.offsetHeight + ROOM;
   const touches = (rect) => rect.width > 0 && rect.left < right && rect.right > x - ROOM && rect.top < bottom && rect.bottom > y - ROOM;
-  if ([...box.querySelectorAll(".dh-lists, .dh-links, .dh-rate, .dh-next")].some((part) => touches(part.getBoundingClientRect()))) return true;
+  if ([...box.querySelectorAll(".dh-lists, .dh-links, .dh-rate")].some((part) => touches(part.getBoundingClientRect()))) return true;
   const walker = document.createTreeWalker(box.querySelector(".dh-flick"), NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   while (walker.nextNode()) {

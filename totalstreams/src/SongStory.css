@@ -1,14 +1,46 @@
-/* One song a day and its story, on Culture. The rest of the layout is in Race.css. */
-.ss .ms-body,
-.ss .ms-lead {
-  align-items: start;
+/* Songs and their stories, on Culture. */
+.ss-body {
+  --picture: 4fr;
 }
 
-.ss .ms-name {
-  font-size: clamp(26px, 2.6vw, 46px);
+.np .ss-cover {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.ss-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #ddd center / cover; /* The small one, until the big one is in */
+  object-fit: cover;
+}
+
+.ss-name {
+  overflow: hidden;
+  font-family: Inter, sans-serif;
+  font-size: clamp(26px, 2.8vw, 50px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As tall as the longest one, so the rest holds still */
+.ss-stories {
+  display: grid;
 }
 
 .ss-story {
+  grid-area: 1 / 1;
   max-width: 56ch;
   margin-top: 16px;
   font-family: Inter, sans-serif;
@@ -18,86 +50,43 @@
   text-wrap: pretty;
 }
 
-/* All there from the start, so another song is a clean cut. */
-.ss .ms-cover {
-  position: relative;
-  display: grid;
-}
-
-.ss .ms-cover img {
-  grid-area: 1 / 1;
-}
-
-.ss .ms-cover img:not(.is-on) {
+.ss-story:not(.is-on) {
   visibility: hidden;
 }
 
-.ss-story:not(.is-on) {
-  display: none;
+.ss .ap-links {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
 }
 
-.np .ss .ss-day {
+.ss .ap-links button {
   display: flex;
   align-items: center;
-  gap: 16px;
-  width: 100%;
-  padding: 12px 0;
-  border-top: 1px solid var(--rule);
-  color: var(--soft);
-  text-align: left;
-}
-
-.np .ss .ss-day[aria-pressed="true"],
-.np .ss .ss-day:hover {
-  color: var(--ink);
-}
-
-.ss-day img {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-}
-
-.ss-what {
-  flex: 1;
-  min-width: 0;
-}
-
-.ss-for {
-  display: block;
-  font-family: Inter, sans-serif;
-  font-size: clamp(17px, 1.3vw, 22px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-
-.ss-by {
-  display: block;
-}
-
-.ss-when {
-  flex: none;
-  font-size: var(--text-small);
+  gap: 8px;
 }
 
 @media (max-width: 760px) {
-  .ss .ms-lead {
-    touch-action: pan-y; /* Sideways flicks through the songs */
+  /* The words and the buttons fit under it */
+  .np .ss-cover {
+    width: min(100%, 224px);
+    margin: 0 auto;
   }
 
-  /* As tall as the longest one, so the rest holds still. */
-  .ss-stories {
-    display: grid;
+  .ss-story {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.4;
   }
 
-  .ss-story,
-  .ss-story:not(.is-on) {
-    display: block;
-    grid-area: 1 / 1;
+  .ss .ap-links {
+    padding-top: 12px;
   }
 
-  .ss-story:not(.is-on) {
-    visibility: hidden;
+  /* All three on one line */
+  .ap.np .ss .ap-links > :is(a, button) {
+    padding-inline: 12px;
+    font-size: 15px;
+    white-space: nowrap;
   }
 }
