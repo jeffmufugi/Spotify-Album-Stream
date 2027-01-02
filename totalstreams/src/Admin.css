@@ -608,3 +608,29 @@ html:has(.ad) body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.ad .ad-event {
+  margin-top: 0;
+}
+
+.ad-event label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.ad-event input,
+.ad-event select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 16px; /* Smaller makes iPhones zoom in */
+}

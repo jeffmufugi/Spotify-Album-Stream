@@ -1,0 +1,16 @@
+/* The site each event is on, which the whole row opens. */
+.near .near-site {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Phones: the price and site are one line under the name. These rows have no picture to line up with. */
+@media (max-width: 480px) {
+  .tour.near .tour-count {
+    margin-left: 0;
+    text-align: left;
+    white-space: nowrap;
+  }
+}

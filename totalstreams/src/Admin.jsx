@@ -4,6 +4,7 @@ import { Link, Navigate } from "react-router-dom";
 import { callDatabase, getToken, resume, useAccount, useIsAdmin } from "./account";
 import { setOwner } from "./count";
 import EmailLog from "./EmailLog";
+import EventPicks from "./EventPicks";
 import { hideEmail } from "./hideEmail";
 import MenuBar from "./Menu";
 import Moderation from "./Moderation";
@@ -259,6 +260,7 @@ const Stats = ({ data, days }) => {
         </section>
       </div>
       {hasReviews && <Moderation />}
+      <EventPicks />
       <People people={people} showEmail={showEmail} isHidden={isHidden} onHide={() => setHidden(!isHidden)} />
       <EmailLog emails={emails} people={people} showEmail={showEmail} />
     </>

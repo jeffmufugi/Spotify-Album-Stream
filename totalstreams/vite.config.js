@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import spotify from './api/[route].js';
 import news from './api/news.js';
+import { sampleEvents } from './src/eventsSample.js';
 import area from './api/area.js';
 import artistVideos from './api/artistvideos.js';
 import similar from './api/similar.js';
@@ -14,7 +15,7 @@ import videos from './api/videos.js';
 // Saved answers, so reloading pages while testing doesn't use up RapidAPI requests.
 const CACHE = new URL('./node_modules/.cache/api/', import.meta.url);
 const HOUR = 60 * 60 * 1000;
-const KEEP = { '/area': 0, '/usage': 0, '/news': 6 * HOUR, '/daily': 6 * HOUR, '/places': 3 * HOUR, '/videos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
+const KEEP = { '/area': 0, '/usage': 0, '/news': 6 * HOUR, '/daily': 6 * HOUR, '/places': 3 * HOUR, '/events': 3 * HOUR, '/videos': HOUR, '/trendingvideos': HOUR, '/artistvideos': 24 * HOUR }; // The news allows 250 requests a day, 4 at a time
 
 // Stands in for the news until CURRENTS_API_KEY is set. Never part of the live site.
 const sampleNews = async () => {
@@ -43,6 +44,10 @@ const devApi = {
       if (isNews && !process.env.CURRENTS_API_KEY) {
         res.setHeader('Content-Type', 'application/json');
         return res.end(await sampleNews());
+      }
+      if (url.pathname === '/events' && !process.env.TICKETMASTER_API_KEY) {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ events: sampleEvents(url.searchParams.get('near')) }));
       }
 
       const saved = new URL(`${createHash('sha1').update(req.url).digest('hex')}.json`, CACHE);
@@ -77,9 +82,9 @@ const devApi = {
 
 export default defineConfig(({ mode }) => {
   // A key left blank earlier would otherwise win over the one now in .env.local.
-  for (const name of ['RAPIDAPI_KEY', 'CURRENTS_API_KEY']) {
+  for (const name of ['RAPIDAPI_KEY', 'CURRENTS_API_KEY', 'TICKETMASTER_API_KEY']) {
     if (!process.env[name]) delete process.env[name];
   }
-  Object.assign(process.env, loadEnv(mode, process.cwd(), ['RAPIDAPI_', 'CURRENTS_']));
+  Object.assign(process.env, loadEnv(mode, process.cwd(), ['RAPIDAPI_', 'CURRENTS_', 'TICKETMASTER_']));
   return { plugins: [react(), devApi] };
 });

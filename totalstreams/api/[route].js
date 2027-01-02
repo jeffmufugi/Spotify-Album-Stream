@@ -1,4 +1,5 @@
 import daily from "./_daily.js";
+import events from "./_events.js";
 import { freeAnswer } from "./_freeArtist.js";
 import { takeFree, takeLookup } from "./_limits.js";
 import places from "./_places.js";
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
   const { route, ...query } = req.query;
   if (route === "daily" && Object.keys(query).length === 0) return daily(res);
   if (route === "places" && Object.keys(query).length === 0) return places(res);
+  if (route === "events") return events(query, res);
   if (!Object.hasOwn(routes, route)) {
     return res.status(404).json({ error: "Not found" });
   }
