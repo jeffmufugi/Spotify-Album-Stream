@@ -6,7 +6,7 @@
 .dh {
   --lead: 60px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template: 1fr auto / minmax(0, 1fr) var(--side);
   column-gap: var(--gap);
   min-height: var(--side);
   margin-right: calc(-1 * var(--gap));
@@ -14,7 +14,7 @@
 
 .dh-cover {
   position: relative;
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / -1;
   align-self: start;
   width: 100%;
   aspect-ratio: 1;
@@ -39,6 +39,17 @@
   grid-area: 1 / 1;
   gap: 10px;
   padding-top: var(--gap);
+}
+
+/* Phones play it from the cover, as the button under the words is a scroll away */
+.dh .dh-cover-play {
+  display: none;
+}
+
+/* Under the words, where the next ones come from */
+.dh-ruler {
+  grid-area: 2 / 1;
+  margin: 18px 0 2px;
 }
 
 .dh-info {
@@ -365,83 +376,6 @@
   display: none;
 }
 
-/* One row of as many covers as fit. */
-.dh-next ol {
-  display: grid;
-  grid-template: auto / repeat(auto-fill, minmax(clamp(84px, 11.5dvh, 150px), 1fr));
-  grid-auto-rows: 0;
-  column-gap: 12px;
-  margin-top: 10px;
-  overflow: hidden;
-  list-style: none;
-}
-
-/* Back and on, beside the pause button. */
-.dh-steps {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.dh .dh-step {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.dh .dh-step:hover {
-  background: var(--ink);
-  color: #f2f2f2;
-}
-
-.dh .dh-step svg {
-  rotate: 45deg;
-}
-
-.dh .dh-step.is-back svg {
-  rotate: 225deg;
-}
-
-.dh .hp-pause {
-  margin: 0 6px 0 0;
-}
-
-.dh-next .hp-progress {
-  margin-bottom: 12px;
-}
-
-.dh-next li {
-  position: relative;
-  min-width: 0;
-  font-size: var(--text-small);
-}
-
-.dh-next img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-bottom: 7px;
-  aspect-ratio: 1;
-  object-fit: cover;
-}
-
-.dh .dh-next li button,
-.dh-by {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.dh-by {
-  font-weight: 300;
-}
-
 @container (max-width: 560px) {
   /* No room beside the place, so it gets a line of its own. */
   .dh-lists {
@@ -481,6 +415,8 @@
 /* Phones, and tablets held upright */
 @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .dh {
+    --cover: clamp(80vw, 100dvh - 528px, 100vw);
+    position: relative;
     display: block;
     margin-left: calc(-1 * var(--gap));
   }
@@ -488,8 +424,13 @@
   /* A little shorter than wide on short screens, so what the number means shows above the menu. */
   .dh-cover {
     display: block;
-    height: clamp(80vw, 100dvh - 528px, 100vw);
+    height: var(--cover);
     aspect-ratio: auto;
+  }
+
+  .dh-ruler {
+    width: auto;
+    margin: 14px var(--gap) 0;
   }
 
   .dh-info {
@@ -510,29 +451,28 @@
     animation: none;
   }
 
-  /* Beside its word, in line with the number. */
-  .dh {
-    --lead: 102px;
+  .dh .dh-cover-play {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--cover) - 68px);
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgb(242 242 242 / 88%);
+    color: var(--ink);
   }
 
-  .dh-spot {
-    top: 12px;
+  .dh .dh-links .dh-play {
+    display: none;
   }
 
+  /* The slider is enough here */
   .dh .dh-lead {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .dh-lead-cover {
-    width: 44px;
-  }
-
-  .dh-lead-word {
-    gap: 6px;
-    margin: 0;
+    display: none;
   }
 
   /* Every title takes the same room, so the page below stays still. */
@@ -541,7 +481,7 @@
     --biggest: 70px;
     display: flex;
     align-items: center;
-    min-height: 76px;
+    min-height: 70px;
   }
 
   .dh-rate {
@@ -553,13 +493,8 @@
     padding-top: 10px;
   }
 
-  /* One line or two */
-  .dh-count .ap-from {
-    min-height: 34px;
-  }
-
   .dh-scale {
-    min-height: 6em;
+    min-height: 4.5em;
   }
 
   .dh-links {
@@ -577,42 +512,15 @@
     max-width: 320px;
     justify-content: center;
   }
-
-  /* The rest are a swipe away. */
-  .dh-next ol {
-    display: flex;
-    margin-right: calc(-1 * var(--gap));
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .dh-next li {
-    flex: none;
-    width: 104px;
-  }
-}
-
-/* Small phones only have room for the small cover. */
-@media (max-width: 359px) {
-  .dh {
-    --lead: 44px;
-  }
-
-  .dh-lists {
-    gap: 12px;
-  }
-
-  .dh-kinds {
-    gap: 12px;
-  }
-
-  .dh-lead-word {
-    display: none;
-  }
 }
 
 /* The smallest phones only have room for its icon. */
 @media (max-width: 350px) {
+  .dh-lists,
+  .dh-kinds {
+    gap: 12px;
+  }
+
   .dh .dh-short {
     display: none;
   }

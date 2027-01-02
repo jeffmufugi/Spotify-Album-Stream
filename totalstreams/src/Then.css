@@ -138,7 +138,8 @@
   align-items: end;
 }
 
-.th-pick label {
+.th-year {
+  margin-bottom: 12px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -154,80 +155,6 @@
   line-height: 1;
 }
 
-.th-pick input {
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  background: none;
-  cursor: grab;
-  appearance: none;
-  touch-action: pan-y;
-}
-
-.th-pick input:active {
-  cursor: grabbing;
-}
-
-.th-pick input::-webkit-slider-runnable-track {
-  height: 1px;
-  background: var(--ink);
-}
-
-.th-pick input::-moz-range-track {
-  height: 1px;
-  background: var(--ink);
-}
-
-.th-pick input::-webkit-slider-thumb {
-  width: 14px;
-  height: 30px;
-  margin-top: -15px;
-  background: var(--ink);
-  appearance: none;
-}
-
-.th-pick input::-moz-range-thumb {
-  width: 14px;
-  height: 30px;
-  border: 0;
-  border-radius: 0;
-  background: var(--ink);
-}
-
-/* Around the handle, as the whole line would cross the years */
-.th-pick input:focus-visible {
-  outline: none;
-}
-
-.th-pick input:focus-visible::-webkit-slider-thumb {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.th-pick input:focus-visible::-moz-range-thumb {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* Under where the handle's middle is for each year */
-.th-decades {
-  position: relative;
-  height: 1.4em;
-  margin: -4px 7px 0;
-  color: #6b6b6b;
-  font-size: var(--text-small);
-}
-
-.th-decades span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-.th-decades span:first-child {
-  transform: translateX(-7px);
-}
-
 @media (max-width: 1000px) {
   .th-body,
   .th.is-turned .th-body,
@@ -241,10 +168,6 @@
 }
 
 @media (max-width: 760px) {
-  .th-decades span:nth-child(even) {
-    display: none;
-  }
-
   .th .th-head {
     padding-right: 38px;
   }

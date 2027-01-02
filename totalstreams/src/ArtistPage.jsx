@@ -19,6 +19,7 @@ import FollowButton from "./FollowButton";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import MenuBar from "./Menu";
+import Stills from "./Stills";
 import TourDates from "./TourDates";
 import usePageTitle from "./usePageTitle";
 import "./AlbumPage.css";
@@ -108,7 +109,7 @@ export default function ArtistPage() {
               />
             )}
 
-            <ArtistExtras cities={artist.cities} latest={artist.latest} />
+            <ArtistExtras latest={artist.latest} />
 
             <div className="ap-links">
               <FollowButton key={artistId} artist={{ id: artistId, name, image }} />
@@ -132,6 +133,7 @@ export default function ArtistPage() {
 
         {albums.length > 0 && <AlbumRow title="Albums" albums={albums} biggest={biggest} grid linkArtists={false} />}
         <div ref={end} />
+        <Stills key={`stills-${artistId}`} artist={{ id: artistId, name }} />
       </main>
       {listening && <ListenBubble {...listening} colors={colors} onClose={stopListening} />}
       <Footer>
