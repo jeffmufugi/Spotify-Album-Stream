@@ -65,5 +65,6 @@ export const nextFrom = (guideId, guides, about) => {
   return null;
 };
 
-// Another big artist whose fans play them too: one of the visitor's own, or else the most listened to.
-export const alsoOf = (id, guide, guides) => guides.find((other) => other.id !== guide.id && other.like.includes(id)) ?? null;
+// Another of the visitor's own big artists who leads to them too, when `guide` is one of theirs. Never one they haven't picked.
+export const alsoLiked = (id, guide, guides, mine) =>
+  (mine.has(guide.id) && guides.find((other) => other.id !== guide.id && mine.has(other.id) && other.like.includes(id))) || null;

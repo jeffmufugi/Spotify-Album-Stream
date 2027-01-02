@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { pickSong, readListeners, starsPast } from "../scripts/new-artists.mjs";
-import { alsoOf, lineUp, nextFrom, pickFor, randomFrom } from "./meetArtists.js";
+import { alsoLiked, lineUp, nextFrom, pickFor, randomFrom } from "./meetArtists.js";
 
 const guides = [
   { id: "big", listeners: 90, like: ["a", "b", "c"] },
@@ -50,8 +50,13 @@ test("the closest one comes first, unless it fits their other artists better", (
   assert.equal(pickFor(guides[0], guides, about()), "a");
   assert.equal(pickFor(guides[0], guides, about({ loved: new Set(["mid"]) })), "c");
   assert.equal(pickFor(guides[0], guides, about({ met: new Set(["a"]), kept: new Set(["e"]) })), "b");
-  assert.equal(alsoOf("c", guides[0], guides).id, "mid");
-  assert.equal(alsoOf("a", guides[0], guides), null);
+});
+
+test("only the visitor's own artists are named with a smaller one", () => {
+  assert.equal(alsoLiked("c", guides[0], guides, new Set(["big", "mid"])).id, "mid");
+  assert.equal(alsoLiked("c", guides[0], guides, new Set(["big"])), null);
+  assert.equal(alsoLiked("c", guides[0], guides, new Set(["mid"])), null);
+  assert.equal(alsoLiked("a", guides[0], guides, new Set(["big", "mid"])), null);
 });
 
 test("when one big artist has nobody left, the next one does", () => {
