@@ -148,13 +148,14 @@ private struct SectionPage: ViewModifier {
     }
 }
 
-// A small glass title above the menu: the section being read. Tapping it opens it into a strip with the names of all the
-// page's sections, end to end, and picking one glides there. Like the site's (SectionNav.jsx).
+// A small glass title above the menu: the section being read, with a line for each. A tap or a drag opens it into the app's slider with
+// the sections' names, and the page glides to the one it stops on.
 struct SectionNav: View {
     let sections: PageSections
-    @State private var openedAt = Date.distantPast
-    @State private var touches = 0
-    @Namespace private var line
+    @State private var next: String? // Under the mark, while it slides
+    @State private var startedOn: Int? // Dragged while it was small
+
+    private static let step: CGFloat = 28 // The slider's
 
     var body: some View {
         HStack(spacing: 8) {
@@ -162,7 +163,7 @@ struct SectionNav: View {
             if sections.canFold, !sections.isOpen { fold.transition(.scale(scale: 0.6).combined(with: .opacity)) }
         }
         .animation(.spring(duration: 0.4, bounce: 0.1), value: sections.canFold)
-        .animation(.spring(duration: 0.45, bounce: 0.1), value: sections.isOpen)
+        .animation(.spring(duration: 0.4, bounce: 0.1), value: sections.isOpen)
     }
 
     private var fold: some View {
@@ -180,80 +181,66 @@ struct SectionNav: View {
 
     private var menu: some View {
         ZStack {
-            if sections.isOpen { strip.transition(.opacity) } else { title.transition(.opacity) }
+            if sections.isOpen { slider.transition(.opacity) } else { title.transition(.opacity) }
         }
         .background { Capsule().fill(.white.opacity(0.66)) }
         .clipShape(.capsule)
         .glassEffect(.regular, in: .capsule)
         .shadow(color: .black.opacity(0.1), radius: 10, y: 5)
-        .animation(.spring(duration: 0.45, bounce: 0.1), value: sections.isOpen)
-        .animation(.spring(duration: 0.45, bounce: 0.1), value: sections.current)
+        // The drag that opens it goes on in the slider. After that, the slider has its own.
+        .gesture(Swipe(isOn: !sections.isOpen || startedOn != nil) {
+            startedOn = sections.place
+            sections.isOpen = true
+        } onMove: { x in
+            let count = sections.items.count
+            guard let startedOn, count > 0 else { return }
+            let place = (startedOn - Int((x / Self.step).rounded())) % count
+            show(sections.items[(place + count) % count])
+        } onEnd: { _, _ in startedOn = nil })
+        .animation(.spring(duration: 0.4, bounce: 0.1), value: sections.isOpen)
+        .animation(.spring(duration: 0.4, bounce: 0.1), value: sections.current)
         .sensoryFeedback(.selection, trigger: sections.isOpen) { _, isOpen in isOpen }
-        .task(id: "\(sections.isOpen)\(touches)") { // Left alone, it folds
-            guard sections.isOpen, !UIAccessibility.isVoiceOverRunning else { return }
-            try? await Task.sleep(for: .seconds(4))
-            if !Task.isCancelled { sections.isOpen = false }
+        .sensoryFeedback(.selection, trigger: next) { _, next in next != nil }
+        .task(id: next) { // Once it stops on one
+            guard let next, (try? await Task.sleep(for: .seconds(0.3))) != nil else { return }
+            if next != sections.current { sections.go(to: next) }
+            self.next = nil
+        }
+        .task(id: "\(sections.isOpen)\(next ?? "")\(startedOn != nil)") { // Left alone, it gets small again
+            guard sections.isOpen, next == nil, startedOn == nil, !UIAccessibility.isVoiceOverRunning else { return }
+            guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
+            sections.isOpen = false
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("On this page")
     }
 
+    private func show(_ name: String) { if name != next ?? sections.current { next = name } }
+
     private var title: some View {
-        Button {
-            openedAt = .now
-            sections.isOpen = true
-        } label: {
-            HStack(spacing: 10) {
-                Text(sections.current.uppercased()).font(.mono(14)).foregroundStyle(.onGlass).id(sections.current).transition(.opacity)
-                Text("\(sections.place + 1)/\(sections.items.count)").font(.mono(13)).monospacedDigit().foregroundStyle(.onGlass.opacity(0.75))
+        Button { sections.isOpen = true } label: {
+            HStack(spacing: 11) {
+                Text(sections.current.uppercased()).font(.mono(14)).id(sections.current).transition(.opacity)
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(sections.items, id: \.self) { name in
+                        let isCurrent = name == sections.current
+                        Capsule().opacity(isCurrent ? 1 : 0.4).frame(width: isCurrent ? 2.5 : 1, height: isCurrent ? 13 : 8)
+                    }
+                }
+                .frame(height: 13, alignment: .top)
             }
+            .foregroundStyle(.onGlass)
             .lineLimit(1).fixedSize().padding(.horizontal, 16).frame(height: 32).contentShape(.capsule)
         }
         .buttonStyle(Pressed())
-        .accessibilityLabel("\(sections.current), \(sections.place + 1) of \(sections.items.count). Show all sections")
+        .accessibilityLabel("\(sections.current), \(sections.place + 1) of \(sections.items.count). Show the sections")
     }
 
-    private var strip: some View {
-        ViewThatFits(in: .horizontal) {
-            names
-            ScrollViewReader { list in
-                ScrollView(.horizontal) { names }
-                    .scrollIndicators(.hidden)
-                    .onScrollPhaseChange { _, phase in if phase == .interacting { touches += 1 } }
-                    // Names fade at the ends, so it shows when there are more.
-                    .mask { LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.07), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
-                    .onAppear { list.scrollTo(sections.current, anchor: .center) }
-                    .onChange(of: sections.current) { withAnimation(.smooth(duration: 0.45)) { list.scrollTo(sections.current, anchor: .center) } }
-            }
-        }
-        .frame(height: 44)
-    }
-
-    private var names: some View {
-        HStack(spacing: 0) {
-            ForEach(sections.items, id: \.self) { name in
-                let isCurrent = name == sections.current
-                Button { pick(name) } label: {
-                    Text(name.uppercased()).font(.mono(14)).lineLimit(1).fixedSize()
-                        .foregroundStyle(.onGlass)
-                        .padding(.vertical, 7)
-                        .overlay(alignment: .bottom) { if isCurrent { Rainbow.line.frame(height: 2).matchedGeometryEffect(id: "line", in: line) } }
-                        .padding(.horizontal, 11).frame(height: 44).contentShape(.rect)
-                }
-                .buttonStyle(Pressed())
-                .accessibilityAddTraits(isCurrent ? .isSelected : [])
-                .id(name)
-            }
-        }
-        .padding(.horizontal, 12)
-    }
-
-    private func pick(_ name: String) {
-        guard Date.now.timeIntervalSince(openedAt) > 0.35 else { return } // A double tap can't pick one by accident
-        sections.go(to: name)
-        Task {
-            try? await Task.sleep(for: .seconds(0.6)) // It shows what was picked first
-            sections.isOpen = false
-        }
+    private var slider: some View {
+        let items = sections.items, shown = next ?? sections.current
+        return Ruler(values: Array(1...max(1, items.count)), value: (items.firstIndex(of: shown) ?? 0) + 1, name: "Section", loops: true,
+                     label: { items.indices.contains($0 - 1) ? items[$0 - 1].uppercased() : "" }, isSmall: true) { if items.indices.contains($0 - 1) { show(items[$0 - 1]) } }
+            .id(items.count)
+            .frame(width: 236).padding(.top, 7).padding(.bottom, 6)
     }
 }

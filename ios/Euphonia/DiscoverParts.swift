@@ -1,25 +1,6 @@
 import SwiftUI
 
-// Shows, new releases and the charts on Discover.
-
-// A row of choices, one at a time.
-struct ChoicePills: View {
-    let choices: [String]
-    @Binding var choice: String
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(choices, id: \.self) { name in
-                    Button(name) { choice = name }.buttonStyle(Pill(isOn: name == choice, isQuiet: true)).accessibilityAddTraits(name == choice ? .isSelected : [])
-                }
-            }
-        }
-        .scrollIndicators(.hidden)
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .contentMargins(.bottom, 0, for: .scrollContent)
-    }
-}
+// Shows and the charts on Discover.
 
 private struct MoreButton: View {
     let text: String
@@ -71,85 +52,12 @@ struct TourPart: View {
     }
 }
 
-// The latest albums that aren't already at the top of the page, to hear and rate.
-struct ReleasesPart: View {
-    let charts: Charts
-
-    private var albums: [Album] {
-        func title(_ album: Album) -> String { "\(AppleMusic.base(album.name)) \(album.artist)" } // Some albums are out more than once
-        let onTop = Set(charts.trending.map(title))
-        return Array(charts.newReleases.filter { !onTop.contains(title($0)) }.prefix(6))
-    }
-
-    var body: some View {
-        Part(big: "New releases") { Shelf(items: albums) { ReleaseCard(album: $0, known: song(on: $0)) } }
-    }
-
-    private func song(on album: Album) -> Song? { (charts.mix + charts.trendingSongs).first { $0.albumID == album.id && $0.preview != nil } }
-}
-
-private struct ReleaseCard: View {
-    let album: Album
-    let known: Song?
-    @State private var songs: [Song] = []
-    @State private var isLooking = false
-    @State private var isMissing = false
-    @State private var ratings: Ratings?
-    @Environment(AppModel.self) private var app
-    @Environment(Player.self) private var player
-
-    var body: some View {
-        let list = songs.isEmpty ? known.map { [$0] } ?? [] : songs
-        let isPlaying = player.isPlaying && list.contains(where: player.isOn)
-        VStack(alignment: .leading, spacing: 4) {
-            AlbumCard(album: album, width: 210)
-                .overlay(alignment: .topLeading) {
-                    if let day = album.date?.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day()) {
-                        Text(day).font(.mono(14)).foregroundStyle(.black).padding(.horizontal, 9).padding(.vertical, 5).background(.white.opacity(0.88), in: .capsule).padding(10).allowsHitTesting(false)
-                    }
-                }
-                .overlay(alignment: .top) {
-                    if !isMissing {
-                        Button { play(list) } label: {
-                            IconView(isPlaying ? .pause : .play, size: 14).foregroundStyle(.black).opacity(isLooking ? 0.3 : 1).frame(width: 44, height: 44).background(.white.opacity(0.92), in: .circle)
-                        }
-                        .buttonStyle(Pressed()).padding(10).frame(width: 210, height: 210, alignment: .bottomTrailing)
-                        .accessibilityLabel("\(isPlaying ? "Pause" : "Play") \(album.name)")
-                    }
-                }
-            if Ratings.canRate(album) {
-                Button { app.show(.album(album)) } label: {
-                    HStack(spacing: 8) { Text(rating).font(.mono(14)); IconView(.arrow, size: 10, weight: 1.2) }.padding(.vertical, 6).contentShape(.rect)
-                }
-                .buttonStyle(Pressed()).accessibilityLabel("\(rating), \(album.name)")
-            }
-        }
-        .task(id: app.account.user?.id) { if Ratings.canRate(album) { ratings = (try? await Ratings.fetch(album, app.account)) ?? ratings } }
-    }
-
-    private var rating: String {
-        if let mine = ratings?.mine { return "you gave it \(Ratings.inWords(mine))" }
-        guard let ratings, ratings.count > 0 else { return "rate it first" }
-        return "\(ratings.score) from \(ratings.counted)"
-    }
-
-    private func play(_ list: [Song]) {
-        if let on = list.first(where: player.isOn) { return player.toggle(on, in: list) }
-        if let first = list.first { return player.toggle(first, in: list) }
-        guard !isLooking else { return }
-        isLooking = true
-        Task {
-            songs = ((try? await AppleMusic.tracks(of: album)) ?? []).filter { $0.preview != nil }
-            isLooking = false
-            if songs.isEmpty { isMissing = true } else { player.play(songs) }
-        }
-    }
-}
-
-// Every chart in one place, one at a time: ten rows, or twenty.
+// The year's biggest albums as a wall, what's new, and every chart. A small menu changes the chart, and the slider goes through what's on it.
+// The charts have all twenty as a list too.
 struct ChartsPart: View {
     let charts: Charts
-    private static let lists = ["Trending songs", "Trending videos", "All-time songs", "All-time albums"]
+    private static let lists = ["Biggest No. 1s", "New albums", "Top songs", "All-time songs", "All-time albums", "Videos"]
+    private static let most = 20
     @State private var chosen = lists[0]
     @State private var isLong = false
     @State private var videos: [(clip: Clip, name: String, artist: String)]?
@@ -158,22 +66,64 @@ struct ChartsPart: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        let most = isLong ? 20 : 10
-        Part(big: "Charts") {
-            ChoicePills(choices: Self.lists, choice: $chosen).padding(.bottom, 12)
-            VStack(alignment: .leading, spacing: 0) {
-                switch chosen {
-                case Self.lists[0]: songs(Array(charts.trendingSongs.prefix(most)))
-                case Self.lists[1]: watch(most)
-                case Self.lists[2]: songs(Array(charts.topSongs.prefix(most)))
-                default: albums(charts.streamedAlbums.prefix(most))
+        let isList = Self.lists.dropFirst(2).contains(chosen)
+        Part(big: "New and charting") {
+            menu.padding(.horizontal, 16).padding(.top, -10).padding(.bottom, 6)
+            if chosen == Self.lists[0] {
+                CoverWall(weeks: charts.bigWeeks)
+                note("Each cover is as big as what it sold in its first week at No. 1 in the US in the past year, sales and streams counted together. From Billboard, by way of Wikipedia.")
+            } else if chosen == Self.lists[1] {
+                ReleasesPart(charts: charts)
+            } else {
+                if chosen == Self.lists[5], videos == nil { watch.padding(.horizontal, 16) } else {
+                    ChartSlide(entries: entries, isWide: chosen == Self.lists[5], open: chosen == Self.lists[5] ? { watch(from: $0.id) } : nil).id(chosen)
+                    MoreButton(text: "see the whole list", isOpen: $isLong)
+                    if isLong {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            switch chosen {
+                            case Self.lists[2]: songs(Array(charts.trendingSongs.prefix(Self.most)))
+                            case Self.lists[3]: songs(Array(charts.topSongs.prefix(Self.most)))
+                            case Self.lists[4]: albums(charts.streamedAlbums.prefix(Self.most))
+                            default: watch
+                            }
+                        }
+                        .padding(.horizontal, 16).padding(.top, 14)
+                    }
                 }
             }
-            .padding(.horizontal, 16)
-            MoreButton(text: "show the top 20", isOpen: $isLong)
         }
+        .onChange(of: chosen) { isLong = false }
+        .longList(in: "Charts", isOpen: Binding { isLong && isList } set: { isLong = $0 })
         .sheet(item: $watching) { VideoPlayer($0) }
-        .task(id: chosen) { if chosen == Self.lists[1], videos == nil { await load() } }
+        .task(id: chosen) { if chosen == Self.lists[5], videos == nil { await load() } }
+    }
+
+    private var menu: some View {
+        Menu {
+            Picker("Chart", selection: $chosen) { ForEach(Self.lists, id: \.self) { Text($0) } }
+        } label: {
+            HStack(spacing: 6) { Text(chosen).font(.mono(14)); IconView(.down, size: 10, weight: 1.2) }.foregroundStyle(Color.ink).frame(height: 40).contentShape(.rect)
+        }
+        .sensoryFeedback(.selection, trigger: chosen)
+        .accessibilityHint("Changes the chart")
+    }
+
+    private var entries: [ChartSlide.Entry] {
+        func song(_ song: Song, _ move: Move? = nil) -> ChartSlide.Entry {
+            .init(id: song.id, image: song.image, name: SongNames.short(song.name), artist: song.artist, artistID: song.artistID, count: song.streams, note: "Spotify streams", song: song, move: move)
+        }
+        return switch chosen {
+        case Self.lists[2]: charts.trendingSongs.prefix(Self.most).map { song($0, charts.songMoves[$0.id]) }
+        case Self.lists[3]: charts.topSongs.prefix(Self.most).map { song($0) }
+        case Self.lists[4]: charts.streamedAlbums.prefix(Self.most).map { .init(id: $0.id, image: $0.image, name: $0.name, artist: $0.artist, artistID: $0.artistID, count: $0.streams, note: "Spotify streams", album: $0, song: $0.song) }
+        default: (videos ?? []).prefix(Self.most).map { .init(id: $0.clip.id, image: $0.clip.image, name: $0.name, artist: $0.artist, count: $0.clip.views, note: "YouTube views") }
+        }
+    }
+
+    private func watch(from id: String) { if let videos { watching = Watching(clips: videos.prefix(Self.most).map(\.clip), first: id) } }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.mono(13, light: true)).foregroundStyle(.soft).lineSpacing(2).padding(.horizontal, 16).padding(.top, 16)
     }
 
     private func load() async {
@@ -182,13 +132,13 @@ struct ChartsPart: View {
     }
 
     private func songs(_ list: [Song]) -> some View {
-        ForEach(list) { SongRow(song: $0, list: list, move: chosen == Self.lists[0] ? charts.songMoves[$0.id] : nil) }
+        ForEach(list) { SongRow(song: $0, list: list, move: chosen == Self.lists[2] ? charts.songMoves[$0.id] : nil) }
     }
 
-    @ViewBuilder private func watch(_ most: Int) -> some View {
+    @ViewBuilder private var watch: some View {
         if let videos {
-            ForEach(Array(videos.prefix(most).enumerated()), id: \.element.clip.id) { place, video in
-                row(place, video.clip.image, video.name, video.artist, video.clip.views, width: 71) { watching = Watching(clips: videos.prefix(most).map(\.clip), first: video.clip.id) }
+            ForEach(Array(videos.prefix(Self.most).enumerated()), id: \.element.clip.id) { place, video in
+                row(place, video.clip.image, video.name, video.artist, video.clip.views, width: 71) { watch(from: video.clip.id) }
             }
         } else if hasFailed {
             Button("couldn't load the videos, try again") { Task { await load() } }.buttonStyle(Pressed()).padding(.vertical, 12)

@@ -6,6 +6,7 @@ struct AlbumView: View {
     @State private var isCounted = true // False when the site can't look up its streams
     @State private var hasFailed = false
     @State private var colors: ArtColors?
+    @State private var stills: [Stills.Still]?
     @Environment(AppModel.self) private var app
 
     init(album: Album) { _album = State(initialValue: album) }
@@ -23,9 +24,12 @@ struct AlbumView: View {
             } else {
                 VStack(alignment: .leading, spacing: 24) {
                     Picture(url: album.image?.cover(.hero), first: album.image?.cover(.small)).aspectRatio(1, contentMode: .fit).id("top")
+                        .overlay(alignment: .bottomTrailing) { PlayAll(songs: tracks ?? [], name: album.name) }
                     header.background(alignment: .top) { Glow(colors: colors).padding(.top, -24) }
-                    list
+                    // At the end of the songs, so only those who read on have the photos looked up
+                    list.overlay(alignment: .bottom) { if tracks != nil { Color.clear.frame(height: 1).onScrollVisibilityChange { if $0 { Task { await findStills() } } }.allowsHitTesting(false) } }
                     if isCounted, let tracks, total > 0 { stats(tracks).section("Stats") }
+                    if let stills, !stills.isEmpty { Stills(artist: album.artist, stills: stills).section("Stills").transition(.opacity) }
                     if let id = album.artistID {
                         Part {
                             Button { app.show(.artist(ArtistRef(id: id, name: album.artist))) } label: { PillLabel("more from \(album.artist)", .arrow) }.buttonStyle(Pill()).padding(.horizontal, 16)
@@ -71,7 +75,6 @@ struct AlbumView: View {
                 .foregroundStyle(.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
             Flow {
-                PlayPill(songs: tracks ?? [])
                 if !isApple { SaveButton(album: album) }
                 Button { Links.open(album.apple ?? AppleMusic.search(album.name, album.artist)) } label: { PillLabel("apple music", .arrow) }.buttonStyle(Pill())
                 if !isApple { Button { Links.open(album.spotify) } label: { PillLabel("spotify", .arrow) }.buttonStyle(Pill()) }
@@ -113,6 +116,14 @@ struct AlbumView: View {
         "$" + (Double(total) * rate).formatted(.number.notation(.compactName).precision(.significantDigits(1...2)).locale(Locale(identifier: "en_US")))
     }
 
+    private func findStills() async {
+        guard stills == nil, let id = album.artistID else { return }
+        stills = [] // Once is enough
+        guard let artist = try? await Site.fetchArtist(ArtistRef(id: id, name: album.artist)) else { return }
+        let found = await Stills.load(artist.photos)
+        withAnimation(.easeOut(duration: 0.3)) { stills = found }
+    }
+
     private func load() async {
         hasFailed = false
         do {
@@ -144,22 +155,5 @@ struct AlbumView: View {
         } catch {
             if !Task.isCancelled { hasFailed = true }
         }
-    }
-}
-
-struct PlayPill: View {
-    let songs: [Song]
-    var label = "play"
-    @Environment(Player.self) private var player
-
-    var body: some View {
-        let isOn = songs.contains { player.isOn($0) }
-        Button {
-            if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play(songs) }
-        } label: {
-            PillLabel(isOn && player.isPlaying ? "pause" : label, isOn && player.isPlaying ? .pause : .play, isFirst: true)
-        }
-        .buttonStyle(Pill(isOn: true))
-        .disabled(!songs.contains { $0.preview != nil })
     }
 }

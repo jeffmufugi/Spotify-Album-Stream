@@ -3,6 +3,7 @@ import SwiftUI
 // The player above the menu, like the site's. Small, it's a bar whose round end is the cover. Tapped, it grows into a
 // wide panel in the same place: album covers float by behind it, and the controls are on small pieces of glass, so the
 // covers between them can be tapped to play. Tapping between the covers makes it small again.
+// The song's own cover leads to its album and the music apps, in both sizes.
 struct NowPlayer: View {
     @Environment(Player.self) private var player
     @Environment(AppModel.self) private var app
@@ -70,18 +71,19 @@ struct NowPlayer: View {
     // One picture for both sizes, so it glides from one place to the other.
     private func cover(_ song: Song) -> some View {
         let side = isBig ? Self.cover : Self.small
-        return Button { if isBig { app.showAlbum(of: song) } else { player.isOpen = true } } label: {
-            Picture(url: song.image?.cover(.large), first: song.image?.cover(.small))
-                .id(song.image).transition(.opacity)
-                .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: isBig ? 16 : side / 2, style: .continuous))
-                .animation(.easeInOut(duration: 0.4), value: song.image)
-        }
-        .buttonStyle(Pressed())
-        .shadow(color: .black.opacity(isBig ? 0.25 : 0), radius: 14, y: 8)
-        .padding(isBig ? Self.edge : 0)
-        .disabled(isBig && app.album(of: song) == nil)
-        .accessibilityLabel(isBig ? "Go to the album" : "Open the player")
+        return Picture(url: song.image?.cover(.large), first: song.image?.cover(.small))
+            .id(song.image).transition(.opacity)
+            .frame(width: side, height: side)
+            .clipShape(RoundedRectangle(cornerRadius: isBig ? 16 : side / 2, style: .continuous))
+            .animation(.easeInOut(duration: 0.4), value: song.image)
+            .shadow(color: .black.opacity(isBig ? 0.25 : 0), radius: 14, y: 8)
+            // A tap asks where to go: its album, or the song in their own music app. On top of the picture, so that still glides.
+            .overlay {
+                Menu { SongLinks(song: song) } label: { Color.clear.contentShape(.rect) }
+                    .menuOrder(.fixed)
+                    .accessibilityLabel("Open \(song.name) in its album, Apple Music or Spotify")
+            }
+            .padding(isBig ? Self.edge : 0)
     }
 
     private func bar(_ song: Song) -> some View {
@@ -127,6 +129,21 @@ struct NowPlayer: View {
                 }
                 withAnimation(.spring(duration: 0.35)) { pull = 0 }
             }
+    }
+}
+
+// Its album here, and where to hear all of it. Apple Music opens a song inside its album.
+private struct SongLinks: View {
+    let song: Song
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        if app.album(of: song) != nil { Button("Go to album", systemImage: "square.stack") { app.showAlbum(of: song) } }
+        Section {
+            Button("Apple Music", systemImage: "arrow.up.forward.app") { Links.open(song.apple ?? AppleMusic.search(song.name, song.artist)) }
+            if let spotify = song.spotify { Button("Spotify", systemImage: "arrow.up.forward.app") { Links.open(spotify) } }
+        }
+        if let link = song.apple ?? song.spotify { Section { ShareLink(item: link) { Label("Share song", systemImage: "square.and.arrow.up") } } }
     }
 }
 
@@ -187,15 +204,9 @@ private struct Deck: View {
         IconView(icon, size: 16).frame(width: 40, height: 44).overlay(alignment: .bottom) { Dot(isOn: isOn) }.contentShape(.rect)
     }
 
-    // Its album here, and where to hear all of it. Apple Music opens a song inside its album.
     private var full: some View {
         Menu {
-            if app.album(of: song) != nil { Button("Go to album", systemImage: "square.stack") { app.showAlbum(of: song) } }
-            Section {
-                Button("Apple Music", systemImage: "arrow.up.forward.app") { Links.open(song.apple ?? AppleMusic.search(song.name, song.artist)) }
-                if let spotify = song.spotify { Button("Spotify", systemImage: "arrow.up.forward.app") { Links.open(spotify) } }
-            }
-            if let link = song.apple ?? song.spotify { Section { ShareLink(item: link) { Label("Share song", systemImage: "square.and.arrow.up") } } }
+            SongLinks(song: song)
         } label: {
             HStack(spacing: 8) { Text("open in").font(.mono(15)); IconView(.arrow, size: 10, weight: 1.2) }
                 .foregroundStyle(.onGlass).padding(.horizontal, 16).frame(height: 44).contentShape(.capsule)

@@ -47,6 +47,7 @@ struct Flick: ViewModifier {
     let ids: [String]
     let current: String?
     var isOn = true
+    var isFelt = true // A tick for each one
     @Binding var isSwiping: Bool // Lifting the finger isn't a tap
     let pick: (String) -> Void
     @State private var startedOn = 0
@@ -65,16 +66,6 @@ struct Flick: ViewModifier {
             } onEnd: { _, _ in
                 Task { isSwiping = false }
             })
-            .sensoryFeedback(.selection, trigger: current)
-    }
-}
-
-// Which one of a few is showing, as short lines.
-struct Place: View {
-    let count: Int
-    let index: Int
-    var rest = Color.white.opacity(0.5)
-    var body: some View {
-        HStack(spacing: 3) { ForEach(0..<count, id: \.self) { ($0 == index ? Color.ink : rest).frame(height: 4) } }.accessibilityHidden(true)
+            .sensoryFeedback(.selection, trigger: current) { _, _ in isFelt }
     }
 }
