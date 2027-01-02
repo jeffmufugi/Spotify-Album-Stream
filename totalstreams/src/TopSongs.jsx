@@ -15,7 +15,7 @@ import useArtColors from "./useArtColors";
 
 // A list of songs with their streams. The number plays a preview, and the rest of the row opens
 // the bubble, which leads to the album or a music app. `knownAlbums` saves the album page a request.
-// `daily` adds each song's latest day, by its ID, and `moves` how far it moved on the chart.
+// Songs with a `day` show that day's streams instead. `daily` adds each song's latest day, by its ID, and `moves` how far it moved on the chart.
 export default function TopSongs({ songs, knownAlbums, preview, daily, moves }) {
   const [listening, setListening] = useState(null); // the song the bubble is for, and where it opens
   const stopListening = useCallback(() => setListening(null), []);
@@ -55,7 +55,7 @@ export default function TopSongs({ songs, knownAlbums, preview, daily, moves }) 
                   <ChartMove move={moves?.get(song.id)} />
                   <ArtistLinks artists={song.artists?.slice(0, 3)} name={song.artist} id={song.artistId} />
                 </span>
-                <span className="ap-streams">{song.streams.toLocaleString("en-US")}<PastDay daily={daily?.[song.id]} isShort /></span>
+                <span className="ap-streams">{(song.day ?? song.streams).toLocaleString("en-US")}{!song.day && <PastDay daily={daily?.[song.id]} isShort />}</span>
               </div>
               <RowStar song={song} />
               <AddButton song={toSong(song)} className="hp-icon" />

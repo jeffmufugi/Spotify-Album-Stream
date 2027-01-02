@@ -13,6 +13,7 @@ struct Song: Identifiable, Hashable {
     var apple: URL?
     var ms: Int? // How long it lasts, for an album's songs
     var albumName: String? // For songs from Apple Music, which come without a Spotify album
+    var day: Int? // Its US streams in the latest day, for the top songs
 
     var spotify: URL? { id.count == 22 ? URL(string: "https://open.spotify.com/track/\(id)") : nil }
 }
