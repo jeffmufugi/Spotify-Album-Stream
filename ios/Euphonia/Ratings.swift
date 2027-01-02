@@ -62,6 +62,8 @@ struct Ratings {
 // what their stars mean.
 struct RatingRow: View {
     let album: Album
+    var isShort = false // One line, with everyone's score in the note, so it's as high for each album
+    var first: Int? // The stars they tapped before it was here
     @State private var ratings: Ratings?
     @State private var waiting: Int? // Tapped, but they have to sign in or pick a username first
     @State private var saving: Int?
@@ -75,7 +77,7 @@ struct RatingRow: View {
         VStack(alignment: .leading, spacing: 0) {
             Rule().padding(.bottom, 16)
             VStack(alignment: .leading, spacing: 18) {
-                if let ratings, ratings.count > 0 { score(ratings).transition(.opacity) }
+                if !isShort, let ratings, ratings.count > 0 { score(ratings).transition(.opacity) }
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(stars.map(Ratings.meaning) ?? "How was it?").font(.inter(16)).tracking(-0.5).lineLimit(1).minimumScaleFactor(0.8)
@@ -91,7 +93,11 @@ struct RatingRow: View {
         .animation(.easeOut(duration: 0.3), value: ratings?.count)
         .sensoryFeedback(.selection, trigger: stars)
         // Again when they sign in or out, as part of it is about them, and when they're back from the reviews
-        .task(id: app.account.user?.id) { await load() }
+        .task(id: app.account.user?.id) {
+            if let first, ratings == nil, waiting == nil { rate(first) }
+            if isShort, ratings == nil { try? await Task.sleep(for: .seconds(0.3)) } // Not for each one they slide past
+            if !Task.isCancelled { await load() }
+        }
         .onAppear { if ratings != nil { Task { await load() } } }
         .onChange(of: app.isSigningIn) { if !app.isSigningIn, app.account.user == nil { waiting = nil } } // They changed their mind
         .sheet(isPresented: $isNaming, onDismiss: { waiting = nil }) {
@@ -142,7 +148,7 @@ struct RatingRow: View {
             Button(action: openReviews) { Text(ratings.words.isEmpty ? "say why" : "edit your review").underline().padding(.vertical, 6).contentShape(.rect) }
                 .buttonStyle(Pressed()).padding(.vertical, -6)
         } else {
-            Text(ratings.map { $0.count == 0 ? $0.counted : "Tap to rate it" } ?? " ").lineLimit(1)
+            Text(ratings.map { $0.count == 0 ? $0.counted : isShort ? "\($0.score) from \($0.counted)" : "Tap to rate it" } ?? " ").lineLimit(1)
         }
     }
 
@@ -191,7 +197,7 @@ struct RatingRow: View {
 }
 
 // Whole stars, as halves are too small for a finger. Tapping the same star again makes it a half.
-private struct StarPicker: View {
+struct StarPicker: View {
     let stars: Int?
     let isBusy: Bool
     let pick: (Int) -> Void

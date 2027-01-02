@@ -7,6 +7,7 @@ struct ArtistView: View {
     @State private var hasFailed = false
     @State private var isLoadingAll = false
     @State private var colors: ArtColors?
+    @State private var stills: [Stills.Still] = []
     @Environment(AppModel.self) private var app
 
     private var isFollowed: Bool { app.library.isFollowing(ref.id) }
@@ -17,6 +18,7 @@ struct ArtistView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     Picture(url: artist.image?.cover(.hero), first: artist.image)
                         .aspectRatio(1, contentMode: .fit).id("top")
+                        .overlay(alignment: .bottomTrailing) { if !artist.songs.isEmpty { PlayAll(songs: artist.songs, name: artist.name) } }
                     header(artist).background(alignment: .top) { Glow(colors: colors).padding(.top, -24) }
                     if !artist.songs.isEmpty {
                         Part(title: "Top songs", note: "Tap to play. Hold for more.") { SongList(songs: Array(artist.songs.prefix(10)), isOnArtist: true) }.section("Top songs")
@@ -41,7 +43,7 @@ struct ArtistView: View {
                     }
                     if !shows.isEmpty { Part(big: "On tour", note: "Tap + to keep a show.") { Shelf(items: shows) { Poster(show: $0, isOnArtist: true) } }.section("Tour") }
                     if !artist.albums.isEmpty { albums(artist) }
-                    if !artist.cities.isEmpty { cities(artist.cities) }
+                    if !stills.isEmpty { Stills(artist: artist.name, stills: stills).section("Stills").transition(.opacity) }
                     PageEnd()
                 }
             } else if hasFailed {
@@ -55,6 +57,11 @@ struct ArtistView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { ShareLink(item: Site.address("/artistinfo?id=\(ref.id)")) { IconView(.share, size: 17) }.accessibilityLabel("Share artist") } }
         .task { if artist == nil { await load() } }
+        .task(id: artist?.photos) {
+            guard let photos = artist?.photos, !photos.isEmpty else { return }
+            let found = await Stills.load(photos)
+            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { stills = found } }
+        }
         .task(id: artist?.image) {
             if let found = await ArtColors.read(artist?.image) { withAnimation(.easeOut(duration: 0.8)) { colors = found } }
         }
@@ -76,7 +83,6 @@ struct ArtistView: View {
                 Text("Some details aren't available right now, so this shows what's on the charts and Apple Music.").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.top, 14)
             }
             Flow {
-                PlayPill(songs: artist.songs)
                 Button { app.library.toggleFollow(Artist.Face(id: ref.id, name: artist.name, image: artist.image)) } label: { Text(isFollowed ? "following" : "+ follow") }
                     .buttonStyle(Pill(isOn: isFollowed)).sensoryFeedback(.success, trigger: isFollowed)
                     .accessibilityLabel(isFollowed ? "Unfollow \(artist.name)" : "Follow \(artist.name)")
@@ -102,12 +108,6 @@ struct ArtistView: View {
                 .buttonStyle(Pill()).disabled(isLoadingAll).padding(16)
             }
         }.section("Albums")
-    }
-
-    private func cities(_ cities: [Artist.City]) -> some View {
-        Part(title: "Where they're heard most") {
-            Cities(cities: cities)
-        }.section("Cities")
     }
 
     private func load() async {

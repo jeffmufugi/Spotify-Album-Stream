@@ -70,6 +70,7 @@ struct Artist {
     var albumCount = 0
     var latest: Album?
     var cities: [City] = []
+    var photos: [URL] = [] // The wide one first
     var isPartial = false // Made from the charts and Apple Music, when the site can't look them up
 }
 
@@ -84,7 +85,7 @@ struct Charts {
     var mix: [Song]
     var albumMoves: [String: Move]
     var songMoves: [String: Move]
-    var comebacks: [Comeback]
+    var bigWeeks: [BigWeek] // The biggest first
     var tours: [Show]
     var known: [Artist.Face] // Everyone the site has a photo of, the biggest first
 
