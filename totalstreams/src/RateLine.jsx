@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -17,10 +17,16 @@ const known = new Map([...trending, ...newReleases].map((album) => [album.albumI
 const quiet = (event) => event.stopPropagation();
 
 // Five small stars to tap, and a few words: what everyone gave the album, or what their own stars mean. `album` is null until
-// it's known, and `name` says which one it is where that isn't clear. `onRate` hears about a tap.
-export default function RateLine({ album, name, className = "", onRate }) {
+// it's known, and `name` says which one it is where that isn't clear. `onRate` hears about a tap. `first` are stars they tapped before it was known.
+export default function RateLine({ album, name, first = null, className = "", onRate }) {
   const { summary, isError, stars, rate, isBusy, error, popUp } = useRating(album);
   const [over, setOver] = useState(null);
+  const isGiven = useRef(false);
+  useEffect(() => {
+    if (!first || !album || isGiven.current) return;
+    isGiven.current = true;
+    rate(first);
+  });
   const { count = 0, average, mine } = summary ?? {};
   if (!hasReviews) return null;
   const everyone = count > 0 ? `rate it · ${(average / 2).toFixed(1)} (${count.toLocaleString("en-US")})` : "rate it first";
@@ -28,7 +34,7 @@ export default function RateLine({ album, name, className = "", onRate }) {
   return (
     <div className={`rl ${className}`}>
       <PickStars
-        stars={stars}
+        stars={stars ?? (album ? null : first)}
         isBusy={isBusy}
         onOver={setOver}
         onPick={(value) => {
@@ -55,13 +61,28 @@ const findAlbum = async (client, { albumId, album, name, artist, artistId }) => 
 };
 
 // The same for the album a song is on. Looking that up takes a request, so it waits for a tap unless it `isWanted` already.
-// `label` is what it says until then.
-export function RateSong({ song, label = "rate the album", isWanted = false, className = "", onRate }) {
+// `label` is what it says until then. When it `hasStars`, those are there from the start.
+export function RateSong({ song, label = "rate the album", isWanted = false, hasStars = false, className = "", onRate }) {
   const client = useQueryClient();
-  const [isAsked, setAsked] = useState(false);
+  const [isAsked, setAsked] = useState(false); // Or the stars they gave
   const isOn = isWanted || isAsked;
   const { data, isError } = useQuery({ queryKey: ["albumOf", song.id], queryFn: () => findAlbum(client, song), enabled: hasReviews && isOn, staleTime: Infinity, retry: false });
   if (!hasReviews) return null;
+  const first = typeof isAsked === "number" ? isAsked : null;
+  if (!isOn && hasStars) {
+    return (
+      <div className={`rl ${className}`}>
+        <PickStars
+          stars={null}
+          onPick={(value) => {
+            onRate?.();
+            setAsked(value);
+          }}
+        />
+        <span className="rl-words">rate the album</span>
+      </div>
+    );
+  }
   if (!isOn) {
     return (
       <button
@@ -80,5 +101,5 @@ export function RateSong({ song, label = "rate the album", isWanted = false, cla
   }
   if (isError || data === null) return isWanted ? null : <p className={`rl ${className}`}>couldn&apos;t find the album</p>;
   if (data && !data.album) return <Link className={`rl ${className}`} to={data.to}><span className="line">rate the album</span> <Arrow /></Link>;
-  return <RateLine key={data?.album.albumId} album={data?.album ?? null} name={data?.album.name ?? "the album"} className={className} onRate={onRate} />;
+  return <RateLine album={data?.album ?? null} name={data?.album.name ?? "the album"} first={first} className={className} onRate={onRate} />;
 }

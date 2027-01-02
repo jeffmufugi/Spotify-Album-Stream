@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { songKey } from "./appleMusic";
+import ChartSlide from "./ChartSlide";
 import CoverWall from "./CoverWall";
 import { before, mix, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
 import { movesOf } from "./chartMoves";
 import { findNewSongs } from "./feed";
+import Reader from "./Reader";
+import { shortName } from "./songNames";
 import { toSong } from "./songPool";
 import TopAlbums from "./TopAlbums";
 import TopSongs from "./TopSongs";
 import TopVideos from "./TopVideos";
+import { showDay } from "./tour";
+import { trendingVideos } from "./trendingVideos";
 import useNear from "./useNear";
 
-const FEW = 10;
 const MOST = 20;
 const knownAlbums = new Map([...trending, ...newReleases].map((album) => [album.albumId, album]));
 const moves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
@@ -31,23 +35,60 @@ const NOTES = {
   Videos: "Views on YouTube",
 };
 const [WALL, NEW, SONGS, ALL_TIME, ALBUMS, VIDEOS] = Object.keys(NOTES);
-const SIZES = { [WALL]: 0, [NEW]: latest.length, [SONGS]: trendingSongs.length, [ALL_TIME]: topSongs.length, [ALBUMS]: streamedAlbums.length, [VIDEOS]: MOST };
+const shortOf = ({ name }) => name.replace(/\s*\([^)]*(deluxe|edition)[^)]*\)$/i, "");
+const grouped = (number) => number.toLocaleString("en-US");
+const place = (index) => `#${index + 1}`;
 
-// The year's biggest albums as a wall, then what's new and every chart as quiet lists, one at a time: ten of it, and then up to twenty.
+const songEntry = (song) => ({
+  id: song.id,
+  image: song.image,
+  name: shortName(song.name),
+  artist: song.artist,
+  artistId: song.artistId,
+  artists: song.artists,
+  number: grouped(song.streams),
+  note: "Spotify streams",
+  song: toSong(song),
+  page: { to: `/album?id=${song.albumId}`, state: knownAlbums.get(song.albumId) },
+});
+const albumEntry = (album) => ({
+  id: album.albumId,
+  image: album.image,
+  name: shortName(shortOf(album)),
+  artist: album.artist,
+  artistId: album.artistId,
+  number: album.streams ? grouped(album.streams) : showDay(new Date(album.date).toISOString()),
+  note: album.streams ? "Spotify streams" : "the day it came out",
+  album,
+  page: { to: `/album?id=${album.albumId}`, state: album.date ? album : undefined },
+});
+
+// The year's biggest albums as a wall, then what's new and every chart, one at a time. The slider goes through each, and the whole
+// list is a click away.
 export default function Charts({ daily, preview }) {
   const [chosen, setChosen] = useState(WALL);
   const [isOpen, setOpen] = useState(false);
+  const [playing, setPlaying] = useState(null); // A video
   const [near, isNear] = useNear("charts");
-  const most = isOpen ? MOST : FEW;
-  const unknown = latest.slice(0, most).filter(({ albumId }) => !known.has(albumId));
+  const unknown = latest.filter(({ albumId }) => !known.has(albumId));
   const { data: found = {} } = useQuery({
     queryKey: ["newReleaseSongs", unknown.map(({ albumId }) => albumId).join()],
     queryFn: () => findNewSongs(unknown),
     enabled: isNear && chosen === NEW && unknown.length > 0,
-    placeholderData: (previous) => previous,
     staleTime: 60 * 60 * 1000,
     retry: false,
   });
+  const { data: trendingNow, isError } = useQuery({ ...trendingVideos, enabled: chosen === VIDEOS });
+  const videos = (trendingNow ?? []).slice(0, MOST);
+  const songOf = ({ albumId }) => known.get(albumId) ?? found[albumId];
+  const moving = trendingSongs.slice(0, MOST).map((song) => ({ ...songEntry(song), move: moves.get(song.id) }));
+  const entries = {
+    [NEW]: () => latest.map((album) => ({ ...albumEntry(album), song: songOf(album) })),
+    [SONGS]: () => moving,
+    [ALL_TIME]: () => topSongs.slice(0, MOST).map(songEntry),
+    [ALBUMS]: () => streamedAlbums.slice(0, MOST).map(albumEntry),
+    [VIDEOS]: () => videos.map((video) => ({ ...video, number: grouped(video.views), note: "views on YouTube", video })),
+  }[chosen]?.();
   return (
     <section className="hp-section ap-tracks hp-songs cl" ref={near}>
       <div className="cl-top">
@@ -59,13 +100,26 @@ export default function Charts({ daily, preview }) {
         </div>
       </div>
       {chosen === WALL && <CoverWall preview={preview} />}
-      {chosen === NEW && <TopAlbums albums={latest.slice(0, most)} songOf={({ albumId }) => known.get(albumId) ?? found[albumId]} preview={preview} />}
-      {chosen === SONGS && <TopSongs songs={trendingSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
-      {chosen === ALL_TIME && <TopSongs songs={topSongs.slice(0, most)} knownAlbums={knownAlbums} preview={preview} />}
-      {chosen === ALBUMS && <TopAlbums albums={streamedAlbums.slice(0, most)} preview={preview} />}
-      {chosen === VIDEOS && <TopVideos most={most} />}
+      {chosen === VIDEOS && !trendingNow && <p className="tour-none" role="status">{isError ? "Couldn't load the videos. Try again in a moment." : "Loading…"}</p>}
+      {entries?.length > 0 && (
+        <ChartSlide
+          key={chosen}
+          entries={entries}
+          name={chosen}
+          label={chosen === NEW ? (index) => `${index + 1} of ${entries.length}` : place}
+          preview={preview}
+          isWide={chosen === VIDEOS}
+          onOpen={chosen === VIDEOS ? ({ video }) => setPlaying(video) : undefined}
+        />
+      )}
+      {isOpen && chosen === NEW && <TopAlbums albums={latest} songOf={songOf} preview={preview} />}
+      {isOpen && chosen === SONGS && <TopSongs songs={trendingSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} daily={daily} moves={moves} />}
+      {isOpen && chosen === ALL_TIME && <TopSongs songs={topSongs.slice(0, MOST)} knownAlbums={knownAlbums} preview={preview} />}
+      {isOpen && chosen === ALBUMS && <TopAlbums albums={streamedAlbums.slice(0, MOST)} preview={preview} />}
+      {isOpen && chosen === VIDEOS && <TopVideos videos={videos} onPlay={setPlaying} />}
+      {playing && <Reader kind="videos" items={videos} first={playing} onClose={() => setPlaying(null)} />}
       <div className="cl-end">
-        {SIZES[chosen] > FEW && <div className="ap-links"><button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}><span>{isOpen ? "show fewer" : `see all ${Math.min(MOST, SIZES[chosen])}`}</span></button></div>}
+        {entries?.length > 0 && <div className="ap-links"><button type="button" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}><span>{isOpen ? "close the list" : "see the whole list"}</span></button></div>}
         <p className="cl-note">{NOTES[chosen]}</p>
       </div>
     </section>

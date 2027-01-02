@@ -10,16 +10,17 @@ import { before, trending, updated } from "./charts.json";
 import { countSection } from "./count";
 import { GLOBAL_LINES, US_LINES, albumLine } from "./inScale";
 import PastDay from "./PastDay";
-import Place from "./Place";
 import PlayMark from "./PlayMark";
 import RateLine, { RateSong } from "./RateLine";
+import Ruler from "./Ruler";
 import SaveButton from "./SaveButton";
 import { songByPreview, toSong } from "./songPool";
 import useDaily from "./useDaily";
 import useFlick from "./useFlick";
+import useFollow from "./useFollow";
 import useNextCover from "./useNextCover";
 import usePlaces, { dayLabel } from "./usePlaces";
-import useSlideshow from "./useSlideshow";
+import useRested from "./useRested";
 import "./DiscoverHero.css";
 
 const updatedLabel = new Date(updated).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -59,7 +60,7 @@ const linesOf = (title) => {
   return Object.fromEntries([1, 2, 3, 4].map((count) => [`--line-${count}`, longest(Math.min(count, words.length))]));
 };
 
-// The trending albums, or the day's top songs, from number one down, each with its whole cover.
+// The trending albums, or the day's top songs, from number one down, each with its whole cover. The slider goes through them.
 export default function DiscoverHero({ preview }) {
   // The last album stays underneath while the next one slides over it. A flick is a clean cut instead.
   // `from` is where the small cover was that grows into it, and `isBack` comes in from the left.
@@ -75,31 +76,28 @@ export default function DiscoverHero({ preview }) {
   const item = items[current];
   const { song, move } = item;
   const show = (index) => setSlide({ current: index, last: item.image });
-  const { isHeld, stop, area, button } = useSlideshow(item.id);
-  const flick = useFlick(items, item, (next) => {
-    if (next === item) return;
-    stop();
-    setSlide({ current: items.indexOf(next), last: next.image, isFlicked: true });
-  });
+  const area = useRef(null);
+  // A clean cut, from a finger or the slider
+  const cut = (index) => index !== current && setSlide({ current: index, last: items[index].image, isFlicked: true });
+  const flick = useFlick(items, item, (next) => cut(items.indexOf(next)));
+  const rested = useRested(item.image);
+  useFollow({ song, songs, preview, onNext: (next) => cut(items.findIndex((one) => one.song?.preview === next.preview)) });
   const choose = (wantsSongs, where = region) => {
     setWanted(true);
     setSongs(wantsSongs);
     setRegion(where);
-    stop();
     show(0);
   };
   const isPlaying = !!song && preview.url === song.preview;
-  const isPaused = isPlaying || isHeld;
   const at = (step) => (current + step + items.length) % items.length;
   const lead = useNextCover({
-    area: area.ref,
+    area,
     index: current,
     next: items[at(1)],
     previous: items[at(-1)],
     step: (by, from) => {
       countSection("used", "top");
-      stop();
-      setSlide({ current: at(by), last: item.image, isBack: by < 0, from: by > 0 ? from : null });
+      setSlide({ current: at(by), last: item.image, isBack: by < 0, from: by > 0 && from.width > 0 ? from : null });
     },
   });
 
@@ -118,13 +116,6 @@ export default function DiscoverHero({ preview }) {
   const daily = useDaily()[item.id];
   const scale = chart ? place.lines[current]?.(item.day) : counted && albumLine(current, counted.tracks, item.date);
 
-  // Shows each album for 10 seconds, or as long as its song plays or the visitor is on it, until they pick one themselves.
-  useEffect(() => {
-    if (isPaused) return;
-    const advance = setTimeout(() => show((current + 1) % items.length), 10000);
-    return () => clearTimeout(advance);
-  }, [current, items, isPaused]);
-
   // The next cover is ready before a click asks for it.
   useEffect(() => {
     const preload = setTimeout(() => {
@@ -133,22 +124,29 @@ export default function DiscoverHero({ preview }) {
     return () => clearTimeout(preload);
   }, [current, items]);
 
-  // The covers a flick away
+  // All of them small, so a quick slide shows every one
   useEffect(() => {
-    for (const step of [-2, -1, 1, 2]) new Image().src = items[(current + step + items.length) % items.length].image;
-  }, [current, items]);
+    const preload = setTimeout(() => items.forEach(({ image }) => (new Image().src = image)), 1200);
+    return () => clearTimeout(preload);
+  }, [items]);
 
   return (
-    <div className={`dh ${isFlicked ? "is-flicked" : ""} ${from ? "is-grown" : ""} ${isBack ? "is-back" : ""}`} {...area}>
+    <div className={`dh ${isFlicked ? "is-flicked" : ""} ${from ? "is-grown" : ""} ${isBack ? "is-back" : ""}`} ref={area}>
       <AlbumLink {...item.album} className="dh-cover" {...flick}>
         {() => (
           <>
             <img src={isFlicked ? last : heroCover(last)} alt="" />
-            <img key={item.id} ref={cover} className="hp-slide" style={{ backgroundImage: `url("${item.image}")` }} src={heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
-            <Place count={items.length} index={current} />
+            <img key={item.id} ref={cover} className="hp-slide" style={{ backgroundImage: `url("${item.image}")` }} src={isFlicked && rested !== item.image ? item.image : heroCover(item.image)} alt={`${item.name} by ${item.artist}`} fetchpriority="high" />
           </>
         )}
       </AlbumLink>
+      {song && (
+        <button type="button" className="dh-cover-play" aria-label={`${isPlaying ? "Pause" : "Play"} ${song.name}`} onClick={() => preview.from(songs).toggle(song.preview)}>
+          <PlayMark isPlaying={isPlaying} />
+        </button>
+      )}
+
+      <Ruler key={`${items.length} ${isSongs} ${region}`} className="dh-ruler" count={items.length} index={current} onPick={cut} name={isSongs ? "Trending songs" : "Trending albums"} label={(index) => `#${index + 1}`} loops />
 
       <div className="dh-info">
         {!isError && (
@@ -179,7 +177,7 @@ export default function DiscoverHero({ preview }) {
                 <span className="txtx1 is-plain">{item.artist}</span>
               )}
             </p>
-            {chart ? <RateSong song={item} className="dh-rate" onRate={stop} /> : <RateLine album={trending[current]} className="dh-rate" onRate={stop} />}
+            {chart ? <RateSong key={item.id} song={item} className="dh-rate" hasStars /> : <RateLine album={trending[current]} className="dh-rate" />}
             <div className="dh-count">
               <span className="dh-spot" aria-hidden="true" />
               <h2>{chart ? `Streams in one day, ${dayLabel(chart.date)}:` : "Total streams:"}</h2>
@@ -213,27 +211,6 @@ export default function DiscoverHero({ preview }) {
         </div>
 
         {lead}
-
-        <section className="dh-next">
-          <div key={item.id} className="hp-progress" style={isPaused ? { animation: "none" } : undefined} />
-          <div className="hp-upnext">
-            <h2>Up next:</h2>
-            {button}
-          </div>
-          <ol>
-            {items.slice(1).map((_, step) => {
-              const index = (current + step + 1) % items.length;
-              const other = items[index];
-              return (
-                <li key={other.id}>
-                  <img src={other.image} alt="" loading="lazy" />
-                  <button type="button" className="ap-open" onClick={() => { stop(); show(index); }}><span className="line">{other.name}</span></button>
-                  <span className="dh-by">{other.artist}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
       </div>
     </div>
   );

@@ -8,6 +8,7 @@ import Arrow from "./Arrow";
 import FlipNumber from "./FlipNumber";
 import ListenBubble from "./ListenBubble";
 import SaveButton from "./SaveButton";
+import Stills from "./Stills";
 import PreviewButton from "./PreviewButton";
 import { introduce } from "./recentPlays";
 import tapSpot from "./tapSpot";
@@ -247,6 +248,7 @@ export default function AlbumPage() {
         />
       )}
       {tracks && artist && <MoreAlbums key={albumId} albumId={albumId} artist={artist} />}
+      {tracks && artist?.id && <div className="hp"><Stills key={`stills-${albumId}`} artist={artist} /></div>}
       {listening && (
         <ListenBubble
           spot={listening}
