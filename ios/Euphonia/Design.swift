@@ -268,7 +268,7 @@ private struct Page: ViewModifier {
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > max(cover - 70, 6) } action: { isUnderClock = $1 }
             .overlay(alignment: .top) {
                 LinearGradient(stops: [.init(color: .paper, location: 0), .init(color: .paper.opacity(0.94), location: 0.6), .init(color: .paper.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 84).ignoresSafeArea(edges: .top).opacity(isUnderClock ? 1 : cover > 0 ? 0.45 : 0) // Keeps the clock readable on dark covers
+                    .frame(height: 84).ignoresSafeArea(edges: .top).opacity(isUnderClock ? 1 : 0) // Keeps words from running through the clock. Never on a cover.
                     .frame(height: 0, alignment: .top)
                     .animation(.easeOut(duration: 0.2), value: isUnderClock).allowsHitTesting(false).accessibilityHidden(true)
             }

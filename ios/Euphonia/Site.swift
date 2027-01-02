@@ -47,7 +47,7 @@ enum Site {
             streamedAlbums: albums("streamedAlbums"), trendingSongs: trendingSongs, topSongs: songs("topSongs"), mix: songs("mix"),
             albumMoves: Move.all(trending.map(\.id), before: before.albums.list.compactMap(\.text)),
             songMoves: Move.all(trendingSongs.map(\.id), before: before.songs.list.compactMap(\.text)),
-            comebacks: json.comebacks.list.compactMap(comeback), tours: shows(json.dcShows.list + json.tours.list), known: faces(json.tours.list + json.dcShows.list, songs: songs("topSongs") + trendingSongs + songs("mix"))
+            bigWeeks: bigWeeks(json), tours: shows(json.dcShows.list + json.tours.list), known: faces(json.tours.list + json.dcShows.list, songs: songs("topSongs") + trendingSongs + songs("mix"))
         )
     }
 
@@ -98,12 +98,41 @@ enum Site {
                      date: json.date.asDate, year: json.year.number, streams: json.streams.number, song: song(json.song))
     }
 
-    // MARK: Songs from years ago
+    // MARK: The year's No. 1s, and smaller artists
 
-    private static func comeback(_ json: JSON) -> Comeback? {
-        guard let song = song(json), let year = json.year.number, let place = json.where.text, let days = json.days.number, let plays = json.day.number, let date = json.date.text.flatMap(day) else { return nil }
-        return Comeback(song: song, year: year, place: place, days: days, plays: plays, date: date)
+    // The app comes with a copy of these, for when the site's can't be reached.
+    private static func bundled(_ name: String) -> JSON {
+        JSON(Bundle.main.url(forResource: name, withExtension: "json").flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSON(data: $0).value })
     }
+
+    private static func bigWeeks(_ json: JSON) -> [BigWeek] {
+        let list = json.albumSales.list
+        return (list.isEmpty ? bundled("biggestweeks").albumSales.list : list).compactMap { json in
+            guard let album = album(json), let units = json.units.number else { return nil }
+            return BigWeek(album: album, units: units, weeks: json.weeks.number ?? 1)
+        }
+    }
+
+    static func fetchNewArtists() async -> NewArtists {
+        let live = (try? await fetch(address("/newtoyou.json"))).flatMap { newArtists($0) }
+        return live ?? newArtists(bundled("newtoyou")) ?? NewArtists(stars: [], artists: [:])
+    }
+
+    private static func newArtists(_ json: JSON) -> NewArtists? {
+        let artists = (json.artists.value as? [String: Any] ?? [:]).reduce(into: [String: NewArtists.Smaller]()) { found, entry in
+            let one = JSON(entry.value)
+            guard let name = one.name.text, var song = song(one.song), song.preview != nil else { return }
+            song.albumName = one.song.album.text
+            found[entry.key] = NewArtists.Smaller(artist: Artist.Face(id: entry.key, name: name, image: one.image.asURL), song: song, year: one.song.date.text.flatMap { Int($0.prefix(4)) })
+        }
+        let stars = json.guides.list.compactMap { star -> NewArtists.Star? in
+            guard let id = star.id.text, let name = star.name.text else { return nil }
+            return NewArtists.Star(id: id, name: name, image: star.image.asURL, like: star.like.list.compactMap(\.text), near: Set(star.near.list.compactMap(\.text)))
+        }
+        return stars.isEmpty || artists.isEmpty ? nil : NewArtists(stars: stars, artists: artists)
+    }
+
+    // MARK: Songs from years ago
 
     private static func day(_ text: String) -> Date? { try? Date("\(text)T00:00:00Z", strategy: .iso8601) }
 
@@ -202,7 +231,8 @@ enum Site {
             albumCount: music.albums.totalCount.number ?? 0, latest: release(music.latest, artist: name, artistID: ref.id),
             cities: artist.stats.topCities.items.list.prefix(5).compactMap { city in
                 city.city.text.map { Artist.City(name: $0, listeners: city.numberOfListeners.number ?? 0) }
-            }
+            },
+            photos: [artist.visuals.headerImage.sources.first.url.asURL].compactMap { $0 } + artist.visuals.gallery.items.list.prefix(6).compactMap { $0.sources.first.url.asURL }
         )
     }
 

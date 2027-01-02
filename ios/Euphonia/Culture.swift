@@ -33,6 +33,22 @@ struct Story: Identifiable, Hashable {
     var post: Post?
     var page: Page?
     var episode: Episode?
+    var clip: Clip? // When it's a new video rather than news
+
+    // There's something to play or open right here, and a picture to slide past
+    var isInteractive: Bool { (film != nil || post != nil) && !isSerious && image != nil }
+
+    // A video among the stories
+    init(_ clip: Clip) {
+        self.init(id: clip.id, url: clip.url, title: clip.title, description: clip.views.map { $0 > 0 ? "\($0.full) views so far." : "" } ?? "", excerpt: [], site: clip.show, isSerious: false,
+                  image: clip.image, published: clip.published, about: [], film: clip.film16x9, clip: clip)
+    }
+    init(id: String, url: URL, title: String, description: String, excerpt: [String], site: String, isSerious: Bool, image: URL?, photo: URL? = nil, published: Date, about: [String],
+         film: Clip.Film? = nil, post: Post? = nil, page: Page? = nil, episode: Episode? = nil, clip: Clip? = nil) {
+        (self.id, self.url, self.title, self.description, self.excerpt, self.site, self.isSerious) = (id, url, title, description, excerpt, site, isSerious)
+        (self.image, self.photo, self.published, self.about) = (image ?? film?.still, photo, published, about)
+        (self.film, self.post, self.page, self.episode, self.clip) = (film, post, page, episode, clip)
+    }
 }
 
 // A video, or an episode of a podcast.
@@ -157,26 +173,18 @@ enum SeenStories {
     }
 }
 
-// Culture's lists, ready before anyone opens the page.
+// What Culture slides through, ready before anyone opens the page: news with a video or a post to open right there, and new videos.
 @MainActor @Observable
 final class Culture {
     private(set) var stories: [Story] = []
-    private(set) var videos: [Clip] = []
     private(set) var before: SeenStories.Visit?
     private(set) var opened: Set<String> = []
-    private(set) var set = 0 // Which of the sets of top stories
-    private(set) var sets: [[Story]] = []
     private(set) var isLoading = false
     private(set) var hasLoaded = false
     @ObservationIgnored private var checked = Date.distantPast
     @ObservationIgnored private var hasStarted = false
 
-    private static let top = 6, fewest = 4, leaders = 3
-
-    var topStories: [Story] { sets.indices.contains(set) ? sets[set] : [] }
-    private(set) var headlines: [Story] = []
-    // In the order they're on the page, for swiping through
-    var inOrder: [Story] { topStories + sets.enumerated().filter { $0.offset != set }.flatMap(\.element) + headlines }
+    private static let leaders = 3
 
     func isNew(_ story: Story) -> Bool {
         guard let before else { return false }
@@ -189,49 +197,39 @@ final class Culture {
         async let news = try? Site.fetchStories()
         async let clips = try? Site.fetchClips()
         let (foundNews, foundClips) = await (news, clips)
-        let turn = Turn.now
-        if let foundNews, !foundNews.isEmpty { await arrange(foundNews, turn) }
-        if let foundClips { videos = foundClips }
-        if foundNews != nil || foundClips != nil { checked = .now }
+        if foundNews != nil || foundClips != nil {
+            await arrange((foundNews ?? []).filter(\.isInteractive), (foundClips ?? []).map(Story.init), Turn.now)
+            checked = .now
+        }
         hasLoaded = true
         isLoading = false
     }
 
-    // Sets of six, each with one story per artist where possible. What's left over goes to the headlines, and those opened
-    // before go last.
-    private func arrange(_ found: [Story], _ turn: Int) async {
-        let openedBefore = Set(SeenStories.opened)
-        func openedLast(_ list: [Story]) -> [Story] { list.filter { !openedBefore.contains($0.id) } + list.filter { openedBefore.contains($0.id) } }
+    // News and videos take turns, and those opened before go last.
+    private func arrange(_ news: [Story], _ clips: [Story], _ turn: Int) async {
+        let films = Set(news.compactMap(\.film?.id)), clips = clips.filter { !films.contains($0.id) } // Not the same video twice
         // Without the ones whose picture doesn't load
         let working = await withTaskGroup(of: String?.self) { group in
-            for story in found where story.image != nil && !story.isSerious { group.addTask { (await Pictures.load(story.image)).map { $0.size.width >= 50 } == true ? story.id : nil } }
+            for story in news + clips { group.addTask { (await Pictures.load(story.image)).map { $0.size.width >= 50 } == true ? story.id : nil } }
             return await group.reduce(into: Set<String>()) { if let id = $1 { $0.insert(id) } }
         }
-        var left = openedLast(found.filter { working.contains($0.id) })
-        var sets: [[Story]] = []
-        while !left.isEmpty {
-            var next: [Story] = [], artists = Set<String>()
-            while next.count < Self.top, !left.isEmpty {
-                let story = left.remove(at: left.firstIndex { artists.isDisjoint(with: $0.about) } ?? 0)
-                artists.formUnion(story.about)
-                next.append(story)
-            }
-            if sets.isEmpty || next.count >= Self.fewest { sets.append(next) }
-        }
-        if let start = sets.first { sets[0] = Turn.rotate(Array(start.prefix(Self.leaders)), turn) + start.dropFirst(Self.leaders) }
-        let used = Set(sets.joined().map(\.id))
-        (self.sets, set, stories) = (sets, 0, found)
-        headlines = openedLast(found.filter { !used.contains($0.id) })
+        let (first, second) = (news.filter { working.contains($0.id) }, clips.filter { working.contains($0.id) })
+        guard !first.isEmpty || !second.isEmpty else { return }
+        // The leading news takes turns at the start
+        let led = Turn.rotate(Array(first.prefix(Self.leaders)), turn) + first.dropFirst(Self.leaders)
+        let mixed = (0..<max(led.count, second.count)).flatMap { place in [led, second].compactMap { $0.indices.contains(place) ? $0[place] : nil } }
+        let openedBefore = Set(SeenStories.opened)
+        stories = mixed.filter { !openedBefore.contains($0.id) } + mixed.filter { openedBefore.contains($0.id) }
     }
 
-    // The page is on screen. Only what's on it counts as seen, so the other sets can still be new next time.
-    func see() {
+    // The page is on screen.
+    func visit() {
         if !hasStarted { (before, opened, hasStarted) = (SeenStories.startVisit(), Set(SeenStories.opened), true) }
-        if !stories.isEmpty { SeenStories.show(topStories + headlines) }
     }
-    func nextSet() {
-        set = (set + 1) % max(1, sets.count)
-        see()
+    // Only the ones they stop on count as seen, so the rest can still be new next time.
+    func see(_ story: Story) {
+        visit()
+        SeenStories.show([story])
     }
     func open(_ story: Story) {
         opened.insert(story.id)

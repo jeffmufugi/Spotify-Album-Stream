@@ -10,10 +10,8 @@ struct DiscoverView: View {
                     VStack(alignment: .leading, spacing: 26) {
                         Hero(charts: charts).id("top")
                         YearPart().section("Your year")
-                        LanePart(charts: charts).section("Your lane")
-                        if charts.comebacks.count >= 3 { ComebacksPart(songs: charts.comebacks).section("Comebacks") }
+                        NewToYouPart().section("New to you")
                         if !charts.nextShows.isEmpty { TourPart(shows: charts.nextShows).section("Tour") }
-                        ReleasesPart(charts: charts).section("New")
                         ChartsPart(charts: charts).section("Charts")
                         PageEnd()
                     }
@@ -32,8 +30,8 @@ struct DiscoverView: View {
     }
 }
 
-// The trending albums, or the latest day's top songs, from number one down, each with its whole cover. A finger flicks through
-// them, cover and words at once. It moves on every ten seconds by itself, unless a song plays or a finger was on it.
+// The trending albums, or the latest day's top songs. The slider under the cover is the one from the year they were 17: the cover, the
+// words, the count and the music all change as it's dragged. Nothing moves until the listener moves it.
 private struct Hero: View {
     enum Kind { case albums, global, us }
     struct Item: Identifiable {
@@ -54,15 +52,9 @@ private struct Hero: View {
     @State private var hasFailed = false
     @State private var tracks: [String: [Song]] = [:] // The albums' songs, for what their numbers mean
     @State private var current: String?
-    @State private var region = Kind.global // Where the songs are popular, kept while the albums show
-    @State private var isHeld = false
     @State private var isSwiping = false
-    @Namespace private var line
-    @State private var progress = 0.0
-    @State private var isSeen = true
     @Environment(AppModel.self) private var app
     @Environment(Player.self) private var player
-    @Environment(\.accessibilityReduceMotion) private var isStill
 
     private var items: [Item] {
         switch kind {
@@ -86,58 +78,63 @@ private struct Hero: View {
         let items = items
         let index = items.firstIndex { $0.id == current } ?? 0
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                cover(items, index)
-                picker.padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 6)
-                if items.indices.contains(index) { words(items[index], rank: index + 1, all: items) }
-            }
-            .modifier(Flick(ids: items.map(\.id), current: items.indices.contains(index) ? items[index].id : nil, isSwiping: $isSwiping) { isHeld = true; current = $0 })
+            let ids = items.map(\.id), open = items.indices.contains(index) ? items[index].id : nil
+            cover(items, index).modifier(Flick(ids: ids, current: open, isSwiping: $isSwiping) { current = $0 })
+            about(items.indices.contains(index) ? items[index] : nil).padding(.horizontal, 16).padding(.top, 8)
             if items.indices.contains(index) {
-                next(items, after: index)
-            } else if hasFailed {
-                Problem(text: "Couldn't load these") { Task { await load() } }
-            } else {
-                Waiting().frame(height: 330, alignment: .topLeading)
+                let item = items[index]
+                // What it is, then the way to the others, then what people made of it
+                name(item).padding(.horizontal, 16)
+                    .modifier(Flick(ids: ids, current: open, isFelt: false, isSwiping: $isSwiping) { current = $0 })
+                Ruler(values: Array(1...items.count), value: index + 1, name: "Place on the chart", loops: true) { if items.indices.contains($0 - 1) { current = items[$0 - 1].id } }.id(kind).padding(.top, 16)
+                count(item, rank: index + 1).padding(.horizontal, 16).padding(.top, 16)
+            }
+            if items.isEmpty {
+                if hasFailed { Problem(text: "Couldn't load these") { Task { await load() } } } else { Waiting().frame(height: 330, alignment: .topLeading) }
             }
         }
         .task(id: kind) {
             current = nil
             if kind != .albums, days == nil { await load() }
         }
-        .task(id: "\(current ?? "")\(kind)\(isWaiting)") { await advance(items, from: index) }
         .task(id: "\(current ?? "")\(kind)\(items.count)") { await getReady(items, around: index) }
         .task(id: "\(current ?? "")\(kind)\(items.count)count") { await count(items, from: index) }
-        .onScrollVisibilityChange(threshold: 0.25) { isSeen = $0 }
+        .task(id: current) { await follow(items) }
+        // The player went on to the next one by itself, or from its own buttons
+        .onChange(of: player.song?.id) {
+            if !isSwiping, let next = items.first(where: { $0.song.map(player.isOn) == true }), next.id != items[index].id { withAnimation(.easeInOut(duration: 0.6)) { current = next.id } }
+        }
     }
 
-    private var isWaiting: Bool { isHeld || player.isPlaying || !isSeen || isStill || app.tab != .discover || app.routes[.discover]?.isEmpty == false }
-
-    private func advance(_ items: [Item], from index: Int) async {
-        withAnimation(.linear(duration: 0.2)) { progress = 0 }
-        guard !isWaiting, items.count > 1 else { return }
-        try? await Task.sleep(for: .seconds(0.25))
-        guard !Task.isCancelled else { return }
-        withAnimation(.linear(duration: 10)) { progress = 1 }
-        try? await Task.sleep(for: .seconds(5))
-        let next = items[(index + 1) % items.count]
-        _ = await Pictures.load(next.image?.cover(.hero))
-        try? await Task.sleep(for: .seconds(5))
-        if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.8)) { current = next.id } }
-    }
+    private func isYours(_ item: Item) -> Bool { item.artistID.map(app.library.loved.contains) ?? false }
 
     private func cover(_ items: [Item], _ index: Int) -> some View {
         ZStack {
             Color(white: 0.867)
             if items.indices.contains(index) {
                 let item = items[index]
-                Button { open(item) } label: { Picture(url: item.image?.cover(.hero), first: item.image?.cover(.large)) }
+                let isPlaying = item.song.map { player.isOn($0) && player.isPlaying } ?? false
+                // The whole cover plays it. Its name leads to the album.
+                Button { play(item, items) } label: { Picture(url: item.image?.cover(.hero), first: quick(item)) }
                     .buttonStyle(.plain)
                     .id(item.id).transition(.opacity)
-                    .accessibilityLabel("\(item.name) by \(item.artist)")
+                    .accessibilityLabel(item.song == nil ? "\(item.name) by \(item.artist)" : "\(isPlaying ? "Pause" : "Play") \(item.song?.name ?? item.name) by \(item.artist)")
+                if item.song != nil {
+                    Button { play(item, items) } label: { GlassPlay(isPlaying: isPlaying, isBusy: player.looking == item.song?.id, isTouched: true, hasRing: item.song.map(player.isOn) ?? false) }
+                        .buttonStyle(.plain).sensoryFeedback(.impact, trigger: isPlaying)
+                        .padding(.horizontal, 14).padding(.bottom, 18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                        .accessibilityHidden(true) // The cover does the same
+                }
             }
         }
-        .aspectRatio(1, contentMode: .fit)
-        .overlay(alignment: .bottom) { Place(count: items.count, index: index) }
+        .aspectRatio(1, contentMode: .fit) // The whole cover, with only the play button on it
+        .clipped()
+    }
+
+    // Whichever is there already, so a quick drag shows every one
+    private func quick(_ item: Item) -> URL? {
+        let large = item.image?.cover(.large)
+        return Pictures.ready(large) == nil ? item.image?.cover(.small) : large
     }
 
     // The covers a flick away
@@ -146,43 +143,31 @@ private struct Hero: View {
         for step in [1, -1, 2, -2] where !Task.isCancelled { _ = await Pictures.load(items[(index + step + items.count * 2) % items.count].image?.cover(.large)) }
     }
 
-    // Albums or songs, and where the songs are popular. The menu's line slides under the one that's picked.
-    private var picker: some View {
-        HStack(spacing: 18) {
-            kindButton("Albums", isOn: kind == .albums) { kind = .albums }
-            kindButton("Songs", isOn: kind != .albums) { kind = region }
-            Spacer()
-            if kind != .albums {
-                HStack(spacing: 0) {
-                    regionButton("Global", .global)
-                    regionButton("US", .us)
+    // Which chart, and how this one moved on it. Here even when a chart couldn't load, so there's a way to another.
+    private func about(_ item: Item?) -> some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker("Chart", selection: $kind) {
+                    Text("Albums").tag(Kind.albums)
+                    Text("Songs").tag(Kind.global)
+                    Text("Songs in the US").tag(Kind.us)
                 }
-                .padding(.trailing, -8)
-                .transition(.opacity.combined(with: .offset(x: 8)))
+            } label: {
+                HStack(spacing: 6) {
+                    Text(kind == .albums ? "Trending albums" : kind == .global ? "Trending songs" : "Trending in the US").font(.mono(14))
+                    IconView(.down, size: 10, weight: 1.2)
+                }
+                .foregroundStyle(Color.ink).frame(height: 40).contentShape(.rect)
+            }
+            .accessibilityHint("Changes the chart")
+            Spacer(minLength: 0)
+            if let item {
+                if isYours(item) { Text("one of yours").font(.mono(13, light: true)).foregroundStyle(.soft) }
+                if let move = item.move { MoveMark(move: move) }
             }
         }
-        .frame(height: 44)
-        .background(alignment: .bottom) { Rule() }
-        .buttonStyle(Pressed())
+        .lineLimit(1)
         .sensoryFeedback(.selection, trigger: kind)
-    }
-
-    private func kindButton(_ name: String, isOn: Bool, pick: @escaping () -> Void) -> some View {
-        Button { withAnimation(.snappy(duration: 0.4), pick) } label: {
-            Text(name).font(.mono(15, light: !isOn)).foregroundStyle(isOn ? Color.ink : .soft)
-                .frame(height: 44)
-                .overlay(alignment: .bottom) { if isOn { Rainbow.line.frame(height: 1).matchedGeometryEffect(id: "line", in: line) } }
-                .contentShape(.rect.inset(by: -8))
-        }
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private func regionButton(_ name: String, _ spot: Kind) -> some View {
-        Button { withAnimation(.easeOut(duration: 0.25)) { (region, kind) = (spot, spot) } } label: {
-            Text(name).font(.mono(15, light: kind != spot)).foregroundStyle(kind == spot ? Color.ink : .soft)
-                .padding(.horizontal, 8).frame(height: 44).contentShape(.rect)
-        }
-        .accessibilityAddTraits(kind == spot ? .isSelected : [])
     }
 
     private func album(_ item: Item) -> Album? {
@@ -190,52 +175,68 @@ private struct Hero: View {
     }
     private func open(_ item: Item) { if !isSwiping, let album = album(item) { app.show(.album(album)) } }
 
-    private func words(_ item: Item, rank: Int, all: [Item]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Text("TRENDING #\(rank)")
-                if let move = item.move { MoveMark(move: move) }
-            }
-            Text(kind == .albums ? "Most streamed new albums worldwide" : "Most streamed songs \(kind == .us ? "in the US" : "worldwide")").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.top, 2)
-            Text(item.name.uppercased()).headline(item.name.count > 34 ? 28 : 36).lineLimit(2).minimumScaleFactor(0.6)
-                .frame(height: 78, alignment: .leading)
-                .padding(.top, 6)
-            Group {
-                if let id = item.artistID {
-                    Button { if !isSwiping { app.show(.artist(ArtistRef(id: id, name: item.artist))) } } label: { RainbowText(item.artist) }.buttonStyle(Pressed())
-                } else {
-                    RainbowText(item.artist)
+    private func play(_ item: Item, _ items: [Item]) {
+        guard !isSwiping else { return }
+        guard let song = item.song else { return open(item) }
+        player.toggle(song, in: items.compactMap(\.song))
+    }
+
+    // Once one of these plays, the music comes along with a flick.
+    private func follow(_ items: [Item]) async {
+        guard let song = items.first(where: { $0.id == current })?.song, player.isPlaying, !player.isOn(song), items.contains(where: { $0.song.map(player.isOn) == true }) else { return }
+        try? await Task.sleep(for: .seconds(0.4)) // Not for each one they flick past
+        if !Task.isCancelled, player.isPlaying, !player.isOn(song) { player.toggle(song, in: items.compactMap(\.song)) }
+    }
+
+    private func name(_ item: Item) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                // Always as high as two lines, so the slider stays under the finger
+                Button { open(item) } label: { Text(item.name.uppercased()).headline(item.name.count > 34 ? 28 : 36).lineLimit(item.name.count > 34 ? 3 : 2).minimumScaleFactor(0.6).multilineTextAlignment(.leading).frame(height: 78, alignment: .leading).contentShape(.rect) }
+                    .buttonStyle(Pressed()).accessibilityHint("Opens the album")
+                Group {
+                    if let id = item.artistID {
+                        Button { if !isSwiping { app.show(.artist(ArtistRef(id: id, name: item.artist))) } } label: { RainbowText(item.artist) }.buttonStyle(Pressed())
+                    } else {
+                        RainbowText(item.artist)
+                    }
                 }
             }
-            .lineLimit(1).padding(.top, 6)
-            Rule().padding(.vertical, 14)
-            Text(item.plays == nil ? "TOTAL STREAMS:" : "STREAMS IN ONE DAY\(day):")
-            let counted = tracks[item.id].map { $0.reduce(0) { $0 + ($1.streams ?? 0) } }
-            let streams = item.plays ?? counted ?? item.album?.streams ?? 0
-            Text(streams.full).figure(38).contentTransition(.numericText(value: Double(streams))).lineLimit(1).minimumScaleFactor(0.7)
-                .animation(.snappy(duration: 0.45), value: streams) // Rolls during a flick too
-            HStack(spacing: 0) {
-                Text("Spotify streams").font(.mono(13, light: true))
-                if item.plays == nil, let daily = app.daily[item.id] { Text(" · +\(daily.full) in the past day").font(.mono(13)) }
-            }
-            .foregroundStyle(.soft).lineLimit(1).minimumScaleFactor(0.8)
-            // Always takes the same room, so nothing below moves between slides
-            Text(meaning(item, rank - 1) ?? " ").font(.mono(15)).lineSpacing(3).lineLimit(4, reservesSpace: true).minimumScaleFactor(0.8).padding(.top, 8)
-            HStack(spacing: 8) {
-                if let song = item.song {
-                    let isPlaying = player.isOn(song) && player.isPlaying
-                    Button { if !isSwiping { player.toggle(song, in: all.compactMap(\.song)) } } label: { PillLabel(isPlaying ? "pause" : "play", isPlaying ? .pause : .play, isFirst: true) }.buttonStyle(Pill(isOn: true))
-                }
-                if album(item) != nil {
-                    Button { open(item) } label: { PillLabel(item.plays == nil ? "see the streams" : "see the album", .arrow) }.buttonStyle(Pill())
-                }
-                if let album = item.album { SaveButton(album: album, isIcon: true) }
-            }
-            .padding(.top, 16)
+            .lineLimit(1)
+            Spacer(minLength: 0)
+            if let album = item.album { SaveButton(album: album, isIcon: true) } else if let song = item.song { AddButton(song: song, isIcon: true) }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .animation(isSwiping ? nil : .easeOut(duration: 0.35), value: item.id) // A flick is a clean cut
+    }
+
+    // Each takes the same room, so nothing moves between them
+    private func count(_ item: Item, rank: Int) -> some View {
+        let counted = tracks[item.id].map { $0.reduce(0) { $0 + ($1.streams ?? 0) } }
+        let streams = item.plays ?? counted ?? item.album?.streams ?? 0
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { open(item) } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(streams.full).figure(40).contentTransition(.numericText(value: Double(streams))).lineLimit(1).minimumScaleFactor(0.7)
+                            .animation(.snappy(duration: 0.45), value: streams) // Rolls during a drag too
+                        Text(item.plays == nil ? "Spotify streams" : "Spotify streams in one day\(day)").font(.mono(13, light: true)).foregroundStyle(.soft).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if album(item) != nil { IconView(.arrow, size: 14) }
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(Pressed()).disabled(album(item) == nil)
+            .accessibilityHint("Opens the album, with the streams of every song")
+            Text(meaning(item, rank - 1) ?? " ").font(.mono(14)).lineSpacing(2).lineLimit(3, reservesSpace: true).minimumScaleFactor(0.8).padding(.top, 8)
+            Group {
+                if let album = item.album {
+                    if Ratings.canRate(album) { RatingRow(album: album, isShort: true) }
+                } else if let song = item.song {
+                    RateSong(song: song, hasStars: true)
+                }
+            }
+            .id(item.id).padding(.top, 14)
+        }
     }
 
     // What the number means
@@ -247,6 +248,8 @@ private struct Hero: View {
     // The songs of the album that's up, and of the next one
     private func count(_ items: [Item], from index: Int) async {
         guard kind == .albums, !items.isEmpty else { return }
+        if current != nil { try? await Task.sleep(for: .seconds(0.3)) } // Not for each one they drag past
+        guard !Task.isCancelled else { return }
         for item in [items[index], items[(index + 1) % items.count]] where tracks[item.id] == nil {
             guard let album = item.album, let songs = try? await Site.fetchTracks(album) else { continue }
             tracks[item.id] = songs
@@ -256,42 +259,6 @@ private struct Hero: View {
     private var day: String {
         guard let date = days?[kind == .us ? "us" : "global"]?.date else { return "" }
         return ", " + date.formatted(Date.FormatStyle(timeZone: .gmt).month(.abbreviated).day()).uppercased()
-    }
-
-    private func next(_ items: [Item], after index: Int) -> some View {
-        let rest = Array(items[(index + 1)...] + items[..<index])
-        return VStack(alignment: .leading, spacing: 0) {
-            Rainbow.line.frame(height: 2).scaleEffect(x: progress, anchor: .leading).padding(.horizontal, 16)
-            HStack {
-                Text("UP NEXT:")
-                Spacer()
-                Button { isHeld.toggle() } label: {
-                    HStack(spacing: 7) { IconView(isHeld ? .play : .pause, size: 13); Text(isHeld ? "play" : "pause") }.padding(.vertical, 12).contentShape(.rect)
-                }
-                .buttonStyle(Pressed())
-                .accessibilityLabel(isHeld ? "Play the slideshow" : "Pause the slideshow")
-            }
-            .padding(.horizontal, 16)
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 12) {
-                    ForEach(rest) { item in
-                        Button { isHeld = true; withAnimation(.easeInOut(duration: 0.6)) { current = item.id } } label: {
-                            VStack(alignment: .leading, spacing: 1) {
-                                Picture(url: item.image?.cover(.small)).frame(width: 104, height: 104).padding(.bottom, 6)
-                                Text(item.name).font(.mono(14))
-                                Text(item.artist).font(.mono(14, light: true)).foregroundStyle(.soft)
-                            }
-                            .lineLimit(1).frame(width: 104, alignment: .leading)
-                        }
-                        .buttonStyle(Pressed())
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-            .contentMargins(.horizontal, 16, for: .scrollContent)
-            .contentMargins(.bottom, 0, for: .scrollContent)
-        }
-        .padding(.top, 22)
     }
 
     private func load() async {

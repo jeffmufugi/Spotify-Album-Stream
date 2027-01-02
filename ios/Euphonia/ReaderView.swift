@@ -189,7 +189,7 @@ struct SeenPicture<Photo: View>: View {
                             if story.film != nil || story.post?.isVideo == true { IconView(.play, size: 13) }
                             Text(label).lineLimit(1)
                         }
-                        .foregroundStyle(.black).padding(.horizontal, 16).frame(height: 44).background(.white.opacity(0.9), in: .capsule).padding(12)
+                        .foregroundStyle(.white).padding(.horizontal, 16).frame(height: 44).modifier(OnPicture(shape: Capsule(), isTouched: true)).padding(12)
                     }
                     .contentShape(.rect)
                 }
@@ -229,9 +229,9 @@ private struct StoryPage: View {
                 if let episode = story.episode { EpisodeRow(episode: episode, isResting: isResting) }
                 if let music { row(music).transition(.opacity) }
                 Flow {
-                    Button { Links.open(story.url) } label: { PillLabel("read on \(story.site)", .arrow) }.buttonStyle(Pill(isOn: true))
-                    KeepButton(item: .story(story), isPill: true)
-                    if let next { Button("next story", action: next).buttonStyle(Pill()) }
+                    Button { Links.open(story.url) } label: { PillLabel(story.clip == nil ? "read on \(story.site)" : "watch on YouTube", .arrow) }.buttonStyle(Pill(isOn: true))
+                    KeepButton(item: story.clip.map { .clip($0) } ?? .story(story), isPill: true)
+                    if let next { Button("next", action: next).buttonStyle(Pill()) }
                 }
                 .padding(.top, 4)
             }
@@ -253,7 +253,7 @@ private struct StoryPage: View {
                     Picture(url: film.still).aspectRatio(16 / 9, contentMode: .fit)
                         .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.45), .init(color: .black.opacity(0.65), location: 1)], startPoint: .top, endPoint: .bottom) }
                         .overlay(alignment: .bottomLeading) {
-                            HStack(spacing: 12) { PlayBadge(size: 44); Text(film.title ?? "Watch").lineLimit(2).multilineTextAlignment(.leading).foregroundStyle(.white) }.padding(14)
+                            HStack(spacing: 12) { PlayBadge(size: 38); Text(film.title ?? "Watch").lineLimit(2).multilineTextAlignment(.leading).foregroundStyle(.white) }.padding(14)
                         }
                 }
                 .buttonStyle(Pressed()).accessibilityLabel("Play \(film.title ?? "the video")")
@@ -277,7 +277,7 @@ private struct StoryPage: View {
         let isOn = music.songs.contains { player.isOn($0) }
         return HStack(spacing: 12) {
             Button { if isOn { player.isPlaying ? player.pause() : player.resume() } else { player.play(music.songs) } } label: {
-                Picture(url: music.image).frame(width: 56, height: 56).overlay { if !music.songs.isEmpty { IconView(isOn && player.isPlaying ? .pause : .play, size: 13).foregroundStyle(.black).frame(width: 30, height: 30).background(.white.opacity(0.9), in: .circle) } }
+                Picture(url: music.image).frame(width: 56, height: 56).overlay { if !music.songs.isEmpty { GlassPlay(isPlaying: isOn && player.isPlaying, size: 28) } }
             }
             .disabled(music.songs.isEmpty).accessibilityLabel("\(isOn && player.isPlaying ? "Pause" : "Play") \(music.name)")
             VStack(alignment: .leading, spacing: 2) {

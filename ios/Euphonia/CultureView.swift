@@ -3,15 +3,11 @@ import SwiftUI
 // What everyone's talking about, with the music to play right there, laid out like the site's Culture page (News.jsx).
 struct CultureView: View {
     @State private var reading: Reading?
-    @State private var turns = 0.0
     @State private var isOpen = false // The post or video behind the top story
-    @State private var songs: [SongStory] = [] // One a day
+    @State private var songs: [SongStory] = [] // Today's first
     @State private var songsDay: Date?
-    @State private var showsAll = false // Of the headlines
-    @State private var lead: String? // The top story in the picture
-    @State private var headline: String? // The large one
+    @State private var lead: String? // The story in the picture
     @State private var isSwiping = false
-    private static let firstHeadlines = 5
     @Environment(AppModel.self) private var app
 
     private var culture: Culture { app.culture }
@@ -19,12 +15,10 @@ struct CultureView: View {
     var body: some View {
         ScrollViewReader { page in
             ScrollView {
-                if !culture.stories.isEmpty || !culture.videos.isEmpty {
+                if !culture.stories.isEmpty || !songs.isEmpty {
                     VStack(alignment: .leading, spacing: 40) {
-                        if !culture.topStories.isEmpty { topStories.section("Stories").id("top") }
-                        if !songs.isEmpty { SongStoryPart(stories: songs) { withAnimation { page.scrollTo("song", anchor: .top) } }.section("The song").id("song") }
-                        WorthWatchPart(clips: culture.videos) { isYours($0.title) || app.library.followed.map(\.name).contains($0.show) }.section("Watch")
-                        if !culture.headlines.isEmpty { headlines }
+                        if !culture.stories.isEmpty { topStories.section("Stories").id("top") }
+                        if !songs.isEmpty { SongStoryPart(stories: songs).section("Songs") }
                         Button { Links.open(URL(string: "https://currentsapi.services/")!) } label: { Text("Powered by Currents News API").font(.mono(14, light: true)).foregroundStyle(.soft).padding(.vertical, 8) }
                             .buttonStyle(Pressed()).padding(.horizontal, 16)
                         PageEnd()
@@ -36,22 +30,23 @@ struct CultureView: View {
                 }
             }
             .page()
-            .refreshable { await culture.load(isForced: true); culture.see() }
+            .refreshable { await culture.load(isForced: true) }
             .onChange(of: app.tops[.culture]) { withAnimation { page.scrollTo("top", anchor: .top) } }
         }
         .toolbarVisibility(.hidden, for: .navigationBar)
         .sheet(item: $reading) { ReaderView(reading: $0) }
         .task(id: app.tab) {
             guard app.tab == .culture else { return }
-            culture.see()
+            culture.visit()
             await culture.load()
-            if !Task.isCancelled { culture.see() }
             let today = Calendar.current.startOfDay(for: .now)
             if songsDay != today, let found = try? await SongStory.fetch(), !found.isEmpty { songs = found; songsDay = today }
         }
     }
 
-    private func read(_ story: Story) { reading = Reading(culture.inOrder, first: story.id) }
+    private func read(_ story: Story) { reading = Reading(culture.stories, first: story.id) }
+
+    private func isYours(_ story: Story) -> Bool { isYours(story.title) || story.clip.map { clip in app.library.followed.contains { $0.name == clip.show } } == true }
 
     // Whether a title names someone they follow, written the same way, so "Future" isn't "the future".
     private func isYours(_ title: String) -> Bool {
@@ -62,111 +57,39 @@ struct CultureView: View {
         }
     }
 
-    private func list(_ title: String, name: String, count: Int = 0, fresh: Int = 0, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
-                Text(title.uppercased()).headline(32).accessibilityAddTraits(.isHeader)
-                Spacer()
-                if fresh > 0 { RainbowText("\(fresh) new") }
-                if count > 0 { Text(String(format: "%02d", count)) }
-            }
-            .padding(.horizontal, 16).padding(.bottom, 12)
-            Color.ink.frame(height: 1).padding(.horizontal, 16).padding(.bottom, 14).accessibilityHidden(true)
-            content()
-        }
-        .section(name)
-    }
-
-    // One picture from edge to edge over its own story, which is larger than the rest. A finger flicks through them.
+    // One picture from edge to edge, the slider through every story, and then its own, large. The video or post opens in the picture's place.
     private var topStories: some View {
-        let stories = culture.topStories
-        let first = stories.first { $0.id == lead } ?? stories.first
-        let inOrder = [first].compactMap { $0 } + stories.filter { $0.id != first?.id }
+        let all = culture.stories, ids = all.map(\.id), index = all.firstIndex { $0.id == lead } ?? 0, story = all[index]
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("WHAT EVERYONE’S TALKING ABOUT").headline(32).accessibilityAddTraits(.isHeader)
-                Spacer()
-                if culture.sets.count > 1 {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.8)) { turns += 1 }
-                        withAnimation(.easeInOut(duration: 0.5)) { culture.nextSet() }
-                    } label: {
-                        HStack(spacing: 9) {
-                            Text("refresh")
-                            IconView(.refresh, size: 14).rotationEffect(.degrees(turns * 360))
-                            Text("\(culture.set + 1)/\(culture.sets.count)").font(.mono(16, light: true)).foregroundStyle(.soft)
-                        }
-                        .padding(.vertical, 10).contentShape(.rect)
-                    }
-                    .buttonStyle(Pressed())
-                    .sensoryFeedback(.selection, trigger: culture.set)
-                    .accessibilityLabel("Show other stories, set \(culture.set + 1) of \(culture.sets.count)")
-                }
-            }
-            .padding(.horizontal, 16).padding(.bottom, 6)
+            Text("WHAT EVERYONE’S TALKING ABOUT").headline(32).accessibilityAddTraits(.isHeader).padding(.horizontal, 16).padding(.bottom, 14)
+            // The flick is on what's around the picture, as the picture itself changes under the finger
             VStack(spacing: 0) {
-                ForEach(Array(inOrder.enumerated()), id: \.element.id) { place, story in
-                    if place == 0 {
-                        SeenPicture(story: story, isResting: app.tab == .culture && reading == nil) { isOpen = $0 } photo: { Picture(url: story.image).aspectRatio(1, contentMode: .fit) }
-                            .overlay(alignment: .bottomLeading) { if !isOpen { HearIt(story: story).padding(12) } }
-                            .overlay(alignment: .bottom) {
-                                if !isOpen { Place(count: stories.count, index: stories.firstIndex { $0.id == story.id } ?? 0) }
-                            }
-                    }
-                    Button { if !isSwiping { read(story) } } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            if place > 0 { Rule().padding(.horizontal, 16) }
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(story.title).font(.inter(place == 0 ? 29 : 20)).tracking(place == 0 ? -1.1 : -0.6)
-                                Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story.title))
-                            }
-                            .multilineTextAlignment(.leading)
-                            .padding(.horizontal, 16).padding(.vertical, 18)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: place == 0 ? 190 : nil, alignment: .topLeading) // So the rest hold still.contentShape(.rect)
-                    }
-                    .buttonStyle(Pressed())
-                }
+                SeenPicture(story: story, isResting: app.tab == .culture && reading == nil) { isOpen = $0 } photo: { Picture(url: story.image).aspectRatio(1, contentMode: .fit) }
+                    .overlay(alignment: .bottomLeading) { if !isOpen { HearIt(story: story).padding(12) } }
+                    .id(story.id)
             }
-            .modifier(Flick(ids: stories.map(\.id), current: first?.id, isOn: !isOpen, isSwiping: $isSwiping) { lead = $0 }) // On all of them, as the picture itself changes under the finger
-            .id(culture.set).transition(.opacity)
-            .onChange(of: culture.set) { lead = nil }
+            .modifier(Flick(ids: ids, current: story.id, isOn: !isOpen, isSwiping: $isSwiping) { lead = $0 })
+            if all.count > 1 {
+                Ruler(values: Array(1...all.count), value: index + 1, name: "Story", loops: true, label: { "\($0) of \(all.count)" }) { if all.indices.contains($0 - 1) { lead = all[$0 - 1].id } }
+                    .id(all.count).padding(.top, 12)
+            }
+            Button { if !isSwiping { read(story) } } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(story.title).font(.inter(29)).tracking(-1.1)
+                    Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story))
+                }
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 16).padding(.top, 14)
+                .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading).contentShape(.rect) // So the next part holds still
+            }
+            .buttonStyle(Pressed())
+            .modifier(Flick(ids: ids, current: story.id, isOn: !isOpen, isFelt: false, isSwiping: $isSwiping) { lead = $0 })
         }
-    }
-
-    // The first is large, and the ones after it follow. A finger flicks through them.
-    private var headlines: some View {
-        let all = culture.headlines, first = all.firstIndex { $0.id == headline } ?? 0
-        let shown = (all[first...] + all[..<first]).prefix(showsAll ? .max : Self.firstHeadlines)
-        return list("Also in the news", name: "Headlines", count: culture.headlines.count, fresh: culture.headlines.filter(culture.isNew).count) {
-            VStack(spacing: 0) {
-                Place(count: all.count, index: first, rest: .rule)
-                // They stay put while the stories change
-                ForEach(Array(shown.enumerated()), id: \.offset) { place, story in
-                    if place > 0 { Rule() }
-                    Button { if !isSwiping { read(story) } } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 14) {
-                            Text(String(format: "%02d", (first + place) % all.count + 1))
-                            VStack(alignment: .leading, spacing: 7) {
-                                Text(story.title).font(.inter(place == 0 ? 29 : 20)).tracking(place == 0 ? -1.1 : -0.6)
-                                Byline(story: story, isNew: culture.isNew(story), isYours: isYours(story.title))
-                            }
-                            .multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                            IconView(.arrow, size: 11, weight: 1.2)
-                        }
-                        .padding(.vertical, 16).frame(minHeight: place == 0 ? 200 : nil, alignment: .top).contentShape(.rect)
-                    }
-                    .buttonStyle(Pressed())
-                }
-                if culture.headlines.count > Self.firstHeadlines {
-                    Button(showsAll ? "show less" : "show all \(culture.headlines.count)") { withAnimation(.easeInOut(duration: 0.3)) { showsAll.toggle() } }
-                        .padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).buttonStyle(Pressed())
-                }
-            }
-            .modifier(Flick(ids: all.map(\.id), current: all.isEmpty ? nil : all[first].id, isSwiping: $isSwiping) { headline = $0 })
-            .padding(.top, -14)
-            .padding(.horizontal, 16)
+        .onChange(of: story.id) { isOpen = false }
+        .onChange(of: ids) { lead = nil }
+        .task(id: "\(story.id)\(app.tab == .culture)") {
+            guard app.tab == .culture, (try? await Task.sleep(for: .seconds(0.6))) != nil else { return } // Not each one they slide past
+            culture.see(story)
         }
     }
 }
@@ -203,13 +126,13 @@ private struct HearIt: View {
                         IconView(isPlaying ? .pause : .play, size: 13)
                         Text("\(music.name) \(Text(music.artist ?? "").font(.mono(16, light: true)))").lineLimit(1)
                     }
-                    .foregroundStyle(.black).padding(.horizontal, 16).frame(height: 44).background(.white.opacity(0.9), in: .capsule).contentShape(.capsule)
+                    .foregroundStyle(.white).padding(.horizontal, 16).frame(height: 44).modifier(OnPicture(shape: Capsule(), isTouched: true)).contentShape(.capsule)
                 }
                 .buttonStyle(Pressed()).accessibilityLabel("\(isPlaying ? "Pause" : "Play") \(music.name)").transition(.opacity)
             }
         }
         .task(id: story.id) {
-            guard let found = await StoryMusic.find(story), !Task.isCancelled else { return }
+            guard (try? await Task.sleep(for: .seconds(0.25))) != nil, let found = await StoryMusic.find(story), !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.4)) { music = found }
         }
     }
@@ -217,7 +140,7 @@ private struct HearIt: View {
 
 struct PlayBadge: View {
     var size: CGFloat = 40
-    var body: some View { IconView(.play, size: size * 0.34).offset(x: 1).foregroundStyle(.black).frame(width: size, height: size).background(.white.opacity(0.9), in: .circle).accessibilityHidden(true) }
+    var body: some View { GlassPlay(isPlaying: false, size: size) }
 }
 
 // Keeps a story, video or episode for later, in You.
