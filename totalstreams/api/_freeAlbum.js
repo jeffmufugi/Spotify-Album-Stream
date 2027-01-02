@@ -50,7 +50,7 @@ export const fetchFreeAlbum = async ({ albumId, appleId, country = "us", artistI
 };
 
 // The same answers RapidAPI gives, as far as the site uses them, or null for albums that aren't trending.
-const find = (id) => charts.trending.find(({ albumId }) => albumId === id);
+const find = (id) => [...charts.trending, ...(charts.moreAlbums ?? [])].find(({ albumId }) => albumId === id);
 const toArtists = ({ artist, artistId }) => ({ items: [{ uri: `spotify:artist:${artistId}`, profile: { name: artist } }] });
 
 export const freeAnswer = async (route, id) => {

@@ -155,7 +155,7 @@ const answerArtist = async (id, signal) => {
   };
 };
 
-const knownAlbums = new Map([charts.streamedAlbums, charts.topAlbums, charts.newReleases, charts.trending].flat().map(({ albumId, artistId }) => [albumId, artistId]));
+const knownAlbums = new Map([charts.streamedAlbums, charts.topAlbums, charts.newReleases, charts.moreAlbums ?? [], charts.trending].flat().map(({ albumId, artistId }) => [albumId, artistId]));
 
 // The Spotify IDs of Apple's artists: by name from the most listened to, or else from Wikidata.
 const findIds = async (items, signal) => {

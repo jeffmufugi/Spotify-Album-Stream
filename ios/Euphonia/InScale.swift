@@ -36,7 +36,7 @@ enum InScale {
     // `plays` is the song's streams worldwide on the latest day.
     static func global(_ index: Int, _ plays: Int) -> String {
         let day = Double(plays)
-        switch index % 10 {
+        switch index < 10 ? index : 1 + (index - 1) % 9 { // Only number one gets the first line
         case 0: return "Nothing on Spotify was played more that day. That's \(about(day / 86400)) plays every second, all day and all night."
         case 1: return "\(songsWith(1e6)) This one got there in \(span(1e6 / day))."
         case 2: return "A play counts after 30 seconds. Add them up, and people gave it at least \(whole(floor(day * 30 / 86400))) days in just one."

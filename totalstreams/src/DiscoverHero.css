@@ -208,6 +208,7 @@
 .dh .dh-lists button {
   position: relative;
   padding: 7px 0;
+  white-space: nowrap;
   color: #6b6b6b;
   transition: color 0.3s ease;
 }
@@ -515,6 +516,11 @@
 
 /* The smallest phones only have room for its icon. */
 @media (max-width: 350px) {
+  .dh-lists,
+  .dh-kinds {
+    gap: 12px;
+  }
+
   .dh .dh-short {
     display: none;
   }

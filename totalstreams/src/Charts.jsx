@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { songKey } from "./appleMusic";
 import ChartSlide from "./ChartSlide";
 import CoverWall from "./CoverWall";
-import { before, mix, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
+import { albumLists, before, mix, moreAlbums, newReleases, streamedAlbums, topSongs, trending, trendingSongs } from "./charts.json";
 import { movesOf } from "./chartMoves";
 import { findNewSongs } from "./feed";
 import Reader from "./Reader";
@@ -16,15 +16,17 @@ import { showDay } from "./tour";
 import { trendingVideos } from "./trendingVideos";
 import useNear from "./useNear";
 
-const MOST = 20;
+const MOST = 50;
 const knownAlbums = new Map([...trending, ...newReleases].map((album) => [album.albumId, album]));
 const moves = movesOf(trendingSongs.map(({ id }) => id), before?.songs);
 
 // The latest albums, without the ones at the top of the page, and a song of each to play.
 const titleOf = ({ name, artist }) => `${songKey(name)} ${artist}`; // Some albums are out more than once
 const onTop = new Set(trending.map(titleOf));
-const latest = newReleases.filter((album) => !onTop.has(titleOf(album))).slice(0, MOST);
-const known = new Map([...mix, ...trendingSongs].filter(({ apple }) => apple?.preview).map((song) => [song.albumId, toSong(song)]));
+const isJustOut = new Set(albumLists.new);
+const justOut = moreAlbums.filter(({ albumId }) => isJustOut.has(albumId)).map((album) => ({ ...album, streams: undefined })); // They show the day they came out
+const latest = [...new Map([...newReleases, ...justOut].map((album) => [titleOf(album), album])).values()].sort((a, b) => b.date - a.date).filter((album) => !onTop.has(titleOf(album))).slice(0, MOST);
+const known = new Map([...mix, ...trendingSongs, ...justOut.map(({ song }) => song)].filter(({ apple }) => apple?.preview).map((song) => [song.albumId, toSong(song)]));
 
 const NOTES = {
   "Biggest No. 1s": "Each cover is as big as what it sold in its first week at No. 1 in the US in the past year, sales and streams counted together · From Billboard, by way of Wikipedia",
