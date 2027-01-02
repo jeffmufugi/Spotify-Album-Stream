@@ -45,6 +45,17 @@ const write = (pen, text, x, y, { size, least = size, width = WIDTH, weight = 40
 };
 const TITLE = { font: "Inter, sans-serif", weight: 600, spacing: -0.06 };
 
+// The bottom of every picture: the site's line, its name, and where to make one.
+const sign = (pen, bottom, ask, address) => {
+  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
+  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
+  pen.fillStyle = line;
+  pen.fillRect(EDGE, bottom - 112, WIDTH - 2 * EDGE, 4);
+  write(pen, "EUPHONIA", EDGE - 3, bottom - 42, { ...TITLE, size: 58 });
+  write(pen, ask, WIDTH - EDGE, bottom - 68, { size: 22, align: "right" });
+  write(pen, address, WIDTH - EDGE, bottom - 40, { size: 22, align: "right", color: "#777" });
+};
+
 export default async function drawCard(canvas, { name, artists, level, total, songs }) {
   const [images] = await Promise.all([
     Promise.all(artists.slice(0, 5).map(({ image }) => load(image))),
@@ -91,12 +102,7 @@ export default async function drawCard(canvas, { name, artists, level, total, so
     faces.forEach((face, index) => fill(pen, face, middle + (index % 2) * (size + 14), top - 22 + Math.floor(index / 2) * 160, size, height));
   }
 
-  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
-  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
-  pen.fillStyle = line;
-  pen.fillRect(EDGE, HEIGHT - 104, WIDTH - 2 * EDGE, 4);
-  write(pen, "WHAT'S YOURS?", EDGE, HEIGHT - 48, { size: 24 });
-  write(pen, window.location.host, WIDTH - EDGE, HEIGHT - 48, { size: 24, weight: 400, align: "right" });
+  sign(pen, HEIGHT, "WHAT'S YOURS?", window.location.host);
 }
 
 // A game's score as a square picture: a cover from each matchup, grey where it was missed, then the score.
@@ -131,10 +137,5 @@ export async function drawScore(canvas, { title, score, note, tiles }) {
   write(pen, `WHICH HAS MORE STREAMS?  ${title.toUpperCase()}`, EDGE, top + 76, { size: 28, least: 20, width: WIDTH - 2 * EDGE });
   write(pen, score, EDGE - 12, top + 350, { ...TITLE, size: 310, least: 180, width: WIDTH - 2 * EDGE });
   write(pen, note, EDGE, top + 420, { size: 34, least: 24, width: WIDTH - 2 * EDGE, color: "#4c8a12" });
-  const line = pen.createLinearGradient(EDGE, 0, WIDTH - EDGE, 0);
-  RAINBOW.forEach((color, index) => line.addColorStop(index / (RAINBOW.length - 1), color));
-  pen.fillStyle = line;
-  pen.fillRect(EDGE, WIDTH - 104, WIDTH - 2 * EDGE, 4);
-  write(pen, "CAN YOU BEAT IT?", EDGE, WIDTH - 48, { size: 26 });
-  write(pen, `${window.location.host}/game`, WIDTH - EDGE, WIDTH - 48, { size: 24, align: "right" });
+  sign(pen, WIDTH, "CAN YOU BEAT IT?", `${window.location.host}/game`);
 }
