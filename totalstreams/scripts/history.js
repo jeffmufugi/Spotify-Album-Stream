@@ -3,8 +3,8 @@ const HOUR = 60 * 60 * 1000;
 export const MOST_ALBUMS = 70; // A lookup each, so about 2,100 a month
 
 // What to follow: what's trending and new first, then the biggest albums.
-export const albumsOf = ({ trending, newReleases, trendingSongs, streamedAlbums, topAlbums }, most = MOST_ALBUMS) =>
-  [...new Set([trending, newReleases, trendingSongs, streamedAlbums, topAlbums].flatMap((list) => (list ?? []).map(({ albumId }) => albumId)).filter(Boolean))].slice(0, most);
+export const albumsOf = ({ trending, newReleases, streamedAlbums, topAlbums, trendingSongs }, most = MOST_ALBUMS) =>
+  [...new Set([trending, newReleases, streamedAlbums, topAlbums, trendingSongs].flatMap((list) => (list ?? []).map(({ albumId }) => albumId)).filter(Boolean))].slice(0, most);
 
 // The day a check counts for. The update runs at 23:30 UTC and sometimes starts after midnight, so a day goes on until noon.
 export const dayOf = (now) => new Date(now - 12 * HOUR).toISOString().slice(0, 10);

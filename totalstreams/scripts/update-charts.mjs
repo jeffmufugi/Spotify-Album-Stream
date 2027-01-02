@@ -1,15 +1,13 @@
 // Rebuilds src/charts.json, the data behind the home page.
 // Run `npm run charts` (needs RAPIDAPI_KEY in .env.local). It uses one RapidAPI request per
-// artist, up to four for new albums the free lists don't have yet, one for each trending album they can't count, and one per
-// artist with a trending song that is on none of those albums (about 10). The artists' refresh also
+// artist, up to four for new albums the free lists don't have yet, and one for each trending album they can't count. The artists' refresh also
 // uses one for each of the most streamed albums (22). Tour dates come with the artists, and take a
 // few more for trending artists seen for the first time or whose saved dates have run out.
 // The artists' own albums and songs barely move, so those are refreshed every second week.
-// `npm run charts -- --daily` only updates the trending albums and the songs' and albums' totals, all from free lists.
+// `npm run charts -- --daily` only updates the trending albums, the top songs, and the songs' and albums' totals, all from free lists.
 // `npm run charts -- --trending` skips them, and `-- --all` refreshes them regardless.
 import { readFile, writeFile } from "node:fs/promises";
 import { loadEnv } from "vite";
-import { findByKey } from "../api/_artists.js";
 import { fetchFreeAlbum } from "../api/_freeAlbum.js";
 import { keepBefore } from "../src/chartMoves.js";
 import { toTour, upcoming } from "../src/tour.js";
@@ -21,6 +19,7 @@ import { fetchDcShows } from "./dc-shows.mjs";
 import { addGenres } from "./genres.mjs";
 import { saveSimilar, similarOf } from "./similar.mjs";
 import { steady, steadyFetch } from "./steady.js";
+import { fetchTopSongs } from "./top-songs.mjs";
 import { freshTotals } from "./totals.mjs";
 import { fetchAlbumLists, fetchTrendingAlbums, simplify } from "./trending-albums.mjs";
 
@@ -30,13 +29,9 @@ const SIZE = 20;
 const MIX_PER_ARTIST = 6;
 
 const TRENDING_SIZE = 10;
-// Apple's public chart needs no key. Only recent releases count as trending.
-const SONG_CHART = "https://rss.marketingtools.apple.com/api/v2/us/music/most-played/100/songs.json";
-const SONGS_PER_ARTIST = 3;
 const TOUR_MAX_AGE = 28 * 24 * 60 * 60 * 1000;
-const TOUR_LOOKUPS = 8;
+const TOUR_LOOKUPS = 18;
 const ARTISTS_MAX_AGE = 13 * 24 * 60 * 60 * 1000;
-const TRENDING_MAX_AGE = 365 * 24 * 60 * 60 * 1000;
 
 const ARTISTS = [
   "3TVXtAsR1Inumwj472S9r4", // Drake
@@ -201,52 +196,6 @@ const fetchTrending = async () => {
   return trending;
 };
 
-// The most played recent songs on Apple Music, with their Spotify streams: from the trending albums
-// when they're on one, or else from the artist's current top songs.
-const fetchTrendingSongs = async (albumSongs) => {
-  const res = await steadyFetch(SONG_CHART);
-  if (!res.ok) throw new Error(`Song chart answered ${res.status}`);
-  const entries = (await res.json()).feed.results.filter(
-    ({ releaseDate, artistId }) => artistId && Date.now() - Date.parse(releaseDate) < TRENDING_MAX_AGE
-  );
-  const spotify = await steady(() => findByKey("P2850", [...new Set(entries.map(({ artistId }) => artistId))]));
-
-  const topSongsOf = new Map();
-  let failed = false;
-  const counts = {};
-  const found = [];
-  for (const { name, artistName, artistId } of entries) {
-    if (found.length === SIZE) break;
-    if (counts[artistId] >= SONGS_PER_ARTIST) continue;
-    const id = spotify[artistId]?.id;
-    const find = (songs) =>
-      songs.find(
-        (song) =>
-          simplify(song.name) === simplify(name) &&
-          song.artists.some((artist) => (id ? artist.id === id : simplify(artistName).startsWith(simplify(artist.name))))
-      );
-    let song = find(albumSongs);
-    if (!song && id) {
-      if (!topSongsOf.has(id)) {
-        const artist = await fetchArtist(id).catch((error) => {
-          failed = true;
-          console.warn(`${artistName}: ${error.message}`);
-        });
-        topSongsOf.set(id, (artist?.discography.topTracks?.items ?? []).map(({ track }) => toSong(track)));
-        await new Promise((resolve) => setTimeout(resolve, 500));
-      }
-      song = find(topSongsOf.get(id));
-    }
-    song ??= find(previous.trendingSongs ?? []);
-    if (!song?.streams || !song.image || found.some((other) => other.id === song.id)) continue;
-    counts[artistId] = (counts[artistId] ?? 0) + 1;
-    found.push(song);
-  }
-  if (failed && found.length < (previous.trendingSongs?.length ?? 0)) throw new Error(`Some artists couldn't be looked up`);
-  if (found.length < 10) throw new Error(`Only ${found.length} trending songs found`);
-  return found.sort((a, b) => b.streams - a.streams);
-};
-
 const card = ({ albumId, name, artist, artistId, image, type, date, year }) => ({ albumId, name, artist, artistId, image, type, date, year });
 
 // The artists' own releases together with the trending albums, newest first. Other versions of the
@@ -282,14 +231,14 @@ const refreshStreams = async (list) => {
 };
 
 // Everyone's shows: the ones that came with the artists fetched this time, and the saved ones.
-const refreshTours = async (trending) => {
+const refreshTours = async (trending, songs) => {
   const saved = new Map((previous.tours ?? []).map((tour) => [tour.artistId, tour]));
   const isStale = (id) => {
     const tour = saved.get(id);
     return !tour || Date.now() - tour.checked > TOUR_MAX_AGE || (tour.total > 0 && upcoming(tour).dates.length < 2);
   };
   const touring = [...saved.values()].filter(({ total }) => total > 0).map(({ artistId }) => artistId);
-  const ids = [...new Set([...trending.map(({ artistId }) => artistId), ...touring])].filter(
+  const ids = [...new Set([...[...trending, ...songs.slice(0, SIZE)].map(({ artistId }) => artistId), ...touring])].filter(
     (id) => id && !tours.has(id) && isStale(id)
   );
   await inBatches(
@@ -306,7 +255,7 @@ const save = async ({ newReleases, trending, trendingSongs, topSongs, mix, ...ch
   const before = [...previous.trending.map(({ song }) => song), ...previous.topSongs, ...(previous.mix ?? []), ...(previous.trendingSongs ?? [])].filter(Boolean);
   const songs = await addAppleSongs(uniqueBy([...topSongs, ...mix, ...hits, ...trendingSongs], "id"), before);
   const withApple = (list) => list.map(({ id }) => songs.find((song) => song.id === id));
-  const tours = await refreshTours(trending);
+  const tours = await refreshTours(trending, trendingSongs);
   const dcShows = await fetchDcShows(tours, previous.dcShows).catch((error) => {
     console.warn(`Kept last time's DC shows. ${error.message}`);
     return previous.dcShows ?? [];
@@ -353,8 +302,13 @@ const albumSales = await fetchAlbumSales(previous.albumSales).catch((error) => {
   console.warn(`Kept last time's album sales. ${error.message}`);
   return previous.albumSales ?? [];
 });
+// The new songs the US plays most
+const freshSongs = await fetchTopSongs([...(previous.trendingSongs ?? []), ...trending.map(({ song }) => song), ...previous.topSongs, ...(previous.mix ?? [])]).catch((error) => {
+  console.warn(`Kept last time's top songs. ${error.message}`);
+  return previous.trendingSongs ?? [];
+});
 if (isDaily) {
-  const { trendingSongs, topSongs, streamedAlbums } = await freshTotals(previous);
+  const { trendingSongs, topSongs, streamedAlbums } = await freshTotals({ ...previous, trendingSongs: freshSongs });
   const known = new Map([...previous.trending.map(({ song }) => song), ...previous.trendingSongs, ...previous.topSongs].filter((song) => song?.apple).map((song) => [song.id, song.apple]));
   const isNew = ({ id }) => !known.has(id);
   const hits = trending.map(({ song }) => song);
@@ -376,10 +330,7 @@ if (isDaily) {
   console.log(`Daily update: ${trending.map(({ name }) => name).join(", ")}`);
   process.exit();
 }
-const trendingSongs = await fetchTrendingSongs(albums.flatMap(({ songs }) => songs)).catch((error) => {
-  console.warn(`Kept last time's trending songs. ${error.message}`);
-  return previous.trendingSongs ?? [];
-});
+const { trendingSongs } = await freshTotals({ trendingSongs: freshSongs, topSongs: [], streamedAlbums: [] });
 console.log(`Trending: ${trending.map(({ name }) => name).join(", ")}`);
 const artistsAge = Date.now() - Date.parse(previous.artistsUpdated ?? 0);
 if (process.argv.includes("--trending") || (artistsAge < ARTISTS_MAX_AGE && !process.argv.includes("--all"))) {

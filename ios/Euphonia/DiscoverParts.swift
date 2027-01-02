@@ -110,7 +110,7 @@ struct ChartsPart: View {
 
     private var entries: [ChartSlide.Entry] {
         func song(_ song: Song, _ move: Move? = nil) -> ChartSlide.Entry {
-            .init(id: song.id, image: song.image, name: SongNames.short(song.name), artist: song.artist, artistID: song.artistID, count: song.streams, note: "Spotify streams", song: song, move: move)
+            .init(id: song.id, image: song.image, name: SongNames.short(song.name), artist: song.artist, artistID: song.artistID, count: song.day ?? song.streams, note: song.day == nil ? "Spotify streams" : "US streams in the latest day", song: song, move: move)
         }
         return switch chosen {
         case Self.lists[2]: charts.trendingSongs.prefix(Self.most).map { song($0, charts.songMoves[$0.id]) }
@@ -132,7 +132,7 @@ struct ChartsPart: View {
     }
 
     private func songs(_ list: [Song]) -> some View {
-        ForEach(list) { SongRow(song: $0, list: list, move: chosen == Self.lists[2] ? charts.songMoves[$0.id] : nil) }
+        ForEach(list) { SongRow(song: $0, list: list, move: chosen == Self.lists[2] ? charts.songMoves[$0.id] : nil, note: $0.day?.full) }
     }
 
     @ViewBuilder private var watch: some View {

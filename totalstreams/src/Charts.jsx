@@ -15,6 +15,7 @@ import TopVideos from "./TopVideos";
 import { showDay } from "./tour";
 import { trendingVideos } from "./trendingVideos";
 import useNear from "./useNear";
+import { dayLabel } from "./usePlaces";
 
 const MOST = 50;
 const knownAlbums = new Map([...trending, ...newReleases].map((album) => [album.albumId, album]));
@@ -31,7 +32,7 @@ const known = new Map([...mix, ...trendingSongs, ...justOut.map(({ song }) => so
 const NOTES = {
   "Biggest No. 1s": "Each cover is as big as what it sold in its first week at No. 1 in the US in the past year, sales and streams counted together · From Billboard, by way of Wikipedia",
   "New albums": "Newest first · 30-second previews provided courtesy of iTunes",
-  "Top songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
+  "Top songs": "Songs from the past year by US Spotify streams in the latest day, up to two per artist · Updated every day · 30-second previews provided courtesy of iTunes",
   "All-time songs": "Spotify streams · 30-second previews provided courtesy of iTunes",
   "All-time albums": "Spotify streams, all songs on the album added up",
   Videos: "Views on YouTube",
@@ -83,7 +84,11 @@ export default function Charts({ daily, preview }) {
   const { data: trendingNow, isError } = useQuery({ ...trendingVideos, enabled: chosen === VIDEOS });
   const videos = (trendingNow ?? []).slice(0, MOST);
   const songOf = ({ albumId }) => known.get(albumId) ?? found[albumId];
-  const moving = trendingSongs.slice(0, MOST).map((song) => ({ ...songEntry(song), move: moves.get(song.id) }));
+  const moving = trendingSongs.slice(0, MOST).map((song) => ({
+    ...songEntry(song),
+    ...(song.day && { number: grouped(song.day), note: `US streams on ${dayLabel(song.on)}` }),
+    move: moves.get(song.id),
+  }));
   const entries = {
     [NEW]: () => latest.map((album) => ({ ...albumEntry(album), song: songOf(album) })),
     [SONGS]: () => moving,

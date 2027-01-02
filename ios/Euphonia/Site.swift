@@ -89,7 +89,7 @@ enum Site {
     private static func song(_ json: JSON) -> Song? {
         guard let id = json.id.text, let name = json.name.text else { return nil }
         return Song(id: id, name: name, artist: json.artist.text ?? "", artistID: json.artistId.text, albumID: json.albumId.text, image: json.image.asURL,
-                    streams: json.streams.number, preview: json.apple.preview.asURL, apple: json.apple.url.asURL)
+                    streams: json.streams.number, preview: json.apple.preview.asURL, apple: json.apple.url.asURL, day: json.day.number)
     }
 
     private static func album(_ json: JSON) -> Album? {

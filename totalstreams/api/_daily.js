@@ -6,6 +6,7 @@ import ownDaily from "./_ownDaily.js";
 // How many streams each trending album and song got on its latest day, from Kworb's lists of artists' Spotify
 // streams, which are free to use. The highest album that isn't there yet has its own daily check. Part of [route].js, as /api/daily.
 const AT_ONCE = 5;
+const SONGS = 20; // Further down, the chart has its own day
 const DEADLINE = 8000;
 const KEEP = 3 * 24 * 60 * 60; // Seconds, for when Kworb can't be reached
 const UPDATED = /Last updated: (\d{4})\/(\d\d)\/(\d\d)/;
@@ -45,7 +46,7 @@ const fetchList = async (path, signal) => {
 
 export default async function daily(res) {
   // The trending songs, and older ones about to pass a big number, for Discover's countdown.
-  const songs = [...new Map([...charts.trendingSongs, ...[...charts.mix, ...charts.topSongs].filter(isClose)].map((song) => [song.id, song])).values()];
+  const songs = [...new Map([...charts.trendingSongs.slice(0, SONGS), ...[...charts.mix, ...charts.topSongs].filter(isClose)].map((song) => [song.id, song])).values()];
   const wanted = [
     ...charts.trending.map(({ albumId, name, streams, artistId }) => ({ path: `${artistId}_albums`, id: albumId, name, streams, artistId })),
     ...songs.map(({ id, name, streams, artistId }) => ({ path: `${artistId}_songs`, id, name, streams, artistId })),
