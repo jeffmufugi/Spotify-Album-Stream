@@ -16,3 +16,16 @@ export const salesOf = (years, size, now = Date.now()) => {
   }
   return [...found.values()].filter(({ date, units }) => units > 0 && now - Date.parse(date) < YEAR).sort((a, b) => b.units - a.units).slice(0, size);
 };
+
+// The two biggest weeks that an album's own still beats when they're added up, or null for the smaller ones.
+export const beatsTogether = (album, albums) => {
+  let best = null;
+  const others = albums.filter(({ units }) => units < album.units);
+  for (const [at, one] of others.entries()) {
+    for (const two of others.slice(at + 1)) {
+      const sum = one.units + two.units;
+      if (sum < album.units && sum > (best?.sum ?? 0)) best = { sum, pair: [one, two] };
+    }
+  }
+  return best?.pair ?? null;
+};

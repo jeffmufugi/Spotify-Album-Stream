@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { salesOf } from "./albumSales.js";
+import { beatsTogether, salesOf } from "./albumSales.js";
 
 test("the past year's biggest weeks, each album once", () => {
   const years = {
@@ -11,6 +11,12 @@ test("the past year's biggest weeks, each album once", () => {
   const now = Date.parse("2027-01-01");
   assert.deepEqual(salesOf(years, 9, now).map(({ name, units, weeks }) => [name, units, weeks]), [["Big", 485000, 6], ["Late", 90000, 3]]);
   assert.equal(salesOf(years, 1, now).length, 1);
+});
+
+test("a big week is held against two others together", () => {
+  const albums = [641, 485, 295, 280, 124].map((units) => ({ units }));
+  assert.deepEqual(beatsTogether(albums[0], albums).map(({ units }) => units), [485, 124]);
+  assert.equal(beatsTogether(albums[2], albums), null);
 });
 
 test("the saved list fits its albums", async () => {

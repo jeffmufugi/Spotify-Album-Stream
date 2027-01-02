@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import BigWeeks from "./BigWeeks";
 import Charts from "./Charts";
 // Chart data saved by `npm run charts`, so home page visits use no RapidAPI requests.
 import { dcShows, tours } from "./charts.json";
@@ -27,6 +28,7 @@ export default function HomePage() {
         <Part name="top"><DiscoverHero preview={preview} /></Part>
         <Part name="artists"><Today /></Part>
         <Part name="year"><YourYear preview={preview} /></Part>
+        <Part name="race"><BigWeeks preview={preview} /></Part>
         <Part name="tour"><OnTour tours={tours} local={dcShows} /></Part>
         <Part name="charts"><Charts daily={daily} preview={preview} /></Part>
       </main>
