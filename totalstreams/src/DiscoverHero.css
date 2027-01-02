@@ -197,6 +197,7 @@
 .dh .dh-lists button {
   position: relative;
   padding: 7px 0;
+  white-space: nowrap;
   color: #6b6b6b;
   transition: color 0.3s ease;
 }
@@ -540,7 +541,7 @@
     --biggest: 70px;
     display: flex;
     align-items: center;
-    min-height: 70px;
+    min-height: 76px;
   }
 
   .dh-rate {
@@ -552,8 +553,13 @@
     padding-top: 10px;
   }
 
+  /* One line or two */
+  .dh-count .ap-from {
+    min-height: 34px;
+  }
+
   .dh-scale {
-    min-height: 4.5em;
+    min-height: 6em;
   }
 
   .dh-links {
@@ -590,6 +596,14 @@
 @media (max-width: 359px) {
   .dh {
     --lead: 44px;
+  }
+
+  .dh-lists {
+    gap: 12px;
+  }
+
+  .dh-kinds {
+    gap: 12px;
   }
 
   .dh-lead-word {

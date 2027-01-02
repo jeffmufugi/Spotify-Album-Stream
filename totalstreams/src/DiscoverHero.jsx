@@ -42,8 +42,8 @@ const albumById = new Map(found.map((album) => [album.id, album]));
 const ALBUMS = Object.fromEntries(Object.entries(albumLists).map(([name, ids]) => [name, ids.map((id) => albumById.get(id)).filter(Boolean)]));
 const PLACES = {
   global: { name: "Global", where: "worldwide", albums: "Most streamed new albums worldwide", lines: GLOBAL_LINES },
-  us: { name: "US", where: "in the US", albums: "Most played new albums in the US, on Apple Music", lines: US_LINES },
-  new: { name: "Just out", albums: "Most streamed albums from the past 45 days" }, // Only albums
+  us: { name: "US", where: "in the US", albums: "Most played in the US, on Apple Music", lines: US_LINES },
+  new: { name: "Just out", albums: "Most streamed of the past 45 days" }, // Only albums
 };
 const TURN = 8000;
 const PICKED_TURN = 20000; // After they picked one themselves
